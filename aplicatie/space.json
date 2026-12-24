@@ -1,0 +1,8 @@
+{
+  "description": "Kratima — aplicație web pentru transcrierea și diortosirea partiturilor psaltice bizantine, cu editor tip Neanes, chat și selecție vizibilă în partitură.",
+  "entry": "client/dist/index.html",
+  "name": "Kratima",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "aplicatie-transcriere-psaltica"
+}
