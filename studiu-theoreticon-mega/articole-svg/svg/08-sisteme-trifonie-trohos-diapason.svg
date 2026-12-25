@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="640" viewBox="0 0 1000 640" role="img">
+<title>Cele trei sisteme: trifonie, trohos, diapason</title>
+<desc>Redesenare-sinteză după Theoreticon Mega §§59 (diapason), 66 (trohos), 87 (trifonie) și diagrama §18, PDF 24/44/55. Nu este facsimilul unei singure pagini: cartea nu tipărește cele trei sisteme într-o singură diagramă.</desc>
+<rect x="0" y="0" width="1000" height="640" fill="#ffffff"/>
+<text x="500" y="44" font-family="DejaVu Serif, Liberation Serif, serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111" >Cele trei sisteme: trifonie, trohos, diapason</text>
+<text x="500" y="76" font-family="DejaVu Serif, Liberation Serif, serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#111" >Τριφωνία · Τροχός · Διαπασῶν — intervale în unități</text>
+<text x="90" y="132" font-family="DejaVu Serif, Liberation Serif, serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111" >Τριφωνία (tetracord) §87</text>
+<text x="910" y="132" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >3 intervale · 4 sunete</text>
+<line x1="90" y1="150" x2="90" y2="204" stroke="#111" stroke-width="3"/>
+<text x="90" y="236" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >νη</text>
+<rect x="90" y="150" width="351" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="265.7142857142857" y="186" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="441" y1="150" x2="441" y2="204" stroke="#111" stroke-width="3"/>
+<text x="441.42857142857144" y="236" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >πα</text>
+<rect x="441" y="150" width="264" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="573.2142857142858" y="186" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="705" y1="150" x2="705" y2="204" stroke="#111" stroke-width="3"/>
+<text x="705.0" y="236" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >βου</text>
+<rect x="705" y="150" width="205" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="807.5" y="186" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<line x1="910" y1="150" x2="910" y2="204" stroke="#111" stroke-width="3"/>
+<text x="910.0" y="236" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >γα</text>
+<text x="90" y="297" font-family="DejaVu Serif, Liberation Serif, serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111" >Τροχός (pentacord) §66</text>
+<text x="910" y="297" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >4 intervale · 5 sunete</text>
+<line x1="90" y1="315" x2="90" y2="369" stroke="#111" stroke-width="3"/>
+<text x="90" y="401" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >πα</text>
+<rect x="90" y="315" width="184" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="182.25" y="351" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="274" y1="315" x2="274" y2="369" stroke="#111" stroke-width="3"/>
+<text x="274.5" y="401" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >βου</text>
+<rect x="274" y="315" width="144" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="346.25" y="351" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<line x1="418" y1="315" x2="418" y2="369" stroke="#111" stroke-width="3"/>
+<text x="418.0" y="401" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >γα</text>
+<rect x="418" y="315" width="246" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="541.0" y="351" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="664" y1="315" x2="664" y2="369" stroke="#111" stroke-width="3"/>
+<text x="664.0" y="401" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >δι</text>
+<rect x="664" y="315" width="246" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="787.0" y="351" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="910" y1="315" x2="910" y2="369" stroke="#111" stroke-width="3"/>
+<text x="910.0" y="401" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >Πα</text>
+<text x="90" y="462" font-family="DejaVu Serif, Liberation Serif, serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111" >Διαπασῶν (octacord) §59</text>
+<text x="910" y="462" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >7 intervale · 8 sunete</text>
+<line x1="90" y1="480" x2="90" y2="534" stroke="#111" stroke-width="3"/>
+<text x="90" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >πα</text>
+<rect x="90" y="480" width="109" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="144.26470588235293" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="199" y1="480" x2="199" y2="534" stroke="#111" stroke-width="3"/>
+<text x="198.52941176470588" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >βου</text>
+<rect x="199" y="480" width="84" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="240.73529411764707" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<line x1="283" y1="480" x2="283" y2="534" stroke="#111" stroke-width="3"/>
+<text x="282.94117647058823" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >γα</text>
+<rect x="283" y="480" width="145" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="355.2941176470588" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="428" y1="480" x2="428" y2="534" stroke="#111" stroke-width="3"/>
+<text x="427.6470588235294" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >δι</text>
+<rect x="428" y="480" width="145" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="499.99999999999994" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="572" y1="480" x2="572" y2="534" stroke="#111" stroke-width="3"/>
+<text x="572.3529411764705" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >κε</text>
+<rect x="572" y="480" width="109" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="626.6176470588234" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="681" y1="480" x2="681" y2="534" stroke="#111" stroke-width="3"/>
+<text x="680.8823529411764" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >ζω</text>
+<rect x="681" y="480" width="84" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="723.0882352941176" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<line x1="765" y1="480" x2="765" y2="534" stroke="#111" stroke-width="3"/>
+<text x="765.2941176470587" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >νη</text>
+<rect x="765" y="480" width="145" height="54" fill="#f2ead8" stroke="#111" stroke-width="2"/>
+<text x="837.6470588235293" y="516" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="910" y1="480" x2="910" y2="534" stroke="#111" stroke-width="3"/>
+<text x="909.9999999999998" y="566" font-family="DejaVu Serif, Liberation Serif, serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111" >Πα</text>
+<text x="500" y="618" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="middle" fill="#333" >Schemă redesenată din datele §§59, 66, 87 și diagrama §18; lățimi proporționale cu intervalele.</text>
+</svg>
