@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="900" viewBox="0 0 760 900" role="img">
+<title>Scara celor opt glasuri (§299)</title>
+<desc>Redesenare vectorială după Theoreticon Mega §299, PDF 147 / tipărit 131. Ordinea și intervalele (9,12,12,7,9,12,12,7 de sus în jos) sunt cele tipărite; martiriile din dreapta diagramei originale nu sunt reproduse ca glife.</desc>
+<rect x="0" y="0" width="760" height="900" fill="#ffffff"/>
+<text x="380" y="46" font-family="DejaVu Serif, Liberation Serif, serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111" >Scara celor opt glasuri (§299)</text>
+<text x="380" y="80" font-family="DejaVu Serif, Liberation Serif, serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#111" >Tetracordul acut = glasuri principale · cel grav = plagali</text>
+<rect x="430" y="130" width="110" height="656" fill="none" stroke="#111" stroke-width="3"/>
+<text x="406" y="138" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Δεύτερος</text>
+<text x="406" y="164" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Glasul II</text>
+<text x="485" y="174.9" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="430" y1="204" x2="540" y2="204" stroke="#111" stroke-width="2"/>
+<text x="406" y="211.8" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Πρῶτος</text>
+<text x="406" y="237.8" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Glasul I</text>
+<text x="485" y="261.0" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="430" y1="302" x2="540" y2="302" stroke="#111" stroke-width="2"/>
+<text x="406" y="310.2" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Τέταρτος</text>
+<text x="406" y="336.2" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Glasul IV</text>
+<text x="485" y="359.4" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="430" y1="401" x2="540" y2="401" stroke="#111" stroke-width="2"/>
+<text x="406" y="408.59999999999997" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Τρίτος</text>
+<text x="406" y="434.59999999999997" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Glasul III</text>
+<text x="485" y="437.29999999999995" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<line x1="430" y1="458" x2="540" y2="458" stroke="#111" stroke-width="2"/>
+<text x="406" y="465.99999999999994" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Πλάγιος Βʹ</text>
+<text x="406" y="491.99999999999994" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Plagal II</text>
+<text x="485" y="502.9" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >9</text>
+<line x1="430" y1="532" x2="540" y2="532" stroke="#111" stroke-width="2"/>
+<text x="406" y="539.8" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Πλάγιος Αʹ</text>
+<text x="406" y="565.8" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Plagal I</text>
+<text x="485" y="589.0" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="430" y1="630" x2="540" y2="630" stroke="#111" stroke-width="2"/>
+<text x="406" y="638.1999999999999" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Πλάγιος Δʹ</text>
+<text x="406" y="664.1999999999999" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Plagal IV</text>
+<text x="485" y="687.3999999999999" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >12</text>
+<line x1="430" y1="729" x2="540" y2="729" stroke="#111" stroke-width="2"/>
+<text x="406" y="736.5999999999999" font-family="DejaVu Serif, Liberation Serif, serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111" >Βαρύς</text>
+<text x="406" y="762.5999999999999" font-family="DejaVu Serif, Liberation Serif, serif" font-size="16" font-weight="normal" text-anchor="end" fill="#444" >Varis</text>
+<text x="485" y="765.3" font-family="DejaVu Serif, Liberation Serif, serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111" >7</text>
+<text x="380" y="876" font-family="DejaVu Serif, Liberation Serif, serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#333" >Fiecare plagal stă la tetrafonie (cvartă) sub principalul său (§299). Martiriile: vezi decupajul paginii.</text>
+</svg>
