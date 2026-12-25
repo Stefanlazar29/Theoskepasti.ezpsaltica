@@ -1,0 +1,1957 @@
+{
+ "descriere": "Inventar blocuri grafice Konstantinou I. Unitate = bloc (diagramă/tabel/listă/bloc fraze/bloc exemple pe secțiune), nu glifă singulară. Exemplele muzicale grupate pe secțiune de glas, netranscrise.",
+ "total": 195,
+ "extrase": 43,
+ "inventar": [
+  {
+   "id": "INV-001",
+   "categorie": "coperta",
+   "titlu": "Copertă cu arborele muzicii (vinietă)",
+   "pagini_pdf": "1",
+   "pagini_tiparite": "1",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-002",
+   "categorie": "cuprins",
+   "titlu": "Cuprins",
+   "pagini_pdf": "7-11",
+   "pagini_tiparite": "7-11",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-003",
+   "categorie": "diagrame",
+   "titlu": "Exemple combinații semne vocalice (blocuri pe pagină)",
+   "pagini_pdf": "34-38",
+   "pagini_tiparite": "34-38",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "02-combinatii-citire-p37.svg (parțial)"
+  },
+  {
+   "id": "INV-004",
+   "categorie": "diagrame",
+   "titlu": "Exemple semne temporale: gorgon/digorgon/trigorgon/punct/argon/pauze (blocuri)",
+   "pagini_pdf": "41-50",
+   "pagini_tiparite": "41-50",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "03/04/05 (redesenare tabelară)"
+  },
+  {
+   "id": "INV-005",
+   "categorie": "diagrame",
+   "titlu": "Scara naturală din Ni, secțiuni",
+   "pagini_pdf": "53",
+   "pagini_tiparite": "53",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "06-scara-naturala-ni.svg"
+  },
+  {
+   "id": "INV-006",
+   "categorie": "tabele",
+   "titlu": "Diez/ifes patru mărimi (glife roșii)",
+   "pagini_pdf": "56",
+   "pagini_tiparite": "56",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "07-diez-ifes-sectiuni.svg (fără glife)"
+  },
+  {
+   "id": "INV-007",
+   "categorie": "diagrame",
+   "titlu": "Exemple mers prin salt difonie-heptafonie",
+   "pagini_pdf": "57-59",
+   "pagini_tiparite": "57-59",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-008",
+   "categorie": "tabele",
+   "titlu": "Tabel semne suitoare/coborâtoare 1-12 trepte",
+   "pagini_pdf": "60",
+   "pagini_tiparite": "60",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "08-tabel-suitoare-coboratoare-p60.svg"
+  },
+  {
+   "id": "INV-009",
+   "categorie": "liste-semne",
+   "titlu": "Lista semnelor consonantice clasice",
+   "pagini_pdf": "61-62",
+   "pagini_tiparite": "61-62",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-010",
+   "categorie": "liste-semne",
+   "titlu": "Lista celor 8 semne Karas",
+   "pagini_pdf": "64",
+   "pagini_tiparite": "64",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "09-semne-karas-p64.svg"
+  },
+  {
+   "id": "INV-011",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice petasti",
+   "pagini_pdf": "65-67",
+   "pagini_tiparite": "65-67",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-012",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice oxia",
+   "pagini_pdf": "67-69",
+   "pagini_tiparite": "67-69",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-013",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice țakisma",
+   "pagini_pdf": "69-70",
+   "pagini_tiparite": "69-70",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-014",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice psifiston",
+   "pagini_pdf": "70-71",
+   "pagini_tiparite": "70-71",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-015",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice varia",
+   "pagini_pdf": "71",
+   "pagini_tiparite": "71",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-016",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice omalon",
+   "pagini_pdf": "71-72",
+   "pagini_tiparite": "71-72",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-017",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice antichenoma",
+   "pagini_pdf": "73",
+   "pagini_tiparite": "73",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-018",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice eteron",
+   "pagini_pdf": "74",
+   "pagini_tiparite": "74",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-019",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice isaki",
+   "pagini_pdf": "75",
+   "pagini_tiparite": "75",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-020",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice varia dublă/piesma",
+   "pagini_pdf": "76",
+   "pagini_tiparite": "76",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-021",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice lighisma",
+   "pagini_pdf": "77",
+   "pagini_tiparite": "77",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-022",
+   "categorie": "exemple-analitice",
+   "titlu": "Exemple analitice tromikon/strepton + formulă tip",
+   "pagini_pdf": "77-79",
+   "pagini_tiparite": "77-79",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-023",
+   "categorie": "diagrame",
+   "titlu": "Mărturia plagalului IV descompusă",
+   "pagini_pdf": "84",
+   "pagini_tiparite": "84",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "10-marturie-plagal-iv-p84.svg"
+  },
+  {
+   "id": "INV-024",
+   "categorie": "diagrame",
+   "titlu": "Construcția glasurilor autentice/plagale I",
+   "pagini_pdf": "88",
+   "pagini_tiparite": "88",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "11-constructia-glasurilor-p88.svg"
+  },
+  {
+   "id": "INV-025",
+   "categorie": "diagrame",
+   "titlu": "Construcția glasurilor inferioare/antifonice II",
+   "pagini_pdf": "89",
+   "pagini_tiparite": "89",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "12-constructia-glasurilor-p89.svg"
+  },
+  {
+   "id": "INV-026",
+   "categorie": "diagrame",
+   "titlu": "Tetracorduri alăturate/despărțite 30+30+12 / 30+12+30",
+   "pagini_pdf": "96",
+   "pagini_tiparite": "96",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "15-tetracorduri-alaturate-despartite.svg"
+  },
+  {
+   "id": "INV-027",
+   "categorie": "tabele",
+   "titlu": "Ftoralele diatonicului moale (rând glife)",
+   "pagini_pdf": "98",
+   "pagini_tiparite": "98",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-028",
+   "categorie": "tabele",
+   "titlu": "Ftorale cromatic moale/dur (glife)",
+   "pagini_pdf": "99",
+   "pagini_tiparite": "99",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-029",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal IV",
+   "pagini_pdf": "101",
+   "pagini_tiparite": "101",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-030",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas I Inferior",
+   "pagini_pdf": "115",
+   "pagini_tiparite": "115",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-031",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas I Tetrafonic",
+   "pagini_pdf": "126",
+   "pagini_tiparite": "126",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-032",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal I",
+   "pagini_pdf": "128",
+   "pagini_tiparite": "128",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-033",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal I Pentafonic",
+   "pagini_pdf": "145",
+   "pagini_tiparite": "145",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-034",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal I Irmologic Ke",
+   "pagini_pdf": "147",
+   "pagini_tiparite": "147",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "17-*.svg (grupat)"
+  },
+  {
+   "id": "INV-035",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Leghetos",
+   "pagini_pdf": "156",
+   "pagini_tiparite": "156",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "18-*.svg (grupat)"
+  },
+  {
+   "id": "INV-036",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară IV Stihiraric dublă",
+   "pagini_pdf": "164",
+   "pagini_tiparite": "164",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "18-*.svg (grupat)"
+  },
+  {
+   "id": "INV-037",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară IV Papadic",
+   "pagini_pdf": "169",
+   "pagini_tiparite": "169",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "18-*.svg (grupat)"
+  },
+  {
+   "id": "INV-038",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas III Inferior",
+   "pagini_pdf": "176",
+   "pagini_tiparite": "176",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "19-*.svg (grupat)"
+  },
+  {
+   "id": "INV-039",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Varis Ga",
+   "pagini_pdf": "187",
+   "pagini_tiparite": "187",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "19-*.svg (grupat)"
+  },
+  {
+   "id": "INV-040",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal IV Trifonic",
+   "pagini_pdf": "197",
+   "pagini_tiparite": "197",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "20-*.svg (grupat)"
+  },
+  {
+   "id": "INV-041",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Varis Zo Simplu",
+   "pagini_pdf": "206",
+   "pagini_tiparite": "206",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "20-*.svg (grupat)"
+  },
+  {
+   "id": "INV-042",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Varis Zo Tetrafonic",
+   "pagini_pdf": "213",
+   "pagini_tiparite": "213",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "20-*.svg (grupat)"
+  },
+  {
+   "id": "INV-043",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal I Diatonic Dur",
+   "pagini_pdf": "221",
+   "pagini_tiparite": "221",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "21-*.svg (grupat)"
+  },
+  {
+   "id": "INV-044",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară IV Diatonic Dur Pa",
+   "pagini_pdf": "225",
+   "pagini_tiparite": "225",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "21-*.svg (grupat)"
+  },
+  {
+   "id": "INV-045",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Varis Zo ifes",
+   "pagini_pdf": "227",
+   "pagini_tiparite": "227",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "21-*.svg (grupat)"
+  },
+  {
+   "id": "INV-046",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas II Di",
+   "pagini_pdf": "232",
+   "pagini_tiparite": "232",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "22-*.svg (grupat)"
+  },
+  {
+   "id": "INV-047",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas II Median",
+   "pagini_pdf": "240",
+   "pagini_tiparite": "240",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "22-*.svg (grupat)"
+  },
+  {
+   "id": "INV-048",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas II Inferior Vu",
+   "pagini_pdf": "247",
+   "pagini_tiparite": "247",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "22-*.svg (grupat)"
+  },
+  {
+   "id": "INV-049",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas II Inferior Pa",
+   "pagini_pdf": "251",
+   "pagini_tiparite": "251",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "22-*.svg (grupat)"
+  },
+  {
+   "id": "INV-050",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal II",
+   "pagini_pdf": "258",
+   "pagini_tiparite": "258",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "23-*.svg (grupat)"
+  },
+  {
+   "id": "INV-051",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară plagal II în trifonie",
+   "pagini_pdf": "258",
+   "pagini_tiparite": "258",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "23-*.svg (grupat)"
+  },
+  {
+   "id": "INV-052",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Defteroprotos",
+   "pagini_pdf": "273",
+   "pagini_tiparite": "273",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "24-*.svg (grupat)"
+  },
+  {
+   "id": "INV-053",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Leghetos Cromatic",
+   "pagini_pdf": "276",
+   "pagini_tiparite": "276",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "24-*.svg (grupat)"
+  },
+  {
+   "id": "INV-054",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas I difonic Ke",
+   "pagini_pdf": "280",
+   "pagini_tiparite": "280",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "24-*.svg (grupat)"
+  },
+  {
+   "id": "INV-055",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Glas I difonic Ke forma 2",
+   "pagini_pdf": "281",
+   "pagini_tiparite": "281",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "24-*.svg (grupat)"
+  },
+  {
+   "id": "INV-056",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Nenano Di",
+   "pagini_pdf": "283",
+   "pagini_tiparite": "283",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "25-*.svg (grupat)"
+  },
+  {
+   "id": "INV-057",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Nenano complet",
+   "pagini_pdf": "283",
+   "pagini_tiparite": "283",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "25-*.svg (grupat)"
+  },
+  {
+   "id": "INV-058",
+   "categorie": "diagrame-scara",
+   "titlu": "Diagramă scară Nenano mixt",
+   "pagini_pdf": "284",
+   "pagini_tiparite": "284",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "25-*.svg (grupat)"
+  },
+  {
+   "id": "INV-059",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal IV",
+   "pagini_pdf": "102-113",
+   "pagini_tiparite": "102-113",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-060",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal IV",
+   "pagini_pdf": "102-113",
+   "pagini_tiparite": "102-113",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-061",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal IV (bloc pagini)",
+   "pagini_pdf": "102-113",
+   "pagini_tiparite": "102-113",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-062",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas I Inferior",
+   "pagini_pdf": "116-125",
+   "pagini_tiparite": "116-125",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-063",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas I Inferior",
+   "pagini_pdf": "116-125",
+   "pagini_tiparite": "116-125",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-064",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas I Inferior (bloc pagini)",
+   "pagini_pdf": "116-125",
+   "pagini_tiparite": "116-125",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-065",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas I Tetrafonic",
+   "pagini_pdf": "127",
+   "pagini_tiparite": "127",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-066",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas I Tetrafonic",
+   "pagini_pdf": "127",
+   "pagini_tiparite": "127",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-067",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas I Tetrafonic (bloc pagini)",
+   "pagini_pdf": "127",
+   "pagini_tiparite": "127",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-068",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I",
+   "pagini_pdf": "129-130",
+   "pagini_tiparite": "129-130",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-069",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I",
+   "pagini_pdf": "129-130",
+   "pagini_tiparite": "129-130",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-070",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I (bloc pagini)",
+   "pagini_pdf": "129-130",
+   "pagini_tiparite": "129-130",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-071",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Papadic",
+   "pagini_pdf": "131-134",
+   "pagini_tiparite": "131-134",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-072",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Papadic",
+   "pagini_pdf": "131-134",
+   "pagini_tiparite": "131-134",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-073",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Papadic (bloc pagini)",
+   "pagini_pdf": "131-134",
+   "pagini_tiparite": "131-134",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-074",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Trifonón",
+   "pagini_pdf": "135-136",
+   "pagini_tiparite": "135-136",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-075",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Trifonón",
+   "pagini_pdf": "135-136",
+   "pagini_tiparite": "135-136",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-076",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Trifonón (bloc pagini)",
+   "pagini_pdf": "135-136",
+   "pagini_tiparite": "135-136",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-077",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Tetrafonón",
+   "pagini_pdf": "137-144",
+   "pagini_tiparite": "137-144",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-078",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Tetrafonón",
+   "pagini_pdf": "137-144",
+   "pagini_tiparite": "137-144",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-079",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Tetrafonón (bloc pagini)",
+   "pagini_pdf": "137-144",
+   "pagini_tiparite": "137-144",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-080",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Pentafonic",
+   "pagini_pdf": "145-146",
+   "pagini_tiparite": "145-146",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-081",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Pentafonic",
+   "pagini_pdf": "145-146",
+   "pagini_tiparite": "145-146",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-082",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Pentafonic (bloc pagini)",
+   "pagini_pdf": "145-146",
+   "pagini_tiparite": "145-146",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-083",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Irmologic Ke",
+   "pagini_pdf": "148-155",
+   "pagini_tiparite": "148-155",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-084",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Irmologic Ke",
+   "pagini_pdf": "148-155",
+   "pagini_tiparite": "148-155",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-085",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Irmologic Ke (bloc pagini)",
+   "pagini_pdf": "148-155",
+   "pagini_tiparite": "148-155",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-086",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Leghetos",
+   "pagini_pdf": "158-162",
+   "pagini_tiparite": "158-162",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-087",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Leghetos",
+   "pagini_pdf": "158-162",
+   "pagini_tiparite": "158-162",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-088",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Leghetos (bloc pagini)",
+   "pagini_pdf": "158-162",
+   "pagini_tiparite": "158-162",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-089",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă IV Stihiraric",
+   "pagini_pdf": "165-167",
+   "pagini_tiparite": "165-167",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-090",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice IV Stihiraric",
+   "pagini_pdf": "165-167",
+   "pagini_tiparite": "165-167",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-091",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale IV Stihiraric (bloc pagini)",
+   "pagini_pdf": "165-167",
+   "pagini_tiparite": "165-167",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-092",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă IV Papadic",
+   "pagini_pdf": "170-174",
+   "pagini_tiparite": "170-174",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-093",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice IV Papadic",
+   "pagini_pdf": "170-174",
+   "pagini_tiparite": "170-174",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-094",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale IV Papadic (bloc pagini)",
+   "pagini_pdf": "170-174",
+   "pagini_tiparite": "170-174",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-095",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas III Inferior",
+   "pagini_pdf": "177-185",
+   "pagini_tiparite": "177-185",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-096",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas III Inferior",
+   "pagini_pdf": "177-185",
+   "pagini_tiparite": "177-185",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-097",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas III Inferior (bloc pagini)",
+   "pagini_pdf": "177-185",
+   "pagini_tiparite": "177-185",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-098",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Varis Ga",
+   "pagini_pdf": "188-196",
+   "pagini_tiparite": "188-196",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-099",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Varis Ga",
+   "pagini_pdf": "188-196",
+   "pagini_tiparite": "188-196",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-100",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Varis Ga (bloc pagini)",
+   "pagini_pdf": "188-196",
+   "pagini_tiparite": "188-196",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-101",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal IV Trifonic",
+   "pagini_pdf": "198-204",
+   "pagini_tiparite": "198-204",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-102",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal IV Trifonic",
+   "pagini_pdf": "198-204",
+   "pagini_tiparite": "198-204",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-103",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal IV Trifonic (bloc pagini)",
+   "pagini_pdf": "198-204",
+   "pagini_tiparite": "198-204",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-104",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Varis Zo Simplu",
+   "pagini_pdf": "207-211",
+   "pagini_tiparite": "207-211",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-105",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Varis Zo Simplu",
+   "pagini_pdf": "207-211",
+   "pagini_tiparite": "207-211",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-106",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Varis Zo Simplu (bloc pagini)",
+   "pagini_pdf": "207-211",
+   "pagini_tiparite": "207-211",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-107",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Varis Zo Tetrafonic",
+   "pagini_pdf": "213-215",
+   "pagini_tiparite": "213-215",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-108",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Varis Zo Tetrafonic",
+   "pagini_pdf": "213-215",
+   "pagini_tiparite": "213-215",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-109",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Varis Zo Tetrafonic (bloc pagini)",
+   "pagini_pdf": "213-215",
+   "pagini_tiparite": "213-215",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-110",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Varis Zo Heptafonic",
+   "pagini_pdf": "217-220",
+   "pagini_tiparite": "217-220",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-111",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Varis Zo Heptafonic",
+   "pagini_pdf": "217-220",
+   "pagini_tiparite": "217-220",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-112",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Varis Zo Heptafonic (bloc pagini)",
+   "pagini_pdf": "217-220",
+   "pagini_tiparite": "217-220",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-113",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal I Diatonic Dur",
+   "pagini_pdf": "222-223",
+   "pagini_tiparite": "222-223",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-114",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal I Diatonic Dur",
+   "pagini_pdf": "222-223",
+   "pagini_tiparite": "222-223",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-115",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal I Diatonic Dur (bloc pagini)",
+   "pagini_pdf": "222-223",
+   "pagini_tiparite": "222-223",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-116",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă IV Aghia Diatonic Dur",
+   "pagini_pdf": "224-226",
+   "pagini_tiparite": "224-226",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-117",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice IV Aghia Diatonic Dur",
+   "pagini_pdf": "224-226",
+   "pagini_tiparite": "224-226",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-118",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale IV Aghia Diatonic Dur (bloc pagini)",
+   "pagini_pdf": "224-226",
+   "pagini_tiparite": "224-226",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-119",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Varis Zo ifes",
+   "pagini_pdf": "228-230",
+   "pagini_tiparite": "228-230",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-120",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Varis Zo ifes",
+   "pagini_pdf": "228-230",
+   "pagini_tiparite": "228-230",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-121",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Varis Zo ifes (bloc pagini)",
+   "pagini_pdf": "228-230",
+   "pagini_tiparite": "228-230",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-122",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas II Di",
+   "pagini_pdf": "233-238",
+   "pagini_tiparite": "233-238",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-123",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas II Di",
+   "pagini_pdf": "233-238",
+   "pagini_tiparite": "233-238",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-124",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas II Di (bloc pagini)",
+   "pagini_pdf": "233-238",
+   "pagini_tiparite": "233-238",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-125",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas II Median",
+   "pagini_pdf": "240-245",
+   "pagini_tiparite": "240-245",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-126",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas II Median",
+   "pagini_pdf": "240-245",
+   "pagini_tiparite": "240-245",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-127",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas II Median (bloc pagini)",
+   "pagini_pdf": "240-245",
+   "pagini_tiparite": "240-245",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-128",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas II Inferior Vu",
+   "pagini_pdf": "247-250",
+   "pagini_tiparite": "247-250",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-129",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas II Inferior Vu",
+   "pagini_pdf": "247-250",
+   "pagini_tiparite": "247-250",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-130",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas II Inferior Vu (bloc pagini)",
+   "pagini_pdf": "247-250",
+   "pagini_tiparite": "247-250",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-131",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas II Inferior Pa",
+   "pagini_pdf": "252-256",
+   "pagini_tiparite": "252-256",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-132",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas II Inferior Pa",
+   "pagini_pdf": "252-256",
+   "pagini_tiparite": "252-256",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-133",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas II Inferior Pa (bloc pagini)",
+   "pagini_pdf": "252-256",
+   "pagini_tiparite": "252-256",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-134",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal II",
+   "pagini_pdf": "259-264",
+   "pagini_tiparite": "259-264",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-135",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal II",
+   "pagini_pdf": "259-264",
+   "pagini_tiparite": "259-264",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-136",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal II (bloc pagini)",
+   "pagini_pdf": "259-264",
+   "pagini_tiparite": "259-264",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-137",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă plagal II Tetrafonic",
+   "pagini_pdf": "266-272",
+   "pagini_tiparite": "266-272",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-138",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice plagal II Tetrafonic",
+   "pagini_pdf": "266-272",
+   "pagini_tiparite": "266-272",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-139",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale plagal II Tetrafonic (bloc pagini)",
+   "pagini_pdf": "266-272",
+   "pagini_tiparite": "266-272",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-140",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Defteroprotos",
+   "pagini_pdf": "274",
+   "pagini_tiparite": "274",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-141",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Defteroprotos",
+   "pagini_pdf": "274",
+   "pagini_tiparite": "274",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-142",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Defteroprotos (bloc pagini)",
+   "pagini_pdf": "274",
+   "pagini_tiparite": "274",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-143",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Leghetos Cromatic",
+   "pagini_pdf": "277-279",
+   "pagini_tiparite": "277-279",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-144",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Leghetos Cromatic",
+   "pagini_pdf": "277-279",
+   "pagini_tiparite": "277-279",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-145",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Leghetos Cromatic (bloc pagini)",
+   "pagini_pdf": "277-279",
+   "pagini_tiparite": "277-279",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-146",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Glas I difonic Ke",
+   "pagini_pdf": "281-282",
+   "pagini_tiparite": "281-282",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-147",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Glas I difonic Ke",
+   "pagini_pdf": "281-282",
+   "pagini_tiparite": "281-282",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-148",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Glas I difonic Ke (bloc pagini)",
+   "pagini_pdf": "281-282",
+   "pagini_tiparite": "281-282",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-149",
+   "categorie": "marturie-apihima",
+   "titlu": "Bloc mărturie + apihimă Nenano",
+   "pagini_pdf": "285-288",
+   "pagini_tiparite": "285-288",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-150",
+   "categorie": "fraze-caracteristice",
+   "titlu": "Fraze caracteristice Nenano",
+   "pagini_pdf": "285-288",
+   "pagini_tiparite": "285-288",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-151",
+   "categorie": "exemple-muzicale",
+   "titlu": "Exemple muzicale Nenano (bloc pagini)",
+   "pagini_pdf": "285-288",
+   "pagini_tiparite": "285-288",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-152",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: paralaghie treptat",
+   "pagini_pdf": "290-292",
+   "pagini_tiparite": "290-292",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-153",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: picioare ritmice/măsură",
+   "pagini_pdf": "292-297",
+   "pagini_tiparite": "292-297",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-154",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: petasti/iporoi/combinații",
+   "pagini_pdf": "295-300",
+   "pagini_tiparite": "295-300",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-155",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: legato/coroană, măriri durată",
+   "pagini_pdf": "300-302",
+   "pagini_tiparite": "300-302",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-156",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: pauze",
+   "pagini_pdf": "302-303",
+   "pagini_tiparite": "302-303",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-157",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: respirație, împărțiri durată",
+   "pagini_pdf": "303-308",
+   "pagini_tiparite": "303-308",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-158",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: digorgon/trigorgon",
+   "pagini_pdf": "308-310",
+   "pagini_tiparite": "308-310",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-159",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: gorgon cu punct",
+   "pagini_pdf": "310-314",
+   "pagini_tiparite": "310-314",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-160",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: elafron continuu, argon/triimiargon/diargon",
+   "pagini_pdf": "314-318",
+   "pagini_tiparite": "314-318",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-161",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: salt difonie/trifonie",
+   "pagini_pdf": "319-323",
+   "pagini_tiparite": "319-323",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-162",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: salt tetrafonie/pentafonie",
+   "pagini_pdf": "324-327",
+   "pagini_tiparite": "324-327",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-163",
+   "categorie": "exercitii",
+   "titlu": "Anexa I exerciții: salt hexafonie/heptafonie",
+   "pagini_pdf": "327-330",
+   "pagini_tiparite": "327-330",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-164",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții varia",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-165",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții psifiston",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-166",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții oxia",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-167",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții omalon",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-168",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții antichenoma",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-169",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții eteron",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-170",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții țakisma",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-171",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții isaki",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-172",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții lighisma",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-173",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții tromikon/strepton",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-174",
+   "categorie": "exercitii",
+   "titlu": "Anexa II exerciții piesma",
+   "pagini_pdf": "331-338",
+   "pagini_tiparite": "331-338",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-175",
+   "categorie": "exercitii",
+   "titlu": "Anexa III fraze treptat/salt (bloc mare)",
+   "pagini_pdf": "339-358",
+   "pagini_tiparite": "339-358",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-176",
+   "categorie": "exemple-muzicale",
+   "titlu": "Anexa IV exemple execuție (2 piese, variante)",
+   "pagini_pdf": "360-362",
+   "pagini_tiparite": "360-362",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-177",
+   "categorie": "tabele",
+   "titlu": "Anexa V marcarea ritmurilor prin bare",
+   "pagini_pdf": "366-367",
+   "pagini_tiparite": "366-367",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "26-ritmuri-bare-masura.svg"
+  },
+  {
+   "id": "INV-178",
+   "categorie": "diagrame",
+   "titlu": "Anexa V Zigos/Kliton/Spathi derivare",
+   "pagini_pdf": "367-368",
+   "pagini_tiparite": "367-368",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "27-zygos-kliton-spathi-p367.svg"
+  },
+  {
+   "id": "INV-179",
+   "categorie": "exemple-analitice",
+   "titlu": "Anexa V ison exemple consonanță/disonanță",
+   "pagini_pdf": "369-370",
+   "pagini_tiparite": "369-370",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-180",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas I (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-181",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas II (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-182",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas III (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-183",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas IV (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-184",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas plagal I (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-185",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas plagal II (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-186",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas plagal III/Varis (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-187",
+   "categorie": "apihime-vechi",
+   "titlu": "Anexa VI apihima veche Glas plagal IV (Hrisant §309-317)",
+   "pagini_pdf": "374-379",
+   "pagini_tiparite": "374-379",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-188",
+   "categorie": "manuscrise",
+   "titlu": "Anexa VI manuscrise apihime (Vatopedi etc.)",
+   "pagini_pdf": "380-382",
+   "pagini_tiparite": "380-382",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-189",
+   "categorie": "figuri",
+   "titlu": "Anexa VII Roata Ms.18 Dimitsana",
+   "pagini_pdf": "384",
+   "pagini_tiparite": "384",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-190",
+   "categorie": "figuri",
+   "titlu": "Anexa VII Roata Trieste 1832 + construcție + ornamentală",
+   "pagini_pdf": "385",
+   "pagini_tiparite": "385",
+   "prioritate": "inalta",
+   "extras": true,
+   "svg": "28-roata-p385.svg + 29-roata-constructie.svg"
+  },
+  {
+   "id": "INV-191",
+   "categorie": "manuscrise",
+   "titlu": "Anexa VII scrieri vechi Roata (Hrisant/Hurmuz)",
+   "pagini_pdf": "387-389",
+   "pagini_tiparite": "387-389",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-192",
+   "categorie": "figuri",
+   "titlu": "Anexa VII Roata diatonică/cromatică",
+   "pagini_pdf": "390",
+   "pagini_tiparite": "390",
+   "prioritate": "inalta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-193",
+   "categorie": "index",
+   "titlu": "Anexa VIII cuprins material audio",
+   "pagini_pdf": "391-398",
+   "pagini_tiparite": "391-398",
+   "prioritate": "medie",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-194",
+   "categorie": "bibliografie",
+   "titlu": "Bibliografie",
+   "pagini_pdf": "399-403",
+   "pagini_tiparite": "399-403",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  },
+  {
+   "id": "INV-195",
+   "categorie": "coperta",
+   "titlu": "Coperta spate cu vinietă",
+   "pagini_pdf": "404",
+   "pagini_tiparite": "404",
+   "prioritate": "scazuta",
+   "extras": false,
+   "svg": null
+  }
+ ]
+}

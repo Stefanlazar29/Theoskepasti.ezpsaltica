@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="426" viewBox="0 0 980 426">
+<title>Semne temporale: zăboviri și împărțiri</title>
+<desc>Cap. I, PDF/tip. p. 41-48. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Semne temporale: zăboviri și împărțiri</text>
+<rect x="30" y="60" width="380" height="34" fill="#eee" stroke="black"/>
+<text x="38" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Semn</text>
+<rect x="410" y="60" width="540" height="34" fill="#eee" stroke="black"/>
+<text x="418" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Efect</text>
+<rect x="30" y="94" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">clasmă / țakisma</text>
+<rect x="410" y="94" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">+1 timp</text>
+<rect x="30" y="128" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">apli / dipli / tripli</text>
+<rect x="410" y="128" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">+1 / +2 / +3 timpi</text>
+<rect x="30" y="162" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">gorgon</text>
+<rect x="410" y="162" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">2 semne într-un timp (1/2+1/2)</text>
+<rect x="30" y="196" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">digorgon</text>
+<rect x="410" y="196" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">3 semne într-un timp (treimi)</text>
+<rect x="30" y="230" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">trigorgon</text>
+<rect x="410" y="230" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">4 semne într-un timp (pătrimi)</text>
+<rect x="30" y="264" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">argon / triimiargon / diargon</text>
+<rect x="410" y="264" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">chendime cu precedentul +1/+2/+3</text>
+<rect x="30" y="298" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">pauză varia+apli/dipli/tripli</text>
+<rect x="410" y="298" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">1 / 2 / 3 timpi, tactați</text>
+<rect x="30" y="332" width="380" height="34" fill="white" stroke="black"/>
+<text x="38" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">virgulă / cruce respirație</text>
+<rect x="410" y="332" width="540" height="34" fill="white" stroke="black"/>
+<text x="418" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">1/4 / cca 1/2 timp</text>
+</svg>

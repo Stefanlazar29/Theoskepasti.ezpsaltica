@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620" role="img">
+<title>Tabloul general al semnelor vocalice până la octavă — Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006), p. tipărită 27, PDF p. 13, Cap. 2, I. Semne vocalice</title>
+<desc>Redesenare vectorială de lucru după structura diagramei/tabelului; glifele neumatice nu sunt reproduse fotografic. Sursa: Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006); pagina tipărită 27; pagina PDF 13; capitol: Cap. 2, I. Semne vocalice. Parafrazare grafică pentru antrenarea subagenților Kratima, fără reproducerea paginii scanate.</desc>
+<metadata><dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">Tabloul general al semnelor vocalice până la octavă</dc:title><dc:source xmlns:dc="http://purl.org/dc/elements/1.1/">Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006), p. tipărită 27, PDF p. 13, Cap. 2, I. Semne vocalice</dc:source></metadata>
+<rect x="0" y="0" width="980" height="620" fill="#fffdf7"/>
+<text x="40" y="46" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="#2b2118">Tabloul general al semnelor vocalice până la octavă</text>
+<text x="40" y="74" font-family="Georgia,serif" font-size="15" fill="#6b5a44">Ionașcu 2006 · p. tipărită 27 · PDF p. 13 · Cap. 2, I. Semne vocalice · redesenare vectorială</text>
+<rect x="40" y="120" width="150" height="58" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="50" y="140" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#2b2118">Valoare</text>
+<rect x="190" y="120" width="360" height="58" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="200" y="140" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#2b2118">Ascendent</text>
+<rect x="550" y="120" width="390" height="58" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="560" y="140" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#2b2118">Descendent</text>
+<rect x="40" y="178" width="150" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="50" y="198" font-family="Georgia,serif" font-size="15"  fill="#2b2118">0</text>
+<rect x="190" y="178" width="360" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="200" y="198" font-family="Georgia,serif" font-size="15"  fill="#2b2118">ison</text>
+<rect x="550" y="178" width="390" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="560" y="198" font-family="Georgia,serif" font-size="15"  fill="#2b2118">—</text>
+<rect x="40" y="236" width="150" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="50" y="256" font-family="Georgia,serif" font-size="15"  fill="#2b2118">+1</text>
+<rect x="190" y="236" width="360" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="200" y="256" font-family="Georgia,serif" font-size="15"  fill="#2b2118">oligon · petasti · două kentime</text>
+<rect x="550" y="236" width="390" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="560" y="256" font-family="Georgia,serif" font-size="15"  fill="#2b2118">—</text>
+<rect x="40" y="294" width="150" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="50" y="314" font-family="Georgia,serif" font-size="15"  fill="#2b2118">+2</text>
+<rect x="190" y="294" width="360" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="200" y="314" font-family="Georgia,serif" font-size="15"  fill="#2b2118">oligon/petasti + kentimă</text>
+<rect x="550" y="294" width="390" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="560" y="314" font-family="Georgia,serif" font-size="15"  fill="#2b2118">elafron (salt); hamilton/iporoi (consecutiv)</text>
+<rect x="40" y="352" width="150" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="50" y="372" font-family="Georgia,serif" font-size="15"  fill="#2b2118">+4</text>
+<rect x="190" y="352" width="360" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="200" y="372" font-family="Georgia,serif" font-size="15"  fill="#2b2118">ipsili (combinat/sprijinit)</text>
+<rect x="550" y="352" width="390" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="560" y="372" font-family="Georgia,serif" font-size="15"  fill="#2b2118">combinații cu elafron</text>
+<rect x="40" y="410" width="150" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="50" y="430" font-family="Georgia,serif" font-size="15"  fill="#2b2118">−1</text>
+<rect x="190" y="410" width="360" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="200" y="430" font-family="Georgia,serif" font-size="15"  fill="#2b2118">—</text>
+<rect x="550" y="410" width="390" height="58" fill="#ffffff" stroke="#9a8668"/>
+<text x="560" y="430" font-family="Georgia,serif" font-size="15"  fill="#2b2118">epistrof</text>
+<rect x="40" y="468" width="150" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="50" y="488" font-family="Georgia,serif" font-size="15"  fill="#2b2118">−3…−7</text>
+<rect x="190" y="468" width="360" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="200" y="488" font-family="Georgia,serif" font-size="15"  fill="#2b2118">—</text>
+<rect x="550" y="468" width="390" height="58" fill="#faf4e8" stroke="#9a8668"/>
+<text x="560" y="488" font-family="Georgia,serif" font-size="15"  fill="#2b2118">combinații descendente cu elafron, până la octavă</text>
+<text x="40" y="598" font-family="Georgia,serif" font-size="13" fill="#6b5a44">Redesenare vectorială de lucru după structura diagramei/tabelului; glifele neumatice nu sunt reproduse fotografic.</text>
+</svg>

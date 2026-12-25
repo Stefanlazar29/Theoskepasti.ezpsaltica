@@ -1,0 +1,67 @@
+{
+ "sursa": "Tabele psaltice — PDF 7 pagini A4, autor PDF Krys, creat 2011-12-23 (metadate)",
+ "generat": "2026-12-26",
+ "destinatie": "Kratima: Figurine (SVG) + articole vii + memoria activa a subagentilor",
+ "total_ilustratii_inventariate": 11,
+ "svg_extrase": 9,
+ "articole": 7,
+ "indexuri": 1,
+ "cuvinte_articole": 1936,
+ "acoperire": "7/7 pagini, 7 sectiuni, 135 intrari + subtabel rar 8 randuri",
+ "reguli_lectii": 33,
+ "contradictii": "contradictii.md (10 puncte + interne)",
+ "lista_articole": [
+  {
+   "fisier": "articole/01-denumirea-treptelor.md",
+   "cuvinte": 185
+  },
+  {
+   "fisier": "articole/02-marturiile-diatonice.md",
+   "cuvinte": 243
+  },
+  {
+   "fisier": "articole/03-semne-simple.md",
+   "cuvinte": 270
+  },
+  {
+   "fisier": "articole/04-semne-compuse.md",
+   "cuvinte": 348
+  },
+  {
+   "fisier": "articole/05-compuse-simultan.md",
+   "cuvinte": 212
+  },
+  {
+   "fisier": "articole/06-semne-temporale.md",
+   "cuvinte": 274
+  },
+  {
+   "fisier": "articole/07-elemente-expresie-hironomice.md",
+   "cuvinte": 236
+  },
+  {
+   "fisier": "articole/INDEX.md",
+   "cuvinte": 168
+  }
+ ],
+ "lista_svg": [
+  "svg/01-denumirea-treptelor-p1.svg",
+  "svg/02-marturiile-diatonice-p1.svg",
+  "svg/03-semne-simple-p1.svg",
+  "svg/04a-semne-compuse-p2.svg",
+  "svg/04b-semne-compuse-p3.svg",
+  "svg/04c-semne-compuse-p4.svg",
+  "svg/05-compuse-simultan-p5.svg",
+  "svg/06-semne-temporale-p5-6.svg",
+  "svg/07-elemente-expresie-hironomice-p7.svg"
+ ],
+ "fisiere": [
+  "inventar-ilustratii.md",
+  "inventar-ilustratii.json",
+  "reguli-lectii.json",
+  "contradictii.md",
+  "manifest-partial.json",
+  "RAPORT.md"
+ ],
+ "nota_imbincare": "Manifest partial, gata de imbinat in manifestul comun carti-teorie; caile sunt relative la tabele-psaltice/. PDF-ul sursa nu e inclus in livrabile."
+}

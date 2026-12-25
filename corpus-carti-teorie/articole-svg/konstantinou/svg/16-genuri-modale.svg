@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="324" viewBox="0 0 980 324">
+<title>Genuri modale și nuanțe</title>
+<desc>Cap. III, PDF/tip. p. 97-99. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Genuri modale și nuanțe</text>
+<rect x="30" y="60" width="280" height="34" fill="#eee" stroke="black"/>
+<text x="38" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Gen / nuanță</text>
+<rect x="310" y="60" width="300" height="34" fill="#eee" stroke="black"/>
+<text x="318" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Tetracord (secțiuni)</text>
+<rect x="610" y="60" width="340" height="34" fill="#eee" stroke="black"/>
+<text x="618" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Glasuri</text>
+<rect x="30" y="94" width="280" height="34" fill="white" stroke="black"/>
+<text x="38" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">diatonic moale</text>
+<rect x="310" y="94" width="300" height="34" fill="white" stroke="black"/>
+<text x="318" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">12 / 10 / 8</text>
+<rect x="610" y="94" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagalele I-IV, Leghetos, Varis Zo</text>
+<rect x="30" y="128" width="280" height="34" fill="white" stroke="black"/>
+<text x="38" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">diatonic dur</text>
+<rect x="310" y="128" width="300" height="34" fill="white" stroke="black"/>
+<text x="318" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">12 / 12 / 6</text>
+<rect x="610" y="128" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">III, Varis Ga, pl. I dur, IV dur</text>
+<rect x="30" y="162" width="280" height="34" fill="white" stroke="black"/>
+<text x="38" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">cromatic moale</text>
+<rect x="310" y="162" width="300" height="34" fill="white" stroke="black"/>
+<text x="318" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">8 / 16 / 6</text>
+<rect x="610" y="162" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">II și derivate</text>
+<rect x="30" y="196" width="280" height="34" fill="white" stroke="black"/>
+<text x="38" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">cromatic dur</text>
+<rect x="310" y="196" width="300" height="34" fill="white" stroke="black"/>
+<text x="318" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">6 / 18 / 6</text>
+<rect x="610" y="196" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagal II și derivate</text>
+<rect x="30" y="230" width="280" height="34" fill="white" stroke="black"/>
+<text x="38" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">enarmonic</text>
+<rect x="310" y="230" width="300" height="34" fill="white" stroke="black"/>
+<text x="318" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">4 + difonii mărite</text>
+<rect x="610" y="230" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">interval enarmonic 4</text>
+</svg>

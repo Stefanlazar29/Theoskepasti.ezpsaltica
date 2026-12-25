@@ -1,0 +1,125 @@
+{
+ "sursa": "Tabele psaltice (PDF 7 pagini)",
+ "generat": "2026-12-26",
+ "pagini": 7,
+ "sectiuni_tabele": 7,
+ "blocuri_totale": 11,
+ "blocuri_detaliu": "7 tabele/secțiuni + 1 subtabel rar (p. 4) + 3 note marginale (p. 4 semne principale; p. 5 epistrof+elafron; p. 6 pauze/subdiviziuni rare)",
+ "svg_extrase": 9,
+ "tabele_acoperite": "7/7",
+ "subtabel_rar_acoperit": true,
+ "note_marginale": "incluse în articole și în notele SVG 04c/05/06",
+ "intrari_totale": 135,
+ "intrari_pe_sectiune": {
+  "T1": 8,
+  "T2": 10,
+  "T3": 11,
+  "T4": 57,
+  "T5": 13,
+  "T6": 15,
+  "T7": 13
+ },
+ "decupaje_incorporate": 0,
+ "ilustratii": [
+  {
+   "id": "TP-IL01",
+   "titlu_ro": "Denumirea treptelor",
+   "sectiune": 1,
+   "pagina_sursa": 1,
+   "tip": "lista",
+   "intrari": 8,
+   "svg": "svg/01-denumirea-treptelor-p1.svg",
+   "mod": "redesenare vectoriala",
+   "extras": true
+  },
+  {
+   "id": "TP-IL02",
+   "titlu_ro": "Mărturiile scărilor diatonice",
+   "sectiune": 2,
+   "pagina_sursa": 1,
+   "tip": "rand de marturii",
+   "intrari": 10,
+   "svg": "svg/02-marturiile-diatonice-p1.svg",
+   "mod": "redesenare vectoriala schematica (scaune schitate)",
+   "extras": true
+  },
+  {
+   "id": "TP-IL03",
+   "titlu_ro": "Semne vocalice simple",
+   "sectiune": 3,
+   "pagina_sursa": 1,
+   "tip": "tabel",
+   "intrari": 11,
+   "svg": "svg/03-semne-simple-p1.svg",
+   "mod": "redesenare vectoriala",
+   "extras": true
+  },
+  {
+   "id": "TP-IL04",
+   "titlu_ro": "Semne compuse (p. 2)",
+   "sectiune": 4,
+   "pagina_sursa": 2,
+   "tip": "tabel (parte)",
+   "intrari": 23,
+   "svg": "svg/04a-semne-compuse-p2.svg",
+   "mod": "vectorial; glife codificate schematic directie+trepte+culoare",
+   "extras": true
+  },
+  {
+   "id": "TP-IL05",
+   "titlu_ro": "Semne compuse (p. 3)",
+   "sectiune": 4,
+   "pagina_sursa": 3,
+   "tip": "tabel (parte)",
+   "intrari": 28,
+   "svg": "svg/04b-semne-compuse-p3.svg",
+   "mod": "vectorial; glife codificate schematic",
+   "extras": true
+  },
+  {
+   "id": "TP-IL06",
+   "titlu_ro": "Semne compuse (p. 4) + subtabel rar 8–15 trepte",
+   "sectiune": 4,
+   "pagina_sursa": 4,
+   "tip": "tabel (parte) + subtabel",
+   "intrari": 6,
+   "randuri_subtabel_rar": 8,
+   "svg": "svg/04c-semne-compuse-p4.svg",
+   "mod": "vectorial; glife codificate schematic",
+   "extras": true
+  },
+  {
+   "id": "TP-IL07",
+   "titlu_ro": "Compuse simultan ascendent+descendent",
+   "sectiune": 5,
+   "pagina_sursa": 5,
+   "tip": "tabel",
+   "intrari": 13,
+   "svg": "svg/05-compuse-simultan-p5.svg",
+   "mod": "vectorial; glife codificate schematic",
+   "extras": true
+  },
+  {
+   "id": "TP-IL08",
+   "titlu_ro": "Semnele temporale",
+   "sectiune": 6,
+   "pagina_sursa": "5-6",
+   "tip": "tabel",
+   "intrari": 15,
+   "svg": "svg/06-semne-temporale-p5-6.svg",
+   "mod": "redesenare vectoriala; exemple grafice numarate, nu transcrise",
+   "extras": true
+  },
+  {
+   "id": "TP-IL09",
+   "titlu_ro": "Elemente de expresie (hironomice)",
+   "sectiune": 7,
+   "pagina_sursa": 7,
+   "tip": "tabel",
+   "intrari": 13,
+   "svg": "svg/07-elemente-expresie-hironomice-p7.svg",
+   "mod": "redesenare vectoriala",
+   "extras": true
+  }
+ ]
+}

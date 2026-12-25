@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="426" viewBox="0 0 980 426">
+<title>Semne vocalice și valori în trepte</title>
+<desc>Cap. I, PDF/tip. p. 33-35. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Semne vocalice și valori în trepte</text>
+<rect x="30" y="60" width="420" height="34" fill="#eee" stroke="black"/>
+<text x="38" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Semn</text>
+<rect x="450" y="60" width="300" height="34" fill="#eee" stroke="black"/>
+<text x="458" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Funcție</text>
+<rect x="750" y="60" width="200" height="34" fill="#eee" stroke="black"/>
+<text x="758" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Valoare</text>
+<rect x="30" y="94" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ison</text>
+<rect x="450" y="94" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">menținere</text>
+<rect x="750" y="94" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">0</text>
+<rect x="30" y="128" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">oligon / oxia / petasti / chendime</text>
+<rect x="450" y="128" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">urcătoare</text>
+<rect x="750" y="128" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">+1</text>
+<rect x="30" y="162" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">o chendimă (duh)</text>
+<rect x="450" y="162" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">urcătoare comasată</text>
+<rect x="750" y="162" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">+2</text>
+<rect x="30" y="196" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ipsili (duh)</text>
+<rect x="450" y="196" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">urcătoare comasată</text>
+<rect x="750" y="196" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">+4</text>
+<rect x="30" y="230" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">apostrof</text>
+<rect x="450" y="230" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coborâtoare</text>
+<rect x="750" y="230" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">-1</text>
+<rect x="30" y="264" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">iporoi</text>
+<rect x="450" y="264" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coborâtoare consecutivă</text>
+<rect x="750" y="264" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">-2</text>
+<rect x="30" y="298" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">elafron</text>
+<rect x="450" y="298" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coborâtoare comasată</text>
+<rect x="750" y="298" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">-2</text>
+<rect x="30" y="332" width="420" height="34" fill="white" stroke="black"/>
+<text x="38" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">hamili</text>
+<rect x="450" y="332" width="300" height="34" fill="white" stroke="black"/>
+<text x="458" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coborâtoare comasată</text>
+<rect x="750" y="332" width="200" height="34" fill="white" stroke="black"/>
+<text x="758" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">-4</text>
+</svg>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="276" viewBox="0 0 980 276">
+<title>Scări Cap. V — diatonic dur (A)</title>
+<desc>Cap. V, PDF/tip. p. 176,187. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Scări Cap. V — diatonic dur (A)</text>
+<text x="30" y="92" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Glas III Inferior</text>
+<text x="322" y="92" font-family="serif" font-size="14" font-weight="bold" fill="#b00000" text-anchor="end">Ga</text>
+<rect x="330.0" y="70" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="376.6666666666667" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="423.3333333333333" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Di</text>
+<rect x="423.3" y="70" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="470.0" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="516.6666666666666" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ke</text>
+<rect x="516.7" y="70" width="46.7" height="30" fill="white" stroke="black"/>
+<text x="540.0" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">6</text>
+<text x="563.3333333333333" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Zo</text>
+<rect x="563.3" y="70" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="609.9999999999999" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="656.6666666666666" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ni</text>
+<rect x="656.7" y="70" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="703.3333333333333" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="750.0" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Pa</text>
+<rect x="750.0" y="70" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="796.6666666666666" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="843.3333333333334" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Vu</text>
+<rect x="843.3" y="70" width="46.7" height="30" fill="white" stroke="black"/>
+<text x="866.6666666666667" y="91" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">6</text>
+<text x="890.0" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ga’</text>
+<text x="30" y="118" font-family="serif" font-size="13" font-weight="normal" fill="#555" text-anchor="start">baza Ga</text>
+<text x="30" y="170" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Varis de la Ga</text>
+<text x="322" y="170" font-family="serif" font-size="14" font-weight="bold" fill="#b00000" text-anchor="end">Ga</text>
+<rect x="330.0" y="148" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="376.6666666666667" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="423.3333333333333" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Di</text>
+<rect x="423.3" y="148" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="470.0" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="516.6666666666666" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ke</text>
+<rect x="516.7" y="148" width="46.7" height="30" fill="white" stroke="black"/>
+<text x="540.0" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">6</text>
+<text x="563.3333333333333" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Zo</text>
+<rect x="563.3" y="148" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="609.9999999999999" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="656.6666666666666" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ni</text>
+<rect x="656.7" y="148" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="703.3333333333333" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="750.0" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Pa</text>
+<rect x="750.0" y="148" width="93.3" height="30" fill="white" stroke="black"/>
+<text x="796.6666666666666" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">12</text>
+<text x="843.3333333333334" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Vu</text>
+<rect x="843.3" y="148" width="46.7" height="30" fill="white" stroke="black"/>
+<text x="866.6666666666667" y="169" font-family="serif" font-size="14" font-weight="normal" fill="black" text-anchor="middle">6</text>
+<text x="890.0" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#b00000" text-anchor="middle">Ga’</text>
+<text x="30" y="196" font-family="serif" font-size="13" font-weight="normal" fill="#555" text-anchor="start">baza Ga</text>
+<text x="30" y="236" font-family="serif" font-size="13" font-weight="normal" fill="#555" text-anchor="start">Numerele = secțiuni (72 = octavă). Etichetele roșii = trepte, nu glifele mărturiilor din carte.</text>
+</svg>

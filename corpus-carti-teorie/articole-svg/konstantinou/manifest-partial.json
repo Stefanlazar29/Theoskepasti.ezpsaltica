@@ -1,0 +1,475 @@
+{
+ "carte": "Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012",
+ "sursa_pdf": "~/workspace/user/files/Teoretikon.pdf (nu este inclus în livrabile)",
+ "pagini_total": 404,
+ "pagini_citite_vizual_detaliat": 187,
+ "pagini_citite_lista": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  16,
+  20,
+  21,
+  24,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  103,
+  114,
+  115,
+  116,
+  120,
+  126,
+  128,
+  129,
+  130,
+  131,
+  135,
+  137,
+  145,
+  147,
+  148,
+  150,
+  156,
+  157,
+  163,
+  164,
+  168,
+  169,
+  175,
+  176,
+  180,
+  186,
+  187,
+  197,
+  198,
+  200,
+  205,
+  206,
+  207,
+  212,
+  213,
+  216,
+  220,
+  221,
+  224,
+  225,
+  227,
+  228,
+  231,
+  232,
+  233,
+  239,
+  240,
+  246,
+  247,
+  250,
+  251,
+  257,
+  258,
+  259,
+  265,
+  266,
+  273,
+  275,
+  276,
+  277,
+  280,
+  283,
+  284,
+  289,
+  290,
+  300,
+  330,
+  331,
+  339,
+  359,
+  360,
+  363,
+  364,
+  365,
+  366,
+  367,
+  368,
+  371,
+  372,
+  373,
+  374,
+  375,
+  380,
+  383,
+  384,
+  385,
+  386,
+  387,
+  395,
+  399,
+  400,
+  401,
+  402,
+  403,
+  404
+ ],
+ "pagini_parcurse_planse_contact_inventar": 404,
+ "capitole": "11 capitole + 8 anexe + prefețe/bibliografie, toate acoperite la nivel de introducere/teorie; exemplele muzicale inventariate grupat, netranscrise",
+ "articole": [
+  {
+   "fisier": "articole/00-index-identificare.md",
+   "cuvinte": 355
+  },
+  {
+   "fisier": "articole/01-prefete-metoda.md",
+   "cuvinte": 331
+  },
+  {
+   "fisier": "articole/02-cap01-notatie-semne-vocalice.md",
+   "cuvinte": 609
+  },
+  {
+   "fisier": "articole/03-cap01-timp-ritm-temporale.md",
+   "cuvinte": 772
+  },
+  {
+   "fisier": "articole/04-cap01-scara-intervale-alteratii.md",
+   "cuvinte": 516
+  },
+  {
+   "fisier": "articole/05-cap02-expresie-petasti-oxia-takisma.md",
+   "cuvinte": 552
+  },
+  {
+   "fisier": "articole/06-cap02-semne-consonantice.md",
+   "cuvinte": 620
+  },
+  {
+   "fisier": "articole/07-cap03-elemente-baze-constructie.md",
+   "cuvinte": 719
+  },
+  {
+   "fisier": "articole/08-cap03-genuri-derivate-modale.md",
+   "cuvinte": 885
+  },
+  {
+   "fisier": "articole/09-cap04-diatonic-moale-a.md",
+   "cuvinte": 846
+  },
+  {
+   "fisier": "articole/10-cap04-leghetos-glas-iv.md",
+   "cuvinte": 543
+  },
+  {
+   "fisier": "articole/11-cap05-diatonic-dur-a.md",
+   "cuvinte": 451
+  },
+  {
+   "fisier": "articole/12-cap06-diatonic-moale-b.md",
+   "cuvinte": 599
+  },
+  {
+   "fisier": "articole/13-cap07-diatonic-dur-b.md",
+   "cuvinte": 452
+  },
+  {
+   "fisier": "articole/14-cap08-cromatic-moale-a.md",
+   "cuvinte": 846
+  },
+  {
+   "fisier": "articole/15-cap09-cromatic-dur-a.md",
+   "cuvinte": 481
+  },
+  {
+   "fisier": "articole/16-cap10-cromatic-moale-b.md",
+   "cuvinte": 487
+  },
+  {
+   "fisier": "articole/17-cap11-nenano.md",
+   "cuvinte": 294
+  },
+  {
+   "fisier": "articole/18-anexe-1-4-exercitii-executie.md",
+   "cuvinte": 560
+  },
+  {
+   "fisier": "articole/19-anexa5-partea-teoretica.md",
+   "cuvinte": 582
+  },
+  {
+   "fisier": "articole/20-anexa6-apihime.md",
+   "cuvinte": 387
+  },
+  {
+   "fisier": "articole/21-anexa7-roata-anexa8-audio-bibliografie.md",
+   "cuvinte": 457
+  }
+ ],
+ "articole_total": 22,
+ "articole_cuvinte": 12344,
+ "svg": [
+  {
+   "fisier": "svg/01-semne-vocalice-valori.svg",
+   "titlu": "Semne vocalice și valori în trepte",
+   "tip": "redesenare-vectoriala",
+   "octeti": 6037
+  },
+  {
+   "fisier": "svg/02-combinatii-citire-p37.svg",
+   "titlu": "Citirea combinațiilor de semne (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 65586
+  },
+  {
+   "fisier": "svg/03-semne-temporale.svg",
+   "titlu": "Semne temporale: zăboviri și împărțiri",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4384
+  },
+  {
+   "fisier": "svg/04-gorgon-punct-inegal.svg",
+   "titlu": "Gorgon/digorgon cu punct — împărțire inegală",
+   "tip": "redesenare-vectoriala",
+   "octeti": 2664
+  },
+  {
+   "fisier": "svg/05-tact-tempouri.svg",
+   "titlu": "Tacturi (chroniki agogi)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 3644
+  },
+  {
+   "fisier": "svg/06-scara-naturala-ni.svg",
+   "titlu": "Scara naturală (diatonic moale) din Ni — 72 secțiuni",
+   "tip": "redesenare-vectoriala",
+   "octeti": 3604
+  },
+  {
+   "fisier": "svg/07-diez-ifes-sectiuni.svg",
+   "titlu": "Diez și ifes — patru mărimi",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4609
+  },
+  {
+   "fisier": "svg/08-tabel-suitoare-coboratoare-p60.svg",
+   "titlu": "Tabelul semnelor suitoare și coborâtoare 1-12 trepte (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 87352
+  },
+  {
+   "fisier": "svg/09-semne-karas-p64.svg",
+   "titlu": "Cele opt semne reintroduse de Karas — lista (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 47887
+  },
+  {
+   "fisier": "svg/10-marturie-plagal-iv-p84.svg",
+   "titlu": "Mărturia plagalului IV descompusă (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 83220
+  },
+  {
+   "fisier": "svg/11-constructia-glasurilor-p88.svg",
+   "titlu": "Construcția glasurilor I (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 111176
+  },
+  {
+   "fisier": "svg/12-constructia-glasurilor-p89.svg",
+   "titlu": "Construcția glasurilor II (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 131702
+  },
+  {
+   "fisier": "svg/13-baze-teoretice.svg",
+   "titlu": "Baze teoretice de la Di și plagalele lor",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4568
+  },
+  {
+   "fisier": "svg/14-apihime-polisilabice.svg",
+   "titlu": "Apihime polisilabice pe glasuri",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4138
+  },
+  {
+   "fisier": "svg/15-tetracorduri-alaturate-despartite.svg",
+   "titlu": "Tetracorduri alăturate (autentice) și despărțite (plagale)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 6475
+  },
+  {
+   "fisier": "svg/16-genuri-modale.svg",
+   "titlu": "Genuri modale și nuanțe",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4286
+  },
+  {
+   "fisier": "svg/17-scari-cap04-diatonic-moale-a.svg",
+   "titlu": "Scări Cap. IV — diatonic moale (A)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 17696
+  },
+  {
+   "fisier": "svg/18-scari-leghetos-glas-iv.svg",
+   "titlu": "Scări Leghetos și Glas IV",
+   "tip": "redesenare-vectoriala",
+   "octeti": 12090
+  },
+  {
+   "fisier": "svg/19-scari-cap05-diatonic-dur-a.svg",
+   "titlu": "Scări Cap. V — diatonic dur (A)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 6334
+  },
+  {
+   "fisier": "svg/20-scari-cap06-diatonic-moale-b.svg",
+   "titlu": "Scări Cap. VI — diatonic moale (B)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 9264
+  },
+  {
+   "fisier": "svg/21-scari-cap07-diatonic-dur-b.svg",
+   "titlu": "Scări Cap. VII — diatonic dur (B)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 9208
+  },
+  {
+   "fisier": "svg/22-scari-cap08-cromatic-moale-a.svg",
+   "titlu": "Scări Cap. VIII — cromatic moale (A)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 12148
+  },
+  {
+   "fisier": "svg/23-scari-cap09-cromatic-dur-a.svg",
+   "titlu": "Scări Cap. IX — cromatic dur (A)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 6434
+  },
+  {
+   "fisier": "svg/24-scari-cap10-cromatic-moale-b.svg",
+   "titlu": "Scări Cap. X — cromatic moale (B)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 9256
+  },
+  {
+   "fisier": "svg/25-scari-cap11-nenano.svg",
+   "titlu": "Scări Cap. XI — Nenano",
+   "tip": "redesenare-vectoriala",
+   "octeti": 8105
+  },
+  {
+   "fisier": "svg/26-ritmuri-bare-masura.svg",
+   "titlu": "Măsuri și mișcări dirijorale",
+   "tip": "redesenare-vectoriala",
+   "octeti": 4750
+  },
+  {
+   "fisier": "svg/27-zygos-kliton-spathi-p367.svg",
+   "titlu": "Zigos, Kliton, Spathi — derivarea ftoralelor (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 169518
+  },
+  {
+   "fisier": "svg/28-roata-p385.svg",
+   "titlu": "Roata — figuri Hrisant Trieste 1832 și construcție (decupaj)",
+   "tip": "decupaj-base64",
+   "octeti": 212200
+  },
+  {
+   "fisier": "svg/29-roata-constructie.svg",
+   "titlu": "Roata — construcția octoihiei (schemă vectorială)",
+   "tip": "redesenare-vectoriala",
+   "octeti": 2592
+  }
+ ],
+ "svg_total": 29,
+ "inventar_blocuri": 195,
+ "inventar_extrase": 43,
+ "reguli_total": 175,
+ "reguli_fisier": "reguli-lectii.json",
+ "contradictii_fisier": "contradictii.md",
+ "inventar_fisiere": [
+  "inventar-ilustratii.md",
+  "inventar-ilustratii.json"
+ ]
+}

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620" role="img">
+<title>Diagrama mărturiilor: structura tabelului (fără glife inventate) — Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006), p. tipărită 82, PDF p. 41, Cap. 2, IV. Mărturii</title>
+<desc>Redesenare a structurii: celulele «glifă» marchează locul mărturiei în original; forma ei nu e inventată aici — se citește din partitură/Neanes. Sursa: Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006); pagina tipărită 82; pagina PDF 41; capitol: Cap. 2, IV. Mărturii. Parafrazare grafică pentru antrenarea subagenților Kratima, fără reproducerea paginii scanate.</desc>
+<metadata><dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">Diagrama mărturiilor: structura tabelului (fără glife inventate)</dc:title><dc:source xmlns:dc="http://purl.org/dc/elements/1.1/">Stelian Ionașcu, Teoria muzicii psaltice (Sophia, București, 2006), p. tipărită 82, PDF p. 41, Cap. 2, IV. Mărturii</dc:source></metadata>
+<rect x="0" y="0" width="980" height="620" fill="#fffdf7"/>
+<text x="40" y="46" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="#2b2118">Diagrama mărturiilor: structura tabelului (fără glife inventate)</text>
+<text x="40" y="74" font-family="Georgia,serif" font-size="15" fill="#6b5a44">Ionașcu 2006 · p. tipărită 82 · PDF p. 41 · Cap. 2, IV. Mărturii · redesenare vectorială</text>
+<rect x="25" y="110" width="95" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="35" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Treaptă</text>
+<rect x="120" y="110" width="130" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="130" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Diatonice 1,4,5,8</text>
+<rect x="250" y="110" width="115" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="260" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Cromatice Eh2</text>
+<rect x="365" y="110" width="115" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="375" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Cromatice Eh6</text>
+<rect x="480" y="110" width="115" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="490" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Muștar</text>
+<rect x="595" y="110" width="115" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="605" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Agem Eh3,7</text>
+<rect x="710" y="110" width="105" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="720" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Nisabur</text>
+<rect x="815" y="110" width="105" height="48" fill="#e8dcc3" stroke="#9a8668"/>
+<text x="825" y="130" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#2b2118">Hisar</text>
+<rect x="25" y="158" width="95" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="35" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Pa (Re)</text>
+<rect x="120" y="158" width="130" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="130" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="158" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="260" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="158" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="375" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="158" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="490" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="595" y="158" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="605" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="710" y="158" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="720" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="815" y="158" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="825" y="178" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="25" y="206" width="95" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="35" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Vu (Mi)</text>
+<rect x="120" y="206" width="130" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="130" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="206" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="260" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="206" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="375" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="206" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="490" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="595" y="206" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="605" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="710" y="206" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="720" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="815" y="206" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="825" y="226" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="25" y="254" width="95" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="35" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Ga (Fa)</text>
+<rect x="120" y="254" width="130" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="130" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="254" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="260" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="254" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="375" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="254" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="490" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="595" y="254" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="605" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="710" y="254" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="720" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="815" y="254" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="825" y="274" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="25" y="302" width="95" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="35" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Di (Sol)</text>
+<rect x="120" y="302" width="130" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="130" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="302" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="260" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="302" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="375" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="302" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="490" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="595" y="302" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="605" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="710" y="302" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="720" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="815" y="302" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="825" y="322" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="25" y="350" width="95" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="35" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Ke (La)</text>
+<rect x="120" y="350" width="130" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="130" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="350" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="260" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="350" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="375" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="350" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="490" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="595" y="350" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="605" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="710" y="350" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="720" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="815" y="350" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="825" y="370" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="25" y="398" width="95" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="35" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Zo (Si)</text>
+<rect x="120" y="398" width="130" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="130" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">jos/sus</text>
+<rect x="250" y="398" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="260" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="365" y="398" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="375" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="398" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="490" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="595" y="398" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="605" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="710" y="398" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="720" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="815" y="398" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="825" y="418" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="25" y="446" width="95" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="35" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Ni (Do)</text>
+<rect x="120" y="446" width="130" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="130" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">jos/sus</text>
+<rect x="250" y="446" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="260" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">jos/sus</text>
+<rect x="365" y="446" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="375" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="480" y="446" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="490" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="595" y="446" width="115" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="605" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="710" y="446" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="720" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="815" y="446" width="105" height="48" fill="#ffffff" stroke="#9a8668"/>
+<text x="825" y="466" font-family="Georgia,serif" font-size="13"  fill="#2b2118">ca în diatonic</text>
+<rect x="25" y="494" width="95" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="35" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">Pa′ (Re)</text>
+<rect x="120" y="494" width="130" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="130" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">glifă</text>
+<rect x="250" y="494" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="260" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">de sus</text>
+<rect x="365" y="494" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="375" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">de sus</text>
+<rect x="480" y="494" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="490" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="595" y="494" width="115" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="605" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="710" y="494" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="720" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<rect x="815" y="494" width="105" height="48" fill="#faf4e8" stroke="#9a8668"/>
+<text x="825" y="514" font-family="Georgia,serif" font-size="13"  fill="#2b2118">idem</text>
+<text x="40" y="598" font-family="Georgia,serif" font-size="13" fill="#6b5a44">Redesenare a structurii: celulele «glifă» marchează locul mărturiei în original; forma ei nu e inventată aici — se citește din partitură/Neanes.</text>
+</svg>

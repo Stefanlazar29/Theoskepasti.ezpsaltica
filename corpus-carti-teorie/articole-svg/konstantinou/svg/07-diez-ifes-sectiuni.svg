@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="290" viewBox="0 0 980 290">
+<title>Diez și ifes — patru mărimi</title>
+<desc>Cap. I, PDF/tip. p. 55-56. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Diez și ifes — patru mărimi</text>
+<rect x="30" y="60" width="220" height="34" fill="#eee" stroke="black"/>
+<text x="38" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Mărime</text>
+<rect x="250" y="60" width="180" height="34" fill="#eee" stroke="black"/>
+<text x="258" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Diez</text>
+<rect x="430" y="60" width="180" height="34" fill="#eee" stroke="black"/>
+<text x="438" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Ifes</text>
+<rect x="610" y="60" width="340" height="34" fill="#eee" stroke="black"/>
+<text x="618" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Observație</text>
+<rect x="30" y="94" width="220" height="34" fill="white" stroke="black"/>
+<text x="38" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">2 secțiuni</text>
+<rect x="250" y="94" width="180" height="34" fill="white" stroke="black"/>
+<text x="258" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ridică 2</text>
+<rect x="430" y="94" width="180" height="34" fill="white" stroke="black"/>
+<text x="438" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coboară 2</text>
+<rect x="610" y="94" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">glife distincte în carte</text>
+<rect x="30" y="128" width="220" height="34" fill="white" stroke="black"/>
+<text x="38" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">4 secțiuni</text>
+<rect x="250" y="128" width="180" height="34" fill="white" stroke="black"/>
+<text x="258" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ridică 4</text>
+<rect x="430" y="128" width="180" height="34" fill="white" stroke="black"/>
+<text x="438" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coboară 4</text>
+<rect x="610" y="128" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start"></text>
+<rect x="30" y="162" width="220" height="34" fill="white" stroke="black"/>
+<text x="38" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">6 secțiuni</text>
+<rect x="250" y="162" width="180" height="34" fill="white" stroke="black"/>
+<text x="258" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ridică 6</text>
+<rect x="430" y="162" width="180" height="34" fill="white" stroke="black"/>
+<text x="438" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coboară 6</text>
+<rect x="610" y="162" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start"></text>
+<rect x="30" y="196" width="220" height="34" fill="white" stroke="black"/>
+<text x="38" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">8 secțiuni</text>
+<rect x="250" y="196" width="180" height="34" fill="white" stroke="black"/>
+<text x="258" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">ridică 8</text>
+<rect x="430" y="196" width="180" height="34" fill="white" stroke="black"/>
+<text x="438" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">coboară 8</text>
+<rect x="610" y="196" width="340" height="34" fill="white" stroke="black"/>
+<text x="618" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">alterare doar pe sunetul notat, doar atunci</text>
+</svg>

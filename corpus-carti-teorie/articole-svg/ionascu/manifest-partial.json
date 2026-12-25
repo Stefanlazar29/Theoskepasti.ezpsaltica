@@ -1,0 +1,162 @@
+{
+ "sursa": "Stelian Ionașcu, Teoria muzicii psaltice pentru seminariile teologice și școlile de cântăreți (Editura Sophia, București, 2006, ISBN 978-973-7623-72-0)",
+ "fisier_sursa": "~/workspace/user/files/toaz.info-stelian-ionascu-teoria-muzicii-psalticepdf-pr_267e404f16909fd1310e44511619ab17_0_72cj.pdf",
+ "generat": "2026-12-26",
+ "stare": "partial, gata de îmbinat în manifestul comun",
+ "destinatie": "Kratima: articole vii + Figurine (SVG) + reguli/lecții pentru subagenți",
+ "pagini_pdf_total": 155,
+ "pagini_pdf_carte": 114,
+ "anexe_pdf": "Polielee pp.115-121; Penticostar notație dublă pp.122-155 (tipărit 12-79, incomplet)",
+ "corespondenta_pagini": "PDF p. n = pagini tipărite 2n și 2n+1",
+ "acoperire": {
+  "capitole": "4/4 + frontispiciu, dicționar/bibliografie, anexe",
+  "inventariere_vizuala_spreaduri": "155/155 (8 planșe de contact)",
+  "citire_detaliata_anterioara": "~85/155 spread-uri (aprox. 55%, listă exactă neconservată)",
+  "citire_detaliata_trecerea_aceasta": "16 spread-uri la 150 dpi: PDF 8,41,42,48,52,53,57,64,67,70,83,84,88,100,113,114",
+  "nota": "uniunea citirilor detaliate nu se adună orb; exercițiile/cadențele sunt inventariate, nu transcrise neumă cu neumă"
+ },
+ "articole": 22,
+ "indexuri": 1,
+ "cuvinte_articole": 5026,
+ "lista_articole": [
+  {
+   "fisier": "articole/00-frontispiciu-cuprins-metoda.md",
+   "cuvinte": 480
+  },
+  {
+   "fisier": "articole/01-cap1-semiografie-istoric.md",
+   "cuvinte": 240
+  },
+  {
+   "fisier": "articole/02-cap1-notatia-actuala-caracteristici.md",
+   "cuvinte": 263
+  },
+  {
+   "fisier": "articole/03-cap2-semne-vocalice.md",
+   "cuvinte": 252
+  },
+  {
+   "fisier": "articole/04-cap2-sprijinire-exemple-text.md",
+   "cuvinte": 146
+  },
+  {
+   "fisier": "articole/05-cap2-semne-temporale.md",
+   "cuvinte": 259
+  },
+  {
+   "fisier": "articole/06-cap2-temporale-derivate-argon.md",
+   "cuvinte": 187
+  },
+  {
+   "fisier": "articole/07-cap2-ornamente.md",
+   "cuvinte": 228
+  },
+  {
+   "fisier": "articole/08-cap2-sistema-veche.md",
+   "cuvinte": 123
+  },
+  {
+   "fisier": "articole/09-cap2-ftorale-marturii.md",
+   "cuvinte": 300
+  },
+  {
+   "fisier": "articole/10-cap3-moduri-sisteme-genuri.md",
+   "cuvinte": 222
+  },
+  {
+   "fisier": "articole/11-cap3-tact-cadente.md",
+   "cuvinte": 178
+  },
+  {
+   "fisier": "articole/12-cap3-scari-comparate.md",
+   "cuvinte": 230
+  },
+  {
+   "fisier": "articole/13-cap3-glasurile-1-2.md",
+   "cuvinte": 265
+  },
+  {
+   "fisier": "articole/14-cap3-glasurile-3-4.md",
+   "cuvinte": 202
+  },
+  {
+   "fisier": "articole/15-cap3-glasurile-5-6.md",
+   "cuvinte": 270
+  },
+  {
+   "fisier": "articole/16-cap3-glasurile-7-8-exercitii.md",
+   "cuvinte": 203
+  },
+  {
+   "fisier": "articole/17-cap4-isonul.md",
+   "cuvinte": 259
+  },
+  {
+   "fisier": "articole/18-cap4-modulatia.md",
+   "cuvinte": 202
+  },
+  {
+   "fisier": "articole/19-cap4-unitate-incheiere-macarie.md",
+   "cuvinte": 182
+  },
+  {
+   "fisier": "articole/20-dictionar-bibliografie.md",
+   "cuvinte": 147
+  },
+  {
+   "fisier": "articole/21-anexe-polielee-penticostar.md",
+   "cuvinte": 188
+  },
+  {
+   "fisier": "articole/INDEX.md",
+   "cuvinte": 535
+  }
+ ],
+ "ilustratii_inventariate": 59,
+ "unitati_acoperite_de_svg": 21,
+ "svg_extrase": 18,
+ "lista_svg": [
+  "svg/01-cadru-vocalic-trepte-p21.svg",
+  "svg/02-semne-vocalice-pana-la-octava-p27.svg",
+  "svg/03-semne-vocalice-peste-octava-p28.svg",
+  "svg/04-semne-temporale-batai-p36.svg",
+  "svg/05-tablou-apli-gorgon-subdiviziuni-p51.svg",
+  "svg/06-ornamente-harta-p57.svg",
+  "svg/07-ftorale-20-clasificare-p78.svg",
+  "svg/08-marturii-diagrama-structura-p82.svg",
+  "svg/09-sisteme-muzicale-p85.svg",
+  "svg/10-genuri-si-baze-ale-glasurilor-p84.svg",
+  "svg/11-diviziuni-ale-octavei-p96.svg",
+  "svg/12-analiza-grafica-scari-intervale-p99.svg",
+  "svg/13-glasul-1-scara-zo-p104.svg",
+  "svg/14-glasurile-3-7-enarmonic-vs-diatonic-p115.svg",
+  "svg/15-glasurile-5-6-scari-p128.svg",
+  "svg/16-glasurile-4-8-scari-p120.svg",
+  "svg/17-ison-reguli-practice-p167.svg",
+  "svg/18-modulatie-clasificare-p177.svg"
+ ],
+ "svg_xml_valid": true,
+ "svg_tip": "redesenare vectorială a structurii/valorilor; fără decupaje raster din scan, fără glife inventate",
+ "reguli_lectii_total": 99,
+ "reguli_lectii_pe_tip": {
+  "regulă": 65,
+  "lecție nouă": 15,
+  "glosar": 19
+ },
+ "contradictii": "contradictii.md (10 puncte, verificate vs corpus-normativ Theoreticon Mega)",
+ "fisiere": [
+  "articole/INDEX.md",
+  "inventar-ilustratii.md",
+  "inventar-ilustratii.json",
+  "reguli-lectii.json",
+  "contradictii.md",
+  "manifest-partial.json",
+  "RAPORT.md"
+ ],
+ "limite": [
+  "scan fără strat text, watermark, margini uneori tăiate; neumele mici din tabele au încredere medie",
+  "dicționarul citit eșantionat anterior (19 termeni), nu integral",
+  "numele oficiale ale celor 7 subagenți Kratima neconfirmate aici; mapare pe rol funcțional",
+  "fără PDF-ul cărții în livrabile; fără commit"
+ ]
+}

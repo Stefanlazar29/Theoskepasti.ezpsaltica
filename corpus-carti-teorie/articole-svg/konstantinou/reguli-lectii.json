@@ -1,0 +1,3103 @@
+{
+ "descriere": "Reguli/lecții parafrazate din Konstantinou I (Iași 2012), cu pagina sursă (PDF=tipărit în eșantionul verificat) și subagentul Kratima potrivit. KON-01..83 din extragerea 2026-12-25; restul din citirea vizuală 2026-12-26. Statut: teorie/stil avizate academic, intrare automată; incredere_citire = siguranța citirii scanului.",
+ "total": 175,
+ "reguli": [
+  {
+   "id": "KON-01",
+   "sursa": "konstantinou-2012",
+   "categorie": "identitate",
+   "subagent_kratima": "didactica-antrenare",
+   "regula": "Lucrarea este vol. I, ediția a II-a revizuită și adăugită, Iași 2012, traducere din greacă de Adrian Sîrbu, îndrumător Maria Alexandru; exemplele muzicale/audio și îngrijirea ediției aparțin traducătorului.",
+   "pagina_pdf": [
+    3
+   ],
+   "pagina_tiparita": [
+    3
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-02",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "glasuri",
+   "regula": "Volumul I este gândit introductiv: exemplele românești alese sunt simple, fără modulații, grabnice sau cel mult potrivite; exemplele mai dificile sunt rezervate unui volum următor.",
+   "pagina_pdf": [
+    16
+   ],
+   "pagina_tiparita": [
+    16
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-03",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "glasuri",
+   "regula": "Analizele vocale/ornamentările din execuții sunt variante posibile ale acelorași thesis-uri, în parte spontane/improvizatorice; interpretul alege varianta potrivită vocii.",
+   "pagina_pdf": [
+    20
+   ],
+   "pagina_tiparita": [
+    20
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-04",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "glasuri",
+   "regula": "Înregistrările-exemplu sunt fără ison, pentru auzirea clară a atracțiilor, ornamentărilor și intervalelor; reperul frecvent de înălțime este La=440 Hz, dar se recomandă registrul vocal comod.",
+   "pagina_pdf": [
+    20
+   ],
+   "pagina_tiparita": [
+    20
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-05",
+   "sursa": "konstantinou-2012",
+   "categorie": "teorie-generala",
+   "subagent_kratima": "glasuri",
+   "regula": "Melodia se împarte în vocală și instrumentală; unită cu textul poetic formează cântarea religioasă sau laică.",
+   "pagina_pdf": [
+    29
+   ],
+   "pagina_tiparita": [
+    29
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-06",
+   "sursa": "konstantinou-2012",
+   "categorie": "teorie-generala",
+   "subagent_kratima": "glasuri",
+   "regula": "Muzica bisericească/bizantină este sistemul tradițional complet de redare a melosului în glasuri, genuri și nuanțe dure/moi, cu semiografie proprie ajunsă la scrierea analitică.",
+   "pagina_pdf": [
+    29
+   ],
+   "pagina_tiparita": [
+    29
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-07",
+   "sursa": "konstantinou-2012",
+   "categorie": "melodie",
+   "subagent_kratima": "glasuri",
+   "regula": "Componentele de bază ale melodiei: sunetele, timpii care le dau durata și expresia/calitatea execuției.",
+   "pagina_pdf": [
+    30
+   ],
+   "pagina_tiparita": [
+    30
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-08",
+   "sursa": "konstantinou-2012",
+   "categorie": "sunete",
+   "subagent_kratima": "glasuri",
+   "regula": "Sunetele folosite melodic sunt șapte, în ordinea crescătoare Pa, Vu, Ga, Di, Ke, Zo, Ni, cu notațiile grecești corespunzătoare; Ni este baza de referință pentru succesiune.",
+   "pagina_pdf": [
+    30
+   ],
+   "pagina_tiparita": [
+    30
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-09",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Scara este șirul succesiv de opt trepte cu șapte intervale, de la baza/treapta I până la repetarea ei ascendent (heptafonie) sau descendent (antifonie); fiecare glas are scara lui cu intervale specifice.",
+   "pagina_pdf": [
+    30,
+    31
+   ],
+   "pagina_tiparita": [
+    30,
+    31
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-10",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Când glasul folosește toate sunetele/intervalele scării, desfășurarea este după sistemul diapason/heptafonic, în octavă; tetracordul și pentacordul din baza glasului sunt și ele considerate scări.",
+   "pagina_pdf": [
+    31
+   ],
+   "pagina_tiparita": [
+    31
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-11",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-clasificare",
+   "subagent_kratima": "glasuri",
+   "regula": "Simbolurile muzicale se împart în trei categorii: mărturii, semne/caractere și ftorale (semne de alterație).",
+   "pagina_pdf": [
+    31
+   ],
+   "pagina_tiparita": [
+    31
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-12",
+   "sursa": "konstantinou-2012",
+   "categorie": "martirii",
+   "subagent_kratima": "glasuri",
+   "regula": "Mărturia unui sunet combină inițiala numelui sunetului cu semnul stenografic al glasului fundamentat pe acel sunet; după gen, mărturiile sunt diatonice, cromatice și enarmonice.",
+   "pagina_pdf": [
+    31
+   ],
+   "pagina_tiparita": [
+    31
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-13",
+   "sursa": "konstantinou-2012",
+   "categorie": "martirii",
+   "subagent_kratima": "glasuri",
+   "regula": "Mărturiile nu se cântă/psalmodiază și nu notează linie melodică: marchează punctul de plecare și, pe parcurs/la final, verifică mersul melodic, referindu-se atunci la semnul precedent.",
+   "pagina_pdf": [
+    31
+   ],
+   "pagina_tiparita": [
+    31
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-14",
+   "sursa": "konstantinou-2012",
+   "categorie": "mersul-vocii",
+   "subagent_kratima": "glasuri",
+   "regula": "Mersul vocii poate fi ascendent, descendent sau drept (menținere prin repetiție, ex. Ni-Ni-Ni).",
+   "pagina_pdf": [
+    32
+   ],
+   "pagina_tiparita": [
+    32
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-15",
+   "sursa": "konstantinou-2012",
+   "categorie": "registre",
+   "subagent_kratima": "glasuri",
+   "regula": "Vocea se împarte în patru registre: grav, mediu, acut (mărturii cu accent) și supraacut (mărturii cu dublu accent); bazele glasurilor de azi se află în registrul mediu.",
+   "pagina_pdf": [
+    32,
+    33
+   ],
+   "pagina_tiparita": [
+    32,
+    33
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-16",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-clasificare",
+   "subagent_kratima": "glasuri",
+   "regula": "Semnele indică mersul vocii, duratele și interpretarea; nu dau înălțime absolută, ci sunt în raport permanent cu semnul precedent sau cu mărturiile.",
+   "pagina_pdf": [
+    33
+   ],
+   "pagina_tiparita": [
+    33
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-17",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-clasificare",
+   "subagent_kratima": "glasuri",
+   "regula": "Semnele se împart în vocalice, temporale și de expresie/hironomice.",
+   "pagina_pdf": [
+    33,
+    61
+   ],
+   "pagina_tiparita": [
+    33,
+    61
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-18",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-vocalice",
+   "subagent_kratima": "glasuri",
+   "regula": "Semnele vocalice/de cantitate sunt 11 în prezentarea autorului: 1 de repetare/menținere, 6 urcătoare, 4 coborâtoare; oxia este adăugată celor zece caractere ale celor Trei Dascăli, fiind atestată în manuscrise și primele tipărituri.",
+   "pagina_pdf": [
+    33,
+    34
+   ],
+   "pagina_tiparita": [
+    33,
+    34
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Diferență de semnalat față de numărătoarea clasică de 10: vezi contradictii.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-19",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-vocalice",
+   "subagent_kratima": "glasuri",
+   "regula": "Isonul menține sunetul arătat de caracterul sau mărturia dinaintea lui, fără urcare/coborâre.",
+   "pagina_pdf": [
+    34
+   ],
+   "pagina_tiparita": [
+    34
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-20",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-vocalice",
+   "subagent_kratima": "glasuri",
+   "regula": "Urcătoare cu o secundă/treaptă: oligon, oxia, petasti, chendime; o chendimă urcă 2 secunde comasate; ipsili urcă 4 secunde comasate.",
+   "pagina_pdf": [
+    34,
+    35
+   ],
+   "pagina_tiparita": [
+    34,
+    35
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-21",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-vocalice",
+   "subagent_kratima": "glasuri",
+   "regula": "Coborâtoare: apostrof −1 secundă; iporoi −2 secunde consecutive (ca doi apostrofi); elafron −2 secunde comasate; hamili −4 secunde comasate.",
+   "pagina_pdf": [
+    35
+   ],
+   "pagina_tiparita": [
+    35
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-22",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-vocalice",
+   "subagent_kratima": "glasuri",
+   "regula": "Oligon, oxia, petasti, chendime, apostrof, elafron, hamili sunt trupuri; chendima și ipsili sunt duhuri și nu se scriu singure, ci alăturate trupurilor (deasupra, dedesubt, la dreapta), mai ales oligonului.",
+   "pagina_pdf": [
+    35
+   ],
+   "pagina_tiparita": [
+    35
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-23",
+   "sursa": "konstantinou-2012",
+   "categorie": "combinatii",
+   "subagent_kratima": "glasuri",
+   "regula": "Combinațiile corespunzătoare de semne indică urcarea/coborârea cu 3, 4 etc. trepte; tabelul complet urcătoare/coborâtoare pentru 1–12 trepte este la p.60 (glifele nu au fost transcrise aici, doar structura).",
+   "pagina_pdf": [
+    35,
+    60
+   ],
+   "pagina_tiparita": [
+    35,
+    60
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Glifele tabelului p.60 citite vizual ca structură; pentru codificare Kratima trebuie mapate pe font/Neanes din imagine.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-24",
+   "sursa": "konstantinou-2012",
+   "categorie": "combinatii",
+   "subagent_kratima": "glasuri",
+   "regula": "Chendimele urcă un sunet lin, neaccentuat, prelungind vocala silabei precedente; combinate în aceeași silabă cu oligon/oxia nu schimbă metrul/durata.",
+   "pagina_pdf": [
+    36
+   ],
+   "pagina_tiparita": [
+    36
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-25",
+   "sursa": "konstantinou-2012",
+   "categorie": "combinatii",
+   "subagent_kratima": "glasuri",
+   "regula": "Ordinea de citire a chendimelor: deasupra oligonului/oxiei se citește întâi oligonul/oxia, apoi chendimele; sub oligon/oxia se citesc întâi chendimele, apoi oligonul/oxia.",
+   "pagina_pdf": [
+    36
+   ],
+   "pagina_tiparita": [
+    36
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-26",
+   "sursa": "konstantinou-2012",
+   "categorie": "combinatii",
+   "subagent_kratima": "glasuri",
+   "regula": "Apostroful aflat sub alt semn, în combinație, nu modifică durata semnelor și metrul melodiei.",
+   "pagina_pdf": [
+    36
+   ],
+   "pagina_tiparita": [
+    36
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-27",
+   "sursa": "konstantinou-2012",
+   "categorie": "combinatii",
+   "subagent_kratima": "glasuri",
+   "regula": "Isonul și semnele coborâtoare puse deasupra semnelor urcătoare (oligon, oxia, petasti) le anulează cantitatea sonoră, păstrându-le doar calitatea/expresia.",
+   "pagina_pdf": [
+    36
+   ],
+   "pagina_tiparita": [
+    36
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-28",
+   "sursa": "konstantinou-2012",
+   "categorie": "mersul-vocii",
+   "subagent_kratima": "glasuri",
+   "regula": "Mers treptat = sunete succesive fără omitere; mers prin salt = omiterea unuia sau mai multor sunete intermediare, în urcare sau coborâre.",
+   "pagina_pdf": [
+    38
+   ],
+   "pagina_tiparita": [
+    38
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-29",
+   "sursa": "konstantinou-2012",
+   "categorie": "mersul-vocii",
+   "subagent_kratima": "glasuri",
+   "regula": "Pentru treptat ascendent se folosesc oligon, petasti, oxia, chendime; treptat descendent apostrof și iporoi; salt ascendent chendima și ipsili; salt descendent elafron și hamili.",
+   "pagina_pdf": [
+    38
+   ],
+   "pagina_tiparita": [
+    38
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-30",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Timpul muzical este durata de execuție a fiecărui caracter vocal; unitatea este timpul prim: fiecare semn vocal valorează un timp, cu excepția iporoiului.",
+   "pagina_pdf": [
+    38,
+    41,
+    42
+   ],
+   "pagina_tiparita": [
+    38,
+    41,
+    42
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-31",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Picioarele ritmice sunt simple și compuse; exercițiile/cântările metodei sunt măsurate în structuri de 2, 3 și 4 timpi, fiecare mișcare dirijorală corespunzând unui timp.",
+   "pagina_pdf": [
+    40
+   ],
+   "pagina_tiparita": [
+    40
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-32",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Tactarea: 2 timpi = jos (accentuat, thesis), sus (neaccentuat, arsis); 3 timpi = jos, dreapta, stânga-sus; 4 timpi = jos, stânga, dreapta, stânga-sus; primul timp este accentuat.",
+   "pagina_pdf": [
+    40
+   ],
+   "pagina_tiparita": [
+    40
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-33",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Semnele temporale și de expresie sunt neglăsuitoare: nu determină urcare/coborâre, ci valoarea temporală sau ornamentarea vocii.",
+   "pagina_pdf": [
+    41
+   ],
+   "pagina_tiparita": [
+    41
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-34",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Zăboviri: clasma sau țakisma +1 timp; apli +1; dipli +2; tripli +3; se scriu deasupra/dedesubtul semnelor vocalice și prelungesc durata fără sunet nou.",
+   "pagina_pdf": [
+    41
+   ],
+   "pagina_tiparita": [
+    41
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-35",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Gorgon/digorgon/trigorgon împart timpul; se scriu mereu pe al doilea semn dintre cele reunite într-un timp, iar primul se cântă cu mai multă energie.",
+   "pagina_pdf": [
+    42
+   ],
+   "pagina_tiparita": [
+    42
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-36",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Gorgonul unește două semne vocalice într-un timp/mișcare, împărțind timpul în două subunități egale (1/2+1/2).",
+   "pagina_pdf": [
+    42
+   ],
+   "pagina_tiparita": [
+    42
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-37",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Argon/tri(i)miargon/diargon stau întotdeauna cu combinația oligon/oxia + chendime dedesubt; unesc chendimele cu precedentul ca gorgonul și adaugă oligonului/oxiei respectiv +1 (ca clasma), +2 (ca dipli), +3 timpi (ca tripli).",
+   "pagina_pdf": [
+    47,
+    48
+   ],
+   "pagina_tiparita": [
+    47,
+    48
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-38",
+   "sursa": "konstantinou-2012",
+   "categorie": "semne-temporale",
+   "subagent_kratima": "glasuri",
+   "regula": "Legato de durată leagă două semne vocalice pe aceeași înălțime, executate ca un singur sunet cu durata amândurora; coroana prelungește semnul cât dorește interpretul.",
+   "pagina_pdf": [
+    48,
+    300
+   ],
+   "pagina_tiparita": [
+    48,
+    300
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-39",
+   "sursa": "konstantinou-2012",
+   "categorie": "pauze",
+   "subagent_kratima": "glasuri",
+   "regula": "Pauzele/tăcerile sunt întreruperi ale melodiei pe intervale de timp, indicate prin semne speciale, între care varia (continuare pe pagina următoare, necitită).",
+   "pagina_pdf": [
+    48
+   ],
+   "pagina_tiparita": [
+    48
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Definiția continuă la p.49, necitită în eșantion.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-40",
+   "sursa": "konstantinou-2012",
+   "categorie": "picioare-ritmice",
+   "subagent_kratima": "glasuri",
+   "regula": "Picioare ritmice incomplete = semne vocalice și pauze; lipsite de conținut = numai pauze (exemple grafice la p.50).",
+   "pagina_pdf": [
+    50
+   ],
+   "pagina_tiparita": [
+    50
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-41",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Început anacruzic: dacă melodia debutează cu picior ritmic incomplet, pauzele dinaintea primei note nu se iau în considerare și fraza începe pe timp neaccentuat; structura primului picior se deduce din picioarele următoare.",
+   "pagina_pdf": [
+    50
+   ],
+   "pagina_tiparita": [
+    50
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-42",
+   "sursa": "konstantinou-2012",
+   "categorie": "respiratie",
+   "subagent_kratima": "glasuri",
+   "regula": "Virgula se scrie după semnul după care se respiră (sus sau jos în notație) și durează 1/4 de timp; crucea indică respirație mai mare, aproximativ (valoarea continuă la p.51, necitită).",
+   "pagina_pdf": [
+    50
+   ],
+   "pagina_tiparita": [
+    50
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Valoarea crucii tăiată la sfârșit de pagină citită.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-43",
+   "sursa": "konstantinou-2012",
+   "categorie": "tact",
+   "subagent_kratima": "glasuri",
+   "regula": "Există tact foarte rapid (cu digorgon) pentru recitarea stihurilor/declamări foarte rapide, corespunzând de la 280 până la de două ori mai multe bătăi pe minut.",
+   "pagina_pdf": [
+    52
+   ],
+   "pagina_tiparita": [
+    52
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-44",
+   "sursa": "konstantinou-2012",
+   "categorie": "tact",
+   "subagent_kratima": "glasuri",
+   "regula": "Schimbările de tempo în melodie se notează cu semne speciale pentru tact de două ori mai rapid, respectiv de două ori mai lent (glife roșii la p.52).",
+   "pagina_pdf": [
+    52
+   ],
+   "pagina_tiparita": [
+    52
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Glifele nu sunt codificate textual aici.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-45",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari-intervale",
+   "subagent_kratima": "glasuri",
+   "regula": "Scara poate fi prezentată ca 8 sunete/7 intervale, dar și ca tetracord sau pentacord; pentacordul/Roata este baza construcției octoihiei.",
+   "pagina_pdf": [
+    52,
+    95,
+    383
+   ],
+   "pagina_tiparita": [
+    52,
+    95,
+    383
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-46",
+   "sursa": "konstantinou-2012",
+   "categorie": "intervale",
+   "subagent_kratima": "glasuri",
+   "regula": "Intervalul este distanța dintre un sunet și altul spre acut/grav și își ia denumirea de la sunetele componente; intervalul dintre trepte alăturate se numește ton.",
+   "pagina_pdf": [
+    52
+   ],
+   "pagina_tiparita": [
+    52
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-47",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari-intervale",
+   "subagent_kratima": "glasuri",
+   "regula": "Scara naturală/diatonicul moale din Ni: 72 de secțiuni; ton mare 12, mijlociu 10, mic 8; compoziție 3 mari + 2 mijlocii + 2 mici = 72.",
+   "pagina_pdf": [
+    53
+   ],
+   "pagina_tiparita": [
+    53
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-48",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari-intervale",
+   "subagent_kratima": "glasuri",
+   "regula": "Fiecare scară a diatonicului moale = două tetracorduri identice (fiecare 30 de secțiuni) + un ton mare; tonul mare separator între tetracorduri este ton despărțitor (caracteristic plagalelor), la început/sfârșit este ton adăugat (caracteristic autenticelor).",
+   "pagina_pdf": [
+    53,
+    54
+   ],
+   "pagina_tiparita": [
+    53,
+    54
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-49",
+   "sursa": "konstantinou-2012",
+   "categorie": "intervale",
+   "subagent_kratima": "glasuri",
+   "regula": "Denumiri numerice după distanța în trepte: 1 ton, 2 difonie, 3 trifonie, 4 tetrafonie, 5 pentafonie, 6 hexafonie, 7 heptafonie/diapazon; intervalele pot fi ascendente sau descendente.",
+   "pagina_pdf": [
+    54,
+    55
+   ],
+   "pagina_tiparita": [
+    54,
+    55
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-50",
+   "sursa": "konstantinou-2012",
+   "categorie": "alteratii",
+   "subagent_kratima": "glasuri",
+   "regula": "Alterațiile generale/permanente sunt indicate de ftorale, care determină exact structura intervalelor melodiei; excepțional, ftoraua poate altera un singur sunet, ca în notațiile vechi.",
+   "pagina_pdf": [
+    55
+   ],
+   "pagina_tiparita": [
+    55
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-51",
+   "sursa": "konstantinou-2012",
+   "categorie": "alteratii",
+   "subagent_kratima": "glasuri",
+   "regula": "Diezul ridică sunetul cu numărul de secțiuni al tipului de diez; ifesul îl coboară cu numărul de secțiuni al tipului de ifes.",
+   "pagina_pdf": [
+    55
+   ],
+   "pagina_tiparita": [
+    55
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-52",
+   "sursa": "konstantinou-2012",
+   "categorie": "alteratii",
+   "subagent_kratima": "glasuri",
+   "regula": "Alterațiile parțiale/pasagere (diez/ifes) deplasează treptele mobile spre treptele principale stabile; de obicei diezul se notează în dreptul semnului de sub treapta principală, ifesul în dreptul celui de deasupra ei.",
+   "pagina_pdf": [
+    55
+   ],
+   "pagina_tiparita": [
+    55
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-53",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Semnele hironomice/de expresie sunt consonantice, fără valoare vocală proprie; unele semne vocalice dau, prin stenografie, informații de ornament și schemă melodică.",
+   "pagina_pdf": [
+    61
+   ],
+   "pagina_tiparita": [
+    61
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-54",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Multe semne hironomice vechi au fost exighisite analitic de cei Trei Dascăli; cele rămase fără exighisire conotau ornament/melismă învățată oral.",
+   "pagina_pdf": [
+    61
+   ],
+   "pagina_tiparita": [
+    61
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-55",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Petasti se scrie de obicei urmat de apostrof/alt descendent cu silabă nouă (excepție iporoi), apoi ison sau ascendent, mai ales în cântări grabnice/potrivite; execuția este prin zbor/aruncarea vocii din grav în acut, într-un timp împreună cu sunetul următor.",
+   "pagina_pdf": [
+    65
+   ],
+   "pagina_tiparita": [
+    65
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-56",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Petasti nu-și pierde lucrarea când este notat sub celelalte caractere ca semn de sprijin.",
+   "pagina_pdf": [
+    67
+   ],
+   "pagina_tiparita": [
+    67
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-57",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Oxia a fost eliminată de cei Trei Dascăli prin scrierea analitică a lucrării sau înlocuire, deși rămâne atestată în manuscrise/tipărituri timpurii (detaliu în notă).",
+   "pagina_pdf": [
+    67
+   ],
+   "pagina_tiparita": [
+    67
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Continuarea regulii la p.68, necitită.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-58",
+   "sursa": "konstantinou-2012",
+   "categorie": "stil-scriere",
+   "subagent_kratima": "glasuri",
+   "regula": "Se recomandă scrierea sinoptică/simplă a textelor muzicale pentru conturarea clară a lucrărilor semnelor consonantice, frazelor și liniilor melodice; ornamentul își găsește sensul în sursa auditivă, nu în cea vizuală.",
+   "pagina_pdf": [
+    80
+   ],
+   "pagina_tiparita": [
+    80
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-59",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Cântările sunt compuse în general pe opt glasuri-moduri; fiecare glas are sonoritate distinctă, chiar când mai multe folosesc aceeași scară/structură de tetracord/pentacord.",
+   "pagina_pdf": [
+    81
+   ],
+   "pagina_tiparita": [
+    81
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-60",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Elementele fiecărui glas: baza/treapta I/centrul modal, intervalele, treptele principale, cadențele, atracțiile; mărturia și apihima îl deosebesc de la început.",
+   "pagina_pdf": [
+    81
+   ],
+   "pagina_tiparita": [
+    81
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-61",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Baza este sunetul pe care se fundamentează scara; intervalele-ton din glas sunt stabile și construiesc, de la treapta I, structura tetracordică/pentacordică specifică.",
+   "pagina_pdf": [
+    81
+   ],
+   "pagina_tiparita": [
+    81
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-62",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Treptele principale obișnuite: treapta I, difonia ei (III), tetrafonia ei (V) și heptafonia ei (octava).",
+   "pagina_pdf": [
+    82
+   ],
+   "pagina_tiparita": [
+    82
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-63",
+   "sursa": "konstantinou-2012",
+   "categorie": "cadente",
+   "subagent_kratima": "glasuri",
+   "regula": "Cadențe după punctuația textului: imperfecte la virgulă, de obicei pe difonie/tetrafonie/heptafonie; perfecte la punct și virgulă/punct, pe tetrafonie sau bază; finale la încheierea textului, pe treapta I, de obicei cu formulă cadențială specifică (simple/conclusive).",
+   "pagina_pdf": [
+    82
+   ],
+   "pagina_tiparita": [
+    82
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-64",
+   "sursa": "konstantinou-2012",
+   "categorie": "atractii",
+   "subagent_kratima": "glasuri",
+   "regula": "Treptele principale atrag sunetele vecine spre ele, cu atracții mici/mari după mersul melodiei; mărimea diez/ifes de atracție variază cu intervalul și nu este o alterație fixă ca în muzica occidentală, sunetul alunecând spre treapta principală fără a o accentua peste ea.",
+   "pagina_pdf": [
+    82
+   ],
+   "pagina_tiparita": [
+    82
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-65",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glasuri autentice I–IV și plagale: plagal I, plagal II, plagal III/Varis, plagal IV; treapta I a autenticului este la patru trepte/pentacord (42 secțiuni) față de treapta I a plagalului său.",
+   "pagina_pdf": [
+    85
+   ],
+   "pagina_tiparita": [
+    85
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-66",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Prin mersul melodiei spre acut se construiesc glasurile autentice, spre grav cele plagale; cele patru autentice pornesc din cele patru tonuri ale pentacordului mare–mijlociu–mic–mare, cu bază de plecare Di/Ni în registrul mediu.",
+   "pagina_pdf": [
+    85
+   ],
+   "pagina_tiparita": [
+    85
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-67",
+   "sursa": "konstantinou-2012",
+   "categorie": "apihime",
+   "subagent_kratima": "apihime",
+   "regula": "Apihimele polisilabice: Ananes=I, Neanes=II, Nana=III, Aghia=IV, Aneanes=plagal I, Neheanes/Leghetos=plagal II, Aanes=plagal III/Varis, Neaghie=plagal IV.",
+   "pagina_pdf": [
+    85,
+    371
+   ],
+   "pagina_tiparita": [
+    85,
+    371
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-68",
+   "sursa": "konstantinou-2012",
+   "categorie": "genuri-compozitionale",
+   "subagent_kratima": "glasuri",
+   "regula": "Genurile compoziționale ale cântărilor bisericești: irmologic, stihiraric, papadic, după genul imnografic, linia melodică și agogică.",
+   "pagina_pdf": [
+    91
+   ],
+   "pagina_tiparita": [
+    91
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-69",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri-derivate",
+   "subagent_kratima": "glasuri",
+   "regula": "Ramificațiile/variantele unui glas se numesc după difonie, trifonie, tetrafonie, pentafonie, heptafonie și treapta mediană folosite ca bază a structurii melodice; din autentice derivă mediane, paramediane și plagale, din plagale difonice–heptafonice.",
+   "pagina_pdf": [
+    95
+   ],
+   "pagina_tiparita": [
+    95
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-70",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri-derivate",
+   "subagent_kratima": "glasuri",
+   "regula": "Transferarea bazelor autentice pe locurile plagalelor/antifonie a făcut denumirile derivate comune autenticelor și plagalelor, deosebirea devenind uneori neclară (ex. plagal I tetrafonic vs. glas I tetrafonic).",
+   "pagina_pdf": [
+    95
+   ],
+   "pagina_tiparita": [
+    95
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-71",
+   "sursa": "konstantinou-2012",
+   "categorie": "genuri-modale",
+   "subagent_kratima": "glasuri",
+   "regula": "Prezentarea obișnuită a scării: două tetracorduri identice (30+30) + ton mare (12) = 72 între treapta I și heptafonie; desfășurarea melodică originară este însă pentacordică/Roată, schema diapason fiind împrumut din muzica greacă antică.",
+   "pagina_pdf": [
+    95
+   ],
+   "pagina_tiparita": [
+    95
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-72",
+   "sursa": "konstantinou-2012",
+   "categorie": "glas-plagal-IV",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagalul glasului IV se construiește de pe Ni, prima bază a octoihiei; mărturia arată glasul plagal IV, baza Ni mediu și ftoraua cu desfășurarea intervalelor; scara = două tetracorduri despărțite, fiecare mare–mijlociu–mic (12-10-8 / 12 / 12-10-8).",
+   "pagina_pdf": [
+    101
+   ],
+   "pagina_tiparita": [
+    101
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-73",
+   "sursa": "konstantinou-2012",
+   "categorie": "glas-plagal-IV",
+   "subagent_kratima": "glasuri",
+   "regula": "În plagalul IV se intonează cântări irmologice, stihirarice și papadice; apihima pentru cântări grabnice este Neaghie (două formule grafice la p.101).",
+   "pagina_pdf": [
+    101
+   ],
+   "pagina_tiparita": [
+    101
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-74",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri-cromatic",
+   "subagent_kratima": "glasuri",
+   "regula": "Când glasul II devine inferior, sonoritatea seamănă cu plagalul II, schimbându-se treptele principale, atracțiile și cadențele, dar intervalele rămân ale cromaticului moale; analog plagalul II cromatic dur devenit tetrafonic sună ca autenticul, intervalele rămânând cromatic dure.",
+   "pagina_pdf": [
+    100
+   ],
+   "pagina_tiparita": [
+    100
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-75",
+   "sursa": "konstantinou-2012",
+   "categorie": "ftorale",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Ftoralele cromaticului dur în cântări ale cromaticului moale nu înseamnă neapărat schimbarea nuanței intervalice: pot indica desfășurare spre acut pe structură pentacordică, bază joasă sau desfășurare pe două tetracorduri despărțite de ton; valabil și pentru plagalul II și în notația veche, fără anularea ftoralelor.",
+   "pagina_pdf": [
+    100
+   ],
+   "pagina_tiparita": [
+    100
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Glifele ftoralelor citite vizual, necodificate textual.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-76",
+   "sursa": "konstantinou-2012",
+   "categorie": "glas-I-cromatic",
+   "subagent_kratima": "glasuri",
+   "regula": "Glasul I cromatic moale difonic de la Ke: cântări exighisite cu baza Ke, melodii tinzând spre plagalul I sau difonie (Ni superior), cu atracții pe Zo și Pa superior; structura = tetracord cromatic moale spre acut + intervale diatonice moi spre vechea bază; notat vechi cu ftoraua thema aploun, ramura naos.",
+   "pagina_pdf": [
+    280
+   ],
+   "pagina_tiparita": [
+    280
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-77",
+   "sursa": "konstantinou-2012",
+   "categorie": "glas-I-cromatic",
+   "subagent_kratima": "glasuri",
+   "regula": "Astăzi această structură, deși apare ca glas I, se cântă în cărți ca scară a glasului II, primind ftoraua pe Ke și însușirile glasului II, ceea ce cartea califică drept nu tocmai corespunzător.",
+   "pagina_pdf": [
+    280
+   ],
+   "pagina_tiparita": [
+    280
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-78",
+   "sursa": "konstantinou-2012",
+   "categorie": "sisteme-consonante",
+   "subagent_kratima": "glasuri",
+   "regula": "Sistem = totalitatea sunetelor/intervalelor ale căror extreme, emise simultan, formează consonanță; intervalele se împart în disonante, imperfecte și consonante.",
+   "pagina_pdf": [
+    363
+   ],
+   "pagina_tiparita": [
+    363
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-79",
+   "sursa": "konstantinou-2012",
+   "categorie": "sisteme-consonante",
+   "subagent_kratima": "glasuri",
+   "regula": "Disonante: ton/secundă și hexafonie/septimă; imperfecte: difonie/terță și pentafonie/sextă; consonante: trifonie/cvartă, tetrafonie/cvintă, heptafonie/octavă; construcția scărilor se fundamentează pe consonante.",
+   "pagina_pdf": [
+    363
+   ],
+   "pagina_tiparita": [
+    363
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-80",
+   "sursa": "konstantinou-2012",
+   "categorie": "ftorale",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Kliton aparține diatonicului dur, se scrie de obicei pe Di și construiește structură cu Ga diez, Vu diez (Ga–Vu ton mare), Pa natural (Vu–Pa ton mare); după mersul melodiei, mai ales la revenirea pe Di, Vu/Ga pot primi alterații mai mari; atracțiile se aplică pe treptele corespunzătoare indiferent de treapta notării ftoralei.",
+   "pagina_pdf": [
+    368
+   ],
+   "pagina_tiparita": [
+    368
+   ],
+   "incredere_citire": "medie",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "Glifa kliton citită vizual.",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-81",
+   "sursa": "konstantinou-2012",
+   "categorie": "ison",
+   "subagent_kratima": "glasuri",
+   "regula": "Isonul este subglăsuire/suport al bazei glasului de început sau al glasurilor succesive, nu armonie pentru sonoritate plăcută; însoțește melodia ca temelie a frazelor înrudite structural.",
+   "pagina_pdf": [
+    368
+   ],
+   "pagina_tiparita": [
+    368
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-82",
+   "sursa": "konstantinou-2012",
+   "categorie": "apihime",
+   "subagent_kratima": "apihime",
+   "regula": "Apihima/enihima/proihima este formula pregătitoare polisilabică dinaintea cântării, corespunzătoare bazei glasului; frază scurtă care marchează glasul și redă baza, intervalele, treptele principale, atracțiile și cadențele, arătând dacă glasul e autentic, plagal sau derivat.",
+   "pagina_pdf": [
+    371
+   ],
+   "pagina_tiparita": [
+    371
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-83",
+   "sursa": "konstantinou-2012",
+   "categorie": "roata",
+   "subagent_kratima": "glasuri",
+   "regula": "În muzica bisericească a fost considerată mai adecvată consonanța pentacordului (dia pente) decât octava; sistemul de patru sunete/pentacordul antic se numește tetrafonie sau Roată și se paralaghisește prin urcare/coborâre treptată în succesiune pentacordică.",
+   "pagina_pdf": [
+    383
+   ],
+   "pagina_tiparita": [
+    383
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "extragere-2026-12-25"
+  },
+  {
+   "id": "KON-84",
+   "sursa": "konstantinou-2012",
+   "categorie": "metoda",
+   "subagent_kratima": "didactica-antrenare",
+   "regula": "Semnele oxia, țakisma, strepton, tromikon, varia dublă/piesma, lighisma, isaki sunt folosite în metodă deși cei Trei Dascăli le-au înlocuit; reconsiderarea se datorează lui Simon Karas, acțiunea păstrându-se în tradiția orală.",
+   "pagina_pdf": [
+    24
+   ],
+   "pagina_tiparita": [
+    24
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-85",
+   "sursa": "konstantinou-2012",
+   "categorie": "metoda",
+   "subagent_kratima": "didactica-antrenare",
+   "regula": "Exemplele audio sunt fără ison pentru auzirea atracțiilor/intervalelor; analizele ornamentale sunt variante posibile, nu obligatorii.",
+   "pagina_pdf": [
+    20
+   ],
+   "pagina_tiparita": [
+    20
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-86",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Combinațiile urcătoare se citesc de jos în sus, cele coborâtoare de sus în jos.",
+   "pagina_pdf": [
+    37
+   ],
+   "pagina_tiparita": [
+    37
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-87",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "asezare-ortografie",
+   "regula": "Chendimele și iporoiul nu acceptă silabă nouă (exceptând cratimele) și nu se scriu la început de melodie.",
+   "pagina_pdf": [
+    37
+   ],
+   "pagina_tiparita": [
+    37
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-88",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Chendimele și apostroful se pot combina cu oligonul/oxia în aceeași silabă.",
+   "pagina_pdf": [
+    37
+   ],
+   "pagina_tiparita": [
+    37
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-89",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Ritmul este segmentarea melodiei în grupuri de timpi; picioarele ritmice se numesc după numărul timpilor: disimos 2 până la oktasimos 8.",
+   "pagina_pdf": [
+    39
+   ],
+   "pagina_tiparita": [
+    39
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-90",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Bara de măsură (diastoli) marchează thesis-ul; în psaltică e reper de organizare a pulsului, nu bară restrictivă occidentală.",
+   "pagina_pdf": [
+    39
+   ],
+   "pagina_tiparita": [
+    39
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-91",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Gorgonul nu stă niciodată deasupra petastiului; deasupra oligon+chendime se consideră lângă chendime, cu două grupări posibile într-o bătaie.",
+   "pagina_pdf": [
+    43
+   ],
+   "pagina_tiparita": [
+    43
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-92",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Gorgonul pe iporoi se referă la primul apostrof, care formează un timp cu precedentul.",
+   "pagina_pdf": [
+    43
+   ],
+   "pagina_tiparita": [
+    43
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-93",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Elafron continuu = apostrof+elafron redus la doi apostrofi, primul cu gorgon, pe două silabe; diferit de apostrofi cu gorgon și de iporoi cu gorgon.",
+   "pagina_pdf": [
+    43,
+    44
+   ],
+   "pagina_tiparita": [
+    43,
+    44
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-94",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Digorgon: 3 semne într-un timp, treimi egale, accent pe primul; descris după Introducerea lui Hrisant (Paris 1821).",
+   "pagina_pdf": [
+    44
+   ],
+   "pagina_tiparita": [
+    44
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-95",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Digorgon cu chendime sub oligon se grupează cu precedentul, cu chendime deasupra cu următorul.",
+   "pagina_pdf": [
+    45
+   ],
+   "pagina_tiparita": [
+    45
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-96",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Trigorgon: 4 semne, pătrimi egale, accent pe primul; tetragorgon 5, pentagorgon 6 subunități.",
+   "pagina_pdf": [
+    45,
+    46
+   ],
+   "pagina_tiparita": [
+    45,
+    46
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-97",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Gorgon/digorgon cu punct = împărțire inegală; semnul de lângă cel temporal dublu (un punct) sau triplu (două puncte).",
+   "pagina_pdf": [
+    46
+   ],
+   "pagina_tiparita": [
+    46
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-98",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Pauza varia+apli/dipli/tripli = 1/2/3 timpi tactați fără sunet; pauze de 1/2, 1/3, 1/4 înlocuiesc orice subunitate.",
+   "pagina_pdf": [
+    49
+   ],
+   "pagina_tiparita": [
+    49
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-99",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Tact rar cca 56-80 bpm (papadic rar); mijlociu/moderat cca 80-100 (stihiraric, catavasii, papadic potrivit); rapid pentru irmologic/papadic grabnic.",
+   "pagina_pdf": [
+    51
+   ],
+   "pagina_tiparita": [
+    51
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-100",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Diez/ifes au 4 mărimi: 2/4/6/8 secțiuni; în frază, ca atracții, nu dau interval concret; alterează doar sunetul notat, doar în acel moment.",
+   "pagina_pdf": [
+    56
+   ],
+   "pagina_tiparita": [
+    56
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-101",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Difonie +2: chendima în fața/sub oligon/oxia sau oligon+petasti; descendent elafron.",
+   "pagina_pdf": [
+    57
+   ],
+   "pagina_tiparita": [
+    57
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-102",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Trifonie +3: oligon/oxia+chendimă sau petasti+chendimă; -3 elafron+apostrof; chendimele/iporoiul nu se combină pentru salt.",
+   "pagina_pdf": [
+    57
+   ],
+   "pagina_tiparita": [
+    57
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-103",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Tetrafonie +4: ipsili deasupra-dreapta sprijinului care își pierde valoarea; -4 hamili.",
+   "pagina_pdf": [
+    57,
+    58
+   ],
+   "pagina_tiparita": [
+    57,
+    58
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-104",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Pentafonie +5: ipsili deasupra-stânga, sprijinul se numără; -5 hamili+apostrof.",
+   "pagina_pdf": [
+    58
+   ],
+   "pagina_tiparita": [
+    58
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-105",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Hexafonie +6: chendima+ipsili la dreapta ei deasupra sprijinului anulat; -6 hamili+elafron.",
+   "pagina_pdf": [
+    58
+   ],
+   "pagina_tiparita": [
+    58
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-106",
+   "sursa": "konstantinou-2012",
+   "categorie": "notatie",
+   "subagent_kratima": "sintaxa-neumatica",
+   "regula": "Heptafonie +7: trifonie+ipsili (dublare la octavă); antifonie -7: trifonie coborâtoare+hamili. Ipsili nu se scrie singur.",
+   "pagina_pdf": [
+    59
+   ],
+   "pagina_tiparita": [
+    59
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-107",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Karas a readus 8 semne: oxia; țakisma; isaki, lighisma, varia dublă/piesma, tromikon, strepton, paraklitiki (mai ales cadențe Leghetos).",
+   "pagina_pdf": [
+    62,
+    64
+   ],
+   "pagina_tiparita": [
+    62,
+    64
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-108",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Notația de expresie se interpretează în duh, nu ad litteram; semnele reintroduse trimit la tradiția orală și pot arăta mai multe ornamente.",
+   "pagina_pdf": [
+    62,
+    63
+   ],
+   "pagina_tiparita": [
+    62,
+    63
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-109",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Petasti cu clasmă urmat de obicei de mai mulți apostrofi; petastiul nu are după el menținere/urcare, întotdeauna coborâre.",
+   "pagina_pdf": [
+    66
+   ],
+   "pagina_tiparita": [
+    66
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-110",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Oxie: zbor din acut spre grav, precedent+oxia într-un timp; cu chendime deasupra acțiunea trece la chendime sau între oxia și chendime; nu-și pierde lucrarea ca sprijin.",
+   "pagina_pdf": [
+    68,
+    69
+   ],
+   "pagina_tiparita": [
+    68,
+    69
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-111",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Țakisma = clasmă înclinată spre grav, +1 timp, frânge glasul spre grav și revine; cu iporoi cu gorgon urmează.",
+   "pagina_pdf": [
+    69,
+    70
+   ],
+   "pagina_tiparita": [
+    69,
+    70
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-112",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Psifiston = varietate a oxiei, urmat de descendente cu durate egale; sunete intonate separat și accentuat.",
+   "pagina_pdf": [
+    70,
+    71
+   ],
+   "pagina_tiparita": [
+    70,
+    71
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-113",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Varia unește ca petastiul dar în aceeași silabă; unificator de mai mulți timpi/caractere într-o silabă.",
+   "pagina_pdf": [
+    71
+   ],
+   "pagina_tiparita": [
+    71
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-114",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Omalon: mers ascendent-descendent după forma grafică; cazuri simplu, cu gorgon, 2 timpi, cadențe/între isoane, cadență finală analitică încetinind.",
+   "pagina_pdf": [
+    71,
+    72
+   ],
+   "pagina_tiparita": [
+    71,
+    72
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-115",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Antichenoma sub oligon/oxia urmat de coborâtor cu altă silabă; fără gorgon ≈ omalon; cu apli sub petasti/apostrof+isaki cazuri proprii.",
+   "pagina_pdf": [
+    73
+   ],
+   "pagina_tiparita": [
+    73
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-116",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Eteron/parakalesma sub două semne unește grupul într-o silabă; cu dipli/tripli+coborâtor ca antichenoma sau petasti; adesea ca omalon.",
+   "pagina_pdf": [
+    74
+   ],
+   "pagina_tiparita": [
+    74
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-117",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Isaki înaintea semnului cu clasmă/apli: dedesubt execuție într-un timp cu precedentul dinspre grav, deasupra dinspre acut; înlocuiește ortografic petasti/varia păstrând acțiunea.",
+   "pagina_pdf": [
+    75
+   ],
+   "pagina_tiparita": [
+    75
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-118",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Varia dublă/piesma unește într-o silabă caractere cu jumătate de valoare (gorgon), spre deosebire de varia simplă.",
+   "pagina_pdf": [
+    76
+   ],
+   "pagina_tiparita": [
+    76
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-119",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Lighisma curbează vocea din grav spre acut; în sistima nouă înlocuită uneori de omalon fără redarea exactă.",
+   "pagina_pdf": [
+    77
+   ],
+   "pagina_tiparita": [
+    77
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-120",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Tromikon/strepton: Dascălii au renunțat la ele păstrând psifistonul; pot fi reașezate alături de psifiston, neidentice în execuție cu psifiston/oxia.",
+   "pagina_pdf": [
+    77,
+    78
+   ],
+   "pagina_tiparita": [
+    77,
+    78
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-121",
+   "sursa": "konstantinou-2012",
+   "categorie": "expresie",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Tromikon/strepton se scriu alternativ la două structuri melodice identice; formula tip are variante oxia+psifiston, tromikon, strepton.",
+   "pagina_pdf": [
+    79
+   ],
+   "pagina_tiparita": [
+    79
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-122",
+   "sursa": "konstantinou-2012",
+   "categorie": "martirii",
+   "subagent_kratima": "martirii",
+   "regula": "Mărturia glasului = cuvântul glas + denumirea stenografică + baza + ftoraua (structura intervalică).",
+   "pagina_pdf": [
+    83
+   ],
+   "pagina_tiparita": [
+    83
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-123",
+   "sursa": "konstantinou-2012",
+   "categorie": "apihime",
+   "subagent_kratima": "apihime",
+   "regula": "Apihima redă baza, intervalele, treptele principale, atracțiile, cadențele; intonată de dirijor; formă corespunzătoare compoziției; scurtă/potrivită sau largă după gen.",
+   "pagina_pdf": [
+    84
+   ],
+   "pagina_tiparita": [
+    84
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-124",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Baze teoretice: autentice de la Di +1 Ke=I, +2 Zo’=II, +3 Ni’=III, +4 Pa’=IV; plagale -4: Pa, Vu, Ga, Di.",
+   "pagina_pdf": [
+    86
+   ],
+   "pagina_tiparita": [
+    86
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-125",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Bazele înalte ies din registrul mediu Zo inferior-Ke: glasuri eso (baza coborâtă 4) sau transfer în antifonie.",
+   "pagina_pdf": [
+    86
+   ],
+   "pagina_tiparita": [
+    86
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-126",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas I vechi pe Ke, nou transferat pe Pa (Eso Protos); coexistă compoziții pe Ke; Hrisant §318: Ke Stihirar/Papadichie, Pa Irmologhion.",
+   "pagina_pdf": [
+    87
+   ],
+   "pagina_tiparita": [
+    87
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-127",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Două sunete de referință Ni și Di, pentacord mare-mijlociu-mic-mare; urcând autentice, coborând plagale.",
+   "pagina_pdf": [
+    90
+   ],
+   "pagina_tiparita": [
+    90
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-128",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Genuri compoziționale: irmologic silabă=1 timp; stihiraric silabă≈2 timpi; papadic liber pe frazele glasului.",
+   "pagina_pdf": [
+    92,
+    93,
+    94
+   ],
+   "pagina_tiparita": [
+    92,
+    93,
+    94
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-129",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Derivate: autentice cadență finală -2 mediane, -3 paramediane, -4 plagale; plagale +2 difonice, +3 trifonice, +4 tetrafonice.",
+   "pagina_pdf": [
+    94
+   ],
+   "pagina_tiparita": [
+    94
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-130",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Scară autentică = tetracord+tetracord+ton adăugat (30+30+12); plagală = tetracord+ton despărțitor+tetracord (30+12+30).",
+   "pagina_pdf": [
+    96
+   ],
+   "pagina_tiparita": [
+    96
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-131",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Genuri modale: diatonic, cromatic, enarmonic; nuanțe moale/dură; cifrele în secțiuni sunt aproximări/rotunjiri.",
+   "pagina_pdf": [
+    97
+   ],
+   "pagina_tiparita": [
+    97
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-132",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Diatonic dur din moale prin modificarea treptelor III și VII: Glas III, Varis Ga, plagal I dur, IV dur.",
+   "pagina_pdf": [
+    97,
+    98
+   ],
+   "pagina_tiparita": [
+    97,
+    98
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-133",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Cromatic: ton mărit 14, difonie enarmonică mijlocie 16, triimiton 18, semiton diatonic 5½, cromatic 6½; un singur ifes cromatizează tetracordul.",
+   "pagina_pdf": [
+    98
+   ],
+   "pagina_tiparita": [
+    98
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-134",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Cromatic moale (8-16-6) Glas II; cromatic dur (6-18-6) plagal II; diferența = primul interval din baza tetracordului.",
+   "pagina_pdf": [
+    99
+   ],
+   "pagina_tiparita": [
+    99
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-135",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal IV din Ni: scară 12-10-8/12/12-10-8; trepte Ni,Vu,Di,Ni’; atracții Zo,Pa,Ga diez; Zo’ ifes la coborâre, natural la urcare peste.",
+   "pagina_pdf": [
+    101,
+    102
+   ],
+   "pagina_tiparita": [
+    101,
+    102
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-136",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas I Inferior baza Pa, scară 10-8-12/12/10-8-12, apihima Ananes; atracții după treapta principală Ga/Di/Pa’.",
+   "pagina_pdf": [
+    114,
+    115,
+    116
+   ],
+   "pagina_tiparita": [
+    114,
+    115,
+    116
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-137",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas I Tetrafonic baza Ke, scară 10-8-12-10-8-12-12; cu finală Pa mai corect Tetrafonón.",
+   "pagina_pdf": [
+    126
+   ],
+   "pagina_tiparita": [
+    126
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-138",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I baza Pa; papadic trepte Pa,Ga,Di,Ke,Pa’, finale Pa; Zo’ de obicei ifes chiar urcând peste.",
+   "pagina_pdf": [
+    128,
+    130,
+    131
+   ],
+   "pagina_tiparita": [
+    128,
+    130,
+    131
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-139",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I Trifonón cadențează Di, cere Ga diez; ecfonis final Pa; Zo’ adesea ifes permanent prin ftora.",
+   "pagina_pdf": [
+    135
+   ],
+   "pagina_tiparita": [
+    135
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-140",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I Tetrafonón terminat Ke; Zo’ adesea ifes permanent chiar trecând în urcare.",
+   "pagina_pdf": [
+    137
+   ],
+   "pagina_tiparita": [
+    137
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-141",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I Pentafonic: scară mixtă 10-8-12-12-6-12-12, Zo’/Vu’ ifes permanent; finală Pa → Pentafonón.",
+   "pagina_pdf": [
+    145
+   ],
+   "pagina_tiparita": [
+    145
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-142",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I Irmologic din Ke: cadențe Ni’ cu Zo’ diez, Pa’ ifes; Pa’ natural la oprire pe el.",
+   "pagina_pdf": [
+    147,
+    148
+   ],
+   "pagina_tiparita": [
+    147,
+    148
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-143",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Leghetos baza Vu, scară 8-12-10/12/8-12-10, apihima Leghetos; în afara octoihiei, mărturie cu difonie când cântarea e Glas IV.",
+   "pagina_pdf": [
+    156,
+    157
+   ],
+   "pagina_tiparita": [
+    156,
+    157
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-144",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas IV Stihiraric de la Pa = Glas I Inferior + Leghetos; cadență Pa → I Inferior, cadență Vu → Leghetos, finale Vu.",
+   "pagina_pdf": [
+    163,
+    164
+   ],
+   "pagina_tiparita": [
+    163,
+    164
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-145",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas IV Papadic Aghia baza Di, scară 12-10-8-12-10-8-12; Zo’ natural trecând în urcare, altfel ifes.",
+   "pagina_pdf": [
+    168,
+    169
+   ],
+   "pagina_tiparita": [
+    168,
+    169
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-146",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas III Inferior baza Ga, scară 12-12-6/12/12-12-6, apihima Nana; simplu/papadic vs median cu difonie descendentă.",
+   "pagina_pdf": [
+    175,
+    176
+   ],
+   "pagina_tiparita": [
+    175,
+    176
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-147",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Varis din Ga: naștere pe Zo ifes (Roata), transferat Ga; scară 12-12-6/12/12-12-6, apihima Aanes.",
+   "pagina_pdf": [
+    186,
+    187
+   ],
+   "pagina_tiparita": [
+    186,
+    187
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-148",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal IV Trifonic baza Ga, structură de Ni, apihima Nana (și Neaghie la Karas); coborâre Ga-Vu-Pa-Vu-Ga impune diez Vu,Pa,Vu.",
+   "pagina_pdf": [
+    197,
+    198
+   ],
+   "pagina_tiparita": [
+    197,
+    198
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-149",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Varis din Zo: simplu 8-12-10-8-12-10-12; tetrafonic Ga diez permanent 8-12-10/12/8-12-10; heptafonic începe Zo’ încheie Zo.",
+   "pagina_pdf": [
+    206,
+    212,
+    213,
+    216
+   ],
+   "pagina_tiparita": [
+    206,
+    212,
+    213,
+    216
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-150",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal I Diatonic Dur: Vu/Zo’ ifes permanent, scară 6-12-12/12/6-12-12; cadență Di → IV dur, Ke → I tetrafonic.",
+   "pagina_pdf": [
+    221
+   ],
+   "pagina_tiparita": [
+    221
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-151",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas IV Aghia Diatonic Dur: nuanță temporară mai mult decât glas de sine stătător; variantă de la Pa scară 12-6-12/12/6-12-12.",
+   "pagina_pdf": [
+    224,
+    225
+   ],
+   "pagina_tiparita": [
+    224,
+    225
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-152",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Varis din Zo ifes inferior: Zo/Vu ifes permanent, scară 12-12-6/12/12-12-6, apihima Aanes.",
+   "pagina_pdf": [
+    227,
+    228
+   ],
+   "pagina_tiparita": [
+    227,
+    228
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-153",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas II Cromatic Moale de la Di: Ke ifes, Zo’ diez, scară 8-16-6-8-16-6-12; ftorale două, pe trepte impare/pare.",
+   "pagina_pdf": [
+    231,
+    232
+   ],
+   "pagina_tiparita": [
+    231,
+    232
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-154",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas II Median cadențează Vu (mesazon); structură difonie 18 + tetracord 30 + difonie 24; finale conclusive de obicei Di.",
+   "pagina_pdf": [
+    239,
+    240
+   ],
+   "pagina_tiparita": [
+    239,
+    240
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-155",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas II Inferior de la Vu derivă din Leghetos cu Di/Pa’ diez; notat cu ftorale cromatic dure dar cântat cromatic moale.",
+   "pagina_pdf": [
+    246,
+    247
+   ],
+   "pagina_tiparita": [
+    246,
+    247
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-156",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas II Inferior de la Pa: aceeași structură, înlesnește paralaghia și modularea în IV Di / I Ke.",
+   "pagina_pdf": [
+    251
+   ],
+   "pagina_tiparita": [
+    251
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-157",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal II Cromatic Dur baza Pa, scară 6-18-6/12/6-18-6, apihima Neheanes; în trifonie modulează IV Aghia.",
+   "pagina_pdf": [
+    257,
+    258
+   ],
+   "pagina_tiparita": [
+    257,
+    258
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-158",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Plagal II Tetrafonic = difonic de la Ga = Glas III cromatic dur, același glas; ftora moale din mărturie nu schimbă intervalele dure.",
+   "pagina_pdf": [
+    265,
+    266
+   ],
+   "pagina_tiparita": [
+    265,
+    266
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-159",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Defteroprotos: scară mixtă diatonic Pa-Di + cromatic Di-Ni + ton adăugat; caracteristici după tetracordul folosit.",
+   "pagina_pdf": [
+    273
+   ],
+   "pagina_tiparita": [
+    273
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-160",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Leghetos Cromatic Moale: Ke ifes permanent, schema 8-12-8-14-8-12-10, apihima Leghetos Di→Vu, finale Vu, final Di.",
+   "pagina_pdf": [
+    275,
+    276,
+    277
+   ],
+   "pagina_tiparita": [
+    275,
+    276,
+    277
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-161",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Glas I difonic de la Ke cântat azi ca Glas II, nu tocmai corespunzător după carte.",
+   "pagina_pdf": [
+    280
+   ],
+   "pagina_tiparita": [
+    280
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-162",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Nenano: ftora pe Di, peste Di ton mare, sub Di tetracord cromatic dur; legătură cu plagalul II; apihima Pa→Di.",
+   "pagina_pdf": [
+    283,
+    284
+   ],
+   "pagina_tiparita": [
+    283,
+    284
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-163",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "didactica-antrenare",
+   "regula": "Paralaghie: întâi citire ritmică cu denumirile notelor fără intonare, apoi intonare; apoi înlocuirea silabelor sunetelor cu silabele textului.",
+   "pagina_pdf": [
+    289
+   ],
+   "pagina_tiparita": [
+    289
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-164",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "didactica-antrenare",
+   "regula": "Semnele vocalice nu au înălțime autonomă: depind de mărturia de debut și de caracterul anterior.",
+   "pagina_pdf": [
+    289,
+    290
+   ],
+   "pagina_tiparita": [
+    289,
+    290
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-165",
+   "sursa": "konstantinou-2012",
+   "categorie": "didactica",
+   "subagent_kratima": "expresie-hironomica",
+   "regula": "Execuție: scriere sinoptică preferată; libertate controlată de ornamentare, echilibru simplism-hiperornamentare.",
+   "pagina_pdf": [
+    359
+   ],
+   "pagina_tiparita": [
+    359
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-166",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Consonante: trifonie 30, tetrafonie/pentacord 42, heptafonie/octavă 72 secțiuni perfecte.",
+   "pagina_pdf": [
+    363,
+    364
+   ],
+   "pagina_tiparita": [
+    363,
+    364
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-167",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Tetracord: treptele I/IV fixe, interioarele mobile determină genul/nuanța.",
+   "pagina_pdf": [
+    364
+   ],
+   "pagina_tiparita": [
+    364
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-168",
+   "sursa": "konstantinou-2012",
+   "categorie": "timp-ritm",
+   "subagent_kratima": "ritm-timp",
+   "regula": "Măsura de bază 4 timpi; picioare 5-9; grupări dirijorale 2-2, 2-3/3-2, 2-2-2/3-3, 7/8/9 în trei mișcări.",
+   "pagina_pdf": [
+    365,
+    366,
+    367
+   ],
+   "pagina_tiparita": [
+    365,
+    366,
+    367
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-169",
+   "sursa": "konstantinou-2012",
+   "categorie": "ftorale",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Spathi cromatic pe Ke/Ga: inferior diez, superior ifes. Zygos cromatic pe Di: Ga diez, Vu natural, Pa diez.",
+   "pagina_pdf": [
+    367
+   ],
+   "pagina_tiparita": [
+    367
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-170",
+   "sursa": "konstantinou-2012",
+   "categorie": "ftorale",
+   "subagent_kratima": "ftorale-alteratii",
+   "regula": "Kliton diatonic dur pe Di: Ga diez, Vu diez, Pa natural; atracțiile pe treptele corespunzătoare indiferent de locul ftoralei.",
+   "pagina_pdf": [
+    368
+   ],
+   "pagina_tiparita": [
+    368
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-171",
+   "sursa": "konstantinou-2012",
+   "categorie": "glasuri",
+   "subagent_kratima": "glasuri",
+   "regula": "Isonul e suport al bazei glasului, nu armonie; temelie a frazelor înrudite structural.",
+   "pagina_pdf": [
+    368
+   ],
+   "pagina_tiparita": [
+    368
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-172",
+   "sursa": "konstantinou-2012",
+   "categorie": "apihime",
+   "subagent_kratima": "apihime",
+   "regula": "Apihima cu mărturie simplă cadențează pe bază; cu urcare ditonie/tritonie/tetratonie cadențează pe treapta notată (Hrisant §308).",
+   "pagina_pdf": [
+    372,
+    373
+   ],
+   "pagina_tiparita": [
+    372,
+    373
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-173",
+   "sursa": "konstantinou-2012",
+   "categorie": "apihime",
+   "subagent_kratima": "apihime",
+   "regula": "Azi mai ales Ne; apihimele largi devin introduceri ale melodiei; dirijorul intonează baza, atracții, treaptă principală.",
+   "pagina_pdf": [
+    372
+   ],
+   "pagina_tiparita": [
+    372
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-174",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Roata: pentacord, urcare autentice, coborâre plagale; din centrul B Ananes/Neanes/Nana/Aghia, opus Aanes/Neheanes/Aneanes/Neaghie.",
+   "pagina_pdf": [
+    383,
+    384,
+    386,
+    387
+   ],
+   "pagina_tiparita": [
+    383,
+    384,
+    386,
+    387
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  },
+  {
+   "id": "KON-175",
+   "sursa": "konstantinou-2012",
+   "categorie": "scari",
+   "subagent_kratima": "scari-intervale",
+   "regula": "Figura veche a Roții are intervale 12-7-9-12, diferite de secțiunile moderne 12-10-8-12; nu se amestecă.",
+   "pagina_pdf": [
+    385
+   ],
+   "pagina_tiparita": [
+    385
+   ],
+   "incredere_citire": "mare",
+   "statut": "normativ_avizat_academic_intrare_automata",
+   "nota": "",
+   "origine": "citire-vizuala-2026-12-26"
+  }
+ ]
+}

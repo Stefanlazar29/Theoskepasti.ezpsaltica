@@ -1,0 +1,21 @@
+# Cap. I — Notația muzicală: sunete, mărturii, semne vocalice și combinații
+
+**Pagini:** PDF 29–38 / tipărit 29–38 (în eșantionul verificat pagina PDF = pagina tipărită; coperta și paginile preliminare sunt nenumerotate în tipar, dar numerotate în PDF)
+**Sursa:** Georgios N. Konstantinou, *Teoria și practica muzicii bisericești*, vol. I, ed. a II-a revizuită și adăugită, Asociația Culturală Byzantion, Iași 2012, trad. Adrian Sîrbu. Parafrazare de lucru în română, fără reproducere lungă cuvânt cu cuvânt; citările sunt (PDF/tip. p.).
+
+
+Melodia se împarte în vocală și instrumentală; unită cu textul poetic formează cântarea, religioasă sau laică (p. 29). Muzica bisericească/bizantină este sistemul tradițional complet de redare a melosului în glasuri, genuri și nuanțe dure/moi, cu semiografie proprie ajunsă la scrierea analitică (p. 29). Componentele melodiei sunt sunetele, timpii care le dau durata și expresia/calitatea execuției (p. 30). Sunetele melodice sunt șapte, crescător Pa, Vu, Ga, Di, Ke, Zo, Ni, Ni fiind baza de referință a succesiunii (p. 30). Scara este șirul de opt trepte cu șapte intervale, de la treapta I la repetarea ei ascendent (heptafonie) sau descendent (antifonie); fiecare glas are scara lui (p. 30–31). Desfășurarea completă este diapason/heptafonică; tetracordul și pentacordul din baza glasului sunt și ele considerate scări (p. 31).
+
+Simbolurile se împart în mărturii, semne/caractere și ftorale (p. 31). Mărturia combină inițiala numelui sunetului cu semnul stenografic al glasului fundamentat pe acel sunet; după gen sunt diatonice, cromatice, enarmonice (p. 31). Mărturiile nu se cântă și nu notează linie melodică: marchează punctul de plecare și verifică pe parcurs/la final mersul melodic, referindu-se la semnul precedent (p. 31). Mersul vocii este ascendent, descendent sau drept, prin repetiție (p. 32). Registrele sunt patru — grav, mediu, acut (mărturii cu accent), supraacut (dublu accent); bazele glasurilor de azi sunt în registrul mediu (p. 32–33).
+
+Semnele indică mersul vocii, duratele și interpretarea, fără înălțime absolută, în raport permanent cu semnul precedent sau cu mărturiile (p. 33). Se împart în vocalice, temporale și de expresie/hironomice (p. 33, 61). Semnele vocalice/de cantitate sunt prezentate ca 11: unul de menținere (ison), șase urcătoare, patru coborâtoare; oxia este adăugată celor zece caractere ale celor Trei Dascăli, fiind atestată în manuscrise și primele tipărituri (p. 33–34) — diferență semnalată în `contradictii.md`. Valori în trepte: ison 0; oligon, oxia, petasti, chendime +1; o chendimă +2 comasat; ipsili +4 comasat; apostrof −1; iporoi −2 consecutiv; elafron −2 comasat; hamili −4 comasat (p. 34–35). Oligon, oxia, petasti, chendime, apostrof, elafron, hamili sunt trupuri; chendima și ipsili sunt duhuri și nu se scriu singure, ci alăturate trupurilor, mai ales oligonului (p. 35).
+
+Combinațiile dau urcări/coborâri de 3, 4 etc. trepte; tabelul complet pentru 1–12 trepte este la p. 60 (p. 35, 60). Chendimele urcă un sunet lin, neaccentuat, prelungind vocala silabei precedente; în aceeași silabă cu oligon/oxia nu schimbă metrul/durata (p. 36). Ordinea de citire: chendime deasupra oligonului/oxiei — întâi oligonul/oxia, apoi chendimele; sub oligon/oxia — întâi chendimele, apoi oligonul/oxia (p. 36). Apostroful sub alt semn nu modifică durata și metrul (p. 36). Isonul și coborâtoarele puse deasupra urcătoarelor (oligon, oxia, petasti) le anulează cantitatea, păstrându-le calitatea/expresia (p. 36). Regula generală de citire a combinațiilor: urcătoarele se citesc de jos în sus, coborâtoarele de sus în jos (p. 37). Chendimele și iporoiul nu acceptă silabă nouă (exceptând cratimele) și nu se scriu la început de melodie, pentru că preiau continuarea silabei caracterului precedent; chendimele și apostroful se pot combina cu oligonul/oxia în aceeași silabă (p. 37).
+
+Mersul treptat folosește sunete succesive fără omitere, cel prin salt omite sunete intermediare (p. 38). Pentru treptat ascendent: oligon, petasti, oxia, chendime; treptat descendent: apostrof, iporoi; salt ascendent: chendima, ipsili; salt descendent: elafron, hamili (p. 38).
+
+
+## Ilustrații SVG legate
+
+- `svg/01-semne-vocalice-valori.svg`
+- `svg/02-combinatii-citire-p37.svg`

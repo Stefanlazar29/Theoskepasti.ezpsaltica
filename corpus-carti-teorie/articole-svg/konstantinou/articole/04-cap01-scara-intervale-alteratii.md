@@ -1,0 +1,18 @@
+# Cap. I — Scara, intervalele, alterații, mersul prin salt, tabelul semnelor
+
+**Pagini:** PDF 52–60 / tipărit 52–60 (în eșantionul verificat pagina PDF = pagina tipărită; coperta și paginile preliminare sunt nenumerotate în tipar, dar numerotate în PDF)
+**Sursa:** Georgios N. Konstantinou, *Teoria și practica muzicii bisericești*, vol. I, ed. a II-a revizuită și adăugită, Asociația Culturală Byzantion, Iași 2012, trad. Adrian Sîrbu. Parafrazare de lucru în română, fără reproducere lungă cuvânt cu cuvânt; citările sunt (PDF/tip. p.).
+
+
+Scara poate fi prezentată ca 8 sunete/7 intervale, dar și ca tetracord sau pentacord; pentacordul/Roata este baza construcției octoihiei (p. 52, 95, 383). Intervalul este distanța dintre două sunete spre acut/grav și își ia denumirea de la sunetele componente; între trepte alăturate se numește ton (p. 52). Scara naturală/diatonicul moale din Ni are 72 de secțiuni: ton mare 12, mijlociu 10, mic 8; compoziția 3 mari + 2 mijlocii + 2 mici = 72, în ordinea din Ni 12-10-8-12-12-10-8 (p. 53). Fiecare scară a diatonicului moale = două tetracorduri identice de câte 30 de secțiuni + un ton mare; tonul mare separator între tetracorduri este ton despărțitor (caracteristic plagalelor), la început/sfârșit ton adăugat (caracteristic autenticelor) (p. 53–54). Denumiri numerice după distanța în trepte: 1 ton, 2 difonie, 3 trifonie, 4 tetrafonie, 5 pentafonie, 6 hexafonie, 7 heptafonie/diapazon; intervalele pot fi ascendente sau descendente (p. 54–55).
+
+Alterațiile generale/permanente sunt indicate de ftorale, care determină exact structura intervalelor; excepțional, ftoraua poate altera un singur sunet, ca în notațiile vechi (p. 55). Diezul ridică, ifesul coboară cu numărul de secțiuni al tipului: 2, 4, 6 sau 8 secțiuni, cu glife distincte pentru fiecare mărime (p. 55–56). Alterațiile parțiale/pasagere deplasează treptele mobile spre treptele principale stabile; de obicei diezul se notează în dreptul semnului de sub treapta principală, ifesul în dreptul celui de deasupra ei (p. 55). În scara teoretică diez/ifes marchează alterări stabile; în frază, ca atracții, nu reprezintă un interval concret, ci acțiunea de atragere, mai mică pentru interval mai mic, mai mare pentru interval mai mare; diez/ifes alterează doar sunetul pe care sunt puse și doar în momentul respectiv (p. 56).
+
+Mersul prin salt: difonia ascendentă cu chendima în fața (la dreapta) oligonului/oxiei sau sub oligon/oxia, ori prin combinația oligon+petasti („zbor/aruncare”); descendentă cu elafron (p. 57). Trifonia ascendentă cu oligon/oxia+chendimă sau petasti+chendimă (chendimele și iporoiul nu se combină cu niciun semn vocal); descendentă cu elafron+apostrof (p. 57). Tetrafonia ascendentă cu ipsili deasupra și în dreapta semnelor de sprijin, care își pierd valoarea vocală (oligon, oxia, petasti); descendentă cu hamili (p. 57–58). Pentafonia ascendentă tot cu ipsili, dar deasupra și în stânga sprijinului, care de data aceasta se ia în calcul; descendentă cu hamili+apostrof (p. 58). Hexafonia ascendentă cu chendima+ipsili în dreapta ei, ambele deasupra sprijinului a cărui valoare o anulează; descendentă cu hamili+elafron (p. 58). Heptafonia/dublarea la octavă: combinația de trifonie ascendentă cu ipsili deasupra; coborârea de șapte trepte este antifonia, cu combinația coborâtoare de trifonie și hamili (p. 59). Tabelul semnelor suitoare și coborâtoare pentru 1–12 trepte închide capitolul (p. 60, decupaj SVG; glifele nu sunt transcrise textual).
+
+
+## Ilustrații SVG legate
+
+- `svg/06-scara-naturala-ni.svg`
+- `svg/07-diez-ifes-sectiuni.svg`
+- `svg/08-tabel-suitoare-coboratoare-p60.svg`

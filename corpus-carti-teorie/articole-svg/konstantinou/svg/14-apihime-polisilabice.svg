@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="426" viewBox="0 0 980 426">
+<title>Apihime polisilabice pe glasuri</title>
+<desc>Cap. III p. 85; Anexa VI p. 371. Sursa: Georgios N. Konstantinou, Teoria și practica muzicii bisericești I, Iași 2012. Pagina PDF = pagina tipărită în eșantionul verificat.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="38" font-family="serif" font-size="24" font-weight="bold">Apihime polisilabice pe glasuri</text>
+<rect x="30" y="60" width="460" height="34" fill="#eee" stroke="black"/>
+<text x="38" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Glas</text>
+<rect x="490" y="60" width="460" height="34" fill="#eee" stroke="black"/>
+<text x="498" y="83" font-family="serif" font-size="16" font-weight="bold" fill="black" text-anchor="start">Apihimă</text>
+<rect x="30" y="94" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">I</text>
+<rect x="490" y="94" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="117" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Ananes</text>
+<rect x="30" y="128" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">II</text>
+<rect x="490" y="128" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="151" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Neanes</text>
+<rect x="30" y="162" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">III</text>
+<rect x="490" y="162" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="185" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Nana</text>
+<rect x="30" y="196" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">IV</text>
+<rect x="490" y="196" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="219" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Aghia</text>
+<rect x="30" y="230" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagal I</text>
+<rect x="490" y="230" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="253" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Aneanes</text>
+<rect x="30" y="264" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagal II</text>
+<rect x="490" y="264" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="287" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Neheanes / Leghetos</text>
+<rect x="30" y="298" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagal III / Varis</text>
+<rect x="490" y="298" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="321" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Aanes</text>
+<rect x="30" y="332" width="460" height="34" fill="white" stroke="black"/>
+<text x="38" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">plagal IV</text>
+<rect x="490" y="332" width="460" height="34" fill="white" stroke="black"/>
+<text x="498" y="355" font-family="serif" font-size="15" font-weight="normal" fill="black" text-anchor="start">Neaghie</text>
+</svg>

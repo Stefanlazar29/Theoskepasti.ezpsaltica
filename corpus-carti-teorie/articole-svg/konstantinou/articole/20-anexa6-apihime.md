@@ -1,0 +1,14 @@
+# Anexa VI — Despre apihime (cu traducerea capitolului din Hrisant, §307–317)
+
+**Pagini:** PDF 371–382 / tipărit 371–382 (în eșantionul verificat pagina PDF = pagina tipărită; coperta și paginile preliminare sunt nenumerotate în tipar, dar numerotate în PDF)
+**Sursa:** Georgios N. Konstantinou, *Teoria și practica muzicii bisericești*, vol. I, ed. a II-a revizuită și adăugită, Asociația Culturală Byzantion, Iași 2012, trad. Adrian Sîrbu. Parafrazare de lucru în română, fără reproducere lungă cuvânt cu cuvânt; citările sunt (PDF/tip. p.).
+
+
+Apihima/enihima/proihima este formula pregătitoare polisilabică dinaintea cântării, corespunzătoare bazei glasului: frază scurtă care marchează glasul și redă baza, intervalele, treptele principale, atracțiile și cadențele, arătând dacă glasul e autentic, plagal sau derivat (p. 371). Vechii foloseau cuvintele polisilabice pentru toate glasurile; azi mai ales „Ne”, cu excepții, tradiția orală păstrând mai ales pentru compozițiile pe larg apihime ale căror linii devin introduceri ale melodiei, anticipând glasul; modul anunțării și locul cadenței depind de mărturia glasului (p. 372). De obicei o cântă dirijorul corului, ca ceilalți să audă ideea/caracteristicile: înălțimea bazei, atracții specifice, cel puțin o treaptă principală; structura trebuie să concorde cu piesa următoare; apihime irmologice, stihirarice, papadice, scurte/potrivite sau pe larg pentru Stihirar, Papadichie, Irmologhion Calofonicon (p. 372). Cu mărturie simplă, apihima cadențează pe bază; cu urcare de ditonie/tritonie/tetratonie notată lângă mărturie, cadențează în ditonie/tritonie/tetratonie, cum s-a notat; astfel tradiția a păstrat bogăția apihimelor despre care vorbește Hrisant, arătând glasul sau derivatul predominant (p. 372).
+
+Urmează traducerea românească a capitolului despre apihime din *Marele Theoreticon* al lui Hrisant (1832), Cartea IV, Capitolul V, §307–317 (p. 373–379): §307 apihima pregătește glasul prin unul din cele opt sunete polisilabice, numită și enihimă; stihul preia rolul apihimei cu aceeași regulă de cadențare; §308 regula mărturiei simple vs. urcare ditonie/tritonie/tetratonie, cu exemple plagal I, plagal II/Nenano, Glas IV/Neheanes; §309–317 apihimele vechi, exighisite în sistima nouă și în formele actuale/monosilabice, pentru Glasurile I, II, III, IV, plagalele I, II, III/Varis și celelalte, inclusiv exighisirea lui Petru Peloponisiu pentru Glasul IV (p. 373–375 și continuare din planșe). Aceste pagini sunt traducere a lui Hrisant în Konstantinou: pentru corpus se leagă de regulile TM §307–317, nu se dublează ca reguli noi decât ca atestare românească. Închiderea anexei reproduce manuscrise de apihime, între care Ms. 1581 Vatopedi, slab contrastat, util ca sursă istorică, citire mică pentru detalii neumatice (p. 380–382).
+
+
+## Ilustrații SVG legate
+
+- `svg/14-apihime-polisilabice.svg`
