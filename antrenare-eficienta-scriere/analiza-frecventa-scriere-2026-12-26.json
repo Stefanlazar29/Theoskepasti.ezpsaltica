@@ -1,0 +1,618 @@
+{
+ "data": "2026-12-26",
+ "sursa": "7 fișiere Neanes ale lui Stefan din workspace/user/files",
+ "per_file": {
+  "Anastasimatar__lucrari.byztex": {
+   "note": 6890,
+   "martirii": 347
+  },
+  "Axion_Petrou_Filanthides.byz": {
+   "note": 263,
+   "martirii": 17
+  },
+  "Axion_glas_2_Theodosopoulos.byz": {
+   "note": 214,
+   "martirii": 15
+  },
+  "Colind_Asta-i_ziua_lui_Hristos_Preabunul.byz": {
+   "note": 281,
+   "martirii": 16
+  },
+  "Heruvic_Pringgos_glas_3.byz": {
+   "note": 416,
+   "martirii": 24
+  },
+  "Heruvic__Pringgos_glas_4.byztex": {
+   "note": 356,
+   "martirii": 23
+  },
+  "Heruvic_glas_2_Pringgos.byz": {
+   "note": 394,
+   "martirii": 15
+  }
+ },
+ "total_note": 8814,
+ "cantitative_distincte": 70,
+ "top_cantitative": [
+  {
+   "neuma": "apostrofos",
+   "count": 2520,
+   "pct": 28.59,
+   "cum_pct": 28.59
+  },
+  {
+   "neuma": "ison",
+   "count": 1634,
+   "pct": 18.54,
+   "cum_pct": 47.13
+  },
+  {
+   "neuma": "oligon",
+   "count": 1311,
+   "pct": 14.87,
+   "cum_pct": 62.0
+  },
+  {
+   "neuma": "yporroi",
+   "count": 470,
+   "pct": 5.33,
+   "cum_pct": 67.34
+  },
+  {
+   "neuma": "oligonKentimaBelow",
+   "count": 291,
+   "pct": 3.3,
+   "cum_pct": 70.64
+  },
+  {
+   "neuma": "kentimata",
+   "count": 259,
+   "pct": 2.94,
+   "cum_pct": 73.58
+  },
+  {
+   "neuma": "oligonKentimataAbove",
+   "count": 243,
+   "pct": 2.76,
+   "cum_pct": 76.33
+  },
+  {
+   "neuma": "petasti",
+   "count": 192,
+   "pct": 2.18,
+   "cum_pct": 78.51
+  },
+  {
+   "neuma": "runningElafron",
+   "count": 180,
+   "pct": 2.04,
+   "cum_pct": 80.55
+  },
+  {
+   "neuma": "elafron",
+   "count": 167,
+   "pct": 1.89,
+   "cum_pct": 82.45
+  },
+  {
+   "neuma": "oligonKentimataBelow",
+   "count": 160,
+   "pct": 1.82,
+   "cum_pct": 84.26
+  },
+  {
+   "neuma": "oligonApostrofosKentimata",
+   "count": 130,
+   "pct": 1.47,
+   "cum_pct": 85.74
+  },
+  {
+   "neuma": "oligonIsonKentimata",
+   "count": 120,
+   "pct": 1.36,
+   "cum_pct": 87.1
+  },
+  {
+   "neuma": "oligonKentimaAbove",
+   "count": 94,
+   "pct": 1.07,
+   "cum_pct": 88.17
+  },
+  {
+   "neuma": "kentemata",
+   "count": 75,
+   "pct": 0.85,
+   "cum_pct": 89.02
+  },
+  {
+   "neuma": "petastiIson",
+   "count": 57,
+   "pct": 0.65,
+   "cum_pct": 89.66
+  },
+  {
+   "neuma": "kentemataPlusOligon",
+   "count": 57,
+   "pct": 0.65,
+   "cum_pct": 90.31
+  },
+  {
+   "neuma": "oligonPlusKentimaBelow",
+   "count": 56,
+   "pct": 0.64,
+   "cum_pct": 90.95
+  },
+  {
+   "neuma": "petastiOligon",
+   "count": 54,
+   "pct": 0.61,
+   "cum_pct": 91.56
+  },
+  {
+   "neuma": "stavros",
+   "count": 53,
+   "pct": 0.6,
+   "cum_pct": 92.16
+  },
+  {
+   "neuma": "breath",
+   "count": 47,
+   "pct": 0.53,
+   "cum_pct": 92.69
+  },
+  {
+   "neuma": "oligonPlusKentemata",
+   "count": 47,
+   "pct": 0.53,
+   "cum_pct": 93.23
+  },
+  {
+   "neuma": "oligonYpsiliRight",
+   "count": 45,
+   "pct": 0.51,
+   "cum_pct": 93.74
+  },
+  {
+   "neuma": "elaphron",
+   "count": 45,
+   "pct": 0.51,
+   "cum_pct": 94.25
+  },
+  {
+   "neuma": "cross",
+   "count": 43,
+   "pct": 0.49,
+   "cum_pct": 94.74
+  }
+ ],
+ "acoperire_top5_pct": 70.64,
+ "acoperire_top10_pct": 82.45,
+ "acoperire_top15_pct": 89.02,
+ "note_cu_auxiliar": 4353,
+ "note_cu_auxiliar_pct": 49.4,
+ "auxiliare_total": 5980,
+ "auxiliare_per_nota": 0.678,
+ "top_auxiliare": [
+  {
+   "aux": "gorgon=gorgonAbove",
+   "count": 669
+  },
+  {
+   "aux": "time=klasmaAbove",
+   "count": 605
+  },
+  {
+   "aux": "vareia=True",
+   "count": 418
+  },
+  {
+   "aux": "vocalExpression=psifiston",
+   "count": 328
+  },
+  {
+   "aux": "measureBarLeft=barlineSingle",
+   "count": 309
+  },
+  {
+   "aux": "gorgonNeume=Gorgon_Top",
+   "count": 293
+  },
+  {
+   "aux": "vocalExpression=antikenoma",
+   "count": 230
+  },
+  {
+   "aux": "gorgon=digorgon",
+   "count": 218
+  },
+  {
+   "aux": "time=apli",
+   "count": 194
+  },
+  {
+   "aux": "timeNeume=Klasma_Top",
+   "count": 163
+  },
+  {
+   "aux": "gorgon=gorgonBelow",
+   "count": 158
+  },
+  {
+   "aux": "vocalExpression=heteronConnecting",
+   "count": 138
+  },
+  {
+   "aux": "gorgon=gorgonDottedLeft",
+   "count": 129
+  },
+  {
+   "aux": "ison=isonIndicatorPa",
+   "count": 127
+  },
+  {
+   "aux": "vocalExpression=omalonConnecting",
+   "count": 98
+  },
+  {
+   "aux": "measureNumber=measureNumber3",
+   "count": 91
+  },
+  {
+   "aux": "time=dipli",
+   "count": 84
+  },
+  {
+   "aux": "gorgonNeume=Gorgon_Bottom",
+   "count": 84
+  },
+  {
+   "aux": "gorgon=digorgonDottedLeftBelow",
+   "count": 82
+  },
+  {
+   "aux": "vocalExpressionNeume=Antikenoma",
+   "count": 82
+  }
+ ],
+ "top_bigrame": [
+  {
+   "secventa": [
+    "apostrofos",
+    "apostrofos"
+   ],
+   "count": 743
+  },
+  {
+   "secventa": [
+    "ison",
+    "ison"
+   ],
+   "count": 457
+  },
+  {
+   "secventa": [
+    "ison",
+    "apostrofos"
+   ],
+   "count": 432
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "ison"
+   ],
+   "count": 376
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "oligon"
+   ],
+   "count": 333
+  },
+  {
+   "secventa": [
+    "oligon",
+    "apostrofos"
+   ],
+   "count": 254
+  },
+  {
+   "secventa": [
+    "oligon",
+    "ison"
+   ],
+   "count": 253
+  },
+  {
+   "secventa": [
+    "oligon",
+    "oligon"
+   ],
+   "count": 248
+  },
+  {
+   "secventa": [
+    "ison",
+    "oligon"
+   ],
+   "count": 179
+  },
+  {
+   "secventa": [
+    "oligonKentimaBelow",
+    "apostrofos"
+   ],
+   "count": 149
+  },
+  {
+   "secventa": [
+    "yporroi",
+    "oligon"
+   ],
+   "count": 142
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "yporroi"
+   ],
+   "count": 134
+  },
+  {
+   "secventa": [
+    "oligonKentimataAbove",
+    "apostrofos"
+   ],
+   "count": 132
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "runningElafron"
+   ],
+   "count": 111
+  },
+  {
+   "secventa": [
+    "petasti",
+    "apostrofos"
+   ],
+   "count": 105
+  },
+  {
+   "secventa": [
+    "kentimata",
+    "ison"
+   ],
+   "count": 93
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "oligonKentimaBelow"
+   ],
+   "count": 85
+  },
+  {
+   "secventa": [
+    "oligonKentimataBelow",
+    "apostrofos"
+   ],
+   "count": 83
+  },
+  {
+   "secventa": [
+    "ison",
+    "kentimata"
+   ],
+   "count": 83
+  },
+  {
+   "secventa": [
+    "yporroi",
+    "apostrofos"
+   ],
+   "count": 83
+  }
+ ],
+ "top_trigrame": [
+  {
+   "secventa": [
+    "ison",
+    "ison",
+    "ison"
+   ],
+   "count": 208
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "apostrofos",
+    "ison"
+   ],
+   "count": 157
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "apostrofos",
+    "apostrofos"
+   ],
+   "count": 155
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "ison",
+    "apostrofos"
+   ],
+   "count": 140
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "apostrofos",
+    "oligon"
+   ],
+   "count": 129
+  },
+  {
+   "secventa": [
+    "ison",
+    "apostrofos",
+    "apostrofos"
+   ],
+   "count": 93
+  },
+  {
+   "secventa": [
+    "oligonKentimaBelow",
+    "apostrofos",
+    "apostrofos"
+   ],
+   "count": 84
+  },
+  {
+   "secventa": [
+    "oligon",
+    "apostrofos",
+    "apostrofos"
+   ],
+   "count": 84
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "ison",
+    "ison"
+   ],
+   "count": 82
+  },
+  {
+   "secventa": [
+    "ison",
+    "apostrofos",
+    "oligon"
+   ],
+   "count": 80
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "oligon",
+    "oligon"
+   ],
+   "count": 79
+  },
+  {
+   "secventa": [
+    "ison",
+    "apostrofos",
+    "ison"
+   ],
+   "count": 75
+  },
+  {
+   "secventa": [
+    "oligon",
+    "ison",
+    "apostrofos"
+   ],
+   "count": 72
+  },
+  {
+   "secventa": [
+    "apostrofos",
+    "oligon",
+    "ison"
+   ],
+   "count": 71
+  },
+  {
+   "secventa": [
+    "ison",
+    "ison",
+    "oligon"
+   ],
+   "count": 66
+  }
+ ],
+ "repetare_aceeasi_neuma": {
+  "count": 1507,
+  "pct": 17.1
+ },
+ "predictie_urmatoarea": {
+  "tranzitii": 8807,
+  "top1_hits": 3012,
+  "top1_pct": 34.2,
+  "top3_pct": 65.9,
+  "nota": "plafon optimist: antrenat și măsurat pe același corpus; pe text nou va fi mai mic"
+ },
+ "silabe": {
+  "cu_silaba": 7920,
+  "melisma_fara_silaba_noua": 894,
+  "litere_total": 15304,
+  "lungimi": {
+   "1": 2458,
+   "2": 3835,
+   "3": 1365,
+   "4": 232,
+   "5": 27,
+   "6": 3
+  }
+ },
+ "gorgon_pozitie": {
+  "digorgon_jos": 84,
+  "digorgon_sus": 364,
+  "gorgon_jos": 242,
+  "gorgon_sus": 1219
+ },
+ "gorgon_jos_pe_cantitativa": {
+  "kentimata": {
+   "jos": 71,
+   "sus": 2
+  },
+  "yporroi": {
+   "sus": 354,
+   "jos": 64
+  },
+  "apostrofos": {
+   "sus": 349,
+   "jos": 49
+  },
+  "kentemata": {
+   "jos": 43
+  },
+  "oligon": {
+   "sus": 79,
+   "jos": 37
+  },
+  "ison": {
+   "sus": 75,
+   "jos": 35
+  },
+  "elafron": {
+   "jos": 7,
+   "sus": 10
+  },
+  "oligonApostrofosKentimata": {
+   "sus": 97,
+   "jos": 5
+  },
+  "oligonKentimaBelow": {
+   "sus": 69,
+   "jos": 4
+  },
+  "elaphron": {
+   "jos": 4,
+   "sus": 2
+  }
+ },
+ "model_apasari": {
+  "formula": "1/neumă + 1/auxiliar + litere silabă + 1 Enter/silabă",
+  "total_corpus": 38018,
+  "per_nota": 4.31,
+  "per_fraza_8_note": 34.5
+ }
+}
