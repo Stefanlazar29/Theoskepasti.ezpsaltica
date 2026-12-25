@@ -1,3 +1,5 @@
+import { normalizeRootSignName } from "./modes";
+
 // Catalog complet de neume: glife SBMuFL (font Neanes), nume românești,
 // intervale, paletă (toate semnele simple și compuse din font), modificatori
 // (gorgon, timp, expresie vocală, fthore, alterații) și setările de pagină.
@@ -22,10 +24,128 @@ export type ScoreElement = {
   lineBreak?: boolean;
   note?: string;
   rootSign?: string;
+  // Scara martiriei (Diatonic/SoftChromatic/HardChromatic/Enharmonic)
+  // și, pe martiria inițială (modekey), varianta de glas aleasă din
+  // selectorul Theoreticon Mega (vezi modes.ts).
+  scale?: string;
+  variant?: string;
   content?: string;
   confidence?: number;
   uncertain?: boolean;
+  // Reglaj fin vertical (mutare mai sus / mai jos), pe semn: cheia e
+  // ținta (base = semnul bazic, gorgon, time, fthora, vocal,
+  // accidental, ison, vareia, stavros, breath), valoarea e deplasarea
+  // în trepte întregi (negativ = mai sus, pozitiv = mai jos; o treaptă
+  // ≈ 3% din mărimea neumei). Lipsa cheii = poziția automată, după
+  // regulile de așezare. Din repetări, Kratima învață preseturi de
+  // așezare pe combinația exactă semn bazic + semn temporal + parte.
+  offsets?: Partial<Record<OffsetTarget, number>>;
 };
+
+export type OffsetTarget =
+  | "base" | "gorgon" | "time" | "fthora" | "vocal"
+  | "accidental" | "ison" | "vareia" | "stavros" | "breath";
+
+export const OFFSET_TARGETS: Array<{ key: OffsetTarget; label: string }> = [
+  { key: "base", label: "semnul bazic" },
+  { key: "gorgon", label: "gorgon / argon" },
+  { key: "time", label: "timp (klasma, apli…)" },
+  { key: "fthora", label: "fthora" },
+  { key: "vocal", label: "expresie vocală" },
+  { key: "accidental", label: "diesis / yfesis" },
+  { key: "ison", label: "indicator de ison" },
+  { key: "vareia", label: "vareia" },
+  { key: "stavros", label: "stavros" },
+  { key: "breath", label: "respirație" },
+];
+
+export const OFFSET_MIN = -24;
+export const OFFSET_MAX = 24;
+
+export function clampOffset(value: number): number {
+  return Math.max(OFFSET_MIN, Math.min(OFFSET_MAX, Math.round(value)));
+}
+
+// Deplasarea verticală ca transform CSS, raportată la mărimea neumei,
+// ca reglajul să arate la fel la orice zoom/pagină.
+export function offsetTransform(steps: number | undefined): string | undefined {
+  if (!steps) return undefined;
+  return `translateY(calc(var(--neume-size, 34px) * ${(steps * 0.03).toFixed(3)}))`;
+}
+
+// Țintele care există efectiv pe element (semnul bazic întotdeauna,
+// semnele ajutătoare doar când sunt prezente pe neumă).
+export function presentOffsetTargets(el: ScoreElement): OffsetTarget[] {
+  if (el.type === "martyria") return ["base"];
+  if (isRestNeume(el)) return ["base"];
+  if (el.type !== "note") return ["base"];
+  const targets: OffsetTarget[] = ["base"];
+  if (el.gorgon) targets.push("gorgon");
+  if (el.time) targets.push("time");
+  if (el.fthora) targets.push("fthora");
+  if (el.vocal) targets.push("vocal");
+  if (el.accidental) targets.push("accidental");
+  if (el.ison) targets.push("ison");
+  if (el.vareia) targets.push("vareia");
+  if (el.stavros) targets.push("stavros");
+  if (el.breath) targets.push("breath");
+  return targets;
+}
+
+// Valoarea semnului pentru o țintă (pentru combinația exactă din
+// istoricul de învățare și preseturi).
+export function offsetSignValue(el: ScoreElement, target: OffsetTarget): string {
+  switch (target) {
+    case "base":
+      return el.type === "martyria" ? `Martyria:${el.note ?? "Pa"}`
+        : el.type === "note" ? (el.q ?? "Ison") : el.type;
+    case "gorgon": return el.gorgon ?? "";
+    case "time": return el.time ?? "";
+    case "fthora": return el.fthora ?? "";
+    case "vocal": return el.vocal ?? "";
+    case "accidental": return el.accidental ?? "";
+    case "ison": return el.ison ?? "";
+    case "vareia": return el.vareia ? "Vareia" : "";
+    case "stavros": return el.stavros ? "Stavros" : "";
+    case "breath": return el.breath ? "Breath" : "";
+  }
+}
+
+// Partea în care stă semnul: sus / jos / automat (după glifă).
+export function offsetSide(target: OffsetTarget, signValue: string): string {
+  const v = signValue.toLowerCase();
+  if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
+  if (v.endsWith("_top") || v.endsWith("above")) return "sus";
+  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting"]
+    .includes(v)) return "jos";
+  if (["koronis", "psifiston", "antikenoma", "omalon", "omalonconnecting",
+    "endofonon", "vareia"].includes(v)) return "sus";
+  if (target === "gorgon" || target === "ison") return "sus";
+  return "automat";
+}
+
+export function offsetComboKey(
+  baseQ: string, target: OffsetTarget, signValue: string, side: string,
+): string {
+  return `${baseQ}|${target}|${signValue}|${side}`;
+}
+
+// Curăță deplasările: doar ținte cunoscute, trepte întregi în limite,
+// zero = poziție automată (cheia dispare).
+export function cleanOffsets(
+  offsets: ScoreElement["offsets"],
+): ScoreElement["offsets"] {
+  if (!offsets) return undefined;
+  const known = new Set(OFFSET_TARGETS.map((t) => t.key));
+  const result: Partial<Record<OffsetTarget, number>> = {};
+  for (const [key, value] of Object.entries(offsets)) {
+    if (!known.has(key as OffsetTarget)) continue;
+    if (typeof value !== "number" || !Number.isFinite(value)) continue;
+    const steps = clampOffset(value);
+    if (steps !== 0) result[key as OffsetTarget] = steps;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
 
 const cp = (hex: string) => String.fromCodePoint(parseInt(hex, 16));
 
@@ -127,6 +247,18 @@ GLYPH.PetastiPlusHamili = cp("E065");
 GLYPH.PetastiPlusKentima = cp("E043");
 GLYPH.OligonPlusHypsiliPlusKentimaHorizontal = cp("E008");
 GLYPH.ApostrophosPlusSyndesmos = cp("E022");
+// Stavrosul și respirația sunt neume cantitative separate, ca în
+// Neanes (QuantitativeNeume.Cross / .Breath, src/models/Neumes.ts):
+// elemente de sine stătătoare, cu căsuța lor, nu semne atașate neumei
+// dinainte. În analiza Neanes (AnalysisService) sunt noduri de pauză
+// (RestNode, durată 0) și închid fraza.
+GLYPH.Cross = cp("E0C0");
+GLYPH.Breath = cp("E0C1");
+
+export const REST_NEUMES = ["Cross", "Breath"] as const;
+export function isRestNeume(el: ScoreElement | undefined): boolean {
+  return el?.type === "note" && (el.q === "Cross" || el.q === "Breath");
+}
 
 export const QUANTITATIVE_NAMES = QUANTITATIVE_TABLE.map(([name]) => name);
 
@@ -140,6 +272,8 @@ INTERVAL.PetastiPlusHamili = -3;
 INTERVAL.PetastiPlusKentima = 3;
 INTERVAL.OligonPlusHypsiliPlusKentimaHorizontal = 6;
 INTERVAL.ApostrophosPlusSyndesmos = -2;
+INTERVAL.Cross = 0;
+INTERVAL.Breath = 0;
 
 const NAME_TOKEN_RO: Record<string, string> = {
   Ison: "ison", Oligon: "oligon", Petasti: "petasti", Apostrophos: "apostrof",
@@ -151,6 +285,7 @@ const NAME_TOKEN_RO: Record<string, string> = {
 };
 
 const NAME_OVERRIDE_RO: Record<string, string> = {
+  Cross: "stavros +", Breath: "respirație",
   PetastiWithIson: "petasti cu ison",
   DoubleApostrophos: "apostrof dublu (sindesmos)",
   DoubleHamili: "hamili dublu",
@@ -291,15 +426,22 @@ export function accidentalSide(accidental: string | undefined): "left" | "right"
   return a.includes("yfesis") || a.startsWith("flat") ? "right" : "left";
 }
 
-// ---- Reguli de poziționare a semnelor ajutătoare (verificate în Neanes) ----
-// Neanes nu pune semnele oriunde: fiecare semn cantitativ acceptă klasma
-// doar dedesubt, doar deasupra, în ambele părți sau deloc; gorgonul simplu
-// are variante sus/jos, dar jos e permis doar pe anumite neume; petasti
-// (cu excepția petasti+iporoi) nu ia gorgon; argonul stă doar pe
-// kentemata+oligon; apli/dipli… au și ele combinații interzise.
-// Aici: aceleași liste, rescrise pe numele din catalogul nostru, cu
-// pornirea dedesubt unde Neanes permite ambele părți (cum se scrie în
-// partiturile românești); apăsarea repetată comută sus → jos → scos.
+// ---- Reguli de așezare a semnelor de bază cu cele temporale ----
+// Din analiza partiturilor încărcate de Stefan (Heruvic Pringgos glas 3/4,
+// Axion Filanthidis și Theodosopoulos glas 2 — semne extrase exact din PDF,
+// plus Axionul Stanitsas): gorgonul simplu stă DEASUPRA (212 sus față de 76
+// jos în cele patru PDF-uri; pe apostrof 87 sus/27 jos, pe oligon 19/6, pe
+// kentemata+oligon 23/0, pe oligon+kentemata 17/0), iar dedesubt apare mai
+// ales pe kentemata singură (31 jos/1 sus). Regula lui Stefan: gorgonul sus;
+// după caz, la oligonul fără sprijin dedesubt (fără kentemata/kentima sau
+// semn descendent sub arc), poate sta și sub. Klasma: deasupra pe semnele
+// simple (oligon 36, apostrof 34, ison 29, elafron 8), dedesubt pe petasti
+// și compusele înalte (oligon+kentima sus, petasti+kentima) — listele de
+// combinații permise/interzise sunt cele din Neanes, rescrise pe numele
+// din catalogul nostru. Petasti (excepție petasti+iporoi) nu ia gorgon;
+// argonul stă pe oligonul cu kentemata dedesubt (6 în partituri, cum cere
+// și Theoreticon Mega §126) sau pe kentemata+oligon. Apăsarea repetată
+// comută partea, apoi scoate semnul.
 
 const Q_ALIAS: Record<string, string> = {
   PetastiPlusIson: "PetastiWithIson",
@@ -366,18 +508,89 @@ export function klasmaPlacement(q: string | undefined): KlasmaPlacement {
   return "either";
 }
 
-// Neumele pe care gorgonul simplu poate sta dedesubt (lista Neanes).
-const GORGON_BOTTOM_ALLOWED = new Set([
-  "Apostrophos", "Ison", "Oligon", "OligonPlusKentima",
-  "OligonPlusKentimaBelow", "OligonPlusKentimaAbove",
+// Oligon fără sprijin dedesubt: sub arc nu stă nimic (nici kentemata, nici
+// kentima jos, nici semn descendent), deci gorgonul poate sta și sub el.
+// Oligonul cu kentemata/kentima jos sau cu ison/apostrof/elafron/iporoi/
+// hamili dedesubt are locul de sub arc ocupat — gorgonul rămâne deasupra.
+const OLIGON_NO_SUPPORT_BELOW = new Set([
+  "Oligon", "OligonPlusKentima", "OligonPlusKentimaAbove",
   "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
   "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
-  ...OLIGON_HIGH, ...OLIGON_DESCENDING,
-  "Kentemata", "Elaphron", "ElaphronPlusApostrophos", "Hamili",
+  "OligonPlusDoubleHypsili",
+  "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
+  "OligonPlusTripleHypsili", "OligonPlusKentimaPlusTripleHypsili",
 ]);
 
+export function oligonFaraSprijinDedesubt(q: string | undefined): boolean {
+  return OLIGON_NO_SUPPORT_BELOW.has(canonQ(q));
+}
+
+// Gorgonul dedesubt e permis doar pe oligonul fără sprijin dedesubt și pe
+// kentemata singură (cum se vede în partiturile încărcate); în rest stă
+// deasupra semnului de bază.
 export function gorgonBottomAllowed(q: string | undefined): boolean {
-  return GORGON_BOTTOM_ALLOWED.has(canonQ(q));
+  const name = canonQ(q);
+  return name === "Kentemata" || OLIGON_NO_SUPPORT_BELOW.has(name);
+}
+
+// Alinierea orizontală a semnului temporal la componenta purtătoare, ca în
+// fragmentele Heruvicului glas 3 trimise de Stefan: cârligul gorgonului
+// stă chiar deasupra componentei care poartă timpul (oligonul la
+// kentemata+oligon e în dreapta; kentima sus e în dreapta arcului;
+// kentemata de sub oligon e spre dreapta), nu mecanic în centrul celulei
+// și fără să acopere neuma de bază. Procent din lățimea glifei de bază.
+export function temporalOffsetPercent(q: string | undefined): number {
+  const name = canonQ(q);
+  if (name === "KentemataPlusOligon") return 64;
+  if (name.includes("Kentemata")) return 58;
+  if (name.includes("KentimaAbove") || name.includes("Hypsili")) return 58;
+  if (name === "OligonPlusKentima") return 56;
+  if (name.startsWith("Petasti")) return 54;
+  return 50;
+}
+
+// Așezarea semnului compus parte cu parte, fără suprapuneri. Glifele
+// ajutătoare din fontul Neanes au avans zero și cerneala centrată pe
+// origine, la înălțimi fixe deasupra liniei de bază (măsurate în font,
+// upem 1000): klasma sus 0,61–0,78em, fthora sus 0,65–1,04em, gorgon
+// sus 0,81–1,02em, koronis 0,88–1,17em, ifen sus 0,96–1,32em,
+// indicatorul de ison cel mai sus; dedesubt: klasma jos 0,03–0,20em,
+// apli/dipli −0,11–0em, heteron −0,37–−0,05em sub grup. De aceea:
+// gorgonul stă sus, pe componenta purtătoare (sub oligon doar fără
+// sprijin dedesubt, prin varianta glifei); klasma/apli/dipli în partea
+// lor, tot pe purtătoare; heteronul sub grup, centrat; vareia
+// sus-stânga, înaintea neumei. Când două semne de sus ar cădea unul
+// peste altul (fthora + gorgon/klasma), fthora trece sus-stânga, iar
+// indicatorul de ison se ridică peste gorgon/koronis/ifen.
+export type SignPlacement = {
+  carrierX: number; // gorgon + semn temporal, % din lățimea glifei
+  fthoraX: number;
+  isonLiftEm: number; // ridicare suplimentară a indicatorului de ison
+  vocalX: number;
+  accidentalX: number;
+};
+
+export function signPlacement(el: ScoreElement): SignPlacement {
+  const carrierX = temporalOffsetPercent(el.q);
+  const gorgonTop = !!el.gorgon && !/bottom/i.test(el.gorgon);
+  const timeTop = !!el.time && !/bottom/i.test(el.time);
+  const fthoraTop = !!el.fthora && !/_Bottom/.test(el.fthora);
+  const yfenTop = !!el.vocal && /yfen/i.test(el.vocal)
+    && !/below|bottom/i.test(el.vocal);
+  const koronis = !!el.time && /koronis/i.test(el.time);
+  return {
+    carrierX,
+    // Fthora singură stă deasupra centrului; cu gorgon/klasma sus
+    // trece sus-stânga, ca să nu le acopere.
+    fthoraX: fthoraTop && (gorgonTop || timeTop) ? 24 : 50,
+    isonLiftEm: gorgonTop || koronis || yfenTop ? 0.34 : 0,
+    // Heteronul stă sub grup, centrat pe grup; celelalte semne vocale
+    // (psifiston, antikenoma, omalon, ifen) pe componenta purtătoare.
+    vocalX: el.vocal?.startsWith("Heteron") || el.vocal?.startsWith("Endofonon")
+      ? 50 : carrierX,
+    // Diesis în stânga, yfesis în dreapta, lipite de neumă fără s-o acopere.
+    accidentalX: accidentalSide(el.accidental) === "left" ? 10 : 92,
+  };
 }
 
 // Gorgon/digorgon/trigorgon: nu pe petasti (excepție petasti+iporoi),
@@ -388,9 +601,12 @@ export function gorgonAllowed(q: string | undefined): boolean {
   return !isPetasti(name) || name === "PetastiPlusHyporoe";
 }
 
-// Argon/diargon/triargon: doar pe kentemata+oligon.
+// Argon/diargon/triargon: pe oligonul cu kentemata dedesubt (cum se vede
+// în partiturile încărcate și cum cere Theoreticon Mega §126) sau pe
+// kentemata+oligon.
 export function argonAllowed(q: string | undefined): boolean {
-  return canonQ(q) === "KentemataPlusOligon";
+  const name = canonQ(q);
+  return name === "OligonPlusKentemata" || name === "KentemataPlusOligon";
 }
 
 export function defaultKlasma(q: string | undefined): string | undefined {
@@ -401,7 +617,10 @@ export function defaultKlasma(q: string | undefined): string | undefined {
 
 export function defaultGorgon(q: string | undefined): string | undefined {
   if (!gorgonAllowed(q)) return undefined;
-  return gorgonBottomAllowed(q) ? "Gorgon_Bottom" : "Gorgon_Top";
+  // Regula: gorgonul deasupra. Excepția din partituri: kentemata singură
+  // îl poartă dedesubt; oligonul fără sprijin dedesubt îl poate purta sub,
+  // dar pornește tot deasupra (apasă din nou ca să-l cobori).
+  return canonQ(q) === "Kentemata" ? "Gorgon_Bottom" : "Gorgon_Top";
 }
 
 export type CycleResult = { value: string | undefined; blocked?: string };
@@ -424,18 +643,24 @@ export function cycleKlasma(q: string | undefined, current: string | undefined):
   return { value: "Klasma_Bottom" };
 }
 
-// Apăsare repetată pe gorgon: jos → sus → scos (unde jos e permis);
-// altfel sus → scos. Digorgonul/trigorgonul/argonul existent e înlocuit.
+// Apăsare repetată pe gorgon: deasupra → dedesubt → scos, unde dedesubt e
+// permis (oligon fără sprijin dedesubt); pe kentemata singură pornește
+// dedesubt, ca în partituri; în rest deasupra → scos.
+// Digorgonul/trigorgonul/argonul existent e înlocuit.
 export function cycleGorgon(q: string | undefined, current: string | undefined): CycleResult {
   if (!gorgonAllowed(q)) {
     return { value: current, blocked: `Pe ${neumeName(q)} nu se pune gorgon (ca în Neanes).` };
   }
-  if (gorgonBottomAllowed(q)) {
-    if (current === "Gorgon_Bottom") return { value: "Gorgon_Top" };
-    if (current === "Gorgon_Top") return { value: undefined };
-    return { value: "Gorgon_Bottom" };
+  const first = defaultGorgon(q);
+  if (current === first) {
+    return gorgonBottomAllowed(q)
+      ? { value: first === "Gorgon_Top" ? "Gorgon_Bottom" : "Gorgon_Top" }
+      : { value: undefined };
   }
-  return { value: current === "Gorgon_Top" ? undefined : "Gorgon_Top" };
+  if (current === "Gorgon_Top" || current === "Gorgon_Bottom") {
+    return { value: undefined };
+  }
+  return { value: first };
 }
 
 // Motivul pentru care un semn ajutător nu poate sta pe neuma dată
@@ -445,11 +670,14 @@ export function modifierBlockReason(
 ): string | null {
   const name = canonQ(q);
   const v = value.toLowerCase();
+  if (name === "Cross" || name === "Breath") {
+    return "Stavrosul și respirația sunt neume separate, fără semne ajutătoare pe ele.";
+  }
   if (kind === "gorgon") {
     if (v.includes("argon")) {
-      return argonAllowed(name) ? null : "Argonul stă doar pe kentemata + oligon (ca în Neanes).";
+      return argonAllowed(name) ? null : "Argonul stă doar pe oligonul cu kentemata dedesubt (sau kentemata + oligon).";
     }
-    if (v === "gorgon") {
+    if (v === "gorgon" || v.startsWith("gorgon_")) {
       return gorgonAllowed(name) ? null : `Pe ${neumeName(q)} nu se pune gorgon (ca în Neanes).`;
     }
     return gorgonAllowed(name) ? null : `Pe ${neumeName(q)} nu se pune ${v.includes("tri") ? "trigorgon" : "digorgon"} (ca în Neanes).`;
@@ -610,16 +838,17 @@ export function canonicalAccidental(value: string | undefined): string | undefin
   return value.replace(/_Top|_Bottom/g, "");
 }
 
-// Repoziționarea semnelor deja existente după reguli: gorgonul de
-// deasupra coboară dedesubt unde Neanes permite, klasma trece în partea
-// ei (dedesubt pe petasti/compuse, deasupra pe ison/oligon/apostrof…).
-// Excepțiile legitime (gorgon pe kentemata compuse, digorgon/trigorgon
-// deasupra) rămân cum sunt.
+// Repoziționarea semnelor deja existente după reguli: gorgonul dedesubt
+// urcă deasupra, afară de oligonul fără sprijin dedesubt și kentemata
+// singură, unde poate sta sub (cum se vede în partiturile încărcate);
+// klasma trece în partea ei (dedesubt pe petasti/compuse înalte și
+// descendente, deasupra pe ison/oligon/apostrof…). Digorgonul/
+// trigorgonul/argonul rămân cum sunt.
 export function repositionElement<T extends ScoreElement>(el: T): T {
   if (el.type !== "note") return el;
   const next = canonicalizeElement(el);
-  if (next.gorgon === "Gorgon_Top" && gorgonBottomAllowed(next.q)) {
-    next.gorgon = "Gorgon_Bottom";
+  if (next.gorgon === "Gorgon_Bottom" && !gorgonBottomAllowed(next.q)) {
+    next.gorgon = "Gorgon_Top";
   }
   if (next.time?.startsWith("Klasma")) {
     const placement = klasmaPlacement(next.q);
@@ -631,7 +860,13 @@ export function repositionElement<T extends ScoreElement>(el: T): T {
 }
 
 export function canonicalizeElement<T extends ScoreElement>(el: T): T {
-  if (el.type !== "note") return el;
+  if (el.type !== "note") {
+    return {
+      ...el,
+      rootSign: normalizeRootSignName(el.rootSign),
+      offsets: cleanOffsets(el.offsets),
+    };
+  }
   return {
     ...el,
     gorgon: canonicalGorgon(el.gorgon),
@@ -639,7 +874,48 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     vocal: canonicalVocal(el.vocal),
     fthora: canonicalFthora(el.fthora),
     accidental: canonicalAccidental(el.accidental),
+    offsets: cleanOffsets(el.offsets),
   };
+}
+
+// Normalizarea întregii partituri la încărcare/import: formele
+// canonice ale semnelor, rădăcinile martiriilor la numele Neanes și
+// — cerut de Stefan — stavrosul și respirația separate ca neume de
+// sine stătătoare (Cross/Breath, ca în Neanes), nu semne atașate
+// neumei dinainte. Reglajul fin al vechiului semn atașat trece ca
+// reglaj al bazei noii neume; capătul de rând rămâne pe ultimul semn.
+export function normalizeElements(elements: ScoreElement[]): ScoreElement[] {
+  const out: ScoreElement[] = [];
+  for (const raw of elements) {
+    const el = canonicalizeElement(raw);
+    if (el.type !== "note" || (!el.stavros && !el.breath)) {
+      out.push(el);
+      continue;
+    }
+    const { stavros, breath, lineBreak, offsets, ...rest } = el;
+    const baseOffsets = { ...(offsets ?? {}) };
+    const stavrosOffset = baseOffsets.stavros;
+    const breathOffset = baseOffsets.breath;
+    delete baseOffsets.stavros;
+    delete baseOffsets.breath;
+    out.push({
+      ...rest,
+      offsets: cleanOffsets(baseOffsets),
+    });
+    const rests: Array<["Cross" | "Breath", number | undefined]> = [];
+    if (breath) rests.push(["Breath", breathOffset]);
+    if (stavros) rests.push(["Cross", stavrosOffset]);
+    rests.forEach(([q, offset], i) => {
+      out.push({
+        id: `${el.id}-${q.toLowerCase()}`,
+        type: "note",
+        q,
+        ...(i === rests.length - 1 && lineBreak ? { lineBreak: true } : {}),
+        ...(offset ? { offsets: { base: offset } } : {}),
+      });
+    });
+  }
+  return out;
 }
 
 // Forma scrisă în .byzx (numele din Neanes).
@@ -693,14 +969,17 @@ export const ISON_GLYPH: Record<string, string> = {
   Di: cp("E268"), Ke: cp("E269"), Zo: cp("E263"), Thi: cp("E263"),
 };
 
+// Rădăcina implicită diatonică pe notă, după tabelul Neanes
+// (diatonicRootSignMap): Ni delta, Pa alfa, Vu legetos, Ga nana,
+// Di delta punctat, Ke alfa punctat, Zo legetos.
 export const MARTYRIA_GLYPH: Record<string, { note: string; root: string }> = {
-  Ni: { note: cp("E138"), root: cp("E150") },
+  Ni: { note: cp("E138"), root: cp("E151") },
   Pa: { note: cp("E139"), root: cp("E152") },
   Vu: { note: cp("E13A"), root: cp("E153") },
-  Ga: { note: cp("E13B"), root: cp("E151") },
+  Ga: { note: cp("E13B"), root: cp("E154") },
   Di: { note: cp("E13C"), root: cp("E155") },
-  Ke: { note: cp("E13D"), root: cp("E152") },
-  Zo: { note: cp("E137"), root: cp("E150") },
+  Ke: { note: cp("E13D"), root: cp("E156") },
+  Zo: { note: cp("E137"), root: cp("E153") },
   Thi: { note: cp("E137"), root: cp("E155") },
 };
 
@@ -775,6 +1054,9 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "OligonPlusElaphronPlusKentemata", "OligonPlusRunningElaphronPlusKentemata",
     "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
   ]),
+  // Stavros și respirație: neume separate (ca în Neanes), cu căsuța lor;
+  // închid fraza, fără silabă și fără interval.
+  paletteGroup("Stavros / respirație (neume separate)", ["Cross", "Breath"]),
 ];
 
 export type ModifierKind = "gorgon" | "time" | "vocal" | "fthora" | "accidental" | "flag";
@@ -786,20 +1068,20 @@ export type ModifierItem = {
   rubric?: boolean;
 };
 
-// Semne ajutătoare: se aplică neumei selectate. Gorgonul și klasma își
-// aleg singure partea (jos/sus) după regulile Neanes; apăsarea repetată
-// comută partea, apoi scoate semnul. Fthora comută sus → jos → scos,
-// ifenul jos → sus → scos. Restul: apasă din nou ca să-l scoți.
+// Semne ajutătoare: se aplică neumei selectate. Gorgonul stă deasupra
+// (la oligonul fără sprijin dedesubt poate sta și sub — apasă din nou);
+// klasma își alege partea după neuma de bază. Fthora comută sus → jos →
+// scos, ifenul jos → sus → scos. Restul: apasă din nou ca să-l scoți.
 export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }> = [
   {
     category: "Gorgon / argon",
     items: [
-      { kind: "gorgon", value: "Gorgon", label: "gorgon (jos → sus → scos)", glyph: MODIFIER_GLYPH.gorgonBelow, rubric: true },
+      { kind: "gorgon", value: "Gorgon", label: "gorgon deasupra (la oligon fără sprijin dedesubt poate sta și sub; apasă din nou)", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
       { kind: "gorgon", value: "Digorgon", label: "digorgon (deasupra)", glyph: MODIFIER_GLYPH.digorgon, rubric: true },
       { kind: "gorgon", value: "Trigorgon", label: "trigorgon (deasupra)", glyph: MODIFIER_GLYPH.trigorgon, rubric: true },
-      { kind: "gorgon", value: "Argon", label: "argon (doar kentemata + oligon)", glyph: MODIFIER_GLYPH.argon, rubric: true },
-      { kind: "gorgon", value: "DiArgon", label: "diargon (doar kentemata + oligon)", glyph: MODIFIER_GLYPH.diargon, rubric: true },
-      { kind: "gorgon", value: "TriArgon", label: "triargon (doar kentemata + oligon)", glyph: MODIFIER_GLYPH.triargon, rubric: true },
+      { kind: "gorgon", value: "Argon", label: "argon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.argon, rubric: true },
+      { kind: "gorgon", value: "DiArgon", label: "diargon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.diargon, rubric: true },
+      { kind: "gorgon", value: "TriArgon", label: "triargon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.triargon, rubric: true },
     ],
   },
   {
@@ -823,8 +1105,8 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
       { kind: "vocal", value: "Heteron", label: "heteron (dedesubt, doar ison/oligon)", glyph: MODIFIER_GLYPH.heteron },
       { kind: "vocal", value: "Endofonon", label: "endofonon (dedesubt)", glyph: MODIFIER_GLYPH.endofonon },
       { kind: "vocal", value: "Yfen", label: "ifen (jos → sus → scos)", glyph: MODIFIER_GLYPH.yfenBelow },
-      { kind: "flag", value: "stavros", label: "stavros + (după neumă)", glyph: MODIFIER_GLYPH.stavros },
-      { kind: "flag", value: "breath", label: "respirație (după neumă)", glyph: MODIFIER_GLYPH.breath },
+      { kind: "flag", value: "stavros", label: "stavros + — neumă separată după aceasta (apasă din nou ca să-l scoți)", glyph: MODIFIER_GLYPH.stavros },
+      { kind: "flag", value: "breath", label: "respirație — neumă separată după aceasta (apasă din nou ca s-o scoți)", glyph: MODIFIER_GLYPH.breath },
     ],
   },
   {
@@ -865,8 +1147,8 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
 // Opțiuni pentru Properties (selectoarele semnului selectat), cu partea
 // explicită acolo unde semnul are variante sus/jos.
 export const GORGON_OPTIONS: ModifierItem[] = [
-  { kind: "gorgon", value: "Gorgon_Bottom", label: "gorgon dedesubt", glyph: MODIFIER_GLYPH.gorgonBelow, rubric: true },
   { kind: "gorgon", value: "Gorgon_Top", label: "gorgon deasupra", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
+  { kind: "gorgon", value: "Gorgon_Bottom", label: "gorgon dedesubt (oligon fără sprijin dedesubt / kentemata)", glyph: MODIFIER_GLYPH.gorgonBelow, rubric: true },
   ...(MODIFIER_PALETTE[0]?.items ?? []).slice(1),
 ];
 export const TIME_OPTIONS: ModifierItem[] = [
@@ -900,11 +1182,29 @@ export type PageSetup = {
   marginRight: number;
   columns: number;
   columnGap: number;
+  // Spațiul liber minim de la o neumă la alta, în mm pe pagină (regula
+  // lui Stefan: 2 mm). Cu justify pornit, spațiul dintre căsuțe crește
+  // egal pe rândurile complete, ca rândul să ajungă la marginea dreaptă;
+  // minimul de 2 mm rămâne mereu respectat.
+  neumeGapMm: number;
+  // Căsuța proprie a fiecărui element, vizibilă discret doar în editor:
+  // fiecare neumă compusă, martirie, bară sau text stă în celula ei, cu
+  // părțile așezate înăuntru și spațierea laterală între căsuțe.
+  // La tipărire/PDF căsuțele nu se văd niciodată (clean sheet).
+  showElementBoxes: boolean;
   justify: boolean;
   lineHeight: number;
   neumeSize: number;
+  // Mărimea a fost aleasă explicit de Stefan (Mic/Mediu/Mare sau
+  // cursorul din Setări): atunci și 30 pt (Mare) se păstrează ca atare.
+  neumeSizeChosen?: boolean;
   lyricsSize: number;
   showPageNumbers: boolean;
+  // Paginație „clean sheet”: pagină curată, fără elemente inutile —
+  // fără antet/subsol/notă de sursă, doar titlul, martiria inițială,
+  // rândurile curate și numărul de pagină discret, centrat jos.
+  // Spațiul de 2 mm între neume se păstrează.
+  cleanSheet: boolean;
   headerText: string;
   footerText: string;
 };
@@ -918,14 +1218,38 @@ export const DEFAULT_PAGE_SETUP: PageSetup = {
   marginRight: 16,
   columns: 1,
   columnGap: 10,
+  neumeGapMm: 2,
+  showElementBoxes: true,
+  // Justify real, implicit pornit: fiecare rând complet se întinde
+  // uniform până la marginea dreaptă a coloanei (spațiul dintre căsuțe
+  // crește egal, minim neumeGapMm); ultimul rând scurt al frazei/paginii
+  // rămâne natural. Silabele rămân centrate sub neumă.
   justify: true,
-  lineHeight: 17,
-  neumeSize: 30,
-  lyricsSize: 13,
+  lineHeight: 15,
+  // Neume mai mici, ca în partiturile reale: mai multe pe rând, cu
+  // spațierea de 2 mm păstrată. Reglaj simplu Mic / Mediu / Mare în
+  // toolbar (NEUME_SIZE_PRESETS); cursorul fin rămâne în Setări.
+  neumeSize: 24,
+  lyricsSize: 12,
   showPageNumbers: true,
+  cleanSheet: false,
   headerText: "",
   footerText: "",
 };
+
+// Mărimile simple ale neumelor (pt), pentru reglajul Mic / Mediu / Mare
+// din toolbar și din Setări. Mediu e mărimea implicită, mai mică decât
+// vechea prestabilită (30 pt), ca în partiturile reale.
+export const NEUME_SIZE_PRESETS = [
+  { id: "foarte-mic", label: "Foarte mic", size: 14 },
+  { id: "mic", label: "Mic", size: 18 },
+  { id: "mediu", label: "Mediu", size: 24 },
+  { id: "mare", label: "Mare", size: 30 },
+] as const;
+// Limitele mărimii neumelor (pt): de la 12 pt, pentru partituri dense
+// ca cele tipărite, până la 48 pt.
+export const NEUME_SIZE_MIN = 12;
+export const NEUME_SIZE_MAX = 48;
 
 export const PAGE_SIZE_MM: Record<PageSetup["pageSize"], [number, number]> = {
   A4: [210, 297],
@@ -936,6 +1260,15 @@ export const PAGE_SIZE_MM: Record<PageSetup["pageSize"], [number, number]> = {
 export function pageDimensionsMm(setup: PageSetup): { width: number; height: number } {
   const [w, h] = PAGE_SIZE_MM[setup.pageSize];
   return setup.orientation === "landscape" ? { width: h, height: w } : { width: w, height: h };
+}
+
+// Spațiul dintre neume ca procent din lățimea coloanei, ca să măsoare
+// exact neumeGapMm milimetri pe pagină la orice mărime de ecran/print.
+export function neumeGapPercent(setup: PageSetup): number {
+  const dims = pageDimensionsMm(setup);
+  const contentMm = dims.width - setup.marginLeft - setup.marginRight;
+  const columnMm = (contentMm - (setup.columns - 1) * setup.columnGap) / setup.columns;
+  return columnMm > 0 ? (setup.neumeGapMm / columnMm) * 100 : 0;
 }
 
 const clampNum = (value: unknown, min: number, max: number, fallback: number) => {
@@ -959,11 +1292,21 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     marginRight: clampNum(raw.marginRight, 5, 60, d.marginRight),
     columns: Math.round(clampNum(raw.columns, 1, 3, d.columns)),
     columnGap: clampNum(raw.columnGap, 2, 30, d.columnGap),
+    neumeGapMm: clampNum(raw.neumeGapMm, 0, 6, d.neumeGapMm),
+    showElementBoxes: typeof raw.showElementBoxes === "boolean"
+      ? raw.showElementBoxes : d.showElementBoxes,
     justify: typeof raw.justify === "boolean" ? raw.justify : d.justify,
-    lineHeight: clampNum(raw.lineHeight, 10, 30, d.lineHeight),
-    neumeSize: clampNum(raw.neumeSize, 18, 48, d.neumeSize),
-    lyricsSize: clampNum(raw.lyricsSize, 9, 24, d.lyricsSize),
+    lineHeight: clampNum(raw.lineHeight, 8, 30, d.lineHeight),
+    // Vechea prestabilită (30 pt) trece la noua mărime, mai mică
+    // (24 pt, Mediu): partiturile deschise arată din prima ca cele
+    // reale, mai multe neume pe rând. „Mare” din toolbar readuce 30.
+    neumeSize: raw.neumeSize === 30 && raw.neumeSizeChosen !== true
+      ? d.neumeSize
+      : clampNum(raw.neumeSize, NEUME_SIZE_MIN, NEUME_SIZE_MAX, d.neumeSize),
+    neumeSizeChosen: raw.neumeSizeChosen === true,
+    lyricsSize: clampNum(raw.lyricsSize, 8, 24, d.lyricsSize),
     showPageNumbers: typeof raw.showPageNumbers === "boolean" ? raw.showPageNumbers : d.showPageNumbers,
+    cleanSheet: typeof raw.cleanSheet === "boolean" ? raw.cleanSheet : d.cleanSheet,
     headerText: typeof raw.headerText === "string" ? raw.headerText.slice(0, 160) : "",
     footerText: typeof raw.footerText === "string" ? raw.footerText.slice(0, 160) : "",
   };
@@ -1017,6 +1360,33 @@ export function stepFrequency(step: number): number {
   return 196 * Math.pow(2, semis / 12);
 }
 
+// Numărul de glas (1-8) al unei variante din selector, pentru câmpul
+// `mode` din .byzx (plagalii: 5=pl.1, 6=pl.2, 7=varys, 8=pl.4).
+const VARIANT_MODE_NUMBER: Record<string, number> = {
+  "glas1-argos": 1, "glas1-gorgon": 1, "glas2-soft": 2, "glas3-nana": 3,
+  "glas4-legetos": 4, "glas4-agia": 4, "glas4-pa": 4,
+  "plagal1": 5, "plagal1-mixt": 5, "plagal2-nenano": 6, "plagal2-mixt": 6,
+  "varys-enarmonic": 7, "varys-diatonic": 7, "plagal4": 8,
+};
+export function modeNumberOfVariant(variant: string): number {
+  return VARIANT_MODE_NUMBER[variant] ?? 1;
+}
+
+// Șabloanele martiriei inițiale din Neanes (src/models/ModeKeys.ts),
+// primul al fiecărui glas, pentru exportul .byzx.
+export const MODE_KEY_TEMPLATES: Record<number, {
+  templateId: number; martyriaSign: string; note: string;
+}> = {
+  1: { templateId: 100, martyriaSign: "AlphaWithDeltaHat", note: "Pa" },
+  2: { templateId: 200, martyriaSign: "SoftChromatic2", note: "Thi" },
+  3: { templateId: 300, martyriaSign: "Nana", note: "Ga" },
+  4: { templateId: 400, martyriaSign: "DeltaWithDeltaHat", note: "Thi" },
+  5: { templateId: 500, martyriaSign: "Alpha", note: "Pa" },
+  6: { templateId: 600, martyriaSign: "SoftChromatic6", note: "Pa" },
+  7: { templateId: 700, martyriaSign: "VarysZo", note: "Ga" },
+  8: { templateId: 800, martyriaSign: "Delta", note: "Ni" },
+};
+
 export function elementsToByzx(
   title: string, author: string, elements: ScoreElement[],
   pageSetup: PageSetup = DEFAULT_PAGE_SETUP,
@@ -1027,19 +1397,37 @@ export function elementsToByzx(
   ];
   const staffElements: Array<Record<string, unknown>> = [...heading];
   let pendingPageBreak = false;
-  for (const el of elements) {
+  // Stavrosul/respirația călătoresc ca neume separate (Cross/Breath),
+  // ca în Neanes; rădăcinile martiriilor cu numele Neanes.
+  const normalized = normalizeElements(elements);
+  normalized.forEach((el, index) => {
+    // Regula lui Stefan: unde nu e majusculă decorativă, nu e capăt
+    // de rând și nu sunt întreruperi — nici în fișierul exportat.
+    // Capătul/ruperea se scriu doar înaintea unei inițiale (DropCap);
+    // titlurile și martiria inițială își păstrează rândul propriu.
+    const beforeDropcap = normalized[index + 1]?.type === "dropcap";
     if (el.type === "pagebreak") {
-      pendingPageBreak = true;
-      const last = staffElements[staffElements.length - 1];
-      if (last) {
-        last.pageBreak = true;
-        last.lineBreak = true;
-        pendingPageBreak = false;
+      if (beforeDropcap) {
+        pendingPageBreak = true;
+        const last = staffElements[staffElements.length - 1];
+        if (last) {
+          last.pageBreak = true;
+          last.lineBreak = true;
+          pendingPageBreak = false;
+        }
       }
-      continue;
+      return;
     }
     const base: Record<string, unknown> = {};
-    if (el.lineBreak) base.lineBreak = true;
+    if (el.lineBreak && (beforeDropcap
+      || el.type === "text" || el.type === "modekey")) {
+      base.lineBreak = true;
+    }
+    // Reglajul fin vertical (sus/jos) călătorește în .byzx ca extensie
+    // Kratima: Neanes ignoră câmpul necunoscut, Kratima îl recitește la
+    // import, deci așezarea învățată nu se pierde la dus-întors.
+    const cleanedOffsets = cleanOffsets(el.offsets);
+    if (cleanedOffsets) base.kratimaOffsets = cleanedOffsets;
     if (pendingPageBreak) {
       base.pageBreakBefore = true;
       pendingPageBreak = false;
@@ -1073,27 +1461,32 @@ export function elementsToByzx(
           : el.accidental;
       }
       if (el.vareia) base.vareia = true;
-      if (el.stavros) base.stavros = true;
-      if (el.breath) base.breath = true;
     } else if (el.type === "martyria") {
       base.elementType = "Martyria";
-      base.note = el.note ?? "Pa";
-      base.rootSign = el.rootSign ?? "Alpha";
-      base.scale = "Diatonic";
+      base.note = el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa");
+      // RootSign.Zo se scrie „Varys” în Neanes.
+      base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
+      base.scale = el.scale ?? "Diatonic";
     } else if (el.type === "dropcap") {
       base.elementType = "DropCap";
       base.content = el.content ?? "";
       base.fontSize = 42;
     } else if (el.type === "modekey") {
       base.elementType = "ModeKey";
-      base.templateId = 100;
+      const modeNumber = el.variant ? modeNumberOfVariant(el.variant) : 1;
+      // Șablonul martiriei inițiale din Neanes (ModeKeys.ts), primul
+      // al fiecărui glas: 100/200/300/400/500/600/700/800.
+      const template = MODE_KEY_TEMPLATES[modeNumber] ?? MODE_KEY_TEMPLATES[1]!;
+      base.templateId = template.templateId;
       base.alignment = "center";
-      base.mode = 1;
-      base.scale = "Diatonic";
-      base.scaleNote = el.note ?? "Pa";
-      base.martyria = "ModeSign.AlphaWithDeltaHat";
-      base.note = `ModeSign.${el.note ?? "Pa"}`;
+      base.mode = modeNumber;
+      base.scale = el.scale ?? "Diatonic";
+      base.scaleNote = el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa");
+      base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
+      base.martyria = `ModeSign.${template.martyriaSign}`;
+      base.note = `ModeSign.${el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa")}`;
       base.content = el.content ?? "";
+      if (el.variant) base.kratimaModeVariant = el.variant;
     } else if (el.type === "barline") {
       base.elementType = "Barline";
       base.barlineType = el.content ?? "single";
@@ -1107,7 +1500,7 @@ export function elementsToByzx(
       base.fontSize = 16;
     }
     staffElements.push(base);
-  }
+  });
   const dims = pageDimensionsMm(pageSetup);
   const mmToPt = 72 / 25.4;
   return JSON.stringify({
@@ -1129,8 +1522,11 @@ export function elementsToByzx(
       lineHeight: Math.round(pageSetup.lineHeight * mmToPt),
       neumeDefaultFontFamily: "Neanes",
       neumeDefaultFontSize: pageSetup.neumeSize,
+      neumeDefaultSpacing: Math.round(pageSetup.neumeGapMm * (96 / 25.4) * 10) / 10,
       lyricsDefaultFontSize: pageSetup.lyricsSize,
       showPageNumbers: pageSetup.showPageNumbers,
+      kratimaCleanSheet: pageSetup.cleanSheet,
+      kratimaElementBoxes: pageSetup.showElementBoxes,
       headerText: pageSetup.headerText,
       footerText: pageSetup.footerText,
       martyriaDefaultColor: "#ED0000", isonDefaultColor: "#ED0000",
@@ -1163,8 +1559,12 @@ export function parseByzx(text: string): {
     justify: typeof ps.justify === "boolean" ? ps.justify : undefined,
     lineHeight: num(ps.lineHeight) !== undefined ? (num(ps.lineHeight) ?? 0) * ptToMm : undefined,
     neumeSize: num(ps.neumeDefaultFontSize),
+    neumeGapMm: num(ps.neumeDefaultSpacing) !== undefined && (num(ps.neumeDefaultSpacing) ?? 0) > 0
+      ? (num(ps.neumeDefaultSpacing) ?? 0) * (25.4 / 96) : undefined,
     lyricsSize: num(ps.lyricsDefaultFontSize),
     showPageNumbers: typeof ps.showPageNumbers === "boolean" ? ps.showPageNumbers : undefined,
+    cleanSheet: typeof ps.kratimaCleanSheet === "boolean" ? ps.kratimaCleanSheet : undefined,
+    showElementBoxes: typeof ps.kratimaElementBoxes === "boolean" ? ps.kratimaElementBoxes : undefined,
     headerText: typeof ps.headerText === "string" ? ps.headerText : undefined,
     footerText: typeof ps.footerText === "string" ? ps.footerText : undefined,
   }));
@@ -1177,6 +1577,10 @@ export function parseByzx(text: string): {
     }
     const el: ScoreElement = { id: `imp-${i}`, type: "note" };
     if (e.lineBreak) el.lineBreak = true;
+    if (e.kratimaOffsets && typeof e.kratimaOffsets === "object") {
+      el.offsets = cleanOffsets(
+        e.kratimaOffsets as ScoreElement["offsets"]);
+    }
     if (type === "Note") {
       el.type = "note";
       // Numele cantitative din Neanes actual → numele din catalogul nostru.
@@ -1232,14 +1636,23 @@ export function parseByzx(text: string): {
       if (e.isHyphen) el.hyphen = true;
     } else if (type === "Martyria") {
       el.type = "martyria";
-      el.note = String(e.note ?? "Pa");
-      el.rootSign = String(e.rootSign ?? "Alpha");
+      const rawNote = String(e.note ?? "Pa");
+      el.note = rawNote === "Vou" ? "Vu" : rawNote === "Thi" ? "Di" : rawNote;
+      el.rootSign = normalizeRootSignName(String(e.rootSign ?? "Alpha"));
+      if (typeof e.scale === "string") el.scale = e.scale;
     } else if (type === "DropCap") {
       el.type = "dropcap";
       el.content = String(e.content ?? "");
     } else if (type === "ModeKey") {
       el.type = "modekey";
-      el.note = String(e.scaleNote ?? "Pa");
+      const rawScaleNote = String(e.scaleNote ?? "Pa");
+      el.note = rawScaleNote === "Vou" ? "Vu"
+        : rawScaleNote === "Thi" ? "Di" : rawScaleNote;
+      if (typeof e.rootSign === "string") {
+        el.rootSign = normalizeRootSignName(e.rootSign);
+      }
+      if (typeof e.scale === "string") el.scale = e.scale;
+      if (typeof e.kratimaModeVariant === "string") el.variant = e.kratimaModeVariant;
       el.content = typeof e.content === "string" && e.content
         ? e.content
         : `Ἦχος — ${NOTE_GREEK[el.note] ?? el.note}`;
@@ -1273,7 +1686,9 @@ export function parseByzx(text: string): {
   return {
     title: data.documentProperties?.title ?? "Document importat",
     author: data.documentProperties?.author ?? "",
-    elements: deduped,
+    // Stavrosul/respirația din fișier (atașate sau Cross_Top) devin
+    // neume separate, ca în Neanes.
+    elements: normalizeElements(deduped),
     pageSetup,
   };
 }

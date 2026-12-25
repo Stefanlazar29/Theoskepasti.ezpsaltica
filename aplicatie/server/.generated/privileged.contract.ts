@@ -6,6 +6,7 @@ export const pdfContracts = definePrivilegedContracts({
     request: z.object({
       dataBase64: z.string().min(100),
       maxPages: z.number().int().min(1).max(6).default(4),
+      startPage: z.number().int().min(1).max(5000).default(1),
     }),
     response: z.object({
       pages: z.array(z.object({ dataBase64: z.string(), page: z.number() })),
@@ -13,5 +14,20 @@ export const pdfContracts = definePrivilegedContracts({
     }),
     capabilities: ["process", "filesystem-temp"],
     timeoutMs: 120000,
+  },
+  // Poarta de încărcare: câte pagini are PDF-ul și un eșantion de text
+  // de pe primele pagini, ca algoritmul de intrare să clasifice
+  // fișierul (partitură / teorie / tabel) înainte de rutare.
+  pdfInfo: {
+    request: z.object({
+      dataBase64: z.string().min(100),
+    }),
+    response: z.object({
+      pageCount: z.number(),
+      title: z.string(),
+      textSample: z.string(),
+    }),
+    capabilities: ["process", "filesystem-temp"],
+    timeoutMs: 60000,
   },
 });
