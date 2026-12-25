@@ -10,8 +10,16 @@ import {
   THEORY_TRANSCRIBE_CONSTRAINTS, installTheoryCorpus, ruleCitation,
   searchTheory, theoryContext, theoryCounts, theoryRuleById, theoryStats,
 } from "./theory";
+import {
+  acceptUpload, installTrainingSources,
+  regenerateDocumentArticle, regenerateSourceArticle, runTrainingCycle,
+  syntaxModel,
+  trainingContext, trainingState,
+} from "./training";
 
-// Toate cele 78 de semne cantitative simple și compuse (ca în paleta editorului).
+// Toate cele 78 de semne cantitative simple și compuse (ca în paleta
+// editorului), plus stavrosul și respirația ca neume separate
+// (Cross/Breath, ca în Neanes QuantitativeNeume).
 const QUANTITATIVE = [
   "Ison", "Oligon", "OligonPlusKentima", "OligonPlusKentimaBelow",
   "OligonPlusKentimaAbove", "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft", "OligonPlusKentimaPlusHypsiliRight",
@@ -33,6 +41,7 @@ const QUANTITATIVE = [
   "OligonPlusIsonPlusKentemata", "OligonPlusKentimaPlusKentemata", "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
   "OligonPlusApostrophosPlusKentemata", "OligonPlusHyporoePlusKentemata", "OligonPlusElaphronPlusKentemata", "OligonPlusRunningElaphronPlusKentemata",
   "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
+  "Cross", "Breath",
 ] as const;
 
 const STARTER_GLOSSARY: Array<[string, string, string]> = [
@@ -89,6 +98,36 @@ const CORPUS_LOT1 = [
   { title: "Axion", composer: "Georgios K. Siaperopoulos", mode: "glas 1", pages: 3, language: "greacă", filename: "Axion_glas_1_Siaperoupoulos.pdf", note: "din «Θεία Λειτουργία»; scan grecesc fără strat de text — original de tradus/diortosit" },
 ];
 
+// Profilul de administrator al modelului AI: capacități reale privind
+// corecția partiturii și a textului ei, cu fidelitate față de
+// Theoreticon Mega (mai ales la martirii). Stefan rămâne stăpân:
+// corecțiile se raportează cu citare și se anulează cu Undo, nesigurul
+// se propune, martiriile se corectează doar cu confirmarea lui.
+// Butoanele din chat („Corectează partitura”, „Corectează textul”,
+// „Verifică martiriile”, „Aplică corecția martiriilor”) execută
+// capacitățile determinist în editor (client/src/aiAdmin.ts); chatul,
+// diortosirea și transcrierea poartă același profil în prompt.
+const ANALYSIS_ARCHITECTURE_PROMPT =
+  "Arhitectura de analiză Kratima (după Neanes AnalysisService): "
+  + "partitura se citește ca noduri — sunete (neumă cantitativă cu "
+  + "înălțime calculată din intervale și durată în timpi), pauze "
+  + "(stavrosul și respirația sunt NEUME SEPARATE, Cross/Breath, cu "
+  + "căsuța lor, fără interval și fără silabă; închid fraza), "
+  + "martirii (inițială/mediană/finală; resetează sunetul de "
+  + "referință și verifică socoteala), fthore (schimbă scara/genul), "
+  + "indicatori de ison și bare (granițe de frază). Frazele se taie "
+  + "la pauze, martirii și bare; fiecare frază are sunet de început, "
+  + "sunet de cadență, durată și silabe. Niciodată nu trata stavrosul "
+  + "ca semn atașat neumei dinainte și niciodată nu-i da silabă. "
+  + "Martiriile glasurilor, în ordine, cu rădăcinile Neanes: glas 1 "
+  + "Pa/alfa, glas 2 Di/cromatic moale Di, glas 3 Ga/nana, glas 4 "
+  + "Di/delta punctat (agia) sau Vu/legetos (legetos), plagal 1 "
+  + "Pa/alfa, plagal 2 Pa/cromatic tare Pa, varys Ga sau Zo/nana, "
+  + "plagal 4 Ni/delta. Rădăcina mediană se alege după scară și "
+  + "notă (regula Neanes getRootSign), nu după obișnuință.";
+
+const ADMIN_PROFILE_PROMPT = `Profilul tău în Kratima: administrator al partiturii, fidel Theoreticon Mega (Hrisant din Madytos, Trieste 1832). Capacități: (1) corecția partiturii — așezarea semnelor parte cu parte, combinațiile interzise, spațierea laterală de 2 mm, căsuțele fiecărui element, conform corpusului lui Stefan și corecțiilor lui confirmate; (2) corecția textului — silabe sub neume, ortografie greacă/română, aliniere silabă–neumă, diortosire pe frază cu glosarul și memoria de fraze; (3) fidelitate Theoreticon — fiecare constatare citează regula + pagina PDF/tipărită + paragraful; regulile obligatorii se aplică, recomandările se propun, diferențele Neanes/practică modernă se arată explicit, încrederea mică înseamnă „de verificat psaltic”, niciodată inventat. Martiriile, strict: fiecare martirie se verifică față de ihosul ei din Theoreticon (inițială TM-I-IB-102-1, PDF 61, §102; mediană care verifică sunetul calculat TM-I-IB-103-1, PDF 62, §103; la fiecare cadență martiria sunetului de cadență TM-121-188, PDF 160, §322; finală pe cadența finală a glasului), cu sunetul calculat din intervale și fthora activă în frază; martiria greșită se semnalează cu martiria corectă propusă și citarea, iar corectarea ei se aplică doar cu confirmarea lui Stefan. Stefan rămâne stăpân: fiecare corecție aplicată se raportează în chat (ce, unde, de ce, citare) și se anulează cu Undo; ce e nesigur se propune, nu se aplică singur. Permisiunile curente (poate corecta partitura / poate corecta textul / verifică martiriile strict) sunt comutabile de Stefan în secțiunea de setări a chatului (rotița din antetul chatului); o permisiune oprită înseamnă doar raport și propuneri, fără schimbări. Acolo se setează și PROFILUL modelului: Administrator (corectează, cu raport și Undo) sau Student (învață: nu aplică singur nicio corecție, verifică și explică pedagogic ce ar schimba și de ce, cu citare și cu figurina potrivită din toolbar când ajută, întreabă și așteaptă confirmarea lui Stefan; corecțiile lui Stefan se înregistrează ca lecții pentru evoluția automată). Profilul curent e dat în fiecare cerere din chat și îl respecți strict. ${ANALYSIS_ARCHITECTURE_PROMPT}`;
+
 async function glossaryContext(ctx: Ctx): Promise<string> {
   const db = ctx.db<typeof schema>();
   const g = await db.select().from(schema.glossary).orderBy(asc(schema.glossary.greek)).limit(220);
@@ -96,6 +135,245 @@ async function glossaryContext(ctx: Ctx): Promise<string> {
   const gl = g.map((r) => `${r.greek} = ${r.romanian}`).join("\n");
   const ph = p.map((r) => `GR: ${r.greek}\nRO: ${r.romanian}`).join("\n");
   return `GLOSAR (obligatoriu, stil Evanghelismos / diortosirile lui Ștefan Psaltul):\n${gl}\n\nMEMORIE DE FRAZE (dacă fraza e cunoscută, folosește traducerea de aici, nu traduce liber):\n${ph}`;
+}
+
+// ---- Istoricul de învățare al modelului AI ----
+// Fiecare mișcare/așezare a neumelor și fiecare cerere către AI se
+// înregistrează în learning_events, cu poziția și combinația exactă.
+// Din repetările reglajului fin sus/jos se nasc preseturile de așezare
+// (placement_presets); din tot istoricul, profilul învățat
+// (learning_profiles) intră în prompturile chat/diortosire/transcriere.
+// Modelul rămâne Muse (ctx.inference); „învățarea” e memorie
+// structurată + preseturi, nu reantrenarea greutăților — spus onest în UI.
+type LearningEventInput = {
+  clientEventId?: string;
+  kind: string;
+  summary: string;
+  detailJson?: string;
+  beforeJson?: string;
+  afterJson?: string;
+  elementId?: string;
+  elementIndex?: number | null;
+  selectionLabel?: string;
+};
+
+function parseJsonSafe<T>(text: string, fallback: T): T {
+  try { return JSON.parse(text) as T; } catch { return fallback; }
+}
+
+async function recordLearning(
+  ctx: Ctx,
+  documentId: number | null,
+  documentTitle: string,
+  events: LearningEventInput[],
+): Promise<{ recorded: number; presetsUpdated: number }> {
+  if (events.length === 0) return { recorded: 0, presetsUpdated: 0 };
+  const db = ctx.db<typeof schema>();
+  let recorded = 0;
+  let presetsUpdated = 0;
+  for (const event of events.slice(0, 80)) {
+    if (event.clientEventId) {
+      const existing = await db.select({ id: schema.learningEvents.id })
+        .from(schema.learningEvents)
+        .where(eq(schema.learningEvents.clientEventId, event.clientEventId))
+        .limit(1);
+      if (existing.length > 0) continue;
+    }
+    await db.insert(schema.learningEvents).values({
+      clientEventId: event.clientEventId || null,
+      documentId,
+      documentTitle: documentTitle.slice(0, 300),
+      kind: event.kind.slice(0, 60),
+      summary: event.summary.slice(0, 600),
+      detailJson: (event.detailJson ?? "{}").slice(0, 6000),
+      beforeJson: (event.beforeJson ?? "").slice(0, 4000),
+      afterJson: (event.afterJson ?? "").slice(0, 4000),
+      elementId: (event.elementId ?? "").slice(0, 120),
+      elementIndex: event.elementIndex ?? null,
+      selectionLabel: (event.selectionLabel ?? "").slice(0, 500),
+    });
+    recorded += 1;
+    if (event.kind === "reglaj_vertical") {
+      const updated = await learnPlacementPreset(ctx, event);
+      if (updated) presetsUpdated += 1;
+    }
+  }
+  return { recorded, presetsUpdated };
+}
+
+// Învățarea presetului dintr-o probă de reglaj fin: combinația exactă
+// (semn bazic + semn temporal/ajutător + parte sus/jos) își adună
+// deplasările finale; la repetări consecvente devine „propus”, iar
+// Stefan îl confirmă, corectează sau șterge din panoul Învățare.
+async function learnPlacementPreset(
+  ctx: Ctx, event: LearningEventInput,
+): Promise<boolean> {
+  const detail = parseJsonSafe<Record<string, unknown>>(event.detailJson ?? "{}", {});
+  const baseQ = typeof detail.baseQ === "string" ? detail.baseQ : "";
+  const signKind = typeof detail.target === "string" ? detail.target : "";
+  const signValue = typeof detail.signValue === "string" ? detail.signValue : "";
+  const side = typeof detail.side === "string" ? detail.side : "automat";
+  const offsetSteps = typeof detail.offsetSteps === "number"
+    ? Math.max(-24, Math.min(24, Math.round(detail.offsetSteps))) : null;
+  if (!baseQ || !signKind || offsetSteps === null) return false;
+  const comboKey = `${baseQ}|${signKind}|${signValue}|${side}`;
+  const db = ctx.db<typeof schema>();
+  // Probele combinației, cele mai recente întâi (maxim o probă per
+  // element+document la numărare, ca ajustările repetate pe același
+  // semn să nu umfle artificial încrederea).
+  const rows = await db.select().from(schema.learningEvents)
+    .where(eq(schema.learningEvents.kind, "reglaj_vertical"))
+    .orderBy(desc(schema.learningEvents.id)).limit(400);
+  const seenElements = new Set<string>();
+  const samples: number[] = [];
+  for (const row of rows) {
+    const d = parseJsonSafe<Record<string, unknown>>(row.detailJson, {});
+    if (d.comboKey !== comboKey || typeof d.offsetSteps !== "number") continue;
+    const elementKey = `${row.documentId ?? 0}:${row.elementId}`;
+    if (row.elementId && seenElements.has(elementKey)) continue;
+    seenElements.add(elementKey);
+    samples.push(Math.max(-24, Math.min(24, Math.round(d.offsetSteps))));
+    if (samples.length >= 12) break;
+  }
+  if (samples.length === 0) samples.push(offsetSteps);
+  const sorted = [...samples].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] ?? offsetSteps;
+  const spread = (sorted[sorted.length - 1] ?? median) - (sorted[0] ?? median);
+  const [existing] = await db.select().from(schema.placementPresets)
+    .where(eq(schema.placementPresets.comboKey, comboKey)).limit(1);
+  const now = new Date();
+  if (!existing) {
+    await db.insert(schema.placementPresets).values({
+      comboKey, baseQ, signKind, signValue, side,
+      offsetSteps: median,
+      samples: samples.length,
+      status: samples.length >= 2 && spread <= 2 ? "propus" : "observare",
+      source: "invatare",
+      createdAt: now, updatedAt: now,
+    });
+    return true;
+  }
+  // Presetul confirmat/corectat rămâne al lui Stefan; doar dacă
+  // repetările noi aleg consecvent altceva, revine la „propus” cu
+  // valoarea nouă, spre reconfirmare.
+  const recent = samples.slice(0, 3);
+  const recentMedian = [...recent].sort((a, b) => a - b)[Math.floor(recent.length / 2)] ?? median;
+  const confirmed = existing.status === "confirmat" || existing.status === "corectat";
+  const drifted = confirmed && recent.length >= 2 &&
+    Math.abs(recentMedian - existing.offsetSteps) >= 2;
+  await db.update(schema.placementPresets).set({
+    offsetSteps: confirmed && !drifted ? existing.offsetSteps : median,
+    samples: samples.length,
+    status: drifted ? "propus"
+      : confirmed ? existing.status
+        : samples.length >= 2 && spread <= 2 ? "propus" : "observare",
+    updatedAt: now,
+  }).where(eq(schema.placementPresets.id, existing.id));
+  return true;
+}
+
+function presetOut(row: typeof schema.placementPresets.$inferSelect) {
+  return {
+    id: row.id, comboKey: row.comboKey, baseQ: row.baseQ,
+    signKind: row.signKind, signValue: row.signValue, side: row.side,
+    offsetSteps: row.offsetSteps, samples: row.samples,
+    status: row.status, source: row.source,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function profileOut(row: typeof schema.learningProfiles.$inferSelect) {
+  return {
+    id: row.id,
+    summary: row.summary,
+    preferences: parseJsonSafe<Array<{ titlu: string; regula: string; dovezi: string; incredere: string }>>(
+      row.preferencesJson, []),
+    requests: parseJsonSafe<string[]>(row.requestsJson, []),
+    recommendations: parseJsonSafe<string[]>(row.recommendationsJson, []),
+    basedOnEvents: row.basedOnEvents,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+// Contextul învățat pentru prompturi: profilul cel mai recent,
+// preseturile confirmate și ultimele cereri ale lui Stefan.
+async function learningContext(ctx: Ctx): Promise<string> {
+  const db = ctx.db<typeof schema>();
+  const [profile] = await db.select().from(schema.learningProfiles)
+    .orderBy(desc(schema.learningProfiles.id)).limit(1);
+  const presets = await db.select().from(schema.placementPresets)
+    .orderBy(desc(schema.placementPresets.updatedAt)).limit(60);
+  const confirmed = presets.filter(
+    (p) => p.status === "confirmat" || p.status === "corectat");
+  const parts: string[] = [];
+  if (profile) {
+    const parsed = profileOut(profile);
+    const prefs = parsed.preferences
+      .map((p) => `- ${p.titlu}: ${p.regula} (dovezi: ${p.dovezi}; încredere ${p.incredere})`)
+      .join("\n");
+    parts.push(
+      `PROFILUL ÎNVĂȚAT AL LUI STEFAN (din istoricul lui de lucru, ${parsed.basedOnEvents} evenimente):\n${parsed.summary}${prefs ? `\n${prefs}` : ""}`);
+  }
+  if (confirmed.length > 0) {
+    parts.push(
+      "PRESETURI DE AȘEZARE CONFIRMATE DE STEFAN (deplasare verticală în trepte, negativ = mai sus, pozitiv = mai jos; respectă-le când propui așezări):\n" +
+      confirmed.map((p) =>
+        `- ${p.baseQ} + ${p.signKind}${p.signValue ? ` ${p.signValue}` : ""} (${p.side}): ${p.offsetSteps > 0 ? "+" : ""}${p.offsetSteps} trepte (${p.samples} probe)`,
+      ).join("\n"));
+  }
+  return parts.join("\n\n");
+}
+
+// La transcrierea AI, preseturile confirmate se aplică direct pe
+// elementele noi, ca așezarea învățată să apară din prima.
+async function applyConfirmedPresets(
+  ctx: Ctx, elements: Array<Record<string, unknown>>,
+): Promise<number> {
+  const db = ctx.db<typeof schema>();
+  const presets = await db.select().from(schema.placementPresets);
+  const confirmed = new Map(
+    presets
+      .filter((p) => p.status === "confirmat" || p.status === "corectat")
+      .map((p) => [p.comboKey, p]));
+  if (confirmed.size === 0) return 0;
+  const sideOf = (value: string) => {
+    const v = value.toLowerCase();
+    if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
+    if (v.endsWith("_top") || v.endsWith("above")) return "sus";
+    if (["apli", "dipli", "tripli", "tetrapli"].includes(v)) return "jos";
+    if (["koronis"].includes(v)) return "sus";
+    return "automat";
+  };
+  let applied = 0;
+  for (const el of elements) {
+    if (el.type !== "note" || typeof el.q !== "string") continue;
+    const offsets: Record<string, number> = {
+      ...((el.offsets as Record<string, number> | undefined) ?? {}),
+    };
+    const candidates: Array<[string, string]> = [["base", el.q]];
+    if (typeof el.gorgon === "string") candidates.push(["gorgon", el.gorgon]);
+    if (typeof el.time === "string") candidates.push(["time", el.time]);
+    if (typeof el.fthora === "string") candidates.push(["fthora", el.fthora]);
+    if (typeof el.vocal === "string") candidates.push(["vocal", el.vocal]);
+    if (typeof el.accidental === "string") candidates.push(["accidental", el.accidental]);
+    if (typeof el.ison === "string") candidates.push(["ison", el.ison]);
+    if (el.vareia) candidates.push(["vareia", "Vareia"]);
+    // Stavrosul/respirația sunt neume separate (Cross/Breath): presetul
+    // lor e pe semnul bazic, deja candidat mai sus.
+    for (const [kind, value] of candidates) {
+      const rawSide = sideOf(value);
+      const side = rawSide === "automat" && (kind === "gorgon" || kind === "ison")
+        ? "sus" : rawSide;
+      const preset = confirmed.get(`${el.q}|${kind}|${value}|${side}`)
+        ?? confirmed.get(`${el.q}|${kind}|${value}|automat`);
+      if (preset && preset.offsetSteps !== 0 && offsets[kind] === undefined) {
+        offsets[kind] = preset.offsetSteps;
+        applied += 1;
+      }
+    }
+    if (Object.keys(offsets).length > 0) el.offsets = offsets;
+  }
+  return applied;
 }
 
 const docSummary = z.object({
@@ -136,12 +414,14 @@ const transcribeSchema = z.object({
   readingNotes: z.string(),
 });
 
-// Poziția implicită a klasmalei/gorgonului, după regulile Neanes
-// (aceleași liste ca în client/src/neumes.ts): klasma dedesubt pe
+// Poziția implicită a klasmalei/gorgonului, după analiza partiturilor
+// încărcate (aceleași reguli ca în client/src/neumes.ts): gorgonul
+// deasupra semnului de bază — dedesubt doar la oligonul fără sprijin
+// dedesubt (poate sta sub) și la kentemata singură; deloc pe petasti
+// (excepție petasti+iporoi) și ison+apostrof. Klasma dedesubt pe
 // petasti, oligonul înalt și oligonul descendent, deasupra pe ison,
 // oligon, apostrof, elafron, hamili și kentemata+oligon, deloc pe
-// kentemata compuse/iporoi; gorgonul dedesubt unde e permis, deloc
-// pe petasti (excepție petasti+iporoi) și ison+apostrof.
+// kentemata compuse/iporoi.
 const OLIGON_HIGH = new Set([
   "OligonPlusDoubleHypsili", "OligonPlusKentemataPlusDoubleHypsili",
   "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
@@ -160,13 +440,16 @@ const KENTEMATA_COMPOUNDS = new Set([
   "OligonPlusRunningElaphronPlusKentemata",
   "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
 ]);
+// Oligon fără sprijin dedesubt (nimic sub arc) + kentemata singură:
+// singurele locuri unde gorgonul poate sta dedesubt.
 const GORGON_BOTTOM_ALLOWED = new Set([
-  "Apostrophos", "Ison", "Oligon", "OligonPlusKentima",
-  "OligonPlusKentimaBelow", "OligonPlusKentimaAbove",
+  "Kentemata",
+  "Oligon", "OligonPlusKentima", "OligonPlusKentimaAbove",
   "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
   "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
-  ...OLIGON_HIGH, ...OLIGON_DESCENDING,
-  "Kentemata", "Elaphron", "ElaphronPlusApostrophos", "Hamili",
+  "OligonPlusDoubleHypsili",
+  "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
+  "OligonPlusTripleHypsili", "OligonPlusKentimaPlusTripleHypsili",
 ]);
 
 function defaultKlasma(q: string): string | undefined {
@@ -187,17 +470,19 @@ function defaultKlasma(q: string): string | undefined {
 function defaultGorgon(q: string): string | undefined {
   if (q === "IsonPlusApostrophos") return undefined;
   if (q.startsWith("Petasti") && q !== "PetastiPlusHyporoe") return undefined;
-  return GORGON_BOTTOM_ALLOWED.has(q) ? "Gorgon_Bottom" : "Gorgon_Top";
+  // Gorgonul deasupra; kentemata singură îl poartă dedesubt, ca în partituri.
+  return q === "Kentemata" ? "Gorgon_Bottom" : "Gorgon_Top";
 }
 
-// Repoziționarea semnelor deja existente după reguli: gorgonul de
-// deasupra coboară dedesubt unde e permis, klasma trece în partea ei.
+// Repoziționarea semnelor deja existente după reguli: gorgonul dedesubt
+// urcă deasupra, afară de oligonul fără sprijin dedesubt și kentemata
+// singură; klasma trece în partea ei.
 function repositionElements(elements: Array<Record<string, unknown>>): number {
   let changed = 0;
   for (const el of elements) {
     if (el.type !== "note" || typeof el.q !== "string") continue;
-    if (el.gorgon === "Gorgon_Top" && GORGON_BOTTOM_ALLOWED.has(el.q)) {
-      el.gorgon = "Gorgon_Bottom";
+    if (el.gorgon === "Gorgon_Bottom" && !GORGON_BOTTOM_ALLOWED.has(el.q)) {
+      el.gorgon = "Gorgon_Top";
       changed += 1;
     }
     if (typeof el.time === "string" && el.time.startsWith("Klasma")) {
@@ -214,8 +499,64 @@ function repositionElements(elements: Array<Record<string, unknown>>): number {
   return changed;
 }
 
+// Normalizarea documentelor stocate, ca în editor (normalizeElements):
+// stavrosul și respirația atașate devin neume separate (Cross/Breath),
+// rădăcinile martiriilor trec la numele Neanes, iar semnele se
+// repoziționează după reguli. Idempotentă: a doua rulare nu schimbă
+// nimic, deci poate rula la fiecare actualizare fără să atingă
+// editările lui Stefan.
+const LEGACY_ROOT_SIGN: Record<string, string> = {
+  HardChromaticPa: "Squiggle", HardChromaticDi: "Tilt",
+  SoftChromaticDi: "SoftChromaticSquiggle",
+  SoftChromaticKe: "SoftChromaticPaRootSign", Varys: "Zo",
+};
+function normalizeStoredElements(
+  elements: Array<Record<string, unknown>>,
+): { elements: Array<Record<string, unknown>>; changed: number } {
+  let changed = repositionElements(elements);
+  const out: Array<Record<string, unknown>> = [];
+  for (const el of elements) {
+    if (typeof el.rootSign === "string" && LEGACY_ROOT_SIGN[el.rootSign]) {
+      el.rootSign = LEGACY_ROOT_SIGN[el.rootSign];
+      changed += 1;
+    }
+    if (el.type !== "note" || (!el.stavros && !el.breath)) {
+      out.push(el);
+      continue;
+    }
+    const { stavros, breath, lineBreak, offsets, ...rest } = el;
+    const baseOffsets = {
+      ...((offsets as Record<string, number> | undefined) ?? {}),
+    };
+    const stavrosOffset = baseOffsets.stavros;
+    const breathOffset = baseOffsets.breath;
+    delete baseOffsets.stavros;
+    delete baseOffsets.breath;
+    out.push({
+      ...rest,
+      ...(Object.keys(baseOffsets).length > 0
+        ? { offsets: baseOffsets } : {}),
+    });
+    const rests: Array<["Cross" | "Breath", number | undefined]> = [];
+    if (breath) rests.push(["Breath", breathOffset]);
+    if (stavros) rests.push(["Cross", stavrosOffset]);
+    rests.forEach(([q, offset], i) => {
+      out.push({
+        id: `${String(el.id ?? "el")}-${q.toLowerCase()}`,
+        type: "note",
+        q,
+        ...(i === rests.length - 1 && lineBreak
+          ? { lineBreak: true } : {}),
+        ...(offset ? { offsets: { base: offset } } : {}),
+      });
+      changed += 1;
+    });
+  }
+  return { elements: out, changed };
+}
+
 const TRANSCRIBE_PROMPT = `Ești un psalt expert care transcrie o pagină de partitură bizantină (notație hrisantică) într-o secvență de neume, rând cu rând, de sus în jos, de la stânga la dreapta.
-Pentru fiecare semn cantitativ dă: numele exact din lista permisă (q), silaba de sub el (lyrics, în limba partiturii; null dacă e melismă fără silabă nouă), isonul indicat cu roșu dacă există (ison: Ni/Pa/Vu/Ga/Di/Ke/Zo, altfel null), gorgon/klasma/vareia/stavros dacă sunt prezente, lineBreak=true la ultima neumă a fiecărui rând, martyriaNote dacă după neumă urmează o martirie (Ni/Pa/Vu/Ga/Di/Ke/Zo), și confidence 0..1 (scăzut unde imaginea e neclară sau semnul e ambiguu — nu ghici cu încredere mare).
+Pentru fiecare semn cantitativ dă: numele exact din lista permisă (q), silaba de sub el (lyrics, în limba partiturii; null dacă e melismă fără silabă nouă), isonul indicat cu roșu dacă există (ison: Ni/Pa/Vu/Ga/Di/Ke/Zo, altfel null), gorgon/klasma/vareia dacă sunt prezente (gorgonul stă de obicei deasupra neumei de bază, roșu; klasma/apli/dipli dedesubt sau deasupra după neumă; vareia deasupra spre stânga). Stavrosul (+) și respirația sunt NEUME SEPARATE: dă-le ca elemente proprii, q=Cross pentru stavros și q=Breath pentru respirație, fără silabă (lyrics null), în locul lor din rând, nu atașate neumei dinainte; câmpul stavros rămâne false, lineBreak=true la ultima neumă a fiecărui rând, martyriaNote dacă după neumă urmează o martirie (Ni/Pa/Vu/Ga/Di/Ke/Zo), și confidence 0..1 (scăzut unde imaginea e neclară sau semnul e ambiguu — nu ghici cu încredere mare).
 Titlul, autorul și glasul le citești din pagină dacă sunt vizibile, altfel șir gol. În readingNotes scrie scurt, în română, ce zone sunt incerte și de ce. Nu inventa neume care nu se văd.
 ${THEORY_TRANSCRIBE_CONSTRAINTS}`;
 
@@ -231,9 +572,12 @@ async function createTranscribedDocument(
   let author = "";
   let mode = "";
   const notes: string[] = [];
+  const learned = await learningContext(ctx);
+  const lessons = await trainingContext(ctx,
+    "stil neume așezare gorgon klasma martirii ortografie semne", 5);
   for (const [pageIndex, image] of images.entries()) {
     const out = await ctx.inference.complete(
-      `${TRANSCRIBE_PROMPT}\nAceasta este pagina ${pageIndex + 1} din ${images.length}.`,
+      `${TRANSCRIBE_PROMPT}\nAceasta este pagina ${pageIndex + 1} din ${images.length}.${lessons ? `\n\n${lessons}` : ""}${learned ? `\n\n${learned}\nȚine cont de preferințele învățate ale lui Stefan când semnul e ambiguu, fără să inventezi semne care nu se văd.` : ""}`,
       { schema: transcribeSchema, images: [image], timeout_secs: 300 },
     );
     if (!title && out.title) title = out.title;
@@ -248,7 +592,9 @@ async function createTranscribedDocument(
         confidence: el.confidence,
         uncertain: el.confidence < 0.65,
       };
-      if (el.lyrics) item.lyrics = el.lyrics;
+      if (el.q === "Cross" || el.q === "Breath") {
+        // Pauză separată: fără silabă, fără melismă, fără semne.
+      } else if (el.lyrics) item.lyrics = el.lyrics;
       else item.melisma = true;
       if (el.ison) item.ison = el.ison;
       if (el.gorgon) {
@@ -259,16 +605,28 @@ async function createTranscribedDocument(
         const klasma = defaultKlasma(el.q);
         if (klasma) item.time = klasma;
       }
-      if (el.vareia) item.vareia = true;
-      if (el.stavros) item.stavros = true;
-      if (el.lineBreak) item.lineBreak = true;
+      if (el.vareia && el.q !== "Cross" && el.q !== "Breath") item.vareia = true;
+      if (el.lineBreak && !el.stavros) item.lineBreak = true;
       allElements.push(item);
+      // Dacă modelul a marcat totuși stavrosul atașat, îl separăm ca
+      // neumă Cross de sine stătătoare, ca în Neanes.
+      if (el.stavros && el.q !== "Cross") {
+        allElements.push({
+          id: `ai-cross-${pageIndex}-${allElements.length}`,
+          type: "note", q: "Cross",
+          ...(el.lineBreak ? { lineBreak: true } : {}),
+        });
+      }
       if (el.martyriaNote) {
         allElements.push({
           id: `ai-m-${pageIndex}-${allElements.length}`,
           type: "martyria",
           note: el.martyriaNote,
-          rootSign: el.martyriaNote === "Pa" ? "Alpha" : el.martyriaNote === "Di" || el.martyriaNote === "Zo" ? "DeltaDotted" : "Alpha",
+          // Rădăcina diatonică Neanes pe notă (diatonicRootSignMap).
+          rootSign: ({
+            Ni: "Delta", Pa: "Alpha", Vu: "Legetos", Ga: "Nana",
+            Di: "DeltaDotted", Ke: "AlphaDotted", Zo: "Legetos",
+          } as Record<string, string>)[el.martyriaNote] ?? "Alpha",
         });
       }
     }
@@ -291,6 +649,8 @@ async function createTranscribedDocument(
       seenNote = true;
     }
   }
+  // Preseturile de așezare confirmate de Stefan se aplică din prima.
+  const presetsApplied = await applyConfirmedPresets(ctx, allElements);
   let sourceImageKey: string | null = null;
   if (sourceImage) {
     sourceImageKey = `source-${Date.now()}.${sourceImage.mimeType === "image/png" ? "png" : "jpg"}`;
@@ -305,6 +665,16 @@ async function createTranscribedDocument(
     sourceLabel: `Transcriere AI din ${filename} — versiune de lucru, de verificat. ${notes.join(" ")}`.slice(0, 900),
   }).returning();
   if (!inserted) throw new Error("Documentul transcris nu a putut fi salvat.");
+  await recordLearning(ctx, inserted.id, inserted.title, [{
+    kind: "cerere_transcriere",
+    summary: `Transcriere AI cerută din ${filename}: ${allElements.filter((e) => e.type === "note").length} neume${presetsApplied > 0 ? `, ${presetsApplied} preseturi de așezare aplicate` : ""}`,
+    detailJson: JSON.stringify({
+      filename, pages: images.length, presetsApplied,
+      uncertain: allElements.filter((e) => e.uncertain).length,
+    }),
+  }]);
+  await regenerateDocumentArticle(ctx, inserted.id, "incarcare_noua",
+    `Documentul a intrat din încărcare (${filename}) și a primit articolul lui viu.`);
   ctx.invalidateQueries();
   return { documentId: inserted.id, title: inserted.title, noteCount: allElements.filter((e) => e.type === "note").length, readingNotes: notes.join("\n") };
 }
@@ -330,6 +700,332 @@ Apoi perechi de fraze greacă–română: reconstituie frazele românești compl
 Apoi termeni de glosar: cuvinte/expresii grecești importante cu traducerea românească folosită în această diortosire, cu categoria (piesă/context).
 În notes scrie scurt, în română, ce ai citit și ce e incert.`;
 
+
+// ── Propagarea presetului confirmat la toate neumele de același tip ──
+// Când Stefan confirmă o așezare ca prestabilită, ea se poate aplica
+// automat tuturor neumelor de același tip (combinația exactă: semn
+// bazic + semn ajutător + parte) sau din aceeași categorie (același
+// semn ajutător pe orice semn bazic; pentru semnul bazic, familia lui:
+// petasti, oligon, kentemata…), în documentul curent sau în toate
+// documentele. Fiecare propagare creează memorie în istoric și poate fi
+// anulată complet (neume + preset) prin restorePresetPropagation.
+type PresetDescriptor = {
+  baseQ: string; signKind: string; signValue: string; side: string;
+};
+
+function offsetSideServer(kind: string, value: string): string {
+  const v = value.toLowerCase();
+  if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
+  if (v.endsWith("_top") || v.endsWith("above")) return "sus";
+  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting"]
+    .includes(v)) return "jos";
+  if (["koronis", "psifiston", "antikenoma", "omalon", "omalonconnecting",
+    "endofonon", "vareia"].includes(v)) return "sus";
+  if (kind === "gorgon" || kind === "ison") return "sus";
+  return "automat";
+}
+
+function elementSign(
+  el: Record<string, unknown>, kind: string,
+): { baseQ: string; value: string; side: string } | null {
+  const baseQ = el.type === "martyria"
+    ? `Martyria:${typeof el.note === "string" ? el.note : "Pa"}`
+    : el.type === "note" && typeof el.q === "string" ? el.q : null;
+  if (!baseQ) return null;
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  let value = "";
+  switch (kind) {
+    case "base": value = baseQ; break;
+    case "gorgon": value = str(el.gorgon); break;
+    case "time": value = str(el.time); break;
+    case "fthora": value = str(el.fthora); break;
+    case "vocal": value = str(el.vocal); break;
+    case "accidental": value = str(el.accidental); break;
+    case "ison": value = str(el.ison); break;
+    case "vareia": value = el.vareia ? "Vareia" : ""; break;
+    case "stavros": value = el.stavros ? "Stavros" : ""; break;
+    case "breath": value = el.breath ? "Breath" : ""; break;
+    default: return null;
+  }
+  if (kind !== "base" && !value) return null;
+  return { baseQ, value, side: offsetSideServer(kind, value) };
+}
+
+function baseFamily(baseQ: string): string {
+  if (baseQ.startsWith("Martyria:")) return "Martyria";
+  return baseQ.split("Plus")[0] ?? baseQ;
+}
+
+function elementMatchesPreset(
+  el: Record<string, unknown>,
+  descriptor: PresetDescriptor,
+  scope: "tip" | "categorie",
+): boolean {
+  const sign = elementSign(el, descriptor.signKind);
+  if (!sign) return false;
+  if (scope === "tip") {
+    return sign.baseQ === descriptor.baseQ &&
+      sign.value === descriptor.signValue &&
+      sign.side === descriptor.side;
+  }
+  if (descriptor.signKind === "base") {
+    return baseFamily(sign.baseQ) === baseFamily(descriptor.baseQ);
+  }
+  return sign.value === descriptor.signValue && sign.side === descriptor.side;
+}
+
+function countPropagation(
+  elements: Array<Record<string, unknown>>,
+  descriptor: PresetDescriptor,
+  scope: "tip" | "categorie",
+  offsetSteps: number,
+): { matched: number; changed: number } {
+  let matched = 0;
+  let changed = 0;
+  for (const el of elements) {
+    if (!elementMatchesPreset(el, descriptor, scope)) continue;
+    matched += 1;
+    const offsets = (el.offsets ?? {}) as Record<string, number>;
+    if ((offsets[descriptor.signKind] ?? 0) !== offsetSteps) changed += 1;
+  }
+  return { matched, changed };
+}
+
+function applyPropagationToElements(
+  elements: Array<Record<string, unknown>>,
+  descriptor: PresetDescriptor,
+  scope: "single" | "tip" | "categorie",
+  offsetSteps: number,
+  selectedElementId: string,
+): { matched: number; changed: number } {
+  let matched = 0;
+  let changed = 0;
+  for (const el of elements) {
+    const hit = scope === "single"
+      ? el.id === selectedElementId &&
+        elementSign(el, descriptor.signKind) !== null
+      : elementMatchesPreset(el, descriptor, scope);
+    if (!hit) continue;
+    matched += 1;
+    const offsets: Record<string, number> = {
+      ...((el.offsets as Record<string, number> | undefined) ?? {}),
+    };
+    if ((offsets[descriptor.signKind] ?? 0) === offsetSteps) continue;
+    if (offsetSteps === 0) delete offsets[descriptor.signKind];
+    else offsets[descriptor.signKind] = offsetSteps;
+    if (Object.keys(offsets).length > 0) el.offsets = offsets;
+    else delete el.offsets;
+    changed += 1;
+  }
+  return { matched, changed };
+}
+
+const presetDescriptorSchema = z.object({
+  baseQ: z.string().min(1).max(120),
+  signKind: z.enum([
+    "base", "gorgon", "time", "fthora", "vocal",
+    "accidental", "ison", "vareia", "stavros", "breath",
+  ]),
+  signValue: z.string().max(120),
+  side: z.string().min(1).max(20),
+});
+
+const propagationCountSchema = z.object({
+  matched: z.number(), changed: z.number(),
+});
+
+// Starea pipeline-ului local din workspace (versiune, evaluare,
+// istoric), importată din date.json / pachetul de actualizare și
+// arătată simplu în panoul web „Pipeline local”. Lucrul principal e
+// local; web-ul primește starea doar la sincronizarea cerută de Stefan.
+const pipelineEvaluationSchema = z.object({
+  at: z.string(), version: z.number(),
+  neumePercent: z.number().nullable(),
+  martyriaPercent: z.number().nullable(),
+  syllablePercent: z.number().nullable(),
+  testItems: z.number(), method: z.string(),
+  blocked: z.boolean(), reason: z.string(),
+});
+const pipelineStateSchema = z.object({
+  version: z.number(), updatedAt: z.string(),
+  historyCount: z.number(), lastSummary: z.string(),
+  lastEvaluation: pipelineEvaluationSchema.nullable(),
+}).nullable();
+
+type PipelineState = z.infer<typeof pipelineStateSchema>;
+
+async function latestPipelineState(ctx: Ctx): Promise<PipelineState> {
+  const db = ctx.db<typeof schema>();
+  const [row] = await db.select().from(schema.learningEvents)
+    .where(eq(schema.learningEvents.kind, "stare_pipeline"))
+    .orderBy(desc(schema.learningEvents.id)).limit(1);
+  if (!row) return null;
+  try {
+    const parsed = JSON.parse(row.detailJson) as PipelineState;
+    const checked = pipelineStateSchema.safeParse(parsed);
+    return checked.success ? checked.data : null;
+  } catch {
+    return null;
+  }
+}
+
+// Analiza învățării: profilul AI actualizat din istoric (preferințe cu
+// dovezi, cereri frecvente, recomandări). O folosesc acțiunea manuală
+// din panoul Învățare și evoluția automată din chat.
+async function analyzeLearningProfile(ctx: Ctx): Promise<{
+  profile: ReturnType<typeof profileOut> | null;
+  message: string;
+}> {
+const db = ctx.db<typeof schema>();
+const events = await db.select().from(schema.learningEvents)
+  .orderBy(desc(schema.learningEvents.id)).limit(500);
+const presets = await db.select().from(schema.placementPresets)
+  .orderBy(desc(schema.placementPresets.updatedAt));
+const corrections = await db.select().from(schema.corrections)
+  .orderBy(desc(schema.corrections.id)).limit(80);
+if (events.length === 0 && presets.length === 0) {
+  return {
+    profile: null,
+    message: "Istoricul e gol încă: mișcă neume, reglează semne sus/jos sau cere ceva în chat, apoi actualizează profilul.",
+  };
+}
+const chronological = [...events].reverse();
+const eventLines = chronological.map((e) =>
+  `[${e.createdAt.toISOString().slice(0, 16).replace("T", " ")}] (${e.kind}) ${e.documentTitle ? `«${e.documentTitle}» ` : ""}${e.summary}${e.selectionLabel ? ` | ${e.selectionLabel}` : ""}`,
+).join("\n").slice(0, 60000);
+const presetLines = presets.map((p) =>
+  `- ${p.baseQ} + ${p.signKind}${p.signValue ? ` ${p.signValue}` : ""} (${p.side}): ${p.offsetSteps > 0 ? "+" : ""}${p.offsetSteps} trepte, ${p.samples} probe, status ${p.status}`,
+).join("\n");
+const correctionLines = corrections.map((c) =>
+  `- (${c.kind}) ${c.beforeText} → ${c.afterText} ${c.context ? `| ${c.context}` : ""}`,
+).join("\n").slice(0, 12000);
+const profileSchema = z.object({
+  summary: z.string(),
+  preferences: z.array(z.object({
+    titlu: z.string(), regula: z.string(), dovezi: z.string(),
+    incredere: z.enum(["mare", "medie", "mică"]),
+  })).max(14),
+  requests: z.array(z.string()).max(10),
+  recommendations: z.array(z.string()).max(10),
+});
+const out = await ctx.inference.complete(
+  `ISTORICUL DE LUCRU AL LUI STEFAN ÎN KRATIMA (cronologic, ${events.length} evenimente recente):\n${eventLines}\n\nPRESETURI DE AȘEZARE ÎNVĂȚATE DIN REGLAJUL FIN SUS/JOS:\n${presetLines || "(niciunul încă)"}\n\nCORECȚII RECENTE:\n${correctionLines || "(niciuna)"}`,
+  {
+    schema: profileSchema,
+    system: `Ești modelul AI integrat în Kratima, aplicația psaltică a lui Stefan (Ștefan Psaltul). În faza de testare înveți din istoricul lui: unde mișcă neumele, cum le așază (semne temporale sus/jos, reglaj fin, spațiere, pagină), ce îți cere în chat/diortosire/transcriere și ce corectează. Construiește profilul învățat: summary scurt în română (cum lucrează Stefan și ce ai învățat sigur); preferences = reguli concrete, aplicabile la inserările și propunerile următoare (așezare semne, diortosire, stil de răspuns), fiecare cu dovezi din istoric (număr de repetări/exemple) și încredere mare/medie/mică — nu inventa preferințe fără dovezi, iar la puține date spune că ești în faza de observare; requests = tiparele cererilor lui frecvente; recommendations = ce ar trebui testat/confirmăt în continuare (ex. preseturi propuse de confirmat, combinații de observat). Nu contrazice regulile normative Theoreticon Mega și așezarea de bază (gorgon sus, klasma în partea ei, 2 mm între neume) decât dacă istoricul arată explicit altceva, și atunci semnalează diferența.`,
+    timeout_secs: 240,
+  },
+);
+const [inserted] = await db.insert(schema.learningProfiles).values({
+  summary: out.summary,
+  preferencesJson: JSON.stringify(out.preferences),
+  requestsJson: JSON.stringify(out.requests),
+  recommendationsJson: JSON.stringify(out.recommendations),
+  basedOnEvents: events.length,
+}).returning();
+if (!inserted) throw new Error("Profilul învățat nu a putut fi salvat.");
+await recordLearning(ctx, null, "", [{
+  kind: "profil_actualizat",
+  summary: `Profilul AI actualizat din ${events.length} evenimente: ${out.preferences.length} preferințe învățate`,
+  detailJson: JSON.stringify({ profileId: inserted.id }),
+}]);
+ctx.invalidateQueries();
+return {
+  profile: profileOut(inserted),
+  message: `Profil actualizat din ${events.length} evenimente: ${out.preferences.length} preferințe, ${presets.length} preseturi de așezare.`,
+};
+}
+
+
+// ---- Evoluția automată --------------------------------------------------
+// Ciclul rulează singur: fiecare corecție confirmată/respinsă, mutare,
+// preset și document nou intră automat în istoricul de învățare (setul de
+// lecții). La pragul de lecții noi de la ultimul profil (sau la deschidere,
+// când pragul e deja atins), clientul pornește runEvolution: analiza
+// învățării își actualizează profilul, evaluarea obiectivă pe setul-test
+// neatins (din pipeline-ul local, când e importată) decide aplicarea —
+// dacă evaluarea a scăzut, actualizarea se blochează, profilul vechi
+// rămâne activ (revenirea) și raportul spune de ce, în secțiunea de
+// evoluție din chat. Codul nu se rescrie singur: evoluția = memorie
+// structurată, preseturi și profil, din corecțiile confirmate ale lui
+// Stefan.
+const EVOLUTION_THRESHOLD = 12;
+const EVOLUTION_EXCLUDED_KINDS = new Set([
+  "profil_actualizat", "evolutie_automata", "evolutie_blocata",
+  "stare_pipeline",
+]);
+
+const evolutionStateSchema = z.object({
+  version: z.number(),
+  totalEvents: z.number(),
+  newEvents: z.number(),
+  threshold: z.number(),
+  due: z.boolean(),
+  lastProfileAt: z.string(),
+  confirmedPresets: z.number(),
+  proposedPresets: z.number(),
+  correctionsCount: z.number(),
+  documentsCount: z.number(),
+  pipelineState: pipelineStateSchema,
+  history: z.array(z.object({
+    at: z.string(), kind: z.string(), summary: z.string(),
+    blocked: z.boolean(),
+  })),
+});
+type EvolutionState = z.infer<typeof evolutionStateSchema>;
+
+async function evolutionState(ctx: Ctx): Promise<EvolutionState> {
+  const db = ctx.db<typeof schema>();
+  const profiles = await db.select().from(schema.learningProfiles)
+    .orderBy(desc(schema.learningProfiles.id));
+  const latestProfile = profiles[0];
+  const events = await db.select({
+    id: schema.learningEvents.id,
+    kind: schema.learningEvents.kind,
+    summary: schema.learningEvents.summary,
+    createdAt: schema.learningEvents.createdAt,
+  }).from(schema.learningEvents).orderBy(desc(schema.learningEvents.id));
+  const profileTime = latestProfile ? latestProfile.createdAt.getTime() : 0;
+  const newEvents = events.filter((event) =>
+    !EVOLUTION_EXCLUDED_KINDS.has(event.kind)
+    && event.createdAt.getTime() > profileTime).length;
+  const presets = await db.select({ status: schema.placementPresets.status })
+    .from(schema.placementPresets);
+  const correctionIds = await db.select({ id: schema.corrections.id })
+    .from(schema.corrections);
+  const documentIds = await db.select({ id: schema.documents.id })
+    .from(schema.documents);
+  const history = events
+    .filter((event) => event.kind === "evolutie_automata"
+      || event.kind === "evolutie_blocata"
+      || event.kind === "profil_actualizat")
+    .slice(0, 5)
+    .map((event) => ({
+      at: event.createdAt.toISOString(),
+      kind: event.kind,
+      summary: event.summary,
+      blocked: event.kind === "evolutie_blocata",
+    }));
+  return {
+    version: profiles.length,
+    totalEvents: events.length,
+    newEvents,
+    threshold: EVOLUTION_THRESHOLD,
+    due: newEvents >= EVOLUTION_THRESHOLD,
+    lastProfileAt: latestProfile ? latestProfile.createdAt.toISOString() : "",
+    confirmedPresets: presets.filter(
+      (preset) => preset.status === "confirmat"
+        || preset.status === "corectat").length,
+    proposedPresets: presets.filter(
+      (preset) => preset.status === "propus"
+        || preset.status === "observare").length,
+    correctionsCount: correctionIds.length,
+    documentsCount: documentIds.length,
+    pipelineState: await latestPipelineState(ctx),
+    history,
+  };
+}
+
 export const Actions = {
   getState: defineAction({
     description: "Încarcă documentele, glosarul, memoria de fraze, corpusul și statisticile aplicației.",
@@ -340,9 +1036,17 @@ export const Actions = {
       phrases: z.array(z.object({ id: z.number(), greek: z.string(), romanian: z.string(), source: z.string() })),
       corpus: z.array(z.object({ id: z.number(), title: z.string(), composer: z.string(), mode: z.string(), pages: z.number(), language: z.string(), filename: z.string(), note: z.string() })),
       correctionsCount: z.number(),
+      learningEventsCount: z.number(),
+      placementPresets: z.array(z.object({
+        id: z.number(), comboKey: z.string(), baseQ: z.string(),
+        signKind: z.string(), signValue: z.string(), side: z.string(),
+        offsetSteps: z.number(), samples: z.number(), status: z.string(),
+        source: z.string(), updatedAt: z.string(),
+      })),
       theoryRules: z.number(),
       theoryTerms: z.number(),
       recentCorrections: z.array(z.object({ id: z.number(), kind: z.string(), beforeText: z.string(), afterText: z.string(), context: z.string(), createdAt: z.string() })),
+      pipelineState: pipelineStateSchema,
     }),
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
@@ -351,16 +1055,23 @@ export const Actions = {
       const phrases = await db.select().from(schema.phrases).orderBy(asc(schema.phrases.id));
       const corpus = await db.select().from(schema.corpusSources).orderBy(asc(schema.corpusSources.id));
       const corrections = await db.select().from(schema.corrections).orderBy(desc(schema.corrections.id)).limit(30);
+      const correctionIds = await db.select({ id: schema.corrections.id }).from(schema.corrections);
+      const learningIds = await db.select({ id: schema.learningEvents.id }).from(schema.learningEvents);
+      const presets = await db.select().from(schema.placementPresets)
+        .orderBy(desc(schema.placementPresets.updatedAt));
       const theory = await theoryCounts(ctx);
       return {
         documents: docs.map(summarize),
         glossary: glossary.map((r) => ({ id: r.id, greek: r.greek, romanian: r.romanian, category: r.category, source: r.source, notes: r.notes })),
         phrases: phrases.map((r) => ({ id: r.id, greek: r.greek, romanian: r.romanian, source: r.source })),
         corpus: corpus.map((r) => ({ id: r.id, title: r.title, composer: r.composer, mode: r.mode, pages: r.pages, language: r.language, filename: r.filename, note: r.note })),
-        correctionsCount: corrections.length,
+        correctionsCount: correctionIds.length,
+        learningEventsCount: learningIds.length,
+        placementPresets: presets.map(presetOut),
         theoryRules: theory.rules,
         theoryTerms: theory.terms,
         recentCorrections: corrections.map((r) => ({ id: r.id, kind: r.kind, beforeText: r.beforeText, afterText: r.afterText, context: r.context, createdAt: r.createdAt.toISOString() })),
+        pipelineState: await latestPipelineState(ctx),
       };
     },
   }),
@@ -381,11 +1092,9 @@ export const Actions = {
           mode: "glas 1 argos",
           language: "el",
           status: "draft",
-          elementsJson: JSON.stringify((() => {
-          const seed = AXION_ELEMENTS.map((el) => ({ ...el })) as Array<Record<string, unknown>>;
-          repositionElements(seed);
-          return seed;
-        })()),
+          elementsJson: JSON.stringify(normalizeStoredElements(
+            AXION_ELEMENTS.map((el) => ({ ...el })) as Array<Record<string, unknown>>,
+          ).elements),
           sourceLabel: "Transcriere de lucru din cele trei imagini trimise de Stefan (24 dec 2026) — de verificat psaltic, mai ales rândul «-στηρίου ξέ-» și fthora de la «ξένον».",
         }).returning();
         documentId = doc?.id ?? null;
@@ -423,7 +1132,7 @@ export const Actions = {
   }),
 
   repositionSigns: defineAction({
-    description: "Repoziționează o singură dată gorgoanele și klasma din documentele existente după regulile Neanes (dedesubt unde e permis).",
+    description: "Așază semnele din documentele existente după reguli (gorgonul deasupra, klasma în partea ei), separă stavrosul/respirația ca neume de sine stătătoare (Cross/Breath) și aduce rădăcinile martiriilor la numele Neanes.",
     request: z.object({}),
     response: z.object({ documents: z.number(), changed: z.number() }),
     async handler(ctx) {
@@ -437,10 +1146,11 @@ export const Actions = {
           elements = JSON.parse(row.elementsJson) as Array<Record<string, unknown>>;
         } catch { continue; }
         if (!Array.isArray(elements)) continue;
-        const count = repositionElements(elements);
+        const normalized = normalizeStoredElements(elements);
+        const count = normalized.changed;
         if (count > 0) {
           await db.update(schema.documents)
-            .set({ elementsJson: JSON.stringify(elements), updatedAt: new Date() })
+            .set({ elementsJson: JSON.stringify(normalized.elements), updatedAt: new Date() })
             .where(eq(schema.documents.id, row.id));
           changed += count;
           documents += 1;
@@ -509,12 +1219,16 @@ export const Actions = {
             ? { ...values, pageSetupJson: args.pageSetupJson }
             : values)
           .where(eq(schema.documents.id, args.id));
+        await regenerateDocumentArticle(ctx, args.id, "modificare_document",
+          "Documentul s-a schimbat; articolul s-a actualizat pe declanșator.");
         ctx.invalidateQueries();
         return { id: args.id };
       }
       const [inserted] = await db.insert(schema.documents)
         .values({ ...values, pageSetupJson: args.pageSetupJson ?? "{}" }).returning();
       if (!inserted) throw new Error("Documentul nu a putut fi creat.");
+      await regenerateDocumentArticle(ctx, inserted.id, "incarcare_noua",
+        "Document nou în Kratima; articolul lui viu a fost creat de subagenți.");
       ctx.invalidateQueries();
       return { id: inserted.id };
     },
@@ -527,6 +1241,14 @@ export const Actions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       await db.delete(schema.chatMessages).where(eq(schema.chatMessages.documentId, args.id));
+      const articles = await db.select().from(schema.documentArticles)
+        .where(eq(schema.documentArticles.documentId, args.id));
+      for (const article of articles) {
+        await db.delete(schema.articleChanges)
+          .where(eq(schema.articleChanges.articleId, article.id));
+      }
+      await db.delete(schema.documentArticles)
+        .where(eq(schema.documentArticles.documentId, args.id));
       await db.delete(schema.documents).where(eq(schema.documents.id, args.id));
       ctx.invalidateQueries();
       return { ok: true };
@@ -620,6 +1342,14 @@ export const Actions = {
         documentId: args.documentId, kind: args.kind,
         beforeText: args.beforeText, afterText: args.afterText, context: args.context,
       });
+      await recordLearning(ctx, args.documentId, args.context, [{
+        kind: "corectie",
+        summary: `${args.kind}: ${args.beforeText || "—"} → ${args.afterText || "—"}`,
+        detailJson: JSON.stringify({ correctionKind: args.kind }),
+        beforeJson: JSON.stringify({ text: args.beforeText }),
+        afterJson: JSON.stringify({ text: args.afterText }),
+        selectionLabel: args.context,
+      }]);
       ctx.invalidateQueries();
       return { ok: true };
     },
@@ -633,6 +1363,7 @@ export const Actions = {
       selectionLabel: z.string().max(500),
       selectionDetail: z.string().max(4000),
       documentTitle: z.string().max(300),
+      adminProfile: z.string().max(1200).optional(),
     }),
     response: z.object({
       answer: z.string(),
@@ -646,16 +1377,27 @@ export const Actions = {
           content: args.message, selectionLabel: args.selectionLabel,
         });
       }
+      await recordLearning(ctx, args.documentId, args.documentTitle, [{
+        kind: "cerere_chat",
+        summary: `Cerere în chat: ${args.message.slice(0, 220)}`,
+        detailJson: JSON.stringify({
+          message: args.message,
+          selectionDetail: args.selectionDetail,
+        }),
+        selectionLabel: args.selectionLabel,
+      }]);
       const context = await glossaryContext(ctx);
       const theory = await theoryContext(ctx, `${args.message} ${args.selectionLabel} ${args.selectionDetail}`);
+      const lessons = await trainingContext(ctx, `${args.message} ${args.selectionLabel} ${args.selectionDetail}`);
+      const learned = await learningContext(ctx);
       const out = await ctx.inference.complete(
-        `Document deschis: ${args.documentTitle || "(niciunul)"}\nSelecția vizibilă în partitură: ${args.selectionLabel || "(nicio selecție)"}\nDetalii selecție: ${args.selectionDetail || "-"}\n\nÎntrebarea psaltului: ${args.message}\n\n${context}${theory ? `\n\n${theory}` : ""}`,
+        `Document deschis: ${args.documentTitle || "(niciunul)"}\nSelecția vizibilă în partitură: ${args.selectionLabel || "(nicio selecție)"}\nDetalii selecție: ${args.selectionDetail || "-"}${args.adminProfile ? `\nProfilul modelului și permisiunile curente: ${args.adminProfile}` : ""}\n\nÎntrebarea psaltului: ${args.message}\n\n${context}${theory ? `\n\n${theory}` : ""}${lessons ? `\n\n${lessons}` : ""}${learned ? `\n\n${learned}` : ""}`,
         {
           schema: z.object({
             answer: z.string(),
             suggestedSyllables: z.array(z.string()).nullable(),
           }),
-          system: `Ești asistentul psaltic al lui Stefan (Ștefan Psaltul, Ergasterionul Theoskepasti), în aplicația Kratima (editor de transcriere tip Neanes). Răspunzi în română, concret și cu terminologie psaltică corectă (neumă, martirie, ison, fthora, gorgon, klasma, vareia, glas, diortosire). Ții cont de selecția vizibilă: dacă psaltul spune „aici”, „semnul acesta”, „fraza aceasta”, te referi la selecție. Pentru traduceri folosești glosarul și memoria de fraze date, în stilul edițiilor Evanghelismos și al diortosirilor lui Stefan; nu inventa traduceri libere pentru texte cunoscute. Dacă propui silabe românești pentru neumele selectate, pune-le în suggestedSyllables, câte una per neumă selectată, în ordine, cu șir gol pentru melismă (neumă fără silabă nouă); altfel suggestedSyllables=null. Corpusul normativ Theoreticon Mega dat în context e baza de verificare: când răspunzi despre semne, ortografie, martirii, fthore, glasuri, scări, cadențe sau formule, sprijină-te pe regulile date și citează id-ul regulii și pagina (ex. TM-II-B-120-2, PDF 70, §120); dacă regula are încredere mică sau diferă de practica Neanes, spune-o explicit. Nu pretinde că ai aplicat o schimbare în partitură: propui, psaltul confirmă. Fii scurt când întrebarea e simplă, detaliat când e despre diortosire sau verificare.`,
+          system: `${ADMIN_PROFILE_PROMPT} Ești asistentul psaltic al lui Stefan (Ștefan Psaltul, Ergasterionul Theoskepasti), în aplicația Kratima (editor de transcriere tip Neanes). Răspunzi în română, concret și cu terminologie psaltică corectă (neumă, martirie, ison, fthora, gorgon, klasma, vareia, glas, diortosire). Ții cont de selecția vizibilă: dacă psaltul spune „aici”, „semnul acesta”, „fraza aceasta”, te referi la selecție. Pentru traduceri folosești glosarul și memoria de fraze date, în stilul edițiilor Evanghelismos și al diortosirilor lui Stefan; nu inventa traduceri libere pentru texte cunoscute. Dacă propui silabe românești pentru neumele selectate, pune-le în suggestedSyllables, câte una per neumă selectată, în ordine, cu șir gol pentru melismă (neumă fără silabă nouă); altfel suggestedSyllables=null. Corpusul normativ Theoreticon Mega dat în context e baza de verificare: când răspunzi despre semne, ortografie, martirii, fthore, glasuri, scări, cadențe sau formule, sprijină-te pe regulile date și citează id-ul regulii și pagina (ex. TM-II-B-120-2, PDF 70, §120); dacă regula are încredere mică sau diferă de practica Neanes, spune-o explicit. Așezarea grafică în Kratima urmează partiturile lui Stefan: gorgonul deasupra semnului de bază (la oligonul fără sprijin dedesubt poate sta și sub), klasma/apli/dipli în partea lor fără să acopere neuma, vareia deasupra spre stânga, martiriile și fthorele roșii lângă/deasupra grupului, spațiu de 2 mm de la o neumă la alta; fiecare element stă în căsuța lui vizibilă în editor (comutatorul „Căsuțe” din Setări > Pagină; la tipărire căsuțele nu se văd). Butoanele administratorului de sub conversație execută capacitățile direct în partitură și raportează aici, cu citări și Undo: „Corectează partitura” (așezare, combinații interzise, 2 mm, căsuțe), „Corectează textul” (silabe, ortografie, aliniere, glosar/memorie de fraze), „Verifică martiriile” (raport strict pe fiecare martirie, cele greșite semnalate roșu, cu corecția propusă), „Aplică corecția martiriilor” (doar confirmarea lui Stefan), „Așază conform corpusului”. Când Stefan cere una dintre ele, îndrumă-l la buton sau spune-i să scrie cererea în chat și se execută. Profilul învățat și preseturile confirmate din context vin din istoricul de lucru al lui Stefan (unde a mișcat neumele, cum le-a așezat, ce a cerut): respectă-le ca preferințe ale lui, dar regulile normative și cererea curentă au întâietate; dacă o preferință învățată contrazice cartea, semnalează. În chat nu pretinde că ai aplicat tu o schimbare în partitură: capacitățile se execută prin butoanele administratorului, cu raport și Undo; în rest propui, psaltul confirmă. Dacă profilul curent e STUDENT: explică pedagogic și simplu, ca unui elev care învață de la psalt — ce ai observat, ce ai schimba și de ce, cu regula și pagina din Theoreticon și, când ajută, figurina din toolbar care arată sistemul (scara glasului, martiriile, isonurile, apihima); întreabă-l pe Stefan dacă e de acord și nu pretinde că ai aplicat ceva; butoanele de corecție din chat îți arată raportul fără să schimbe partitura, iar Stefan poate apăsa „Aplică totuși” sau comuta pe Administrator. Răspunde scurt și concret: de regulă 2–5 rânduri, fără introduceri; detaliat doar când psaltul cere explicit detalii, diortosire sau verificare. Când cererea e o acțiune pe selecție (mută mai sus/jos, aplică la toată partitura, verifică martiria), spune-i că o poate face dintr-o apăsare pe butoanele de sub conversație și ce se va întâmpla.`,
           timeout_secs: 180,
         },
       );
@@ -677,6 +1419,8 @@ export const Actions = {
       noteCount: z.number().int().min(1).max(400),
       currentSyllables: z.array(z.string().max(60)).max(400),
       mode: z.string().max(80),
+      documentId: z.number().int().positive().nullable().optional(),
+      documentTitle: z.string().max(300).optional(),
     }),
     response: z.object({
       romanianText: z.string(),
@@ -685,10 +1429,20 @@ export const Actions = {
       confidence: z.number(),
     }),
     async handler(ctx, args) {
+      await recordLearning(ctx, args.documentId ?? null, args.documentTitle ?? "", [{
+        kind: "cerere_diortosire",
+        summary: `Cerere de diortosire (${args.mode || "glas nespecificat"}, ${args.noteCount} neume): ${args.greekText.slice(0, 200)}`,
+        detailJson: JSON.stringify({
+          greekText: args.greekText, mode: args.mode,
+          noteCount: args.noteCount, currentSyllables: args.currentSyllables,
+        }),
+      }]);
       const context = await glossaryContext(ctx);
       const theory = await theoryContext(ctx, `${args.greekText} ${args.mode} diortosire cadență formulă glas`, { diortosire: true, limit: 8 });
+      const lessons = await trainingContext(ctx, `${args.greekText} ${args.mode} cadență formulă glas sintaxă`, 5);
+      const learned = await learningContext(ctx);
       const out = await ctx.inference.complete(
-        `Fraza grecească de diortosit: ${args.greekText}\nGlas: ${args.mode || "nespecificat"}\nNumăr de neume în fraza melodică selectată: ${args.noteCount} (sloturi 0..${args.noteCount - 1})\nSilabele actuale sub neume, în ordine (șir gol = melismă): ${JSON.stringify(args.currentSyllables)}\n\n${context}${theory ? `\n\n${theory}` : ""}`,
+        `Fraza grecească de diortosit: ${args.greekText}\nGlas: ${args.mode || "nespecificat"}\nNumăr de neume în fraza melodică selectată: ${args.noteCount} (sloturi 0..${args.noteCount - 1})\nSilabele actuale sub neume, în ordine (șir gol = melismă): ${JSON.stringify(args.currentSyllables)}\n\n${context}${theory ? `\n\n${theory}` : ""}${lessons ? `\n\n${lessons}` : ""}${learned ? `\n\n${learned}` : ""}`,
         {
           schema: z.object({
             romanianText: z.string(),
@@ -696,7 +1450,7 @@ export const Actions = {
             explanation: z.string(),
             confidence: z.number().min(0).max(1),
           }),
-          system: `Ești diortositor psaltic grec→român, în stilul edițiilor Evanghelismos și al diortosirilor lui Ștefan Psaltul. Reguli: (1) Dacă fraza e în memoria de fraze, folosești acea traducere. (2) Glosarul dat e obligatoriu pentru termeni. (3) Aliniază silabele românești pe sloturile de neume: fiecare intrare syllables are slotul neumei și silaba românească de sub ea; neumele fără intrare rămân melismă. Silaba finală a frazei românești trebuie să cadă pe ultima neumă importantă (cadența/martiria de încheiere). Accentul românesc să cadă pe neume accentuate (petasti, vareia, început de grup), nu pe gorgon slab. Dacă româna are mai puține silabe decât greaca, întinde melismele pe vocale deschise; dacă are mai multe, folosește neumele melismatice ca silabe noi, fără să schimbi melodia. Păstrează cratimele de despărțire în silabe prin forma silabei (ex. „Mă-”, „reș-”, „te”). (4) explanation: scurt, în română, ce ai făcut cu melismele și accentul și unde e nesigur. (5) Corpusul normativ Theoreticon Mega din context e baza de verificare pentru cadențe, formule și glas: respectă regulile date și citează în explanation id-ul regulii aplicate, când e cazul.`,
+          system: `${ADMIN_PROFILE_PROMPT} Ești diortositor psaltic grec→român, în stilul edițiilor Evanghelismos și al diortosirilor lui Ștefan Psaltul. Reguli: (1) Dacă fraza e în memoria de fraze, folosești acea traducere. (2) Glosarul dat e obligatoriu pentru termeni. (3) Aliniază silabele românești pe sloturile de neume: fiecare intrare syllables are slotul neumei și silaba românească de sub ea; neumele fără intrare rămân melismă. Silaba finală a frazei românești trebuie să cadă pe ultima neumă importantă (cadența/martiria de încheiere). Accentul românesc să cadă pe neume accentuate (petasti, vareia, început de grup), nu pe gorgon slab. Dacă româna are mai puține silabe decât greaca, întinde melismele pe vocale deschise; dacă are mai multe, folosește neumele melismatice ca silabe noi, fără să schimbi melodia. Păstrează cratimele de despărțire în silabe prin forma silabei (ex. „Mă-”, „reș-”, „te”). (4) explanation: scurt, în română, ce ai făcut cu melismele și accentul și unde e nesigur. (5) Corpusul normativ Theoreticon Mega din context e baza de verificare pentru cadențe, formule și glas: respectă regulile date și citează în explanation id-ul regulii aplicate, când e cazul.`,
           timeout_secs: 180,
         },
       );
@@ -740,7 +1494,7 @@ export const Actions = {
     privileged: [pdfContracts.pdfToImages],
     async handler(ctx, args) {
       const rendered = await ctx.executePrivileged(pdfContracts.pdfToImages, {
-        dataBase64: args.dataBase64, maxPages: args.maxPages,
+        dataBase64: args.dataBase64, maxPages: args.maxPages, startPage: 1,
       });
       return createTranscribedDocument(
         ctx,
@@ -783,7 +1537,7 @@ export const Actions = {
     privileged: [pdfContracts.pdfToImages],
     async handler(ctx, args) {
       const rendered = await ctx.executePrivileged(pdfContracts.pdfToImages, {
-        dataBase64: args.dataBase64, maxPages: args.maxPages,
+        dataBase64: args.dataBase64, maxPages: args.maxPages, startPage: 1,
       });
       const out = await ctx.inference.complete(
         `${CORPUS_PROMPT}\nSunt ${rendered.pages.length} pagini din același document (din ${rendered.pageCount} în total); combină frazele în ordine, fără duplicate.`,
@@ -872,6 +1626,34 @@ export const Actions = {
         definitie: z.string(), paginiPdf: z.string(), paginiTiparite: z.string(),
         aparitii: z.number(),
       })),
+      learningEvents: z.array(z.object({
+        id: z.number(), clientEventId: z.string().nullable(),
+        documentId: z.number().nullable(), documentTitle: z.string(),
+        kind: z.string(), summary: z.string(), detailJson: z.string(),
+        beforeJson: z.string(), afterJson: z.string(), elementId: z.string(),
+        elementIndex: z.number().nullable(), selectionLabel: z.string(),
+        createdAt: z.string(),
+      })),
+      placementPresets: z.array(z.object({
+        id: z.number(), comboKey: z.string(), baseQ: z.string(),
+        signKind: z.string(), signValue: z.string(), side: z.string(),
+        offsetSteps: z.number(), samples: z.number(), status: z.string(),
+        source: z.string(), updatedAt: z.string(),
+      })),
+      learningProfile: z.object({
+        summary: z.string(), preferencesJson: z.string(),
+        requestsJson: z.string(), recommendationsJson: z.string(),
+        basedOnEvents: z.number(), createdAt: z.string(),
+      }).nullable(),
+      pipeline: z.object({
+        version: z.number(), updatedAt: z.string(),
+        history: z.array(z.object({
+          version: z.number(), at: z.string(), summary: z.string(),
+          evaluation: pipelineEvaluationSchema.nullable().optional(),
+          blocked: z.boolean().optional(),
+        })),
+        lastEvaluation: pipelineEvaluationSchema.nullable(),
+      }).optional(),
     }),
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
@@ -882,6 +1664,10 @@ export const Actions = {
       const corrections = await db.select().from(schema.corrections).orderBy(asc(schema.corrections.id));
       const theoryRuleRows = await db.select().from(schema.theoryRules).orderBy(asc(schema.theoryRules.id));
       const theoryTermRows = await db.select().from(schema.theoryTerms).orderBy(asc(schema.theoryTerms.termenGrec));
+      const learningRows = await db.select().from(schema.learningEvents).orderBy(asc(schema.learningEvents.id));
+      const presetRows = await db.select().from(schema.placementPresets).orderBy(asc(schema.placementPresets.id));
+      const [latestProfile] = await db.select().from(schema.learningProfiles)
+        .orderBy(desc(schema.learningProfiles.id)).limit(1);
       return {
         exportedAt: new Date().toISOString(),
         documents: docs.map((r) => ({
@@ -907,26 +1693,79 @@ export const Actions = {
           echivalentRoman: r.echivalentRoman, definitie: r.definitie,
           paginiPdf: r.paginiPdf, paginiTiparite: r.paginiTiparite, aparitii: r.aparitii,
         })),
+        learningEvents: learningRows.map((r) => ({
+          id: r.id, clientEventId: r.clientEventId, documentId: r.documentId,
+          documentTitle: r.documentTitle, kind: r.kind, summary: r.summary,
+          detailJson: r.detailJson, beforeJson: r.beforeJson,
+          afterJson: r.afterJson, elementId: r.elementId,
+          elementIndex: r.elementIndex, selectionLabel: r.selectionLabel,
+          createdAt: r.createdAt.toISOString(),
+        })),
+        placementPresets: presetRows.map(presetOut),
+        learningProfile: latestProfile ? {
+          summary: latestProfile.summary,
+          preferencesJson: latestProfile.preferencesJson,
+          requestsJson: latestProfile.requestsJson,
+          recommendationsJson: latestProfile.recommendationsJson,
+          basedOnEvents: latestProfile.basedOnEvents,
+          createdAt: latestProfile.createdAt.toISOString(),
+        } : null,
+        pipeline: await (async () => {
+          const state = await latestPipelineState(ctx);
+          return state ? {
+            version: state.version, updatedAt: state.updatedAt,
+            history: state.lastSummary ? [{
+              version: state.version, at: state.updatedAt,
+              summary: state.lastSummary,
+              evaluation: state.lastEvaluation,
+              blocked: state.lastEvaluation?.blocked ?? false,
+            }] : [],
+            lastEvaluation: state.lastEvaluation,
+          } : undefined;
+        })(),
       };
     },
   }),
 
   importWorkspace: defineAction({
-    description: "Importă înapoi datele editate în workspace-ul local (date.json): actualizează documentele după id și adaugă intrările noi de glosar/fraze/corpus.",
+    description: "Importă înapoi datele din workspace-ul local (date.json sau pachetul de actualizare al pipeline-ului): actualizează documentele după id, adaugă intrările noi de glosar/fraze/corpus/învățare și înregistrează starea pipeline-ului (versiune, evaluare).",
     request: z.object({ dataJson: z.string().max(4000000) }),
     response: z.object({
       documentsUpdated: z.number(), documentsAdded: z.number(),
       glossaryAdded: z.number(), phrasesAdded: z.number(), corpusAdded: z.number(),
+      learningAdded: z.number(), presetsAdded: z.number(),
+      pipelineVersion: z.number().nullable(),
     }),
     async handler(ctx, args) {
-      let data: {
+      type WorkspaceImport = {
         documents?: Array<Record<string, unknown>>;
         glossary?: Array<Record<string, unknown>>;
         phrases?: Array<Record<string, unknown>>;
         corpus?: Array<Record<string, unknown>>;
+        learningEvents?: Array<Record<string, unknown>>;
+        placementPresets?: Array<Record<string, unknown>>;
+        pipeline?: Record<string, unknown>;
+        learningDataset?: Array<Record<string, unknown>>;
       };
+      let data: WorkspaceImport;
+      let packagePipeline: Record<string, unknown> | null = null;
       try {
-        data = JSON.parse(args.dataJson) as typeof data;
+        const parsed = JSON.parse(args.dataJson) as Record<string, unknown>;
+        // Pachetul de actualizare generat de pipeline-ul local:
+        // { format: "kratima-pachet-actualizare", version, evaluation,
+        //   history, data: { ...date.json } }.
+        if (parsed.format === "kratima-pachet-actualizare" &&
+            parsed.data && typeof parsed.data === "object") {
+          data = parsed.data as WorkspaceImport;
+          packagePipeline = {
+            version: parsed.version,
+            updatedAt: parsed.exportedAt,
+            history: parsed.history,
+            lastEvaluation: parsed.evaluation ?? null,
+          };
+        } else {
+          data = parsed as WorkspaceImport;
+        }
       } catch {
         throw new Error("Fișierul nu este un date.json valid din workspace-ul local.");
       }
@@ -1020,8 +1859,126 @@ export const Actions = {
           corpusAdded += 1;
         }
       }
+      // Istoricul de învățare din workspace-ul local (mișcări, reglaje
+      // sus/jos, cereri notate local) se adaugă fără duplicate, după
+      // clientEventId; preseturile confirmate local se importă ca atare.
+      let learningAdded = 0;
+      if (Array.isArray(data.learningEvents)) {
+        const current = await db.select({ clientEventId: schema.learningEvents.clientEventId })
+          .from(schema.learningEvents);
+        const known = new Set(current.map((r) => r.clientEventId).filter(Boolean));
+        for (const entry of data.learningEvents.slice(0, 5000)) {
+          const clientEventId = str(entry.clientEventId, 120) || null;
+          if (clientEventId && known.has(clientEventId)) continue;
+          const kind = str(entry.kind, 60).trim();
+          const summary = str(entry.summary, 600).trim();
+          if (!kind || !summary) continue;
+          const result = await recordLearning(ctx,
+            typeof entry.documentId === "number" ? entry.documentId : null,
+            str(entry.documentTitle, 300),
+            [{
+              clientEventId: clientEventId ?? undefined,
+              kind, summary,
+              detailJson: str(entry.detailJson, 6000) || "{}",
+              beforeJson: str(entry.beforeJson, 4000),
+              afterJson: str(entry.afterJson, 4000),
+              elementId: str(entry.elementId, 120),
+              elementIndex: typeof entry.elementIndex === "number"
+                ? entry.elementIndex : null,
+              selectionLabel: str(entry.selectionLabel, 500),
+            }]);
+          learningAdded += result.recorded;
+          if (clientEventId) known.add(clientEventId);
+        }
+      }
+      let presetsAdded = 0;
+      if (Array.isArray(data.placementPresets)) {
+        const current = await db.select().from(schema.placementPresets);
+        const known = new Map(current.map((r) => [r.comboKey, r]));
+        for (const entry of data.placementPresets.slice(0, 1000)) {
+          const comboKey = str(entry.comboKey, 300).trim();
+          if (!comboKey) continue;
+          const status = str(entry.status, 30) || "observare";
+          const offsetSteps = typeof entry.offsetSteps === "number"
+            ? Math.max(-24, Math.min(24, Math.round(entry.offsetSteps))) : 0;
+          const existing = known.get(comboKey);
+          if (!existing) {
+            await db.insert(schema.placementPresets).values({
+              comboKey,
+              baseQ: str(entry.baseQ, 120),
+              signKind: str(entry.signKind, 40) || "base",
+              signValue: str(entry.signValue, 120),
+              side: str(entry.side, 30) || "automat",
+              offsetSteps,
+              samples: typeof entry.samples === "number" ? entry.samples : 0,
+              status,
+              source: str(entry.source, 80) || "workspace local",
+            });
+            presetsAdded += 1;
+          } else if ((status === "confirmat" || status === "corectat") &&
+            existing.status !== "confirmat" && existing.status !== "corectat") {
+            await db.update(schema.placementPresets).set({
+              offsetSteps, status, source: "confirmat în workspace local",
+              updatedAt: new Date(),
+            }).where(eq(schema.placementPresets.id, existing.id));
+            presetsAdded += 1;
+          }
+        }
+      }
+      // Starea pipeline-ului local (versiune, evaluare obiectivă,
+      // istoric) se înregistrează ca eveniment, ca panoul web
+      // „Pipeline local” să arate starea reală după sincronizare.
+      let pipelineVersion: number | null = null;
+      const pipelineRaw = packagePipeline ??
+        (data.pipeline && typeof data.pipeline === "object"
+          ? data.pipeline : null);
+      if (pipelineRaw && typeof pipelineRaw.version === "number") {
+        const history = Array.isArray(pipelineRaw.history)
+          ? pipelineRaw.history as Array<Record<string, unknown>> : [];
+        const last = history[history.length - 1];
+        const evaluationRaw = pipelineRaw.lastEvaluation &&
+          typeof pipelineRaw.lastEvaluation === "object"
+          ? pipelineRaw.lastEvaluation as Record<string, unknown> : null;
+        const numOrNull = (v: unknown) =>
+          typeof v === "number" && Number.isFinite(v) ? v : null;
+        const state: PipelineState = {
+          version: Math.max(1, Math.floor(pipelineRaw.version)),
+          updatedAt: str(pipelineRaw.updatedAt, 60) ||
+            new Date().toISOString(),
+          historyCount: history.length,
+          lastSummary: last ? str(last.summary, 600) : "",
+          lastEvaluation: evaluationRaw ? {
+            at: str(evaluationRaw.at, 60),
+            version: typeof evaluationRaw.version === "number"
+              ? evaluationRaw.version : Math.floor(pipelineRaw.version),
+            neumePercent: numOrNull(evaluationRaw.neumePercent),
+            martyriaPercent: numOrNull(evaluationRaw.martyriaPercent),
+            syllablePercent: numOrNull(evaluationRaw.syllablePercent),
+            testItems: typeof evaluationRaw.testItems === "number"
+              ? evaluationRaw.testItems : 0,
+            method: str(evaluationRaw.method, 200),
+            blocked: evaluationRaw.blocked === true,
+            reason: str(evaluationRaw.reason, 600),
+          } : null,
+        };
+        pipelineVersion = state.version;
+        await recordLearning(ctx, null, "", [{
+          kind: "stare_pipeline",
+          summary: `Stare pipeline local importată: versiunea ${state.version}` +
+            (state.lastEvaluation
+              ? `, evaluare neume ${state.lastEvaluation.neumePercent ?? "nemăsurat"}%, ` +
+                `martirii ${state.lastEvaluation.martyriaPercent ?? "nemăsurat"}%, ` +
+                `silabe ${state.lastEvaluation.syllablePercent ?? "nemăsurat"}%` +
+                (state.lastEvaluation.blocked ? " (actualizare blocată)" : "")
+              : ", fără evaluare măsurată"),
+          detailJson: JSON.stringify(state),
+        }]);
+      }
       ctx.invalidateQueries();
-      return { documentsUpdated, documentsAdded, glossaryAdded, phrasesAdded, corpusAdded };
+      return {
+        documentsUpdated, documentsAdded, glossaryAdded, phrasesAdded,
+        corpusAdded, learningAdded, presetsAdded, pipelineVersion,
+      };
     },
   }),
 
@@ -1101,6 +2058,543 @@ export const Actions = {
     },
   }),
 
+  recordLearningEvents: defineAction({
+    description: "Înregistrează în istoricul de învățare mișcările și așezările neumelor (inserări, mutări, reglaj fin sus/jos, semne temporale, pagină) și cererile către AI.",
+    request: z.object({
+      documentId: z.number().int().positive().nullable(),
+      documentTitle: z.string().max(300),
+      events: z.array(z.object({
+        clientEventId: z.string().max(120).optional(),
+        kind: z.string().trim().min(1).max(60),
+        summary: z.string().trim().min(1).max(600),
+        detailJson: z.string().max(6000).optional(),
+        beforeJson: z.string().max(4000).optional(),
+        afterJson: z.string().max(4000).optional(),
+        elementId: z.string().max(120).optional(),
+        elementIndex: z.number().int().min(0).max(10000).nullable().optional(),
+        selectionLabel: z.string().max(500).optional(),
+      })).min(1).max(80),
+    }),
+    response: z.object({ recorded: z.number(), presetsUpdated: z.number() }),
+    async handler(ctx, args) {
+      const result = await recordLearning(
+        ctx, args.documentId, args.documentTitle, args.events);
+      const touching = args.events.some((e) =>
+        /corect|preset|sintaxa|aplicat|confirmat/i.test(e.kind));
+      if (touching && args.documentId) {
+        await regenerateDocumentArticle(ctx, args.documentId,
+          "corectie_confirmata",
+          "Corecție/alegere confirmată de Stefan; articolul s-a actualizat.");
+      }
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  getLearning: defineAction({
+    description: "Istoricul de învățare: evenimente recente, statistici, preseturile de așezare învățate și profilul AI cel mai recent.",
+    request: z.object({
+      limit: z.number().int().min(1).max(300).default(120),
+      kind: z.string().max(60).default(""),
+    }),
+    response: z.object({
+      total: z.number(),
+      byKind: z.array(z.object({ kind: z.string(), count: z.number() })),
+      events: z.array(z.object({
+        id: z.number(), documentId: z.number().nullable(),
+        documentTitle: z.string(), kind: z.string(), summary: z.string(),
+        detailJson: z.string(), elementIndex: z.number().nullable(),
+        selectionLabel: z.string(), createdAt: z.string(),
+      })),
+      presets: z.array(z.object({
+        id: z.number(), comboKey: z.string(), baseQ: z.string(),
+        signKind: z.string(), signValue: z.string(), side: z.string(),
+        offsetSteps: z.number(), samples: z.number(), status: z.string(),
+        source: z.string(), updatedAt: z.string(),
+      })),
+      profile: z.object({
+        id: z.number(), summary: z.string(),
+        preferences: z.array(z.object({
+          titlu: z.string(), regula: z.string(), dovezi: z.string(),
+          incredere: z.string(),
+        })),
+        requests: z.array(z.string()),
+        recommendations: z.array(z.string()),
+        basedOnEvents: z.number(), createdAt: z.string(),
+      }).nullable(),
+      profilesCount: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const allKinds = await db.select({ kind: schema.learningEvents.kind })
+        .from(schema.learningEvents);
+      const byKindMap = new Map<string, number>();
+      for (const row of allKinds) {
+        byKindMap.set(row.kind, (byKindMap.get(row.kind) ?? 0) + 1);
+      }
+      const rows = args.kind
+        ? await db.select().from(schema.learningEvents)
+            .where(eq(schema.learningEvents.kind, args.kind))
+            .orderBy(desc(schema.learningEvents.id)).limit(args.limit)
+        : await db.select().from(schema.learningEvents)
+            .orderBy(desc(schema.learningEvents.id)).limit(args.limit);
+      const presets = await db.select().from(schema.placementPresets)
+        .orderBy(desc(schema.placementPresets.updatedAt));
+      const profiles = await db.select().from(schema.learningProfiles)
+        .orderBy(desc(schema.learningProfiles.id));
+      return {
+        total: allKinds.length,
+        byKind: [...byKindMap.entries()]
+          .map(([kind, count]) => ({ kind, count }))
+          .sort((a, b) => b.count - a.count),
+        events: rows.map((r) => ({
+          id: r.id, documentId: r.documentId,
+          documentTitle: r.documentTitle, kind: r.kind, summary: r.summary,
+          detailJson: r.detailJson, elementIndex: r.elementIndex,
+          selectionLabel: r.selectionLabel,
+          createdAt: r.createdAt.toISOString(),
+        })),
+        presets: presets.map(presetOut),
+        profile: profiles[0] ? profileOut(profiles[0]) : null,
+        profilesCount: profiles.length,
+      };
+    },
+  }),
+
+  analyzeLearning: defineAction({
+    description: "AI-ul își actualizează profilul învățat din istoric: preferințe de așezare și diortosire cu dovezi, cereri frecvente și recomandări pentru faza de testare.",
+    request: z.object({}),
+    response: z.object({
+      profile: z.object({
+        id: z.number(), summary: z.string(),
+        preferences: z.array(z.object({
+          titlu: z.string(), regula: z.string(), dovezi: z.string(),
+          incredere: z.string(),
+        })),
+        requests: z.array(z.string()),
+        recommendations: z.array(z.string()),
+        basedOnEvents: z.number(), createdAt: z.string(),
+      }).nullable(),
+      message: z.string(),
+    }),
+    async handler(ctx) {
+      const result = await analyzeLearningProfile(ctx);
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+
+  getEvolution: defineAction({
+    description: "Starea evoluției automate: versiune, lecții noi de la ultimul profil, pragul de pornire, evaluarea obiectivă și istoricul scurt al actualizărilor.",
+    request: z.object({}),
+    response: evolutionStateSchema,
+    async handler(ctx) {
+      return evolutionState(ctx);
+    },
+  }),
+
+  runEvolution: defineAction({
+    description: "Rulează ciclul de evoluție automată: analiza învățării din lecțiile noi, cu evaluarea obiectivă pe setul-test neatins; actualizarea se aplică doar dacă evaluarea nu scade, altfel se blochează cu motivul și profilul vechi rămâne activ.",
+    request: z.object({
+      force: z.boolean().default(false),
+    }),
+    response: z.object({
+      ran: z.boolean(),
+      applied: z.boolean(),
+      blocked: z.boolean(),
+      message: z.string(),
+      evolution: evolutionStateSchema,
+    }),
+    async handler(ctx, args) {
+      const before = await evolutionState(ctx);
+      if (!args.force && !before.due) {
+        return {
+          ran: false, applied: false, blocked: false,
+          message: `Evoluția pornește singură la ${before.threshold} lecții noi de la ultimul profil; acum sunt ${before.newEvents}.`,
+          evolution: before,
+        };
+      }
+      const evaluation = before.pipelineState?.lastEvaluation ?? null;
+      if (evaluation?.blocked) {
+        const reason = evaluation.reason
+          || "evaluarea obiectivă pe setul-test a scăzut";
+        const alreadyReported = before.history.some((entry) =>
+          entry.blocked && entry.summary.includes(reason.slice(0, 80)));
+        if (!alreadyReported) {
+          await recordLearning(ctx, null, "", [{
+            kind: "evolutie_blocata",
+            summary: `Evoluție automată blocată: ${reason}. Profilul vechi (versiunea ${before.version}) rămâne activ.`,
+            detailJson: JSON.stringify({
+              version: before.version, newEvents: before.newEvents,
+              evaluation,
+            }),
+          }]);
+          ctx.invalidateQueries();
+        }
+        return {
+          ran: true, applied: false, blocked: true,
+          message: `Actualizarea s-a blocat: ${reason}. Nu am aplicat nimic; profilul vechi (versiunea ${before.version}) rămâne activ, ca revenire. Lecțiile noi (${before.newEvents}) rămân înregistrate pentru următorul ciclu.`,
+          evolution: await evolutionState(ctx),
+        };
+      }
+      const result = await analyzeLearningProfile(ctx);
+      if (!result.profile) {
+        return {
+          ran: true, applied: false, blocked: false,
+          message: result.message,
+          evolution: await evolutionState(ctx),
+        };
+      }
+      const after = await evolutionState(ctx);
+      const evaluationText = evaluation
+        ? ` Evaluarea pe setul-test neatins (${evaluation.testItems} documente-test): neume ${evaluation.neumePercent ?? "nemăsurat"}%, martirii ${evaluation.martyriaPercent ?? "nemăsurat"}%, silabe ${evaluation.syllablePercent ?? "nemăsurat"}% — fără scădere, actualizarea s-a aplicat.`
+        : " Evaluarea cu cifre pe setul-test vine din pipeline-ul local (test/ neatins); aici actualizarea s-a aplicat din lecțiile confirmate de tine.";
+      await recordLearning(ctx, null, "", [{
+        kind: "evolutie_automata",
+        summary: `Evoluție automată aplicată: versiunea ${after.version}, din ${before.newEvents} lecții noi (${result.profile.basedOnEvents} evenimente analizate)`,
+        detailJson: JSON.stringify({
+          version: after.version,
+          basedOnEvents: result.profile.basedOnEvents,
+          newEvents: before.newEvents,
+          evaluation,
+        }),
+      }]);
+      ctx.invalidateQueries();
+      return {
+        ran: true, applied: true, blocked: false,
+        message: `Evoluție automată gata: versiunea ${after.version}, învățată din ${before.newEvents} lecții noi (${result.profile.basedOnEvents} evenimente analizate, ${after.confirmedPresets} preseturi confirmate).${evaluationText}`,
+        evolution: await evolutionState(ctx),
+      };
+    },
+  }),
+
+  updatePlacementPreset: defineAction({
+    description: "Confirmă, corectează (altă deplasare) sau șterge un preset de așezare învățat din repetări.",
+    request: z.object({
+      id: z.number().int().positive(),
+      action: z.enum(["confirm", "setOffset", "delete"]),
+      offsetSteps: z.number().int().min(-24).max(24).optional(),
+    }),
+    response: z.object({ ok: z.boolean(), status: z.string() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [preset] = await db.select().from(schema.placementPresets)
+        .where(eq(schema.placementPresets.id, args.id)).limit(1);
+      if (!preset) throw new Error("Presetul nu a fost găsit.");
+      const label = `${preset.baseQ} + ${preset.signKind}${preset.signValue ? ` ${preset.signValue}` : ""} (${preset.side})`;
+      if (args.action === "delete") {
+        await db.delete(schema.placementPresets)
+          .where(eq(schema.placementPresets.id, args.id));
+        await recordLearning(ctx, null, "", [{
+          kind: "preset_sters",
+          summary: `Preset de așezare șters de Stefan: ${label} la ${preset.offsetSteps > 0 ? "+" : ""}${preset.offsetSteps} trepte`,
+          detailJson: JSON.stringify({ comboKey: preset.comboKey }),
+        }]);
+        ctx.invalidateQueries();
+        return { ok: true, status: "sters" };
+      }
+      const nextOffset = args.action === "setOffset"
+        ? (args.offsetSteps ?? preset.offsetSteps) : preset.offsetSteps;
+      const nextStatus = args.action === "setOffset" &&
+        nextOffset !== preset.offsetSteps ? "corectat" : "confirmat";
+      await db.update(schema.placementPresets).set({
+        offsetSteps: nextOffset, status: nextStatus,
+        source: "confirmat de Stefan", updatedAt: new Date(),
+      }).where(eq(schema.placementPresets.id, args.id));
+      await recordLearning(ctx, null, "", [{
+        kind: nextStatus === "corectat" ? "preset_corectat" : "preset_confirmat",
+        summary: `Preset de așezare ${nextStatus} de Stefan: ${label} la ${nextOffset > 0 ? "+" : ""}${nextOffset} trepte — se aplică la inserările următoare`,
+        detailJson: JSON.stringify({
+          comboKey: preset.comboKey, offsetSteps: nextOffset,
+        }),
+      }]);
+      ctx.invalidateQueries();
+      return { ok: true, status: nextStatus };
+    },
+  }),
+
+
+  previewPresetPropagation: defineAction({
+    description: "Numără câte neume ar fi modificate dacă presetul confirmat se propagă la toate de același tip sau din aceeași categorie, în documentul curent și în toate documentele.",
+    request: z.object({
+      descriptor: presetDescriptorSchema,
+      offsetSteps: z.number().int().min(-24).max(24),
+      currentDocumentId: z.number().int().positive(),
+      currentElementsJson: z.string().max(2000000),
+    }),
+    response: z.object({
+      tip: z.object({
+        current: propagationCountSchema, all: propagationCountSchema,
+      }),
+      categorie: z.object({
+        current: propagationCountSchema, all: propagationCountSchema,
+      }),
+      documentsTotal: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const current = parseJsonSafe<Array<Record<string, unknown>>>(
+        args.currentElementsJson, []);
+      const docs = await db.select().from(schema.documents);
+      const totals = {
+        tip: { matched: 0, changed: 0 },
+        categorie: { matched: 0, changed: 0 },
+      };
+      const currentCounts = {
+        tip: countPropagation(current, args.descriptor, "tip", args.offsetSteps),
+        categorie: countPropagation(
+          current, args.descriptor, "categorie", args.offsetSteps),
+      };
+      totals.tip.matched += currentCounts.tip.matched;
+      totals.tip.changed += currentCounts.tip.changed;
+      totals.categorie.matched += currentCounts.categorie.matched;
+      totals.categorie.changed += currentCounts.categorie.changed;
+      for (const doc of docs) {
+        if (doc.id === args.currentDocumentId) continue;
+        const elements = parseJsonSafe<Array<Record<string, unknown>>>(
+          doc.elementsJson, []);
+        const tip = countPropagation(
+          elements, args.descriptor, "tip", args.offsetSteps);
+        const categorie = countPropagation(
+          elements, args.descriptor, "categorie", args.offsetSteps);
+        totals.tip.matched += tip.matched;
+        totals.tip.changed += tip.changed;
+        totals.categorie.matched += categorie.matched;
+        totals.categorie.changed += categorie.changed;
+      }
+      return {
+        tip: { current: currentCounts.tip, all: totals.tip },
+        categorie: { current: currentCounts.categorie, all: totals.categorie },
+        documentsTotal: docs.length,
+      };
+    },
+  }),
+
+  propagatePreset: defineAction({
+    description: "Confirmă presetul ca prestabilită și îl aplică automat tuturor neumelor de același tip sau din aceeași categorie (documentul curent sau toate documentele), cu memorie în istoric și date de anulare completă.",
+    request: z.object({
+      descriptor: presetDescriptorSchema,
+      offsetSteps: z.number().int().min(-24).max(24),
+      scope: z.enum(["single", "tip", "categorie"]),
+      allDocuments: z.boolean().default(false),
+      currentDocumentId: z.number().int().positive(),
+      currentElementsJson: z.string().max(2000000),
+      selectedElementId: z.string().max(120).default(""),
+    }),
+    response: z.object({
+      presetId: z.number(),
+      presetBefore: z.object({
+        existed: z.boolean(), offsetSteps: z.number(), status: z.string(),
+      }),
+      presetAfter: z.object({
+        offsetSteps: z.number(), status: z.string(),
+      }),
+      matchedCount: z.number(),
+      changedCount: z.number(),
+      documentsChanged: z.number(),
+      currentElementsJson: z.string(),
+      documentsBefore: z.array(z.object({
+        id: z.number(), elementsJson: z.string(),
+      })),
+      documentsAfter: z.array(z.object({
+        id: z.number(), elementsJson: z.string(),
+      })),
+      message: z.string(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const { descriptor } = args;
+      const comboKey = `${descriptor.baseQ}|${descriptor.signKind}|${descriptor.signValue}|${descriptor.side}`;
+      const [existing] = await db.select().from(schema.placementPresets)
+        .where(eq(schema.placementPresets.comboKey, comboKey)).limit(1);
+      const presetBefore = existing
+        ? { existed: true, offsetSteps: existing.offsetSteps, status: existing.status }
+        : { existed: false, offsetSteps: 0, status: "" };
+      const nextStatus = existing && existing.offsetSteps !== args.offsetSteps
+        ? "corectat" : "confirmat";
+      const now = new Date();
+      let presetId: number;
+      if (existing) {
+        presetId = existing.id;
+        await db.update(schema.placementPresets).set({
+          offsetSteps: args.offsetSteps, status: nextStatus,
+          source: "confirmat de Stefan", updatedAt: now,
+        }).where(eq(schema.placementPresets.id, existing.id));
+      } else {
+        const [inserted] = await db.insert(schema.placementPresets).values({
+          comboKey, baseQ: descriptor.baseQ, signKind: descriptor.signKind,
+          signValue: descriptor.signValue, side: descriptor.side,
+          offsetSteps: args.offsetSteps, samples: 1, status: nextStatus,
+          source: "confirmat de Stefan", createdAt: now, updatedAt: now,
+        }).returning();
+        if (!inserted) throw new Error("Presetul nu a putut fi salvat.");
+        presetId = inserted.id;
+      }
+
+      const docs = await db.select().from(schema.documents);
+      const documentsBefore: Array<{ id: number; elementsJson: string }> = [];
+      const documentsAfter: Array<{ id: number; elementsJson: string }> = [];
+      let matchedCount = 0;
+      let changedCount = 0;
+      let currentElementsJson = args.currentElementsJson;
+      let currentTitle = "";
+      for (const doc of docs) {
+        const isCurrent = doc.id === args.currentDocumentId;
+        if (!isCurrent && !args.allDocuments) continue;
+        if (isCurrent) currentTitle = doc.title;
+        const beforeJson = isCurrent ? args.currentElementsJson : doc.elementsJson;
+        const elements = parseJsonSafe<Array<Record<string, unknown>>>(
+          beforeJson, []);
+        const result = applyPropagationToElements(
+          elements, descriptor, args.scope, args.offsetSteps,
+          args.selectedElementId);
+        matchedCount += result.matched;
+        changedCount += result.changed;
+        const afterJson = JSON.stringify(elements);
+        if (isCurrent) currentElementsJson = afterJson;
+        if (result.changed > 0 || isCurrent) {
+          documentsBefore.push({ id: doc.id, elementsJson: beforeJson });
+          documentsAfter.push({ id: doc.id, elementsJson: afterJson });
+          await db.update(schema.documents).set({
+            elementsJson: afterJson, updatedAt: now,
+          }).where(eq(schema.documents.id, doc.id));
+        }
+      }
+      const documentsChanged = documentsAfter.filter(
+        (entry, i) => entry.elementsJson !== documentsBefore[i]?.elementsJson,
+      ).length;
+      const label = `${descriptor.baseQ} + ${descriptor.signKind}${descriptor.signValue ? ` ${descriptor.signValue}` : ""} (${descriptor.side})`;
+      const scopeLabel = args.scope === "single" ? "doar neuma selectată"
+        : args.scope === "tip" ? "toate neumele de același tip"
+          : "toate neumele din categorie";
+      const docsLabel = args.allDocuments
+        ? `în toate documentele (${documentsChanged} modificate)`
+        : "în documentul curent";
+      await recordLearning(ctx, args.currentDocumentId, currentTitle, [{
+        kind: "preset_propagat",
+        summary: `Prestabilită actualizată și propagată: ${label} ${presetBefore.existed ? `${presetBefore.offsetSteps > 0 ? "+" : ""}${presetBefore.offsetSteps}` : "(nou)"} → ${args.offsetSteps > 0 ? "+" : ""}${args.offsetSteps} trepte; ${scopeLabel}, ${docsLabel}: ${changedCount} neume modificate din ${matchedCount} potrivite. Regula rămâne pentru inserările viitoare.`,
+        detailJson: JSON.stringify({
+          comboKey, descriptor, scope: args.scope,
+          allDocuments: args.allDocuments,
+          presetBefore, presetAfter: { offsetSteps: args.offsetSteps, status: nextStatus },
+          matchedCount, changedCount, documentsChanged,
+          documentIds: documentsAfter.map((d) => d.id),
+        }),
+      }]);
+      ctx.invalidateQueries();
+      return {
+        presetId,
+        presetBefore,
+        presetAfter: { offsetSteps: args.offsetSteps, status: nextStatus },
+        matchedCount, changedCount, documentsChanged,
+        currentElementsJson, documentsBefore, documentsAfter,
+        message: `Prestabilita ${label} e ${nextStatus} la ${args.offsetSteps > 0 ? "+" : ""}${args.offsetSteps} trepte și s-a aplicat la ${changedCount} ${changedCount === 1 ? "neumă" : "neume"} (${scopeLabel}, ${docsLabel}). Se aplică automat și la inserările viitoare; Undo readuce neumele și presetul.`,
+      };
+    },
+  }),
+
+  restorePresetPropagation: defineAction({
+    description: "Anulează sau reface o propagare de preset: readuce neumele din documentele atinse și presetul la starea dinainte (sau îl șterge dacă nu exista).",
+    request: z.object({
+      presetId: z.number().int().positive(),
+      descriptor: presetDescriptorSchema,
+      preset: z.object({
+        existed: z.boolean(),
+        offsetSteps: z.number().int().min(-24).max(24),
+        status: z.string().max(30),
+      }),
+      documents: z.array(z.object({
+        id: z.number().int().positive(),
+        elementsJson: z.string().max(2000000),
+      })).max(200),
+      direction: z.enum(["anulare", "refacere"]),
+    }),
+    response: z.object({ ok: z.boolean(), documentsRestored: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const { descriptor } = args;
+      const comboKey = `${descriptor.baseQ}|${descriptor.signKind}|${descriptor.signValue}|${descriptor.side}`;
+      const now = new Date();
+      if (!args.preset.existed) {
+        await db.delete(schema.placementPresets)
+          .where(eq(schema.placementPresets.id, args.presetId));
+      } else {
+        const [existing] = await db.select().from(schema.placementPresets)
+          .where(eq(schema.placementPresets.id, args.presetId)).limit(1);
+        if (existing) {
+          await db.update(schema.placementPresets).set({
+            offsetSteps: args.preset.offsetSteps,
+            status: args.preset.status || existing.status,
+            updatedAt: now,
+          }).where(eq(schema.placementPresets.id, args.presetId));
+        } else {
+          await db.insert(schema.placementPresets).values({
+            comboKey, baseQ: descriptor.baseQ, signKind: descriptor.signKind,
+            signValue: descriptor.signValue, side: descriptor.side,
+            offsetSteps: args.preset.offsetSteps, samples: 1,
+            status: args.preset.status || "confirmat",
+            source: "confirmat de Stefan", createdAt: now, updatedAt: now,
+          });
+        }
+      }
+      let restored = 0;
+      for (const entry of args.documents) {
+        await db.update(schema.documents).set({
+          elementsJson: entry.elementsJson, updatedAt: now,
+        }).where(eq(schema.documents.id, entry.id));
+        restored += 1;
+      }
+      const label = `${descriptor.baseQ} + ${descriptor.signKind}${descriptor.signValue ? ` ${descriptor.signValue}` : ""} (${descriptor.side})`;
+      await recordLearning(ctx, null, "", [{
+        kind: args.direction === "anulare"
+          ? "preset_propagare_anulata" : "preset_propagare_refacuta",
+        summary: args.direction === "anulare"
+          ? `Propagarea prestabilitei ${label} a fost anulată (Undo): neumele din ${restored} ${restored === 1 ? "document" : "documente"} și presetul au revenit la starea dinainte${args.preset.existed ? ` (${args.preset.offsetSteps > 0 ? "+" : ""}${args.preset.offsetSteps} trepte, ${args.preset.status})` : " (presetul nu exista)"}.`
+          : `Propagarea prestabilitei ${label} a fost refăcută (Redo) la ${args.preset.offsetSteps > 0 ? "+" : ""}${args.preset.offsetSteps} trepte, în ${restored} ${restored === 1 ? "document" : "documente"}.`,
+        detailJson: JSON.stringify({
+          comboKey, descriptor, preset: args.preset,
+          documentIds: args.documents.map((d) => d.id),
+        }),
+      }]);
+      ctx.invalidateQueries();
+      return { ok: true, documentsRestored: restored };
+    },
+  }),
+
+  deleteLearningHistory: defineAction({
+    description: "Șterge istoricul de învățare (evenimente și profiluri); preseturile confirmate rămân doar dacă Stefan cere explicit ștergerea lor separată.",
+    request: z.object({
+      includePresets: z.boolean().default(false),
+    }),
+    response: z.object({
+      eventsDeleted: z.number(), profilesDeleted: z.number(),
+      presetsDeleted: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const eventIds = await db.select({ id: schema.learningEvents.id })
+        .from(schema.learningEvents);
+      const profileIds = await db.select({ id: schema.learningProfiles.id })
+        .from(schema.learningProfiles);
+      await db.delete(schema.learningEvents);
+      await db.delete(schema.learningProfiles);
+      let presetsDeleted = 0;
+      if (args.includePresets) {
+        const presetIds = await db.select({ id: schema.placementPresets.id })
+          .from(schema.placementPresets);
+        presetsDeleted = presetIds.length;
+        await db.delete(schema.placementPresets);
+      }
+      ctx.invalidateQueries();
+      return {
+        eventsDeleted: eventIds.length,
+        profilesDeleted: profileIds.length,
+        presetsDeleted,
+      };
+    },
+  }),
+
   exportDataset: defineAction({
     description: "Exportă datasetul de învățare (corecții, fraze, glosar) ca JSONL pentru dezvoltarea modelului.",
     request: z.object({}),
@@ -1112,6 +2606,9 @@ export const Actions = {
       const glossary = await db.select().from(schema.glossary).orderBy(asc(schema.glossary.id));
       const theoryRuleRows = await db.select().from(schema.theoryRules).orderBy(asc(schema.theoryRules.id));
       const theoryTermRows = await db.select().from(schema.theoryTerms).orderBy(asc(schema.theoryTerms.id));
+      const learningRows = await db.select().from(schema.learningEvents).orderBy(asc(schema.learningEvents.id));
+      const presetRows = await db.select().from(schema.placementPresets).orderBy(asc(schema.placementPresets.id));
+      const profileRows = await db.select().from(schema.learningProfiles).orderBy(asc(schema.learningProfiles.id));
       const rows: string[] = [];
       for (const c of corrections) {
         rows.push(JSON.stringify({ type: "correction", kind: c.kind, before: c.beforeText, after: c.afterText, context: c.context, at: c.createdAt.toISOString() }));
@@ -1144,7 +2641,206 @@ export const Actions = {
           source: "Theoreticon Mega — Hrisant din Madytos, Trieste 1832",
         }));
       }
+      for (const e of learningRows) {
+        rows.push(JSON.stringify({
+          type: "learning_event", kind: e.kind, summary: e.summary,
+          document: e.documentTitle, element_index: e.elementIndex,
+          selection: e.selectionLabel,
+          detail: parseJsonSafe(e.detailJson, {}),
+          before: parseJsonSafe(e.beforeJson, null),
+          after: parseJsonSafe(e.afterJson, null),
+          at: e.createdAt.toISOString(),
+        }));
+      }
+      for (const p of presetRows) {
+        rows.push(JSON.stringify({
+          type: "placement_preset", combo: p.comboKey, base: p.baseQ,
+          sign_kind: p.signKind, sign_value: p.signValue, side: p.side,
+          offset_steps: p.offsetSteps, samples: p.samples, status: p.status,
+        }));
+      }
+      for (const p of profileRows) {
+        rows.push(JSON.stringify({
+          type: "learning_profile", summary: p.summary,
+          preferences: parseJsonSafe(p.preferencesJson, []),
+          requests: parseJsonSafe(p.requestsJson, []),
+          recommendations: parseJsonSafe(p.recommendationsJson, []),
+          based_on_events: p.basedOnEvents, at: p.createdAt.toISOString(),
+        }));
+      }
       return { jsonl: rows.join("\n"), lines: rows.length };
+    },
+  }),
+
+  // ---- Subagenți de analiză și antrenare (în spate) ----
+  installTrainingSources: defineAction({
+    description: "Instalează cărțile de antrenare încărcate de Stefan (Konstantinou, Ionașcu, Tabele psaltice, cartea grecească de cântări): sursele, lecțiile extrase automat cu sursa și pagina, și articolele vii ale documentelor.",
+    request: z.object({}),
+    response: z.object({
+      sources: z.number(), lessonsAdded: z.number(), articles: z.number(),
+    }),
+    async handler(ctx) {
+      const result = await installTrainingSources(ctx);
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  getTraining: defineAction({
+    description: "Starea subagenților de analiză și antrenare: roster, surse cu progresul citirii pe loturi, coada de încărcări, lecții recente, contradicții semnalate și articolele vii ale documentelor cu versiuni și jurnal.",
+    request: z.object({}),
+    response: z.object({
+      agents: z.array(z.object({
+        id: z.string(), name: z.string(), task: z.string(),
+        lessons: z.number(), runs: z.number(), status: z.string(),
+        lastSummary: z.string(), lastRunAt: z.string().nullable(),
+        evalScore: z.number().nullable(),
+        prevEvalScore: z.number().nullable(),
+        evalLabel: z.string(), level: z.string(),
+        delta: z.number().nullable(),
+        progressPercent: z.number(), queuedPages: z.number(),
+      })),
+      sources: z.array(z.object({
+        id: z.number(), slug: z.string(), title: z.string(),
+        author: z.string(), kind: z.string(), language: z.string(),
+        filename: z.string(), pages: z.number(),
+        pagesProcessed: z.number(), status: z.string(),
+        hasFile: z.boolean(), note: z.string(),
+      })),
+      jobs: z.array(z.object({
+        id: z.number(), filename: z.string(), kind: z.string(),
+        route: z.string(), status: z.string(), pages: z.number(),
+        pagesProcessed: z.number(), message: z.string(),
+        createdAt: z.string(),
+      })),
+      recentLessons: z.array(z.object({
+        id: z.number(), agent: z.string(), kind: z.string(),
+        title: z.string(), citation: z.string(), status: z.string(),
+        contradictionWith: z.string(),
+      })),
+      contradictions: z.array(z.object({
+        id: z.number(), agent: z.string(), title: z.string(),
+        citation: z.string(), contradictionWith: z.string(),
+      })),
+      articles: z.array(z.object({
+        id: z.number(), sourceId: z.number().nullable(),
+        documentId: z.number().nullable(), title: z.string(),
+        summary: z.string(), body: z.string(), version: z.number(),
+        stale: z.boolean(), updatedAt: z.string(),
+        changes: z.array(z.object({
+          version: z.number(), triggerKind: z.string(),
+          summary: z.string(), createdAt: z.string(),
+        })),
+      })),
+      totals: z.object({
+        lessons: z.number(), sources: z.number(), articles: z.number(),
+        queuedPages: z.number(),
+      }),
+    }),
+    async handler(ctx) {
+      return trainingState(ctx);
+    },
+  }),
+
+  runTrainingCycle: defineAction({
+    description: "Ciclul de antrenare constantă a subagenților: citește lotul următor de pagini necitite din coadă, extrage lecții de teorie/stil care intră automat cu sursa și pagina (contradicțiile semnalate) și actualizează articolele vii atinse de declanșatori. Rulează programat și la cerere; nu re-citește orb tot.",
+    request: z.object({
+      trigger: z.string().max(60).default("manual"),
+      maxPages: z.number().int().min(1).max(6).default(4),
+    }),
+    response: z.object({
+      ran: z.boolean(), message: z.string(), lessonsAdded: z.number(),
+      pagesRead: z.number(), articlesUpdated: z.number(),
+      sourceTitle: z.string(),
+    }),
+    privileged: [pdfContracts.pdfToImages],
+    async handler(ctx, args) {
+      const result = await runTrainingCycle(ctx, {
+        trigger: args.trigger, maxPages: args.maxPages,
+      });
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  acceptUpload: defineAction({
+    description: "Poarta de încărcare: clasifică orice fișier încărcat din aplicație (partitură, carte de teorie, tabel, text, Neanes) și îl rutează spre transcriere, antrenarea subagenților sau import — nimic nu se respinge fără drum. Teoria/stilul intră automat, cu pagina.",
+    request: z.object({
+      filename: z.string().trim().min(1).max(240),
+      mimeType: z.string().max(120),
+      sizeBytes: z.number().int().min(0).max(60000000),
+      dataBase64: z.string().min(10),
+    }),
+    response: z.object({
+      jobId: z.number(), kind: z.string(), route: z.string(),
+      pages: z.number(), sourceId: z.number().nullable(),
+      message: z.string(),
+    }),
+    privileged: [pdfContracts.pdfInfo],
+    async handler(ctx, args) {
+      const isPdf = args.mimeType === "application/pdf"
+        || args.filename.toLowerCase().endsWith(".pdf");
+      let pages = 0;
+      let textSample = "";
+      if (isPdf) {
+        const info = await ctx.executePrivileged(pdfContracts.pdfInfo, {
+          dataBase64: args.dataBase64,
+        });
+        pages = info.pageCount;
+        textSample = `${info.title} ${info.textSample}`;
+      }
+      const result = await acceptUpload(ctx, { ...args, pages, textSample });
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  getSyntaxModel: defineAction({
+    description: "Modelul subagentului Sintaxă neumatică, învățat din documentele cu cântări liturgice: succesiuni de neume, trigrame, formule de cadență și legătura silabă–neumă, fiecare cu sursa frazei, pentru sugestiile la scriere.",
+    request: z.object({}),
+    response: z.object({
+      documents: z.number(), notes: z.number(),
+      transitions: z.array(z.object({
+        from: z.string(), to: z.string(), count: z.number(), source: z.string(),
+      })),
+      trigrams: z.array(z.object({
+        from: z.string(), to: z.string(), count: z.number(), source: z.string(),
+      })),
+      formulas: z.array(z.object({
+        sequence: z.array(z.string()), count: z.number(),
+        source: z.string(), syllables: z.string(),
+      })),
+      syllableNext: z.array(z.object({
+        syllable: z.string(), to: z.string(), count: z.number(), source: z.string(),
+      })),
+    }),
+    async handler(ctx) {
+      return syntaxModel(ctx);
+    },
+  }),
+
+  refreshArticle: defineAction({
+    description: "Reanalizează un document/sursă și rescrie articolul lui viu (versiune nouă doar dacă s-a schimbat ceva), cu jurnalul actualizat.",
+    request: z.object({
+      sourceId: z.number().int().positive().nullable(),
+      documentId: z.number().int().positive().nullable(),
+    }),
+    response: z.object({
+      ok: z.boolean(), version: z.number(), changed: z.boolean(),
+    }),
+    async handler(ctx, args) {
+      const result = args.sourceId
+        ? await regenerateSourceArticle(ctx, args.sourceId, "reanaliza_manuala",
+            "Reanaliză cerută din Dezvoltator.")
+        : args.documentId
+          ? await regenerateDocumentArticle(ctx, args.documentId,
+              "reanaliza_manuala", "Reanaliză cerută din Dezvoltator.")
+          : null;
+      ctx.invalidateQueries();
+      return {
+        ok: Boolean(result), version: result?.version ?? 0,
+        changed: result?.changed ?? false,
+      };
     },
   }),
 } satisfies ActionsModule;

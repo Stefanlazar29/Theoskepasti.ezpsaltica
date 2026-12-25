@@ -1,0 +1,2076 @@
+{
+  "fisier": "~/workspace/user/files/Teoretikon.pdf",
+  "identificare": {
+    "titlu": "Teoria și practica muzicii bisericești, Volumul I",
+    "autor": "Georgios N. Konstantinou",
+    "editie": "Ediția a II-a revizuită și adăugită, Asociația Culturală Byzantion, Iași 2012",
+    "traducator": "Adrian Sîrbu (traducere din greacă, exemple muzicale, exemplificări audio/melos, îngrijire ediție)",
+    "indrumator_traducere": "Prof. Univ. Dr. Maria Alexandru",
+    "isbn": "978-606-8278-81-0",
+    "limba": "română, cu termeni și notații grecești; exemple neumatice românești",
+    "pagini_pdf": 404,
+    "marime_octeti": 7020968,
+    "sha256": "26dbc55d577dc67d761d0734ea0fc32d9d9100190535d4dadb80a1b9c80cec24",
+    "pdf_info": {
+      "creator": "DjVuToy",
+      "producer": "FreePic2Pdf_Lib - v3.02; modified using iTextSharp 5.1.0",
+      "creation": "2012-12-05",
+      "modification": "2014-12-10",
+      "page_size_pts": "434.2 x 666.8",
+      "version": "1.5"
+    },
+    "scan_sau_text": "scan fără strat de text: pdftotext pe tot fișierul = 404 caractere, toate form-feed, 0 caractere utile; pdffonts gol; paginile sunt imagini (ex. p.1 JPEG2000/JBIG2).",
+    "corespondenta_pagini": "pagina PDF = pagina tipărită în eșantionul verificat (cuprins PDF 8-11 = tipărit 8-11; conținut verificat până la 403; PDF 1 copertă, 404 copertă spate).",
+    "aceeasi_cu_theoreticon_mega": false,
+    "comparatie_theoreticon_mega": "NU este Theoreticon Mega al lui Hrisant (Trieste 1832, 306 pag. PDF, greacă) din ~/workspace/psaltic-corpus/theoreticon-mega/. Este o gramatică modernă românească (Konstantinou, trad. Sîrbu, 2012) care îl citează pe Hrisant în text/bibliografie (ex. p.36,65,371,383,400). Nu duplica corpusul Hrisant; adaugă strat normativ modern românesc, terminologie românească și exemple românești notate.",
+    "statut_normativ": "Conform clarificării lui Stefan: teoria și stilul neumelor din această carte sunt sursă normativă avizată academic, intrare automată în corpusul normativ/de antrenare, fără poartă de confirmare pentru reguli/stil. Încrederea marchează doar siguranța CITIRII paginii scanate, nu valabilitatea regulii."
+  },
+  "metoda": {
+    "instrumente": [
+      "pdfinfo",
+      "pdftotext",
+      "pdffonts",
+      "pdfimages -list (p.1-3)",
+      "pdftoppm -png -r 150",
+      "citire vizuală muse.read pe imagini",
+      "tesseract verificat: limbi ell/eng/grc/osd, fără ron - nefolosit pentru extragere, ar fi degradat diacriticele românești"
+    ],
+    "pagini_citite_vizual": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      20,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      38,
+      40,
+      41,
+      42,
+      47,
+      48,
+      50,
+      52,
+      53,
+      54,
+      55,
+      60,
+      61,
+      65,
+      67,
+      80,
+      81,
+      82,
+      85,
+      91,
+      95,
+      100,
+      101,
+      120,
+      150,
+      180,
+      200,
+      220,
+      250,
+      280,
+      300,
+      330,
+      360,
+      363,
+      368,
+      371,
+      380,
+      383,
+      395,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404
+    ],
+    "numar_pagini_citite": 68,
+    "acoperire": "Eșantionare sistematică: copertă/titlu/copyright/dedicație, cuprins integral (7-11), prefețe eșantionate, începuturi de capitole/secțiuni-cheie Cap.I-III și IV, tabele p.53-55/60, exemple din fiecare mare gen (120,150,180,200,220,250), Anexe I/IV/V/VI/VII/VIII eșantionate, bibliografie 399-403, copertă spate. NU s-au citit toate cele 404 pagini; regulile provin numai din paginile listate.",
+    "limite": [
+      "Scan lizibil în general la 150 dpi pentru text românesc; glifele neumatice mici/roșii și schemele sunt citite ca structură, nu codificate glifă cu glifă.",
+      "Paginile de exemple muzicale (majoritatea cărții, cap. IV-XI și anexe) sunt inventariate ca imagini de antrenare, nu transcrise neumă cu neumă în această trecere.",
+      "Câteva reguli sunt tăiate la sfârșit de pagină citită (p.48-49 pauze, p.50-51 cruce, p.67-68 oxia) - marcate încredere medie la citire.",
+      "Cartea este modernă, protejată: numai parafrazări scurte + pagină, fără reproducere de pasaje lungi sau partituri transcrise integral."
+    ]
+  },
+  "contradictii_observate": [
+    {
+      "tema": "Numărul semnelor vocalice: 11 cu oxia vs. 10 ale celor Trei Dascăli",
+      "pagini": [
+        33,
+        34,
+        67
+      ],
+      "detaliu": "Autorul adaugă oxia celor zece caractere, motivând atestarea în manuscrise și primele tipărituri; în Cap.II spune că Trei Dascăli au eliminat oxia prin exighisire/înlocuire. De reconciliat în Kratima la nivelul modelului de semne (oxia ca semn distinct vs. variantă de oligon), fără a invalida regula.",
+      "incredere_citire": "mare"
+    },
+    {
+      "tema": "Terminologia tonurilor: mare/mijlociu/mic vs. mare/mic/mai mic",
+      "pagini": [
+        53
+      ],
+      "detaliu": "Nota traducătorului propune mare/mijlociu/mic pentru a păstra mai mic pentru intervale sub 8 secțiuni, diferit de uzul Macarie/Pann. Terminologie de normalizat în glosarul Kratima cu sinonime.",
+      "incredere_citire": "mare"
+    },
+    {
+      "tema": "Prezentare scară diapason (72) vs. construcție pentacordică/Roată",
+      "pagini": [
+        52,
+        95,
+        383
+      ],
+      "detaliu": "Cartea însăși semnalează tensiunea: schema 30+12+30 este convenția de prezentare, desfășurarea originară fiind pentacordică. Nu e contradicție între surse, ci dublu model de păstrat explicit în Kratima.",
+      "incredere_citire": "mare"
+    },
+    {
+      "tema": "Ftorale cromatic dur în cântări cromatic moi",
+      "pagini": [
+        100,
+        280
+      ],
+      "detaliu": "Cartea avertizează că prezența ftoralei nu implică automat schimbarea genului/intervalelor; modelul Kratima nu trebuie să comute genul doar după ftora. Similar, glasul I difonic de la Ke e cântat azi ca glas II, practică calificată drept nu tocmai corespunzătoare.",
+      "incredere_citire": "mare"
+    }
+  ],
+  "reguli": [
+    {
+      "id": "KON-01",
+      "categorie": "identitate",
+      "regula_parafrazata": "Lucrarea este vol. I, ediția a II-a revizuită și adăugită, Iași 2012, traducere din greacă de Adrian Sîrbu, îndrumător Maria Alexandru; exemplele muzicale/audio și îngrijirea ediției aparțin traducătorului.",
+      "pagina_pdf": [
+        3
+      ],
+      "pagina_tiparita": [
+        3
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-02",
+      "categorie": "didactica",
+      "regula_parafrazata": "Volumul I este gândit introductiv: exemplele românești alese sunt simple, fără modulații, grabnice sau cel mult potrivite; exemplele mai dificile sunt rezervate unui volum următor.",
+      "pagina_pdf": [
+        16
+      ],
+      "pagina_tiparita": [
+        16
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-03",
+      "categorie": "didactica",
+      "regula_parafrazata": "Analizele vocale/ornamentările din execuții sunt variante posibile ale acelorași thesis-uri, în parte spontane/improvizatorice; interpretul alege varianta potrivită vocii.",
+      "pagina_pdf": [
+        20
+      ],
+      "pagina_tiparita": [
+        20
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-04",
+      "categorie": "didactica",
+      "regula_parafrazata": "Înregistrările-exemplu sunt fără ison, pentru auzirea clară a atracțiilor, ornamentărilor și intervalelor; reperul frecvent de înălțime este La=440 Hz, dar se recomandă registrul vocal comod.",
+      "pagina_pdf": [
+        20
+      ],
+      "pagina_tiparita": [
+        20
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-05",
+      "categorie": "teorie-generala",
+      "regula_parafrazata": "Melodia se împarte în vocală și instrumentală; unită cu textul poetic formează cântarea religioasă sau laică.",
+      "pagina_pdf": [
+        29
+      ],
+      "pagina_tiparita": [
+        29
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-06",
+      "categorie": "teorie-generala",
+      "regula_parafrazata": "Muzica bisericească/bizantină este sistemul tradițional complet de redare a melosului în glasuri, genuri și nuanțe dure/moi, cu semiografie proprie ajunsă la scrierea analitică.",
+      "pagina_pdf": [
+        29
+      ],
+      "pagina_tiparita": [
+        29
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-07",
+      "categorie": "melodie",
+      "regula_parafrazata": "Componentele de bază ale melodiei: sunetele, timpii care le dau durata și expresia/calitatea execuției.",
+      "pagina_pdf": [
+        30
+      ],
+      "pagina_tiparita": [
+        30
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-08",
+      "categorie": "sunete",
+      "regula_parafrazata": "Sunetele folosite melodic sunt șapte, în ordinea crescătoare Pa, Vu, Ga, Di, Ke, Zo, Ni, cu notațiile grecești corespunzătoare; Ni este baza de referință pentru succesiune.",
+      "pagina_pdf": [
+        30
+      ],
+      "pagina_tiparita": [
+        30
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-09",
+      "categorie": "scari",
+      "regula_parafrazata": "Scara este șirul succesiv de opt trepte cu șapte intervale, de la baza/treapta I până la repetarea ei ascendent (heptafonie) sau descendent (antifonie); fiecare glas are scara lui cu intervale specifice.",
+      "pagina_pdf": [
+        30,
+        31
+      ],
+      "pagina_tiparita": [
+        30,
+        31
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-10",
+      "categorie": "scari",
+      "regula_parafrazata": "Când glasul folosește toate sunetele/intervalele scării, desfășurarea este după sistemul diapason/heptafonic, în octavă; tetracordul și pentacordul din baza glasului sunt și ele considerate scări.",
+      "pagina_pdf": [
+        31
+      ],
+      "pagina_tiparita": [
+        31
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-11",
+      "categorie": "semne-clasificare",
+      "regula_parafrazata": "Simbolurile muzicale se împart în trei categorii: mărturii, semne/caractere și ftorale (semne de alterație).",
+      "pagina_pdf": [
+        31
+      ],
+      "pagina_tiparita": [
+        31
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-12",
+      "categorie": "martirii",
+      "regula_parafrazata": "Mărturia unui sunet combină inițiala numelui sunetului cu semnul stenografic al glasului fundamentat pe acel sunet; după gen, mărturiile sunt diatonice, cromatice și enarmonice.",
+      "pagina_pdf": [
+        31
+      ],
+      "pagina_tiparita": [
+        31
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-13",
+      "categorie": "martirii",
+      "regula_parafrazata": "Mărturiile nu se cântă/psalmodiază și nu notează linie melodică: marchează punctul de plecare și, pe parcurs/la final, verifică mersul melodic, referindu-se atunci la semnul precedent.",
+      "pagina_pdf": [
+        31
+      ],
+      "pagina_tiparita": [
+        31
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-14",
+      "categorie": "mersul-vocii",
+      "regula_parafrazata": "Mersul vocii poate fi ascendent, descendent sau drept (menținere prin repetiție, ex. Ni-Ni-Ni).",
+      "pagina_pdf": [
+        32
+      ],
+      "pagina_tiparita": [
+        32
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-15",
+      "categorie": "registre",
+      "regula_parafrazata": "Vocea se împarte în patru registre: grav, mediu, acut (mărturii cu accent) și supraacut (mărturii cu dublu accent); bazele glasurilor de azi se află în registrul mediu.",
+      "pagina_pdf": [
+        32,
+        33
+      ],
+      "pagina_tiparita": [
+        32,
+        33
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-16",
+      "categorie": "semne-clasificare",
+      "regula_parafrazata": "Semnele indică mersul vocii, duratele și interpretarea; nu dau înălțime absolută, ci sunt în raport permanent cu semnul precedent sau cu mărturiile.",
+      "pagina_pdf": [
+        33
+      ],
+      "pagina_tiparita": [
+        33
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-17",
+      "categorie": "semne-clasificare",
+      "regula_parafrazata": "Semnele se împart în vocalice, temporale și de expresie/hironomice.",
+      "pagina_pdf": [
+        33,
+        61
+      ],
+      "pagina_tiparita": [
+        33,
+        61
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-18",
+      "categorie": "semne-vocalice",
+      "regula_parafrazata": "Semnele vocalice/de cantitate sunt 11 în prezentarea autorului: 1 de repetare/menținere, 6 urcătoare, 4 coborâtoare; oxia este adăugată celor zece caractere ale celor Trei Dascăli, fiind atestată în manuscrise și primele tipărituri.",
+      "pagina_pdf": [
+        33,
+        34
+      ],
+      "pagina_tiparita": [
+        33,
+        34
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Diferență de semnalat față de numărătoarea clasică de 10: vezi contradictii."
+    },
+    {
+      "id": "KON-19",
+      "categorie": "semne-vocalice",
+      "regula_parafrazata": "Isonul menține sunetul arătat de caracterul sau mărturia dinaintea lui, fără urcare/coborâre.",
+      "pagina_pdf": [
+        34
+      ],
+      "pagina_tiparita": [
+        34
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-20",
+      "categorie": "semne-vocalice",
+      "regula_parafrazata": "Urcătoare cu o secundă/treaptă: oligon, oxia, petasti, chendime; o chendimă urcă 2 secunde comasate; ipsili urcă 4 secunde comasate.",
+      "pagina_pdf": [
+        34,
+        35
+      ],
+      "pagina_tiparita": [
+        34,
+        35
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-21",
+      "categorie": "semne-vocalice",
+      "regula_parafrazata": "Coborâtoare: apostrof −1 secundă; iporoi −2 secunde consecutive (ca doi apostrofi); elafron −2 secunde comasate; hamili −4 secunde comasate.",
+      "pagina_pdf": [
+        35
+      ],
+      "pagina_tiparita": [
+        35
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-22",
+      "categorie": "semne-vocalice",
+      "regula_parafrazata": "Oligon, oxia, petasti, chendime, apostrof, elafron, hamili sunt trupuri; chendima și ipsili sunt duhuri și nu se scriu singure, ci alăturate trupurilor (deasupra, dedesubt, la dreapta), mai ales oligonului.",
+      "pagina_pdf": [
+        35
+      ],
+      "pagina_tiparita": [
+        35
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-23",
+      "categorie": "combinatii",
+      "regula_parafrazata": "Combinațiile corespunzătoare de semne indică urcarea/coborârea cu 3, 4 etc. trepte; tabelul complet urcătoare/coborâtoare pentru 1–12 trepte este la p.60 (glifele nu au fost transcrise aici, doar structura).",
+      "pagina_pdf": [
+        35,
+        60
+      ],
+      "pagina_tiparita": [
+        35,
+        60
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Glifele tabelului p.60 citite vizual ca structură; pentru codificare Kratima trebuie mapate pe font/Neanes din imagine."
+    },
+    {
+      "id": "KON-24",
+      "categorie": "combinatii",
+      "regula_parafrazata": "Chendimele urcă un sunet lin, neaccentuat, prelungind vocala silabei precedente; combinate în aceeași silabă cu oligon/oxia nu schimbă metrul/durata.",
+      "pagina_pdf": [
+        36
+      ],
+      "pagina_tiparita": [
+        36
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-25",
+      "categorie": "combinatii",
+      "regula_parafrazata": "Ordinea de citire a chendimelor: deasupra oligonului/oxiei se citește întâi oligonul/oxia, apoi chendimele; sub oligon/oxia se citesc întâi chendimele, apoi oligonul/oxia.",
+      "pagina_pdf": [
+        36
+      ],
+      "pagina_tiparita": [
+        36
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-26",
+      "categorie": "combinatii",
+      "regula_parafrazata": "Apostroful aflat sub alt semn, în combinație, nu modifică durata semnelor și metrul melodiei.",
+      "pagina_pdf": [
+        36
+      ],
+      "pagina_tiparita": [
+        36
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-27",
+      "categorie": "combinatii",
+      "regula_parafrazata": "Isonul și semnele coborâtoare puse deasupra semnelor urcătoare (oligon, oxia, petasti) le anulează cantitatea sonoră, păstrându-le doar calitatea/expresia.",
+      "pagina_pdf": [
+        36
+      ],
+      "pagina_tiparita": [
+        36
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-28",
+      "categorie": "mersul-vocii",
+      "regula_parafrazata": "Mers treptat = sunete succesive fără omitere; mers prin salt = omiterea unuia sau mai multor sunete intermediare, în urcare sau coborâre.",
+      "pagina_pdf": [
+        38
+      ],
+      "pagina_tiparita": [
+        38
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-29",
+      "categorie": "mersul-vocii",
+      "regula_parafrazata": "Pentru treptat ascendent se folosesc oligon, petasti, oxia, chendime; treptat descendent apostrof și iporoi; salt ascendent chendima și ipsili; salt descendent elafron și hamili.",
+      "pagina_pdf": [
+        38
+      ],
+      "pagina_tiparita": [
+        38
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-30",
+      "categorie": "timp-ritm",
+      "regula_parafrazata": "Timpul muzical este durata de execuție a fiecărui caracter vocal; unitatea este timpul prim: fiecare semn vocal valorează un timp, cu excepția iporoiului.",
+      "pagina_pdf": [
+        38,
+        41,
+        42
+      ],
+      "pagina_tiparita": [
+        38,
+        41,
+        42
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-31",
+      "categorie": "timp-ritm",
+      "regula_parafrazata": "Picioarele ritmice sunt simple și compuse; exercițiile/cântările metodei sunt măsurate în structuri de 2, 3 și 4 timpi, fiecare mișcare dirijorală corespunzând unui timp.",
+      "pagina_pdf": [
+        40
+      ],
+      "pagina_tiparita": [
+        40
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-32",
+      "categorie": "timp-ritm",
+      "regula_parafrazata": "Tactarea: 2 timpi = jos (accentuat, thesis), sus (neaccentuat, arsis); 3 timpi = jos, dreapta, stânga-sus; 4 timpi = jos, stânga, dreapta, stânga-sus; primul timp este accentuat.",
+      "pagina_pdf": [
+        40
+      ],
+      "pagina_tiparita": [
+        40
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-33",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Semnele temporale și de expresie sunt neglăsuitoare: nu determină urcare/coborâre, ci valoarea temporală sau ornamentarea vocii.",
+      "pagina_pdf": [
+        41
+      ],
+      "pagina_tiparita": [
+        41
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-34",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Zăboviri: clasma sau țakisma +1 timp; apli +1; dipli +2; tripli +3; se scriu deasupra/dedesubtul semnelor vocalice și prelungesc durata fără sunet nou.",
+      "pagina_pdf": [
+        41
+      ],
+      "pagina_tiparita": [
+        41
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-35",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Gorgon/digorgon/trigorgon împart timpul; se scriu mereu pe al doilea semn dintre cele reunite într-un timp, iar primul se cântă cu mai multă energie.",
+      "pagina_pdf": [
+        42
+      ],
+      "pagina_tiparita": [
+        42
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-36",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Gorgonul unește două semne vocalice într-un timp/mișcare, împărțind timpul în două subunități egale (1/2+1/2).",
+      "pagina_pdf": [
+        42
+      ],
+      "pagina_tiparita": [
+        42
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-37",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Argon/tri(i)miargon/diargon stau întotdeauna cu combinația oligon/oxia + chendime dedesubt; unesc chendimele cu precedentul ca gorgonul și adaugă oligonului/oxiei respectiv +1 (ca clasma), +2 (ca dipli), +3 timpi (ca tripli).",
+      "pagina_pdf": [
+        47,
+        48
+      ],
+      "pagina_tiparita": [
+        47,
+        48
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-38",
+      "categorie": "semne-temporale",
+      "regula_parafrazata": "Legato de durată leagă două semne vocalice pe aceeași înălțime, executate ca un singur sunet cu durata amândurora; coroana prelungește semnul cât dorește interpretul.",
+      "pagina_pdf": [
+        48,
+        300
+      ],
+      "pagina_tiparita": [
+        48,
+        300
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-39",
+      "categorie": "pauze",
+      "regula_parafrazata": "Pauzele/tăcerile sunt întreruperi ale melodiei pe intervale de timp, indicate prin semne speciale, între care varia (continuare pe pagina următoare, necitită).",
+      "pagina_pdf": [
+        48
+      ],
+      "pagina_tiparita": [
+        48
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Definiția continuă la p.49, necitită în eșantion."
+    },
+    {
+      "id": "KON-40",
+      "categorie": "picioare-ritmice",
+      "regula_parafrazata": "Picioare ritmice incomplete = semne vocalice și pauze; lipsite de conținut = numai pauze (exemple grafice la p.50).",
+      "pagina_pdf": [
+        50
+      ],
+      "pagina_tiparita": [
+        50
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-41",
+      "categorie": "timp-ritm",
+      "regula_parafrazata": "Început anacruzic: dacă melodia debutează cu picior ritmic incomplet, pauzele dinaintea primei note nu se iau în considerare și fraza începe pe timp neaccentuat; structura primului picior se deduce din picioarele următoare.",
+      "pagina_pdf": [
+        50
+      ],
+      "pagina_tiparita": [
+        50
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-42",
+      "categorie": "respiratie",
+      "regula_parafrazata": "Virgula se scrie după semnul după care se respiră (sus sau jos în notație) și durează 1/4 de timp; crucea indică respirație mai mare, aproximativ (valoarea continuă la p.51, necitită).",
+      "pagina_pdf": [
+        50
+      ],
+      "pagina_tiparita": [
+        50
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Valoarea crucii tăiată la sfârșit de pagină citită."
+    },
+    {
+      "id": "KON-43",
+      "categorie": "tact",
+      "regula_parafrazata": "Există tact foarte rapid (cu digorgon) pentru recitarea stihurilor/declamări foarte rapide, corespunzând de la 280 până la de două ori mai multe bătăi pe minut.",
+      "pagina_pdf": [
+        52
+      ],
+      "pagina_tiparita": [
+        52
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-44",
+      "categorie": "tact",
+      "regula_parafrazata": "Schimbările de tempo în melodie se notează cu semne speciale pentru tact de două ori mai rapid, respectiv de două ori mai lent (glife roșii la p.52).",
+      "pagina_pdf": [
+        52
+      ],
+      "pagina_tiparita": [
+        52
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Glifele nu sunt codificate textual aici."
+    },
+    {
+      "id": "KON-45",
+      "categorie": "scari-intervale",
+      "regula_parafrazata": "Scara poate fi prezentată ca 8 sunete/7 intervale, dar și ca tetracord sau pentacord; pentacordul/Roata este baza construcției octoihiei.",
+      "pagina_pdf": [
+        52,
+        95,
+        383
+      ],
+      "pagina_tiparita": [
+        52,
+        95,
+        383
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-46",
+      "categorie": "intervale",
+      "regula_parafrazata": "Intervalul este distanța dintre un sunet și altul spre acut/grav și își ia denumirea de la sunetele componente; intervalul dintre trepte alăturate se numește ton.",
+      "pagina_pdf": [
+        52
+      ],
+      "pagina_tiparita": [
+        52
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-47",
+      "categorie": "scari-intervale",
+      "regula_parafrazata": "Scara naturală/diatonicul moale din Ni: 72 de secțiuni; ton mare 12, mijlociu 10, mic 8; compoziție 3 mari + 2 mijlocii + 2 mici = 72.",
+      "pagina_pdf": [
+        53
+      ],
+      "pagina_tiparita": [
+        53
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-48",
+      "categorie": "scari-intervale",
+      "regula_parafrazata": "Fiecare scară a diatonicului moale = două tetracorduri identice (fiecare 30 de secțiuni) + un ton mare; tonul mare separator între tetracorduri este ton despărțitor (caracteristic plagalelor), la început/sfârșit este ton adăugat (caracteristic autenticelor).",
+      "pagina_pdf": [
+        53,
+        54
+      ],
+      "pagina_tiparita": [
+        53,
+        54
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-49",
+      "categorie": "intervale",
+      "regula_parafrazata": "Denumiri numerice după distanța în trepte: 1 ton, 2 difonie, 3 trifonie, 4 tetrafonie, 5 pentafonie, 6 hexafonie, 7 heptafonie/diapazon; intervalele pot fi ascendente sau descendente.",
+      "pagina_pdf": [
+        54,
+        55
+      ],
+      "pagina_tiparita": [
+        54,
+        55
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-50",
+      "categorie": "alteratii",
+      "regula_parafrazata": "Alterațiile generale/permanente sunt indicate de ftorale, care determină exact structura intervalelor melodiei; excepțional, ftoraua poate altera un singur sunet, ca în notațiile vechi.",
+      "pagina_pdf": [
+        55
+      ],
+      "pagina_tiparita": [
+        55
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-51",
+      "categorie": "alteratii",
+      "regula_parafrazata": "Diezul ridică sunetul cu numărul de secțiuni al tipului de diez; ifesul îl coboară cu numărul de secțiuni al tipului de ifes.",
+      "pagina_pdf": [
+        55
+      ],
+      "pagina_tiparita": [
+        55
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-52",
+      "categorie": "alteratii",
+      "regula_parafrazata": "Alterațiile parțiale/pasagere (diez/ifes) deplasează treptele mobile spre treptele principale stabile; de obicei diezul se notează în dreptul semnului de sub treapta principală, ifesul în dreptul celui de deasupra ei.",
+      "pagina_pdf": [
+        55
+      ],
+      "pagina_tiparita": [
+        55
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-53",
+      "categorie": "expresie",
+      "regula_parafrazata": "Semnele hironomice/de expresie sunt consonantice, fără valoare vocală proprie; unele semne vocalice dau, prin stenografie, informații de ornament și schemă melodică.",
+      "pagina_pdf": [
+        61
+      ],
+      "pagina_tiparita": [
+        61
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-54",
+      "categorie": "expresie",
+      "regula_parafrazata": "Multe semne hironomice vechi au fost exighisite analitic de cei Trei Dascăli; cele rămase fără exighisire conotau ornament/melismă învățată oral.",
+      "pagina_pdf": [
+        61
+      ],
+      "pagina_tiparita": [
+        61
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-55",
+      "categorie": "expresie",
+      "regula_parafrazata": "Petasti se scrie de obicei urmat de apostrof/alt descendent cu silabă nouă (excepție iporoi), apoi ison sau ascendent, mai ales în cântări grabnice/potrivite; execuția este prin zbor/aruncarea vocii din grav în acut, într-un timp împreună cu sunetul următor.",
+      "pagina_pdf": [
+        65
+      ],
+      "pagina_tiparita": [
+        65
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-56",
+      "categorie": "expresie",
+      "regula_parafrazata": "Petasti nu-și pierde lucrarea când este notat sub celelalte caractere ca semn de sprijin.",
+      "pagina_pdf": [
+        67
+      ],
+      "pagina_tiparita": [
+        67
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-57",
+      "categorie": "expresie",
+      "regula_parafrazata": "Oxia a fost eliminată de cei Trei Dascăli prin scrierea analitică a lucrării sau înlocuire, deși rămâne atestată în manuscrise/tipărituri timpurii (detaliu în notă).",
+      "pagina_pdf": [
+        67
+      ],
+      "pagina_tiparita": [
+        67
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Continuarea regulii la p.68, necitită."
+    },
+    {
+      "id": "KON-58",
+      "categorie": "stil-scriere",
+      "regula_parafrazata": "Se recomandă scrierea sinoptică/simplă a textelor muzicale pentru conturarea clară a lucrărilor semnelor consonantice, frazelor și liniilor melodice; ornamentul își găsește sensul în sursa auditivă, nu în cea vizuală.",
+      "pagina_pdf": [
+        80
+      ],
+      "pagina_tiparita": [
+        80
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-59",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Cântările sunt compuse în general pe opt glasuri-moduri; fiecare glas are sonoritate distinctă, chiar când mai multe folosesc aceeași scară/structură de tetracord/pentacord.",
+      "pagina_pdf": [
+        81
+      ],
+      "pagina_tiparita": [
+        81
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-60",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Elementele fiecărui glas: baza/treapta I/centrul modal, intervalele, treptele principale, cadențele, atracțiile; mărturia și apihima îl deosebesc de la început.",
+      "pagina_pdf": [
+        81
+      ],
+      "pagina_tiparita": [
+        81
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-61",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Baza este sunetul pe care se fundamentează scara; intervalele-ton din glas sunt stabile și construiesc, de la treapta I, structura tetracordică/pentacordică specifică.",
+      "pagina_pdf": [
+        81
+      ],
+      "pagina_tiparita": [
+        81
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-62",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Treptele principale obișnuite: treapta I, difonia ei (III), tetrafonia ei (V) și heptafonia ei (octava).",
+      "pagina_pdf": [
+        82
+      ],
+      "pagina_tiparita": [
+        82
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-63",
+      "categorie": "cadente",
+      "regula_parafrazata": "Cadențe după punctuația textului: imperfecte la virgulă, de obicei pe difonie/tetrafonie/heptafonie; perfecte la punct și virgulă/punct, pe tetrafonie sau bază; finale la încheierea textului, pe treapta I, de obicei cu formulă cadențială specifică (simple/conclusive).",
+      "pagina_pdf": [
+        82
+      ],
+      "pagina_tiparita": [
+        82
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-64",
+      "categorie": "atractii",
+      "regula_parafrazata": "Treptele principale atrag sunetele vecine spre ele, cu atracții mici/mari după mersul melodiei; mărimea diez/ifes de atracție variază cu intervalul și nu este o alterație fixă ca în muzica occidentală, sunetul alunecând spre treapta principală fără a o accentua peste ea.",
+      "pagina_pdf": [
+        82
+      ],
+      "pagina_tiparita": [
+        82
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-65",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Glasuri autentice I–IV și plagale: plagal I, plagal II, plagal III/Varis, plagal IV; treapta I a autenticului este la patru trepte/pentacord (42 secțiuni) față de treapta I a plagalului său.",
+      "pagina_pdf": [
+        85
+      ],
+      "pagina_tiparita": [
+        85
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-66",
+      "categorie": "glasuri",
+      "regula_parafrazata": "Prin mersul melodiei spre acut se construiesc glasurile autentice, spre grav cele plagale; cele patru autentice pornesc din cele patru tonuri ale pentacordului mare–mijlociu–mic–mare, cu bază de plecare Di/Ni în registrul mediu.",
+      "pagina_pdf": [
+        85
+      ],
+      "pagina_tiparita": [
+        85
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-67",
+      "categorie": "apihime",
+      "regula_parafrazata": "Apihimele polisilabice: Ananes=I, Neanes=II, Nana=III, Aghia=IV, Aneanes=plagal I, Neheanes/Leghetos=plagal II, Aanes=plagal III/Varis, Neaghie=plagal IV.",
+      "pagina_pdf": [
+        85,
+        371
+      ],
+      "pagina_tiparita": [
+        85,
+        371
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-68",
+      "categorie": "genuri-compozitionale",
+      "regula_parafrazata": "Genurile compoziționale ale cântărilor bisericești: irmologic, stihiraric, papadic, după genul imnografic, linia melodică și agogică.",
+      "pagina_pdf": [
+        91
+      ],
+      "pagina_tiparita": [
+        91
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-69",
+      "categorie": "glasuri-derivate",
+      "regula_parafrazata": "Ramificațiile/variantele unui glas se numesc după difonie, trifonie, tetrafonie, pentafonie, heptafonie și treapta mediană folosite ca bază a structurii melodice; din autentice derivă mediane, paramediane și plagale, din plagale difonice–heptafonice.",
+      "pagina_pdf": [
+        95
+      ],
+      "pagina_tiparita": [
+        95
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-70",
+      "categorie": "glasuri-derivate",
+      "regula_parafrazata": "Transferarea bazelor autentice pe locurile plagalelor/antifonie a făcut denumirile derivate comune autenticelor și plagalelor, deosebirea devenind uneori neclară (ex. plagal I tetrafonic vs. glas I tetrafonic).",
+      "pagina_pdf": [
+        95
+      ],
+      "pagina_tiparita": [
+        95
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-71",
+      "categorie": "genuri-modale",
+      "regula_parafrazata": "Prezentarea obișnuită a scării: două tetracorduri identice (30+30) + ton mare (12) = 72 între treapta I și heptafonie; desfășurarea melodică originară este însă pentacordică/Roată, schema diapason fiind împrumut din muzica greacă antică.",
+      "pagina_pdf": [
+        95
+      ],
+      "pagina_tiparita": [
+        95
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-72",
+      "categorie": "glas-plagal-IV",
+      "regula_parafrazata": "Plagalul glasului IV se construiește de pe Ni, prima bază a octoihiei; mărturia arată glasul plagal IV, baza Ni mediu și ftoraua cu desfășurarea intervalelor; scara = două tetracorduri despărțite, fiecare mare–mijlociu–mic (12-10-8 / 12 / 12-10-8).",
+      "pagina_pdf": [
+        101
+      ],
+      "pagina_tiparita": [
+        101
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-73",
+      "categorie": "glas-plagal-IV",
+      "regula_parafrazata": "În plagalul IV se intonează cântări irmologice, stihirarice și papadice; apihima pentru cântări grabnice este Neaghie (două formule grafice la p.101).",
+      "pagina_pdf": [
+        101
+      ],
+      "pagina_tiparita": [
+        101
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-74",
+      "categorie": "glasuri-cromatic",
+      "regula_parafrazata": "Când glasul II devine inferior, sonoritatea seamănă cu plagalul II, schimbându-se treptele principale, atracțiile și cadențele, dar intervalele rămân ale cromaticului moale; analog plagalul II cromatic dur devenit tetrafonic sună ca autenticul, intervalele rămânând cromatic dure.",
+      "pagina_pdf": [
+        100
+      ],
+      "pagina_tiparita": [
+        100
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-75",
+      "categorie": "ftorale",
+      "regula_parafrazata": "Ftoralele cromaticului dur în cântări ale cromaticului moale nu înseamnă neapărat schimbarea nuanței intervalice: pot indica desfășurare spre acut pe structură pentacordică, bază joasă sau desfășurare pe două tetracorduri despărțite de ton; valabil și pentru plagalul II și în notația veche, fără anularea ftoralelor.",
+      "pagina_pdf": [
+        100
+      ],
+      "pagina_tiparita": [
+        100
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Glifele ftoralelor citite vizual, necodificate textual."
+    },
+    {
+      "id": "KON-76",
+      "categorie": "glas-I-cromatic",
+      "regula_parafrazata": "Glasul I cromatic moale difonic de la Ke: cântări exighisite cu baza Ke, melodii tinzând spre plagalul I sau difonie (Ni superior), cu atracții pe Zo și Pa superior; structura = tetracord cromatic moale spre acut + intervale diatonice moi spre vechea bază; notat vechi cu ftoraua thema aploun, ramura naos.",
+      "pagina_pdf": [
+        280
+      ],
+      "pagina_tiparita": [
+        280
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-77",
+      "categorie": "glas-I-cromatic",
+      "regula_parafrazata": "Astăzi această structură, deși apare ca glas I, se cântă în cărți ca scară a glasului II, primind ftoraua pe Ke și însușirile glasului II, ceea ce cartea califică drept nu tocmai corespunzător.",
+      "pagina_pdf": [
+        280
+      ],
+      "pagina_tiparita": [
+        280
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-78",
+      "categorie": "sisteme-consonante",
+      "regula_parafrazata": "Sistem = totalitatea sunetelor/intervalelor ale căror extreme, emise simultan, formează consonanță; intervalele se împart în disonante, imperfecte și consonante.",
+      "pagina_pdf": [
+        363
+      ],
+      "pagina_tiparita": [
+        363
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-79",
+      "categorie": "sisteme-consonante",
+      "regula_parafrazata": "Disonante: ton/secundă și hexafonie/septimă; imperfecte: difonie/terță și pentafonie/sextă; consonante: trifonie/cvartă, tetrafonie/cvintă, heptafonie/octavă; construcția scărilor se fundamentează pe consonante.",
+      "pagina_pdf": [
+        363
+      ],
+      "pagina_tiparita": [
+        363
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-80",
+      "categorie": "ftorale",
+      "regula_parafrazata": "Kliton aparține diatonicului dur, se scrie de obicei pe Di și construiește structură cu Ga diez, Vu diez (Ga–Vu ton mare), Pa natural (Vu–Pa ton mare); după mersul melodiei, mai ales la revenirea pe Di, Vu/Ga pot primi alterații mai mari; atracțiile se aplică pe treptele corespunzătoare indiferent de treapta notării ftoralei.",
+      "pagina_pdf": [
+        368
+      ],
+      "pagina_tiparita": [
+        368
+      ],
+      "incredere_citire": "medie",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": "Glifa kliton citită vizual."
+    },
+    {
+      "id": "KON-81",
+      "categorie": "ison",
+      "regula_parafrazata": "Isonul este subglăsuire/suport al bazei glasului de început sau al glasurilor succesive, nu armonie pentru sonoritate plăcută; însoțește melodia ca temelie a frazelor înrudite structural.",
+      "pagina_pdf": [
+        368
+      ],
+      "pagina_tiparita": [
+        368
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-82",
+      "categorie": "apihime",
+      "regula_parafrazata": "Apihima/enihima/proihima este formula pregătitoare polisilabică dinaintea cântării, corespunzătoare bazei glasului; frază scurtă care marchează glasul și redă baza, intervalele, treptele principale, atracțiile și cadențele, arătând dacă glasul e autentic, plagal sau derivat.",
+      "pagina_pdf": [
+        371
+      ],
+      "pagina_tiparita": [
+        371
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    },
+    {
+      "id": "KON-83",
+      "categorie": "roata",
+      "regula_parafrazata": "În muzica bisericească a fost considerată mai adecvată consonanța pentacordului (dia pente) decât octava; sistemul de patru sunete/pentacordul antic se numește tetrafonie sau Roată și se paralaghisește prin urcare/coborâre treptată în succesiune pentacordică.",
+      "pagina_pdf": [
+        383
+      ],
+      "pagina_tiparita": [
+        383
+      ],
+      "incredere_citire": "mare",
+      "statut": "normativ_avizat_academic_intrare_automata",
+      "nota": ""
+    }
+  ],
+  "tabele": [
+    {
+      "id": "TAB-01",
+      "titlu": "Structura cărții (din Cuprins)",
+      "pagina_pdf": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "Prefață ediția românească",
+          13
+        ],
+        [
+          "Nota traducătorului",
+          15
+        ],
+        [
+          "Prefața autorului",
+          23
+        ],
+        [
+          "Cap. I Notația, timpul/ritmul, intervalele",
+          29
+        ],
+        [
+          "Cap. II Elemente de expresie",
+          61
+        ],
+        [
+          "Cap. III Generalități despre glasuri",
+          81
+        ],
+        [
+          "Cap. IV Diatonic moale (A)",
+          101
+        ],
+        [
+          "Cap. V Diatonic dur (A)",
+          175
+        ],
+        [
+          "Cap. VI Diatonic moale (B)",
+          197
+        ],
+        [
+          "Cap. VII Diatonic dur (B)",
+          221
+        ],
+        [
+          "Cap. VIII Cromatic moale (A)",
+          231
+        ],
+        [
+          "Cap. IX Cromatic dur (A)",
+          257
+        ],
+        [
+          "Cap. X Cromatic moale (B)",
+          273
+        ],
+        [
+          "Cap. XI Cromatic dur (B) / Nenano",
+          283
+        ],
+        [
+          "Anexa I Paralaghie scară naturală",
+          289
+        ],
+        [
+          "Anexa II Paralaghie semne consonantice",
+          331
+        ],
+        [
+          "Anexa III Fraze treptat/salt",
+          339
+        ],
+        [
+          "Anexa IV Exemple de execuție",
+          359
+        ],
+        [
+          "Anexa V Partea teoretică",
+          363
+        ],
+        [
+          "Anexa VI Apihime",
+          371
+        ],
+        [
+          "Anexa VII Roata",
+          383
+        ],
+        [
+          "Anexa VIII Material audio cuprins",
+          391
+        ],
+        [
+          "Bibliografie",
+          399
+        ]
+      ]
+    },
+    {
+      "id": "TAB-02",
+      "titlu": "Semne vocalice și valoare în secunde/trepte",
+      "pagina_pdf": [
+        34,
+        35
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "ison (menținere)",
+          0
+        ],
+        [
+          "oligon",
+          1
+        ],
+        [
+          "oxia",
+          1
+        ],
+        [
+          "petasti",
+          1
+        ],
+        [
+          "chendime (pereche)",
+          1
+        ],
+        [
+          "o chendimă (comasat)",
+          2
+        ],
+        [
+          "ipsili (comasat)",
+          4
+        ],
+        [
+          "apostrof",
+          -1
+        ],
+        [
+          "iporoi (consecutiv)",
+          -2
+        ],
+        [
+          "elafron (comasat)",
+          -2
+        ],
+        [
+          "hamili (comasat)",
+          -4
+        ]
+      ]
+    },
+    {
+      "id": "TAB-03",
+      "titlu": "Semne temporale de zăbovire",
+      "pagina_pdf": [
+        41
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "clasma / țakisma",
+          "+1 timp"
+        ],
+        [
+          "apli",
+          "+1 timp"
+        ],
+        [
+          "dipli",
+          "+2 timpi"
+        ],
+        [
+          "tripli",
+          "+3 timpi"
+        ]
+      ]
+    },
+    {
+      "id": "TAB-04",
+      "titlu": "Semne care împart și măresc (argon family)",
+      "pagina_pdf": [
+        47,
+        48
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "argon",
+          "gorgon + clasma (+1)"
+        ],
+        [
+          "tri(i)miargon / imiolion",
+          "gorgon + dipli (+2)"
+        ],
+        [
+          "diargon",
+          "gorgon + tripli (+3)"
+        ]
+      ]
+    },
+    {
+      "id": "TAB-05",
+      "titlu": "Scara naturală diatonic moale din Ni (secțiuni)",
+      "pagina_pdf": [
+        53,
+        101
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "Ni-Pa",
+          12
+        ],
+        [
+          "Pa-Vu",
+          10
+        ],
+        [
+          "Vu-Ga",
+          8
+        ],
+        [
+          "Ga-Di (despărțitor în plagal IV)",
+          12
+        ],
+        [
+          "Di-Ke",
+          12
+        ],
+        [
+          "Ke-Zo'",
+          10
+        ],
+        [
+          "Zo'-Ni'",
+          8
+        ],
+        [
+          "total",
+          72
+        ],
+        [
+          "tetracord",
+          30
+        ]
+      ]
+    },
+    {
+      "id": "TAB-06",
+      "titlu": "Intervale după distanța în trepte",
+      "pagina_pdf": [
+        54,
+        55,
+        363
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          1,
+          "ton/secundă",
+          "disonant"
+        ],
+        [
+          2,
+          "difonie/terță",
+          "imperfect"
+        ],
+        [
+          3,
+          "trifonie/cvartă/tetracord",
+          "consonant"
+        ],
+        [
+          4,
+          "tetrafonie/cvintă/pentacord",
+          "consonant"
+        ],
+        [
+          5,
+          "pentafonie/sextă",
+          "imperfect"
+        ],
+        [
+          6,
+          "hexafonie/septimă",
+          "disonant"
+        ],
+        [
+          7,
+          "heptafonie/diapazon/octavă",
+          "consonant"
+        ]
+      ]
+    },
+    {
+      "id": "TAB-07",
+      "titlu": "Tabel semne urcătoare/coborâtoare 1-12 trepte (structură)",
+      "pagina_pdf": [
+        60
+      ],
+      "incredere_citire": "medie",
+      "randuri": [
+        [
+          "trepte",
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        ],
+        [
+          "coloane",
+          [
+            "Urcătoare (mai multe combinații grafice pe rând)",
+            "Coborâtoare (o combinație grafică pe rând)"
+          ]
+        ],
+        [
+          "nota",
+          "Glifele trebuie mapate vizual pe Neanes/font; nu au fost transcrise ca text."
+        ]
+      ]
+    },
+    {
+      "id": "TAB-08",
+      "titlu": "Apihime polisilabice",
+      "pagina_pdf": [
+        85,
+        371
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "Ananes",
+          "Glas I"
+        ],
+        [
+          "Neanes",
+          "Glas II"
+        ],
+        [
+          "Nana",
+          "Glas III"
+        ],
+        [
+          "Aghia",
+          "Glas IV"
+        ],
+        [
+          "Aneanes",
+          "Plagal I"
+        ],
+        [
+          "Neheanes / Leghetos",
+          "Plagal II"
+        ],
+        [
+          "Aanes",
+          "Plagal III / Varis"
+        ],
+        [
+          "Neaghie",
+          "Plagal IV"
+        ]
+      ]
+    },
+    {
+      "id": "TAB-09",
+      "titlu": "Cadențe după punctuație",
+      "pagina_pdf": [
+        82
+      ],
+      "incredere_citire": "mare",
+      "randuri": [
+        [
+          "virgulă",
+          "imperfectă",
+          "difonie/tetrafonie/heptafonie"
+        ],
+        [
+          "punct și virgulă / punct",
+          "perfectă",
+          "tetrafonie sau bază"
+        ],
+        [
+          "încheierea textului",
+          "finală",
+          "treapta I, formulă specifică"
+        ]
+      ]
+    },
+    {
+      "id": "TAB-10",
+      "titlu": "Glas I cromatic moale difonic de la Ke - schemă intervalică grafică",
+      "pagina_pdf": [
+        280
+      ],
+      "incredere_citire": "medie",
+      "randuri": [
+        [
+          "secțiuni citite în schemă",
+          [
+            10,
+            8,
+            8,
+            16,
+            6,
+            12,
+            12
+          ]
+        ],
+        [
+          "nota",
+          "Ordinea treptelor/mărturiilor din schemă citită vizual; verificarea mapării exacte cere imagine mărită."
+        ]
+      ]
+    }
+  ],
+  "glosar": [
+    {
+      "termen": "apihimă / enihimă / proihimă",
+      "sens_scurt": "formulă intonațională pregătitoare a glasului",
+      "pagina_pdf": [
+        371
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "argon / triimiargon / diargon",
+      "sens_scurt": "semne care împart și măresc durata",
+      "pagina_pdf": [
+        47,
+        48
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "arsis (άρση)",
+      "sens_scurt": "timp neaccentuat, mișcare în sus/lateral",
+      "pagina_pdf": [
+        38,
+        40
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "atracție melodică",
+      "sens_scurt": "deplasarea treptei mobile spre treapta principală",
+      "pagina_pdf": [
+        82
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "bază / treapta I / centru modal",
+      "sens_scurt": "sunetul de fundamentare a scării glasului",
+      "pagina_pdf": [
+        81
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "clasmă / țakismă",
+      "sens_scurt": "zăbovire +1 timp",
+      "pagina_pdf": [
+        41
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "duhuri (πνεύματα)",
+      "sens_scurt": "chendima și ipsili, nescrise singure",
+      "pagina_pdf": [
+        35
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "ftora (φθορά)",
+      "sens_scurt": "semn de alterație generală/permanentă",
+      "pagina_pdf": [
+        31,
+        55
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "gorgon / digorgon / trigorgon",
+      "sens_scurt": "semne care împart timpul",
+      "pagina_pdf": [
+        42
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "heptafonie / diapazon",
+      "sens_scurt": "interval de 7 trepte / octavă; și desfășurare în octavă",
+      "pagina_pdf": [
+        31,
+        55
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "hironomic / consonantic",
+      "sens_scurt": "semn de expresie/gestică fără valoare vocală proprie",
+      "pagina_pdf": [
+        61
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "ifes",
+      "sens_scurt": "alterație coborâtoare pe secțiuni",
+      "pagina_pdf": [
+        55
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "ison (semn)",
+      "sens_scurt": "menținere a sunetului precedent",
+      "pagina_pdf": [
+        34
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "ison (practică)",
+      "sens_scurt": "subglăsuire/suport al bazei",
+      "pagina_pdf": [
+        368
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "kliton",
+      "sens_scurt": "ftora a diatonicului dur, de obicei pe Di",
+      "pagina_pdf": [
+        368
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "legato de durată (υφέν)",
+      "sens_scurt": "leagă semne pe aceeași înălțime ca un sunet",
+      "pagina_pdf": [
+        48
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "mărturie",
+      "sens_scurt": "inițială + semn stenografic al glasului/sunetului",
+      "pagina_pdf": [
+        31
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "paralaghie",
+      "sens_scurt": "exercițiu/citire pe numele sunetelor",
+      "pagina_pdf": [
+        31,
+        383
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "petasti",
+      "sens_scurt": "semn urcător cu lucrare de zbor al vocii",
+      "pagina_pdf": [
+        34,
+        65
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "picior ritmic",
+      "sens_scurt": "unitate ritmică; complet/incomplet/lipsit de conținut",
+      "pagina_pdf": [
+        40,
+        50
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "Roată (Τροχός) / tetrafonie",
+      "sens_scurt": "sistem pentacordic de succesiune",
+      "pagina_pdf": [
+        52,
+        383
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "thesis (θέση)",
+      "sens_scurt": "timp accentuat, mișcare în jos",
+      "pagina_pdf": [
+        38,
+        40
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "thesis (formulă)",
+      "sens_scurt": "schemă/formulă melodică (în prefețe/expresie)",
+      "pagina_pdf": [
+        20,
+        67
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "timp prim",
+      "sens_scurt": "unitatea de durată a semnului vocal",
+      "pagina_pdf": [
+        38
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "ton despărțitor / adăugat",
+      "sens_scurt": "tonul mare între tetracorduri / la capetele scării",
+      "pagina_pdf": [
+        53
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "trupuri (σώματα)",
+      "sens_scurt": "semne vocalice de sine stătătoare grafic",
+      "pagina_pdf": [
+        35
+      ],
+      "incredere_citire": "mare"
+    },
+    {
+      "termen": "zăbovire (αργίες)",
+      "sens_scurt": "semne care măresc durata",
+      "pagina_pdf": [
+        41
+      ],
+      "incredere_citire": "mare"
+    }
+  ],
+  "exemple_utilizabile": [
+    {
+      "pagina_pdf": 120,
+      "descriere": "Exemple notate glas I (Pa): Dumnezeu este Domnul de Victor Ojog; Troparul Învierii de Macarie Ieromonahul. Utilizabil ca imagine de antrenare transcriere, nu transcris aici.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 150,
+      "descriere": "Exemple plagal I irmologic din Ke: Dumnezeu este Domnul de Macarie; Antifoane de Theodor Stupcanu.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 180,
+      "descriere": "Exemple diatonic dur (A), inclusiv Antifoane de Macarie, glas inferior de la Ga.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 200,
+      "descriere": "Plagal IV trifonic irmologic: frază numerotată și Dumnezeu este Domnul de Theodor Stupcanu, baza Ga.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 220,
+      "descriere": "Doxologie de Nectarie Schimonahul, glas Varis de la Zo, scriere densă cu multe semne de expresie/temporale.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 250,
+      "descriere": "Ceea ce ești mai cinstită de Anton Pann, cromatic moale, baza Vu cu ftora echivalentă notată.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 300,
+      "descriere": "Anexa I exerciții de paralaghie nr.21-23, legato de durată și coroană.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 360,
+      "descriere": "Anexa IV execuție: Doamne strigat-am de Macarie, glas I Pa; Polieleu de Petru Lampadarie, plagal I Pa.",
+      "incredere_citire": "mare"
+    },
+    {
+      "pagina_pdf": 380,
+      "descriere": "Reproducere manuscris apihime, Ms.1581 Vatopedi; imagine slab contrastată, utilă ca sursă istorică, citire mică pentru detalii neumatice.",
+      "incredere_citire": "mica"
+    },
+    {
+      "pagina_pdf": 395,
+      "descriere": "Anexa VIII cuprins audio nr.115-139 cu pagini-sursă ale exemplelor; util ca index audio↔partitură.",
+      "incredere_citire": "mare"
+    }
+  ],
+  "numere": {
+    "reguli": 83,
+    "tabele": 10,
+    "termeni_glosar": 27,
+    "exemple": 10,
+    "pagini_citite": 68,
+    "pagini_total": 404
+  }
+}

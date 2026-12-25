@@ -72,9 +72,12 @@
   font-family: "Neanes", serif;
   font-weight: normal;
   font-style: normal;
-  /* Glifele Neanes stau mult deasupra liniei de bază (ascendent 1.4em);
-     un line-height generos le ține în celulă, netăiate. */
-  line-height: 1.3;
+  /* Glifele Neanes stau deasupra liniei de bază (cerneala semnului de
+     bază urcă ~0.62em, gorgonul ~1.02em, indicatorul de ison ~1.3em).
+     line-height-ul strâns ține rândul la înălțimea din setările paginii;
+     cerneala care trece de cutie se desenează peste spațiul de deasupra
+     celulei, fără tăiere (nu există overflow:hidden pe celulă). */
+  line-height: 1.12;
 }
 /* Semnele suprapuse (ison, gorgon, klasma, fthora, expresie vocală) au în
    font avans zero și sunt desenate centrate pe origine, la aceeași mărime
@@ -127,27 +130,63 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-width: calc(var(--neume-size, 34px) * 0.98);
-  /* Loc deasupra pentru indicatorul de ison și gorgon, care urcă peste neumă. */
-  padding: calc(var(--neume-size, 34px) * 0.42) 0.08rem 0.1rem;
+  /* Căsuța proprie a elementului: destul de lată încât părțile semnului
+     compus (vareia sus-stânga, diesis/yfesis lateral, stavros/respirație
+     în dreapta, gorgon/klasma pe componenta purtătoare) să stea înăuntru,
+     parte cu parte, fără să iasă din ea. Spațiul orizontal dintre căsuțe
+     e exact spațierea din setările paginii (standard 2 mm), măsurată
+     între chenare, nu padding-ul celulei. */
+  min-width: calc(var(--neume-size, 34px) * 1.3);
+  /* Loc deasupra pentru gorgon, fthora și indicatorul de ison, care stau
+     peste neuma de bază fără să iasă din căsuță sau din rând (ca în
+     partiturile de referință). */
+  padding: calc(var(--neume-size, 34px) * 0.68)
+    calc(var(--neume-size, 34px) * 0.18) 0.15rem;
+  overflow: visible;
+  border: 1px solid transparent;
   border-radius: 6px;
   cursor: pointer;
   vertical-align: bottom;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.note-cell:hover { background: rgba(169, 126, 18, 0.12); }
-.note-cell.selected {
+/* Chenarul discret al căsuței, doar în editor (comutatorul „Căsuțe” din
+   Setări > Pagină, implicit pornit). La tipărire/PDF nu se vede. */
+.note-cell.boxed, .element-box.boxed {
+  border-color: rgba(169, 126, 18, 0.42);
+  background: rgba(169, 126, 18, 0.045);
+}
+.element-box {
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.note-cell:hover, .element-box:hover { background: rgba(169, 126, 18, 0.12); }
+.note-cell.selected, .element-box.selected {
   background: var(--gold-soft);
+  border-color: var(--gold);
   outline: 2px solid var(--gold);
   outline-offset: -1px;
 }
 .note-cell.uncertain { background: rgba(217, 119, 6, 0.16); }
 .note-cell.uncertain.selected { background: var(--gold-soft); }
 .note-cell.proposed { outline: 2px dashed var(--rubric); outline-offset: -1px; }
+/* Martirie semnalată la verificarea strictă a administratorului:
+   încadrată roșu în editor până la corectare; la tipărire nu se vede. */
+.note-cell.martyria-bad, .element-box.martyria-bad {
+  outline: 2px solid var(--rubric);
+  outline-offset: -1px;
+  background: rgba(193, 39, 45, 0.13);
+}
 
 /* Bare de scroll vizibile mereu (sus/jos) pentru partitură și paletă:
-   pe desktop, editorul are propriul său scroll, ca în Neanes. */
+   pe desktop, editorul are propriul său scroll, ca în Neanes.
+   .score-scroll e și container de măsură: pagina își scalează neumele,
+   silabele și rândurile după lățimea reală randată (unități cqw), ca pe
+   telefon pagina A4 să arate ca pe desktop, micșorată proporțional —
+   nu cu semne de mărime fixă care ies din pagină peste interfață. */
+.score-scroll {
+  container-type: inline-size;
+}
 .score-scroll, .palette-scroll {
   scrollbar-width: auto;
   scrollbar-color: var(--gold) var(--surface-2);
@@ -184,8 +223,85 @@
 
 @media print {
   .no-print { display: none !important; }
+  /* Căsuțele sunt doar ajutor de editor: pagina tipărită rămâne curată
+     (clean sheet), fără chenare și fără fundal de selecție. */
+  .note-cell, .element-box {
+    border-color: transparent !important;
+    background: transparent !important;
+    outline: none !important;
+  }
   .score-scroll { max-height: none; overflow: visible; }
   .score-page { box-shadow: none; break-after: page; }
   .score-page:last-of-type { break-after: auto; }
   body { background: #fff; }
+}
+
+/* Chatul e mereu vizibil: fixat jos pe telefon (deasupra barei de
+   selecție, prin --chat-bottom), iar pe desktop coloană înaltă în
+   dreapta partiturii, pe toată înălțimea ecranului, cu conversația
+   lungă vizibilă și câmpul de scriere jos. */
+.chat-dock {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: var(--chat-bottom, 0px);
+  z-index: 6;
+}
+@media (min-width: 1024px) {
+  .chat-dock {
+    position: sticky;
+    top: 0.5rem;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    z-index: auto;
+    height: calc(100dvh - 92px);
+    min-height: 480px;
+  }
+}
+@media print {
+  .chat-dock { display: none !important; }
+}
+
+/* Chatul, ca o conversație obișnuită: bule curate, mesajul lui Stefan
+   distinct, răspunsul modelului aerisit, apariție lină a mesajelor
+   (fade/slide scurt), puncte care pulsează cât modelul scrie/gândește,
+   bară de progres care crește lin spre procentul etapei. Animații
+   discrete și rapide; prefers-reduced-motion le oprește. */
+@keyframes chat-msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chat-msg-in {
+  animation: chat-msg-in 220ms ease-out both;
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--dim);
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+.progress-fill {
+  transition: width 300ms ease-out;
+}
+.chat-scroll {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-msg-in, .typing-dots span { animation: none; }
+  .progress-fill { transition: none; }
+  .chat-scroll { scroll-behavior: auto; }
 }

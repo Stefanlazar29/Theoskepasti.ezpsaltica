@@ -1,0 +1,927 @@
+{
+  "document": {
+    "fisier": "~/workspace/user/files/18102026___________-__________________1___1.pdf",
+    "pagini_pdf": 812,
+    "marime_bytes": 8876965,
+    "format_pagina_pts": "481.92 x 680.4",
+    "metadate_pdf": {
+      "Author": "llouka",
+      "Creator": "Microsoft Word for Microsoft 365",
+      "Producer": "Microsoft Word for Microsoft 365",
+      "CreationDate": "2026-10-11 14:27:56 UTC",
+      "PDF": "1.7",
+      "Encrypted": false
+    },
+    "titlu_verificat_p1": "Τοῦ Ἀποστόλου καὶ Εὐαγγελιστοῦ Λουκᾶ — Ἦχος Γ΄ - Ἑωθινὸν Θ΄ (Apostolul și Evanghelistul Luca, glas 3, Eothinon 9)",
+    "editie_verificata_p2": "Loukas Louka (louka.loukas@gmail.com); îngrijire: Gerasimos Monahul Aghioritul (gerry.monk@gmail.com); software de scriere a muzicii bizantine / texte muzicale: Dimitrios Papadopoulos; invitație de semnalare a erorilor",
+    "tip": "Compilație digitală de slujbă completă + antologie de partituri psaltice grecești cu neume, pentru Apostolul Luca în cadrul Învierii glas 3 / Eothinon 9. Nu este tratat de teorie: teoria/stilul se extrag din practica notată și din etichetele editoriale, ca sursă normativă de stil conform clarificării lui Stefan.",
+    "limba": "Greacă liturgică (politonică), cu nume de ediții/compozitori; fără text românesc observat în eșantioanele și căutările pe textul integral.",
+    "text_extractibil": {
+      "metoda": "pdftotext -layout, integral",
+      "caractere_totale": 3850231,
+      "caractere_grecesti": 283994,
+      "caractere_PUA_font_neume": 163954,
+      "pagini_cu_antet_editorial_detectat": 193,
+      "linii_citare_sursa_cu_pagina": 287,
+      "observatie": "Textul imnelor/rânduielii se extrage curat în prima parte; neumele sunt glife de font special (BZByzantina, BZIson, BZFthores, BZLoipa, BZPalaia, MK2015/MKXronos2016 ș.a.) și se extrag ca PUA/silabe fragmentate — neutilizabile direct ca secvență Neanes fără maparea fontului sau citire vizuală a paginii."
+    },
+    "fonturi_neume_detectate": [
+      "BZByzantina",
+      "BZIson",
+      "BZFthores",
+      "BZLoipa",
+      "BZPalaia",
+      "MK2015",
+      "MKXronos2016",
+      "MK",
+      "Genesis"
+    ],
+    "imagini": "pdfimages listează 1331 de intrări (majoritar glife/măști mici + imaginea de copertă p.1); documentul nu este scan de pagini, ci Word digital cu fonturi de neume.",
+    "cuprins": "Niciun cuprins (Πίναξ/Περιεχόμενα) găsit în textul extras integral; structura se reconstruiește din antete și titluri.",
+    "incredere_citire": "mare pentru metadate/titluri/text; medie pentru ordinea fină a secțiunilor fără antet și pentru silabarea neumelor din extragere"
+  },
+  "clarificare_stefan_aplicata": "Teoria și stilul neumelor intră automat în corpusul normativ/de antrenare, fără poartă de confirmare; încrederea marchează doar siguranța citirii paginii, nu valabilitatea regulii. Regulile clare nu sunt marcate 'de verificat psaltic'.",
+  "metoda_si_acoperire": {
+    "parcurs_efectiv": [
+      "pdfinfo integral",
+      "pdftotext -layout integral (812 pagini) + statistici pe tot textul",
+      "căutare integrală pe text: antete, glasuri, compozitori, citări de sursă, marcaje de secțiune",
+      "pdffonts + pdfimages -list"
+    ],
+    "esantionat_citit_detaliat": "pp.1-16, 24-64 (contexte de glas), 63-64, 100-105, 171-182, 200-205, 287, 400-405, 408, 499, 544, 600-605, 640-681 (la 10 pp.), 660-661, 700-812 (la 10 pp. + final 800-812)",
+    "muse_read": "încercat pe PDF, a expirat la convertire (document prea mare); înlocuit cu pdftotext integral",
+    "neparcurs_vizual": "Nu am randat/citit vizual fiecare pagină de partitură; neumele individuale nu sunt transcrise în acest inventar."
+  },
+  "structura_aproximativa": [
+    {
+      "interval_pdf": "1-2",
+      "continut": "Copertă + pagina editorială",
+      "incredere_citire": "mare"
+    },
+    {
+      "interval_pdf": "3-64",
+      "continut": "Rânduiala în text: Vecernie, Utrenie, Liturghie pentru Luca/Înviere glas 3, cu textele imnelor, glasuri, liste de compozitori-alternativă și partituri scurte intercalate (ex. Kyrie eleison, pp.4-5)",
+      "incredere_citire": "mare"
+    },
+    {
+      "interval_pdf": "63-407",
+      "continut": "Selecții (Epiloges) de partituri pe secțiuni: Stihologie, Stihiri, Prosomii ale Apostolului Luca, Doxastic, Theotokion, Intrare, Prochimen de seară, Nun apolyeis, Apolitichiu, Evloghitarii, Ectenii, Anavathmi, Rânduiala Eothinon, Pentecostare, Soson o Theos, Oda/Oicos/Timiotera, Catavasia odei 9, Exapostilarii, Laudate, Doxologie, Troparul Învierii",
+      "incredere_citire": "medie (antete la 193 pp. + titluri; granițele exacte variază)"
+    },
+    {
+      "interval_pdf": "408-659",
+      "continut": "Liturghie: Fericiri, Isodicon, Apolitichii, Ectenie, Apostol, Leitourgika, En protois mnisthiti, Axion estin",
+      "incredere_citire": "medie"
+    },
+    {
+      "interval_pdf": "660-661",
+      "continut": "Index de chinonice pe glasuri/compozitori",
+      "incredere_citire": "mare"
+    },
+    {
+      "interval_pdf": "661-799",
+      "continut": "Antologie de chinonice (și heruvice-chinonice ale anului în citări), setări de la Petru Lampadarie la compozitori moderni, cu continuare Soson o Theos",
+      "incredere_citire": "medie"
+    },
+    {
+      "interval_pdf": "794-812",
+      "continut": "Încheiere: Evloghitos o Theos, Orthoi/Metalavontes, Apolysis, Stihologie, Apostol (antete pp.794-812)",
+      "incredere_citire": "medie"
+    }
+  ],
+  "reguli_normative_stil": [
+    {
+      "id": "R01",
+      "regula_parafrazata_ro": "Cadrul sărbătorii este glasul 3 cu Evanghelia de dimineață (Eothinon) 9, dar slujba păstrează glasurile proprii ale pieselor fixe/variabile la locul lor (ex. Doxastic plagal 2, Fos ilaron glas 2); nu se uniformizează totul în glasul 3.",
+      "pagini_sursa_pdf": [
+        1,
+        8,
+        9,
+        10,
+        14
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R02",
+      "regula_parafrazata_ro": "La Vecernie/Utrenie, succesiunea Doxa Patri -> imn al sfântului și Kai nun -> Theotokion se marchează explicit, fiecare cu glasul ei.",
+      "pagini_sursa_pdf": [
+        9,
+        10,
+        14,
+        15,
+        16
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R03",
+      "regula_parafrazata_ro": "Variantele de stil argosyntomon (lent-prescurtat) și syntom on (prescurtat) se etichetează separat și coexistă pentru același imn; alegerea nu le contopește.",
+      "pagini_sursa_pdf": [
+        15
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R04",
+      "regula_parafrazata_ro": "Sub textul unui imn se listează mai mulți compozitori ca setări alternative disponibile (ex. Petru Lampadarie, Ioan Protopsaltul, Constantin Pringos, Gavriil Kountiadis, Constantin Papagiannis); atribuirea face parte din identitatea piesei.",
+      "pagini_sursa_pdf": [
+        14,
+        16,
+        24
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R05",
+      "regula_parafrazata_ro": "Fiecare partitură preluată își poartă sursa: compozitor, colecție/ediție, an și pagină, cu marcaj */# la finalul citării; proveniența se păstrează la transcriere/diortosire.",
+      "pagini_sursa_pdf": [
+        4,
+        6,
+        28,
+        287,
+        725
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R06",
+      "regula_parafrazata_ro": "Antetul curent al selecțiilor este: editor (Gerasimos Monahul Aghioritul) | secțiunea liturgică | Loukas Louka; secțiunea din antet este metadată de clasificare pentru Kratima.",
+      "pagini_sursa_pdf": [
+        73,
+        82,
+        201,
+        408,
+        660
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R07",
+      "regula_parafrazata_ro": "La prosomii, modelul (irmosul-model) se numește înaintea troparelor, cu glasul lui (ex. model plagal 4, tropare ale Apostolului Luca); melodia se citește prin model, nu ca piesă liberă.",
+      "pagini_sursa_pdf": [
+        8,
+        35,
+        36,
+        37,
+        41,
+        42,
+        43
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R08",
+      "regula_parafrazata_ro": "În canon, irmosul este în glasul 3, iar troparele sfântului sunt încadrate de refrenul de invocare a sfântului; refrenul se repetă ca structură, nu ca ornament.",
+      "pagini_sursa_pdf": [
+        33,
+        35,
+        37,
+        38,
+        41
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R09",
+      "regula_parafrazata_ro": "Antifoanele Liturghiei sunt ordonate I-II-III cu glasuri 2, 2, respectiv 3 în această rânduială, urmate de Trisaghion/apolitichii zilei.",
+      "pagini_sursa_pdf": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R10",
+      "regula_parafrazata_ro": "Repetițiile de execuție se notează compact cu numeral grecesc între paranteze, ex. de 3 ori / de 2 ori, lângă răspunsul respectiv.",
+      "pagini_sursa_pdf": [
+        4,
+        64
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R11",
+      "regula_parafrazata_ro": "Versetele de psalm funcționează ca stihuri intercalate între stihiri; stihul și imnul sunt unități distincte, în alternanță.",
+      "pagini_sursa_pdf": [
+        8,
+        14,
+        47,
+        48,
+        49
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R12",
+      "regula_parafrazata_ro": "Intrările arhierești (Eisodos Archiereos) sunt inserții marcate la punctele lor din Vecernie/Utrenie/canon, nu parte din fluxul imnului vecin.",
+      "pagini_sursa_pdf": [
+        3,
+        40,
+        43
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R13",
+      "regula_parafrazata_ro": "O setare alternativă a aceluiași răspuns scurt se introduce cu eticheta 'etera' (alta), păstrând variantele separate.",
+      "pagini_sursa_pdf": [
+        5
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R14",
+      "regula_parafrazata_ro": "Subsilabarea neumelor desface cuvântul în silabe sub semne, cu prelungiri melismatice pe vocală; la extragere digitală silabele apar fragmentate, deci reconstrucția cuvântului se face din textul imnului dat separat în prima parte a volumului.",
+      "pagini_sursa_pdf": [
+        4,
+        5,
+        100,
+        200
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "medie"
+    },
+    {
+      "id": "R15",
+      "regula_parafrazata_ro": "Pentru Apostol, o setare este declarată lucrată pe baza Trisaghionului lui Thrasyvoulos Stanitsas, glas 4; modelul de referință se declară explicit.",
+      "pagini_sursa_pdf": [
+        499
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R16",
+      "regula_parafrazata_ro": "Chinonicul lung continuă după formulele de împărtășire cu marcaj de continuare și cu 'Soson o Theos ton laon sou' ca încheiere a secvenței; continuitatea peste pagini se marchează, nu se presupune.",
+      "pagini_sursa_pdf": [
+        664,
+        700,
+        710,
+        760
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R17",
+      "regula_parafrazata_ro": "Chinonicele sunt indexate pe glasuri, apoi pe compozitori, cu un număr înaintea numelui în index; indexul este instrument de alegere, separat de partituri.",
+      "pagini_sursa_pdf": [
+        660,
+        661
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "medie"
+    },
+    {
+      "id": "R18",
+      "regula_parafrazata_ro": "Chinonicele vechilor dascăli sunt prezentate ca explicate (exegeză) din scrierea veche în scrierea nouă de Hourmouzios Hartofilaxul, din manuscrisul citat; stratul vechi/nou se declară în sursă.",
+      "pagini_sursa_pdf": [
+        725
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R19",
+      "regula_parafrazata_ro": "Tradiția de execuție se poate eticheta pe variantă (ex. tradiție aghiorită vs patriarhală, cu responsabilul numit) pentru același antifon.",
+      "pagini_sursa_pdf": [
+        53
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    },
+    {
+      "id": "R20",
+      "regula_parafrazata_ro": "Volumul este compilație de selecții din multe ediții (1820-2026 în citări), nu o singură ediție princeps; fiecare piesă își păstrează ediția ei de origine.",
+      "pagini_sursa_pdf": [
+        70,
+        287,
+        408,
+        725,
+        801
+      ],
+      "intrare_automata_corpus_normativ": true,
+      "incredere_citire": "mare"
+    }
+  ],
+  "tabele_structurate": [
+    {
+      "titlu": "Frecvența glasurilor în liniile citibile 'ἦχος ...' (text integral, nu număr de piese)",
+      "coloane": [
+        "glas",
+        "linii"
+      ],
+      "randuri": [
+        [
+          "γ΄ (3)",
+          32
+        ],
+        [
+          "β΄ (2)",
+          15
+        ],
+        [
+          "πλ.δ΄ (plagal 4)",
+          13
+        ],
+        [
+          "δ΄ (4)",
+          6
+        ],
+        [
+          "πλ.β΄ (plagal 2)",
+          3
+        ],
+        [
+          "πλ.α΄ (plagal 1)",
+          2
+        ],
+        [
+          "α΄ (1)",
+          2
+        ],
+        [
+          "βαρύς (varis)",
+          1
+        ]
+      ],
+      "pagina_sursa": "căutare integrală",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu": "Secțiuni din antetul editorial (număr de pagini cu antet detectat, total 193)",
+      "coloane": [
+        "sectiune",
+        "pagini_cu_antet"
+      ],
+      "randuri": [
+        [
+          "Λειτουργικά",
+          22
+        ],
+        [
+          "Ἀπόστολος",
+          19
+        ],
+        [
+          "Στιχολογία",
+          17
+        ],
+        [
+          "Ἐν πρώτοις, μνήσθητι...",
+          17
+        ],
+        [
+          "Θεοτοκίον",
+          12
+        ],
+        [
+          "Συναπτή",
+          9
+        ],
+        [
+          "Εἴσοδος",
+          8
+        ],
+        [
+          "Ἀναστάσιμον τροπάριον",
+          7
+        ],
+        [
+          "Νῦν ἀπολύεις",
+          6
+        ],
+        [
+          "Δοξαστικόν",
+          5
+        ],
+        [
+          "Εἰσοδικόν",
+          5
+        ],
+        [
+          "Στιχηρά",
+          4
+        ],
+        [
+          "Προσόμοια Ἀποστόλου Λουκᾶ",
+          8
+        ],
+        [
+          "Ἑσπέρας προκείμενον",
+          4
+        ],
+        [
+          "Τιμιωτέρα",
+          4
+        ],
+        [
+          "Ἐξαποστειλάρια + ἀπ.Λουκᾶ",
+          8
+        ],
+        [
+          "Εὐλογητάρια",
+          3
+        ],
+        [
+          "Καταβασία θ΄ ᾠδῆς",
+          3
+        ],
+        [
+          "Θεία Λειτουργία",
+          3
+        ],
+        [
+          "Τάξις Ἑωθινοῦ Εὐαγγελίου",
+          2
+        ],
+        [
+          "Δοξολογία",
+          2
+        ],
+        [
+          "Ἀπολυτίκια",
+          2
+        ],
+        [
+          "Αἶνοι",
+          1
+        ],
+        [
+          "Ἀναβαθμοί",
+          1
+        ],
+        [
+          "Μακαρισμοί",
+          1
+        ],
+        [
+          "Ἄξιόν ἐστιν...",
+          1
+        ],
+        [
+          "Ἀπόλυσις",
+          1
+        ]
+      ],
+      "pagina_sursa": "antete pp.63-812",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu": "Index chinonice (eșantion structurat, pp.660-661; număr = valoarea din index, neinterpretată)",
+      "coloane": [
+        "glas",
+        "numar_index",
+        "compozitor"
+      ],
+      "randuri": [
+        [
+          "α΄",
+          385,
+          "Πέτρου Λαμπαδαρίου"
+        ],
+        [
+          "α΄",
+          130,
+          "Ἰωάσαφ Διονυσιάτου"
+        ],
+        [
+          "α΄",
+          301,
+          "Δημητρίου Κουτσαρδάκη"
+        ],
+        [
+          "β΄",
+          395,
+          "Πέτρου Λαμπαδαρίου"
+        ],
+        [
+          "γ΄",
+          518,
+          "Πέτρου Λαμπαδαρίου"
+        ],
+        [
+          "δ΄",
+          459,
+          "Πέτρου Λαμπαδαρίου"
+        ],
+        [
+          "πλ.α΄",
+          663,
+          "Γεωργίου Ἀργυροπούλου"
+        ],
+        [
+          "πλ.β΄",
+          472,
+          "Χουρμουζίου Χαρτοφύλακος"
+        ],
+        [
+          "βαρύς",
+          468,
+          "Γεωργίου τοῦ Κρητός"
+        ],
+        [
+          "πλ.δ΄",
+          468,
+          "Πέτρου Λαμπαδαρίου"
+        ]
+      ],
+      "pagina_sursa": "660-661",
+      "incredere_citire": "medie"
+    }
+  ],
+  "exemple_antrenare_metadate": [
+    {
+      "titlu_sau_functie": "Stihiri la Doamne strigat-am",
+      "glas": "3",
+      "pagina_pdf": 6,
+      "incipit_scurt": "Κύριε, ἐκέκραξα πρὸς σέ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Prosomie a Apostolului Luca (model)",
+      "glas": "plagal 4",
+      "pagina_pdf": 8,
+      "incipit_scurt": "Τὶ ὑμᾶς καλέσωμεν",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Doxastic al Apostolului Luca",
+      "glas": "plagal 2",
+      "pagina_pdf": 9,
+      "incipit_scurt": "Ἀπόστολε Χριστοῦ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Fos ilaron",
+      "glas": "2",
+      "pagina_pdf": 10,
+      "incipit_scurt": "Φῶς ἱλαρὸν ἁγίας δόξης",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Stihiră a Învierii, glas 3",
+      "glas": "3",
+      "pagina_pdf": 14,
+      "incipit_scurt": "Ὁ τῷ πάθει σου Χριστέ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Doxastic al Apostolului Luca",
+      "glas": "plagal 2",
+      "pagina_pdf": 14,
+      "incipit_scurt": "Πάνσοφε ἁλιεῦ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Apolitichiu al Învierii",
+      "glas": "3",
+      "pagina_pdf": 16,
+      "incipit_scurt": "Εὐφραινέσθω τὰ οὐράνια",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Apolitichiu al Apostolului Luca",
+      "glas": "3",
+      "pagina_pdf": 16,
+      "incipit_scurt": "Ἀπόστολε ἅγιε καὶ εὐαγγελιστὰ Λουκᾶ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Theos Kyrios",
+      "glas": "3",
+      "pagina_pdf": 24,
+      "incipit_scurt": "Θεὸς Κύριος καὶ ἐπέφανεν",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Evloghitarii",
+      "glas": "plagal 1",
+      "pagina_pdf": 26,
+      "incipit_scurt": "Εὐλογητὸς εἶ, Κύριε",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Antifon I al Utreniei",
+      "glas": "3",
+      "pagina_pdf": 27,
+      "incipit_scurt": "Τὴν αἰχμαλωσίαν Σιών",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Canon, irmos oda 1",
+      "glas": "3",
+      "pagina_pdf": 33,
+      "incipit_scurt": "Ὁ τὰ ὕδατα πάλαι",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Canon, tropar al Apostolului (model)",
+      "glas": "plagal 4",
+      "pagina_pdf": 35,
+      "incipit_scurt": "Σὺ εἶ τὸ στερέωμα",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Canon, tropar al Apostolului (model)",
+      "glas": "4",
+      "pagina_pdf": 35,
+      "incipit_scurt": "Ἐπεφάνης σήμερον",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Magnificat / Timiotera (Luca 1)",
+      "glas": "4",
+      "pagina_pdf": 44,
+      "incipit_scurt": "Μεγαλύνει ἡ ψυχή μου",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Exapostilarie a Învierii (Tois Mathitais)",
+      "glas": "2",
+      "pagina_pdf": 46,
+      "incipit_scurt": "Τοῖς Μαθηταῖς",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Laudate / Ainoi",
+      "glas": "3",
+      "pagina_pdf": 47,
+      "incipit_scurt": "Πᾶσα πνοὴ αἰνεσάτω",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Idiomelă a Apostolului Luca",
+      "glas": "plagal 4",
+      "pagina_pdf": 49,
+      "incipit_scurt": "Ἰδιόμελον — Λέοντος Μαΐστορος",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Antifon I al Liturghiei",
+      "glas": "2",
+      "pagina_pdf": 53,
+      "incipit_scurt": "Ἀντίφωνον α΄",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Antifon III al Liturghiei",
+      "glas": "3",
+      "pagina_pdf": 55,
+      "incipit_scurt": "Ἐξομολογεῖσθε τῷ Κυρίῳ",
+      "incredere_citire": "mare"
+    },
+    {
+      "titlu_sau_functie": "Chinonic al Apostolilor",
+      "glas": "nespecificat în textul citibil al paginii",
+      "pagina_pdf": 63,
+      "incipit_scurt": "Εἰς πᾶσαν τὴν γῆν",
+      "incredere_citire": "medie"
+    },
+    {
+      "titlu_sau_functie": "Chinonic, setare Petru Lampadarie",
+      "glas": "1",
+      "pagina_pdf": 661,
+      "incipit_scurt": "Εἰς πᾶσαν τὴν γῆν (index p.660)",
+      "incredere_citire": "medie"
+    },
+    {
+      "titlu_sau_functie": "Chinonic, continuare",
+      "glas": "2",
+      "pagina_pdf": 681,
+      "incipit_scurt": "Σῶσον ὁ Θεὸς τὸν λαόν σου",
+      "incredere_citire": "medie"
+    },
+    {
+      "titlu_sau_functie": "Chinonic, continuare, Gheorghios Cretanul",
+      "glas": "varis (grav)",
+      "pagina_pdf": 748,
+      "incipit_scurt": "Σῶσον ὁ Θεὸς τὸν λαόν σου",
+      "incredere_citire": "medie"
+    }
+  ],
+  "glosar": [
+    {
+      "termen_grec": "ἦχος",
+      "glosa_ro": "glas (mod psaltic)",
+      "pagina_pdf_exemplu": 1,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἑωθινὸν",
+      "glosa_ro": "Evanghelia/stihira de dimineață (Eothinon)",
+      "pagina_pdf_exemplu": 1,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἐπιμέλεια",
+      "glosa_ro": "îngrijirea ediției / editare",
+      "pagina_pdf_exemplu": 2,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Εἴσοδος Ἀρχιερέως",
+      "glosa_ro": "intrarea arhiereului",
+      "pagina_pdf_exemplu": 3,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Στιχηρά",
+      "glosa_ro": "stihiri",
+      "pagina_pdf_exemplu": 8,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Θεοτοκίον",
+      "glosa_ro": "imn către Maica Domnului (Theotokion)",
+      "pagina_pdf_exemplu": 10,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Δοξαστικόν",
+      "glosa_ro": "doxastic (stihiră la Doxa)",
+      "pagina_pdf_exemplu": 114,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἀπολυτίκιον",
+      "glosa_ro": "apolitichiu (tropar de încheiere al zilei/sfântului)",
+      "pagina_pdf_exemplu": 16,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Εὐλογητάρια",
+      "glosa_ro": "evloghitarii",
+      "pagina_pdf_exemplu": 190,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἀναβαθμοί",
+      "glosa_ro": "antifoanele treptelor (Anavathmi)",
+      "pagina_pdf_exemplu": 234,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Τάξις Ἑωθινοῦ Εὐαγγελίου",
+      "glosa_ro": "rânduiala Evangheliei de dimineață",
+      "pagina_pdf_exemplu": 239,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Πεντηκοστάρια",
+      "glosa_ro": "pentecostare (stihiri după Psalmul 50)",
+      "pagina_pdf_exemplu": 250,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "ᾨδή",
+      "glosa_ro": "odă (cântare) a canonului",
+      "pagina_pdf_exemplu": 268,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Οἶκος",
+      "glosa_ro": "icos",
+      "pagina_pdf_exemplu": 269,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Τιμιωτέρα",
+      "glosa_ro": "Timiotera (Ceea ce ești mai cinstită)",
+      "pagina_pdf_exemplu": 272,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Καταβασία",
+      "glosa_ro": "catavasie",
+      "pagina_pdf_exemplu": 288,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἐξαποστειλάριον",
+      "glosa_ro": "exapostilarie",
+      "pagina_pdf_exemplu": 300,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Αἶνοι",
+      "glosa_ro": "Laudate (Psalmii 148-150)",
+      "pagina_pdf_exemplu": 312,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Δοξολογία",
+      "glosa_ro": "Doxologie mare",
+      "pagina_pdf_exemplu": 358,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Μακαρισμοί",
+      "glosa_ro": "Fericirile (Macarisme)",
+      "pagina_pdf_exemplu": 421,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Εἰσοδικόν",
+      "glosa_ro": "imn de intrare (Isodicon)",
+      "pagina_pdf_exemplu": 437,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Συναπτή",
+      "glosa_ro": "ectenie (Sinapti)",
+      "pagina_pdf_exemplu": 207,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Λειτουργικά",
+      "glosa_ro": "cântări ale Liturghiei (Leitourgika)",
+      "pagina_pdf_exemplu": 520,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Χερουβικόν / Χερουβικάριον",
+      "glosa_ro": "heruvic / colecție de heruvice",
+      "pagina_pdf_exemplu": 544,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Κοινωνικόν",
+      "glosa_ro": "chinonic (cântare la împărtășire)",
+      "pagina_pdf_exemplu": 63,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἀργοσύντομον",
+      "glosa_ro": "lent-prescurtat (stil de execuție)",
+      "pagina_pdf_exemplu": 15,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Σύντομον",
+      "glosa_ro": "prescurtat (stil de execuție)",
+      "pagina_pdf_exemplu": 15,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Προσόμοια",
+      "glosa_ro": "prosomii (tropare după model)",
+      "pagina_pdf_exemplu": 97,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἰδιόμελον",
+      "glosa_ro": "idiomelă (melodie proprie)",
+      "pagina_pdf_exemplu": 49,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἀπόλυσις",
+      "glosa_ro": "otpust / încheierea slujbei",
+      "pagina_pdf_exemplu": 800,
+      "incredere_citire": "mare"
+    },
+    {
+      "termen_grec": "Ἐπιλογές",
+      "glosa_ro": "selecții (antologie de piese alese)",
+      "pagina_pdf_exemplu": 63,
+      "incredere_citire": "mare"
+    }
+  ],
+  "contradictii_observate": [
+    "Nicio contradicție internă clară. Diversitatea glasurilor față de titlul glas 3 nu e contradicție: piesele fixe/prosomii au glasurile lor (R01).",
+    "Setările multiple ale aceluiași imn (compozitori/stiluri diferite) sunt alternative etichetate, nu contradicții.",
+    "Variații ortografice minore în extragere/antete: Ἀπόστολος/Ἀπόστολος, Γαβριὴλ/Γαβριήλ — de normalizat la ingestie, fără impact normativ."
+  ],
+  "limite": [
+    "Neumele nu sunt transcrise: extragerea dă PUA + silabe fragmentate; pentru date de antrenare neumă-cu-neumă e nevoie de maparea fonturilor BZ/MK sau de citire vizuală/OCR de partitură pagină cu pagină.",
+    "Granițele secțiunilor 63-812 sunt aproximative unde lipsește antetul (doar 193/812 pagini au antet detectat).",
+    "Exemplele sunt metadate + incipit scurt, fără reproducerea partiturilor/textelor lungi.",
+    "Numărul din indexul de chinonice (pp.660-661) nu este interpretat (posibil durată/măsură în sursa indexului) — încredere de citire medie pentru semnificație, mare pentru cifrele citite."
+  ],
+  "numere_exacte": {
+    "pagini": 812,
+    "reguli": 20,
+    "exemple": 24,
+    "termeni_glosar": 31,
+    "tabele": 3,
+    "pagini_antet_detectat": 193,
+    "linii_citare_sursa": 287
+  }
+}
