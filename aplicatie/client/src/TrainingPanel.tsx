@@ -146,7 +146,7 @@ export function TrainingPanel({ onNotice }: {
       className="rounded-xl border border-[var(--gold)] bg-[var(--surface-2)] px-3 py-2.5 font-ui text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
-          <Brain size={13} aria-hidden /> Antrenare constantă — subagenții în spate
+          <Brain size={13} aria-hidden /> Antrenare la 30 de minute — {data?.agents.length ?? 28} subagenți în spate
         </p>
         <button type="button" disabled={runCycle.isPending}
           onClick={() => runCycle.mutate()}
@@ -159,11 +159,12 @@ export function TrainingPanel({ onNotice }: {
         </button>
       </div>
       <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
-        Teoria și stilul neumelor din cărți intră automat în corpus și în
-        lecții (avizate academic, cu sursa și pagina; contradicțiile se
-        semnalează). Analiza e pe declanșatori — încărcare, corecție
-        confirmată, lecție nouă — plus ciclul programat care citește
-        loturile de pagini din coadă. Fără zgomot în Chat.
+        Antrenare la 30 de minute: subagenții citesc lotul următor din coadă (cărți scanate, evenimente Neanes, corecții) și din corpusul
+        atașat și studiază stilul de scriere, atașarea semnelor și
+        utilizarea lor din documentele și corecțiile tale. Teoria intră
+        automat, cu sursa și pagina; actualizarea se aplică doar dacă
+        evaluarea nu scade. Raportul stă aici, în Dezvoltator — fără
+        zgomot în Chat.
       </p>
       {runCycle.isPending && (
         <div className="mt-2" aria-label="Progresul actualizării subagenților">
@@ -189,10 +190,29 @@ export function TrainingPanel({ onNotice }: {
             <strong>{data.totals.sources}</strong> surse ·{" "}
             <strong>{data.totals.articles}</strong> articole vii ·{" "}
             <strong>{data.totals.queuedPages}</strong> pagini în coada de citire
+            {" "}· ciclu la <strong>{data.totals.cadenceMinutes} de minute</strong>
+            {data.totals.lastRunAt
+              ? ` · ultimul ciclu ${new Date(data.totals.lastRunAt).toLocaleString("ro-RO")} · următorul ~${new Date(new Date(data.totals.lastRunAt).getTime() + data.totals.cadenceMinutes * 60000).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}`
+              : " · primul ciclu urmează"}
+            <br />
+            Theoreticon: <strong>{data.totals.illustrationsImported}</strong>
+            {data.totals.illustrationsTotal > 0 ? `/${data.totals.illustrationsTotal}` : ""} ilustrații SVG în Figurine ·{" "}
+            <strong>{data.totals.chaptersTranslated}</strong>
+            {data.totals.chaptersTotal > 0 ? `/${data.totals.chaptersTotal}` : ""} capitole traduse ca articole vii
+            <br />
+            Pipeline Neanes: <strong>{data.totals.neanesNotes}</strong> note reale
+            analizate din <strong>{data.totals.neanesDocuments}</strong> lucrări importate
           </p>
 
           <div className="mt-2 flex flex-col gap-1.5" aria-label="Subagenții: progres, nivel de inteligență și evoluție">
-            {data.agents.map((agent) => {
+            {[...new Set(data.agents.map((a) => a.family))].map((family) => (
+              <p key={family} className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+                {family} ({data.agents.filter((a) => a.family === family).length})
+              </p>
+            )).flatMap((heading, i) => [heading,
+              ...data.agents
+                .filter((a) => a.family === [...new Set(data.agents.map((x) => x.family))][i])
+                .map((agent) => {
               const progress = runCycle.isPending
                 ? cyclePercent : agent.progressPercent;
               const levelLabel = agent.level === "avansat" ? "avansat"
@@ -242,10 +262,17 @@ export function TrainingPanel({ onNotice }: {
                     {agent.evalLabel
                       ? ` Inteligență măsurată: ${agent.evalLabel}.`
                       : " Inteligența se măsoară la primul ciclu, pe documentele tale."}
+                    {` Memorie activă: ${agent.memoryCount} lecții/decizii`}
+                    {agent.memoryUpdatedAt
+                      ? `, actualizată ${new Date(agent.memoryUpdatedAt).toLocaleString("ro-RO")}`
+                      : ", încă goală"}
+                    {agent.memoryLatest
+                      ? `. A reținut nou: ${agent.memoryLatest}`
+                      : "."}
                   </p>
                 </div>
               );
-            })}
+                })])}
           </div>
 
           <p className="mt-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">

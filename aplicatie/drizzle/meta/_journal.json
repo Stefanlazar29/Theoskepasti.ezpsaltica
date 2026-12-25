@@ -43,6 +43,13 @@
       "when": 1798234308885,
       "tag": "0006_subagenti_antrenare_incarcari_articole",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798237710484,
+      "tag": "0007_memorie_activa_subagenti",
+      "breakpoints": true
     }
   ]
 }

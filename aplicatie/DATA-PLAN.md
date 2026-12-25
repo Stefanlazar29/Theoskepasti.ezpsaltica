@@ -146,3 +146,96 @@
 ## Subagenți de antrenare, poarta de încărcare, articole vii (25 dec 2026, seara)
 **Verbatim**: „Creaza subagenti care analizeaza si se antreneaza constant si implica algoritmii sa accepte incarcarile pe care le fac din aplicatie.” + clarificări: teoria/stilul neumelor intră automat (avizate academic), cu sursa/pagina și contradicțiile semnalate; fiecare document încărcat primește articol viu actualizat pe declanșatori, cu versiuni și jurnal; subagent „Sintaxă neumatică” cu sugestii la scriere; figurine la zoom 25% cu creștere progresivă; progres % și nivelul de inteligență măsurat al subagenților în Dezvoltator.
 **Surse încărcate de Stefan în chat (25 dec 2026)**: `18102026___________-__________________1___1.pdf` (carte grecească de cântări, 812 p., ἐπιμέλεια Λουκᾶς Λουκᾶ / Γεράσιμος Μοναχὸς Ἁγιορείτης, text extragibil), `Teoretikon.pdf` (Georgios N. Konstantinou, *Teoria și practica muzicii bisericești* vol. I, trad. Adrian Sîrbu, Iași 2012, 404 p. scanate; structura din cuprins cu pagina tipărită), `Tabele-psaltica.pdf` (7 p., text extragibil integral), `toaz.info-stelian-ionascu-teoria-muzicii-psalticepdf-…pdf` (Stelian Ionașcu, *Teoria muzicii psaltice*, prefață Nicu Moldoveanu 2006, 155 foi scanate). Lecțiile extrase la build în `server/src/training-data.json` (340 lecții cu sursă/pagină), instalate idempotent prin `installTrainingSources` (post-submit). Paginile scanate se citesc pe loturi când fișierul e încărcat din aplicație (poarta `acceptUpload` clasifică partitură/teorie/tabel/text/Neanes și rutează; ciclul `runTrainingCycle` extrage lecții automat, contradicțiile semnalate față de Theoreticon Mega). Articolele vii (`document_articles` + `article_changes`) se actualizează pe declanșatori (încărcare, modificare, corecție confirmată, lecție nouă), nu prin re-citire oarbă. Evaluarea subagenților e măsurată pe documentele reale (holdout pentru sintaxă; fraze închise, martirii la cadență, neume sigure, aliniere silabă–neumă, martirie de încheiere, acoperire glosar), cu nivel derivat din scor și evoluție +/−; progresul % = paginile citite din coadă / etapele ciclului în curs.
+
+### Edit 26 Dec 2026 — algoritmul Neanes finalizat, neumele în prim-plan la scriere
+**Request**: Stefan: „Reactualizeaza-te si copiaza tot algoritmul Neanes si finalizeaza copiere si adu neumele in prim plan la scriere ca sa poti insera/sterge. Actualizarea sa continui cu commit.”
+**Source**: documentația oficială Neanes, citită la 26 decembrie 2026: https://neanes.github.io/neanes/guide/editor-basics.html (selecție = punct de inserare, Auto/Insert/Single, Delete vs Backspace, copiere/lipire cu/fără silabe, început/sfârșit de partitură, Ctrl+I/Ctrl+U), https://neanes.github.io/neanes/guide/writing-music.html (semne auxiliare pe selecție, martirii, bare, capete de rând) și https://neanes.github.io/neanes/guide/keyboard.html (tastatura completă: mâna dreaptă semne cantitative + petasti cu Shift, mâna stângă ține categoria S/D/F/R/T/E/V/B/G/A/C/X/W/Z).
+**Licență**: Neanes e GPL-3.0. Nu s-a copiat cod Neanes; comportamentul/regulile sunt implementate în cod Kratima propriu (`client/src/neanesKeyboard.ts`, `client/src/neumes.ts`), cu proveniența notată în antetele fișierelor. Regula lui Stefan rămâne peste Neanes unde diferă: gorgon sus, sub oligon doar fără sprijin dedesubt, 2 mm între neume, justify.
+**Processing**: paleta de neume a ieșit din Instrumente în prim-plan — desktop coloană permanentă în stânga partiturii, telefon bandă jos deasupra chatului (înălțimi măsurate, partitura nu e acoperită) — cu cursor vizibil, moduri Pe rând/Adaugă/Înlocuiește (Auto/Insert/Single), Șterge mare, Undo/Redo, săgeți, Copiază/Lipește/Lipește cu silabe, semne auxiliare și martirii în aceeași bandă; bara de selecție s-a contopit în bandă, chatul rămâne curat. Aceeași scriere în editorul local Windows (`localWorkspace.ts`): moduri, istoric Undo/Redo, semne auxiliare, martirii, tastatură Neanes, bandă jos pe ecran îngust. Commitul pe Git îl face agentul principal după livrare, pe sursa curată de aici.
+
+## 26 decembrie 2026 — ținta finală: 100% Neanes, sugestii galbene, antrenare la 1 oră
+
+**Cererea lui Stefan**: aplicație asemănătoare 100% cu Neanes; curățenie la neume și martirii, nestrivite, fidele; paletă integrată alături, la selectarea unei neume continuând contextual cu semnele temporale/auxiliare; chat organizat, butoane separate puține, search bar prioritar, orice răspuns în conversație; erorile devin sugestii cu galben, flag-urile doar la deschiderea ferestrei; studierea corpusului atașat și antrenarea subagenților la 1 oră prin citirea/memorarea stilului de scriere, atașare și utilizare; lucru temeinic, în ore, cu commit la actualizări semnificative verificate (commitul îl face agentul principal după livrare).
+
+**Processing**: căsuțele elementelor oprite implicit (vechiul implicit pornit se stinge prin `boxesChosen`, rămân doar pornite explicit din Setări), celulele/glifele nu se mai pot strivi prin flex/justify (flex 0 0 auto, aceeași mărime pe ambele axe, martiriile la aceeași mărime cu neumele); paleta contextuală aduce temporalele/auxiliarele aplicabile neumei selectate primele (filtrate prin `modifierBlockReason`), apoi neumele pentru inserare, în web și local; chatul are search bar prioritar sus (conversație + corpus/teorie în web; conversație/glosar/fraze/corpus local), butoane separate puține (Sugestii, Diortosește selecția, Undo) și răspunsurile în conversație; „Greșeli” a devenit „Sugestii” galbene peste tot în față — flag-uri, încadrări și nesigure vizibile doar cu fereastra de sugestii deschisă, partitura curată la scriere normală; antrenarea programată trece de la 6h la 1h (`kratima-antrenare-subagenti`, acțiunea `runTrainingCycle`), fiecare ciclu citește lotul următor din corpus, studiază determinist stilul/atașarea/utilizarea din documente și corecții (lecții doar la schimbare măsurată, hash), evaluează înainte/după și blochează lecțiile ciclului dacă evaluarea scade, cu raport în Dezvoltator. Neanes e GPL-3.0: comportamentul e implementat în codul propriu Kratima, fără fișiere Neanes copiate verbatim; regula lui Stefan (gorgon sus, sub oligon doar fără sprijin, 2 mm, justify) rămâne peste Neanes.
+
+## 26 decembrie 2026 — eficiența scrierii, 28 de subagenți, memorie activă, pipeline Neanes, antrenare la 30 de minute
+
+Precizările lui Stefan, în ordinea primirii:
+
+1. „Punctul trebuie sa fie eficienta scrierii de partituri si apoi
+   dupa antrenarea modelului vom incepe cu scriere dupa imagini dupa
+   ce finalizam antrenamentul.” — Scrierea eficientă e prioritatea:
+   paletă alături cu continuare contextuală pe semne temporale,
+   inserare/ștergere dintr-o apăsare, scurtături Neanes, cursor care
+   avansează singur, silabă fluentă (Enter = următoarea neumă),
+   chip-uri discrete de sintaxă, salvare automată. Transcrierea din
+   imagini rămâne cum e, amânată intenționat după antrenament.
+2. „Vreau cat mai multi subagenti. Poti sa cresti de la 20 in sus.” —
+   Rosterul a crescut de la 7 la 28 de subagenți cu rol îngust și
+   măsurabil, grupați pe familii (Scriere și eficiență; Semne și
+   așezare; Glas și teorie; Corpus și antrenare), toți în spate, în
+   Dezvoltator. Unde nu există măsurătoare, scorul e „nemăsurat”.
+3. „Si stocarea pe memorie activa.” — Fiecare subagent are memorie
+   activă persistentă (tabela `agent_memory`, migrarea 0007; local:
+   `invatare/memorie-activa/<subagent>.json` + linii `agent_memory`
+   în dataset): lecții, corecții, preseturi, decizii acceptate/
+   respinse, scor. Consultată înainte de sugestii (chip-urile de
+   sintaxă respinse nu mai sunt propuse la fel). Export/import odată
+   cu workspace-ul.
+4. Pipeline Neanes → Kratima: folderul urmărit `neanes/` în copia
+   locală (watcher PowerShell single-instance, pornit cu
+   DESCHIDE-KRATIMA.bat) detectează fiecare salvare .byz/.byzx,
+   compară versiunile element cu element (inserări, ștergeri,
+   atașări de semne temporale, martirii, silabe, capete de rând),
+   scrie activitatea în memoria activă și un raport în `rapoarte/`;
+   diferențele față de regula lui Stefan (gorgon sus, 2 mm, justify)
+   devin sugestii galbene de aliniere, nu corecții automate. Nimic
+   nu pleacă de pe calculator. Echivalent web: importul .byzx
+   compară cu documentul cu același titlu (`client/src/neanesDiff.ts`)
+   și înregistrează evenimentele `neanes_*` în memoria activă.
+5. „Antreneaza subagentii la 30 de min.” — Antrenarea trece de la
+   1 oră la 30 de minute (programarea externă a fost schimbată de
+   agentul principal; aplicația afișează „antrenare la 30 de
+   minute”, ultimul și următorul ciclu). Ciclul de lucru la
+   aplicație rămâne din oră în oră. La fiecare ciclu: lot nou din
+   coadă (cărți scanate, evenimente Neanes, corecții), lecții în
+   memoria activă, evaluare, raport în Dezvoltator; coada goală se
+   spune onest, fără progres inventat; actualizarea lecțiilor e
+   blocată dacă evaluarea scade.
+
+## 26 decembrie 2026 — antrenarea = SVG-uri + articole Theoreticon; fișierele Neanes reale
+
+Stefan: „Prin antrenarea ma refer la importul de svg-uri si creerea
+de articole din Theoreticon adica traducerea textului si extragerea
+grafica a ilustratiilor.” Importul e pregătit în Kratima
+(`importTheoreticonAssets`, manifest pe loturi la ciclul de
+30 de minute): SVG-urile intră în Figurine (zoom de la 25%, pagina/
+paragraful sursă, explicație), articolele traduse ca articole vii +
+lecții în memoria activă; progresul (ilustrații extrase/total,
+capitole traduse/total) se afișează în Dezvoltator. Extragerea și
+traducerea propriu-zise le face agentul principal separat; commitul
+și raportul de progres, tot el, după livrare.
+
+Fișiere Neanes reale încărcate de Stefan, importate ca documente
+editabile prin `importNeanesSeed` (o singură dată, idempotent după
+eticheta sursei; seed generat din fișierele lui în
+`server/src/neanes-seed.json`):
+- Heruvic__Pringgos_glas_4.byztex — 356 note, 23 martirii;
+- Anastasimatar__lucrari.byztex — 6.890 note, împărțit pe 10 lucrări
+  la cheile de glas;
+- Colind_Asta-i_ziua_lui_Hristos_Preabunul.byz — 281 note
+  (.byz = arhivă ZIP cu .byzx înăuntru).
+Total: 7.527 note reale. Poarta de încărcare, importul web și
+folderul local `neanes/` acceptă .byz, .byzx și .byztex. Analiza
+(gorgon sus/jos, digorgon/trigorgon, klasma, silabe/melisme,
+martirii) intră în memoria activă a subagenților Sintaxă, Paletă
+contextuală, Gorgon/klasma, Martirii și Text, cu sursa fișierului.
+
+Alte 4 fișiere Neanes (.byz) încărcate de Stefan și adăugate în
+seed-ul de import: Axion glas 2 Theodosopoulos (214 note), Axion
+Petrou Filanthides (263), Heruvic Pringgos glas 3 (416), Heruvic
+glas 2 Pringgos (394). Total material Neanes real: 8.814 note în
+7 fișiere, importate ca 16 documente editabile (Anastasimatarul pe
+10 lucrări), cu analiza în memoria activă și progresul în
+Dezvoltator.

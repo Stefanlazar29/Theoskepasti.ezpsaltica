@@ -20,8 +20,7 @@ import {
   corpusPlacementReport, placeAccordingToCorpus, type CorpusPreset,
 } from "./corpusPlacement";
 import {
-  martyriaRootFor, martyriaScaleFor, normalizeRootSignName,
-  ROOT_SIGN_LABEL_RO, type ModeVariant,
+  martyriaRootFor, martyriaScaleFor, type ModeVariant
 } from "./modes";
 import {
   INTERVAL, NOTE_GREEK, checkMartyriae, modifierBlockReason, neumeName,
@@ -214,13 +213,10 @@ export function auditMartyriae(
     if (written !== variant.initialNote) {
       issues.push(
         `martiria inițială scrisă e ${written}, dar ihosul ${variant.label} începe pe `
-        + `${variant.initialNote} — de verificat psaltic (poate fi altă variantă de glas aleasă)`);
+        + `${variant.initialNote} — de verificat pe original (poate fi altă variantă de glas aleasă)`);
     }
-    if (strict && modeKey.rootSign && normalizeRootSignName(modeKey.rootSign) !== rootExpected) {
-      issues.push(
-        `rădăcina scrisă (${ROOT_SIGN_LABEL_RO[normalizeRootSignName(modeKey.rootSign) ?? ""] ?? modeKey.rootSign}) nu e rădăcina Neanes pentru ${written} `
-        + `(${rootExpected}) — de verificat, nu o suprascriu singur`);
-    }
+    // Rădăcina/scala diferite de tabel nu sunt greșeli: practica și
+    // modulațiile le schimbă voit. Nu se semnalează, nu se suprascriu.
     if (issues.length === 0) {
       okCount += 1;
       lines.push(
@@ -270,46 +266,17 @@ export function auditMartyriae(
             : "";
     const issues: string[] = [];
     if (!check.ok) {
+      // Martiria e citită din original; deriva e în fraza dinaintea ei.
+      // Nu propun niciodată schimbarea martiriei după socoteală —
+      // fraza se recitește pe original.
       issues.push(
-        `scrisă ${check.written} (${NOTE_GREEK[check.written] ?? ""}), dar intervalele cumulate `
-        + `de la martiria dinainte dau ${check.computed} (${NOTE_GREEK[check.computed] ?? ""})`
+        `scrisă ${check.written} (${NOTE_GREEK[check.written] ?? ""}), dar fraza dinainte `
+        + `cade calculat pe ${check.computed} (${NOTE_GREEK[check.computed] ?? ""})`
         + `${check.phraseLyrics ? ` după «…${check.phraseLyrics}»` : ""}`
-        + `${fthora ? `; în frază e activă fthora ${fthora}, care schimbă scara — socoteala e orientativă, de verificat psaltic` : ""}`);
-      proposals.push({
-        index: check.elementIndex,
-        from: check.written,
-        to: check.computed,
-        rootSign: martyriaRootFor(variant, check.computed),
-        scale: scaleExpected,
-        label: `martiria ${i + 1} (${kind}, poziția ${check.elementIndex + 1}): `
-          + `${check.written} → ${check.computed}`,
-      });
+        + `${fthora ? `; în frază e fthora ${fthora}, care schimbă scara, deci socoteala e orientativă` : ""}`
+        + " — de verificat fraza pe original, martiria nu se schimbă");
     }
-    if (strict && el?.rootSign && normalizeRootSignName(el.rootSign) !== rootExpected && !fthora) {
-      issues.push(
-        `rădăcina scrisă (${ROOT_SIGN_LABEL_RO[normalizeRootSignName(el.rootSign) ?? ""] ?? el.rootSign}) nu e rădăcina Neanes pentru ${check.written} `
-        + `în ${variant.label} (${rootExpected})`);
-      if (check.ok) {
-        proposals.push({
-          index: check.elementIndex,
-          from: check.written,
-          to: check.written,
-          rootSign: rootExpected,
-          scale: scaleExpected,
-          label: `martiria ${i + 1} (${kind}, poziția ${check.elementIndex + 1}): `
-            + `rădăcina ${el.rootSign} → ${rootExpected}`,
-        });
-      }
-    }
-    if (strict && el?.scale && el.scale !== scaleExpected && !fthora) {
-      issues.push(
-        `scara scrisă (${el.scale}) nu e scara glasului (${scaleExpected}) — de verificat psaltic`);
-    }
-    if (strict && kind === "finală" && !finalNotes.includes(check.written)) {
-      issues.push(
-        `e ultima martirie, dar cadența finală a glasului e pe ${variant.cadences.final}, `
-        + "nu pe " + check.written + " — dacă e sfârșitul cântării, de verificat psaltic");
-    }
+    void strict; void rootExpected; void scaleExpected; void el;
     const citation = kind === "finală"
       ? `${MARTYRIA_CITATIONS.median}; ${MARTYRIA_CITATIONS.cadence}`
       : MARTYRIA_CITATIONS.median;
@@ -331,18 +298,11 @@ export function auditMartyriae(
   lines.push(
     `Rezumat: ${okCount} din ${total} martirii conforme`
     + `${badIndices.length > 0 ? `, ${badIndices.length} de verificat` : ""}.`);
-  if (badIndices.length >= 3 && okCount * 3 <= total) {
+  if (badIndices.length > 0) {
     lines.push(
-      "Atenție: aproape toate martiriile nu cad pe socoteala intervalelor. "
-      + "Înainte să aplici corecția propusă, verifică transcrierea cu originalul: "
-      + "o singură neumă citită greșit deplasează toată fraza, iar fthorele "
-      + "schimbă scara. Socoteala e orientativă — ochiul psaltului decide.");
-  }
-  if (proposals.length > 0) {
-    lines.push(
-      "Corecția propusă (nu o aplic singur — martiriile se corectează doar cu confirmarea ta): "
-      + proposals.map((proposal) => proposal.label).join("; ")
-      + ". Apasă „Aplică corecția martiriilor” dacă ești de acord; Undo o anulează.");
+      "Martiriile rămân cum sunt scrise — sunt citite din original. "
+      + "Frazele dinaintea lor se recitesc pe original; o singură neumă "
+      + "citită greșit deplasează toată fraza, iar fthorele schimbă scara.");
   }
   return { report: lines.join("\n"), badIndices, proposals, total, okCount };
 }
@@ -498,9 +458,10 @@ export function correctTextAdmin(
     for (let i = index + 1; i < elements.length; i += 1) {
       const el = elements[i];
       if (!el) break;
+      // Stavrosul/respirația e suflu, nu sfârșit de cuvânt: cratima
+      // privește peste el la silaba următoare (μεγα-λύνομεν).
       if (el.type === "barline" || el.type === "martyria"
-        || el.type === "modekey" || el.type === "text"
-        || isRestNeume(el)) return false;
+        || el.type === "modekey" || el.type === "text") return false;
       if (el.type === "note" && el.lyrics?.trim()) return true;
     }
     return false;
@@ -757,6 +718,9 @@ export type ScoreIssue = {
   rangeEnd?: number;
   proposal?: string;
   confidence?: string;
+  // Se poate corecta automat, cu schimbare reală în partitură.
+  // Fals = doar „de verificat pe original”, fără buton Corectează.
+  fixable?: boolean;
   reportFix?: {
     kind: "mark-uncertain" | "patch" | "insert-martyria" | "settings"
       | "record";
@@ -788,7 +752,7 @@ function issueLabel(el: ScoreElement | undefined, index: number): string {
   if (el.type === "note") {
     return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""} (poziția ${index + 1})`;
   }
-  if (el.type === "martyria") return `martiria ${el.note ?? "Pa"} (poziția ${index + 1})`;
+  if (el.type === "martyria") return `Fraza dinaintea martiriei ${el.note ?? "Pa"} (poziția ${index + 1})`;
   if (el.type === "modekey") return `martiria inițială (poziția ${index + 1})`;
   return `${el.type} (poziția ${index + 1})`;
 }
@@ -839,26 +803,41 @@ export function findScoreIssues(
     // Kentemata independentă e normală în Neanes — nu e „semn singur”
     // de semnalat ca greșeală (raport Axion, sugestia 15).
     if (/kentemata singură/i.test(finding.message)) continue;
+    // Martiriile și nesigurele au intrarea lor mai jos, cu explicația
+    // bună — nu le dublăm din verificarea teoretică.
+    if (/^Martiria scrisă/i.test(finding.message)) continue;
+    if (/nesigur/i.test(finding.message)) continue;
+    // Succesiuni pe care cartea le oprește, dar practica modernă le
+    // folosește des (kentemata după petasti, ipodroe după kentemata):
+    // semnalări false cunoscute — nu intră în lista de greșeli.
+    // Rămân în analiza „Semnele temporale”, pentru cine o cere.
+    if (/după petasti|după kentemata/i.test(finding.message)) continue;
     add(finding.elementIndex, finding.severity,
       `${finding.message} [${finding.citation}]`,
       /martiri/i.test(finding.message) ? "martirii"
         : /nesigur/i.test(finding.message) ? "text" : "asezare");
   }
 
-  // 2) Martiriile stricte: cele neconforme, cu corecția propusă.
+  // 2) Martiriile: fraza dinainte nu cade pe martiria scrisă.
+  // Martiria rămâne; fraza se verifică pe original.
   const audit = auditMartyriae(elements, options.variant, options.strictMartyriae);
-  const proposalByIndex = new Map(audit.proposals.map((p) => [p.index, p]));
+  const checkByIndex = new Map(
+    checkMartyriae(elements).map((check) => [check.elementIndex, check]));
   for (const index of audit.badIndices) {
-    const proposal = proposalByIndex.get(index);
+    const check = checkByIndex.get(index);
     add(index, "avertisment",
-      `Martirie neconformă ihosului ${options.variant.label}`
-      + `${proposal ? ` — corecția propusă: ${proposal.label}` : ""}. `
-      + "Se corectează doar cu confirmarea ta [TM-I-IB-103-1 · PDF 62 · §103].",
+      check
+        ? `Fraza cade calculat pe ${check.computed}, dar martiria scrisă e ${check.written}. `
+          + "Martiria e din original — recitește fraza dinaintea ei pe original "
+          + "[TM-I-IB-103-1 · PDF 62 · §103]."
+        : "Martiria inițială nu e a glasului ales — de verificat pe original "
+          + "[TM-I-IB-102-1 · PDF 61 · §102].",
       "martirii");
   }
 
   // 3) Combinații interzise semn–neumă (listele Neanes), pe fiecare semn
   // ajutător prezent.
+  const uncertainIndices: number[] = [];
   elements.forEach((el, index) => {
     if (el.type !== "note") return;
     const checks: Array<[string, string | undefined]> = [
@@ -873,11 +852,9 @@ export function findScoreIssues(
       const blocked = modifierBlockReason(el.q, "flag", "vareia");
       if (blocked) add(index, "eroare", `Combinație interzisă: ${blocked}`);
     }
-    if (el.uncertain) {
-      add(index, "sugestie",
-        "Neumă marcată nesigură la transcriere — verific-o pe imaginea originală [transcriere AI — de verificat psaltic].",
-        "text");
-    }
+    // Nesigurele se strâng mai jos într-o singură intrare: câte una
+    // per neumă ar umfla lista cu zeci de rânduri identice.
+    if (el.uncertain) uncertainIndices.push(index);
     // Stavrosul/respirația sunt neume separate (Cross/Breath, ca în
     // Neanes): forma atașată e veche și se separă la încărcare.
     if (el.stavros || el.breath) {
@@ -895,6 +872,17 @@ export function findScoreIssues(
     }
   });
 
+  if (uncertainIndices.length > 0) {
+    const first = uncertainIndices[0] ?? 0;
+    add(first, "sugestie",
+      `${uncertainIndices.length} ${uncertainIndices.length === 1 ? "neumă marcată nesigură" : "neume marcate nesigure"} la transcriere — verifică-le pe imaginea originală, pe rând, din partitură (sunt încadrate portocaliu). Nu le confirm singur [transcriere AI — de verificat psaltic].`,
+      "text");
+    const entry = byIndex.get(first);
+    if (entry && uncertainIndices.length > 1) {
+      entry.label = `${uncertainIndices.length} neume marcate nesigure la transcriere`;
+    }
+  }
+
   // 4) Silabe nealiniate / ortografie (verificare uscată, fără aplicare).
   const text = correctTextAdmin(elements, {
     glossary: options.glossary, phrases: options.phrases, dryRun: true,
@@ -910,6 +898,9 @@ export function findScoreIssues(
     presets: options.presets, variant: options.variant,
   });
   for (const change of placed.changes) {
+    // Rădăcina/scala martiriilor e metadată, nu greșeală de arătat.
+    const changedEl = elements[change.index];
+    if (changedEl?.type === "martyria" || changedEl?.type === "modekey") continue;
     for (const reason of change.reasons) {
       add(change.index, "avertisment",
         `Așezare neconformă: ${reason.text} [${reason.source}].`, "corpus");
@@ -1325,6 +1316,7 @@ export function fixForIssue(
     presets: CorpusPreset[];
     glossary: Array<{ greek: string; romanian: string; source: string }>;
     phrases: Array<{ greek: string; romanian: string; source: string }>;
+    pageSetup?: { justify: boolean; neumeGapMm: number };
   },
 ): IssueFix | null {
   const el = elements[issue.index];
@@ -1336,20 +1328,15 @@ export function fixForIssue(
   // martirie propusă, setări de pagină sau înregistrarea deciziei.
   if (issue.reportFix) {
     const fix = issue.reportFix;
-    if (fix.kind === "mark-uncertain") {
-      const indices = new Set(fix.indices ?? [issue.index]);
-      return {
-        corrected: { ...el, uncertain: true },
-        elements: elements.map((item, i) =>
-          indices.has(i) ? { ...item, uncertain: true } : item),
-        beforeLabel: fix.beforeLabel, afterLabel: fix.afterLabel,
-      };
-    }
+    // „Marchează nesigur” și „înregistrează decizia” nu corectează
+    // nimic: sunt de verificat pe original. Cădem pe corecția generică
+    // (dacă există una reală pe element), altfel fără buton.
     if (fix.kind === "patch") {
       const patches = new Map((fix.patches ?? []).map(
         (entry) => [entry.index, entry.patch]));
       const next = elements.map((item, i) =>
         patches.has(i) ? { ...item, ...patches.get(i) } : item);
+      if (JSON.stringify(next) === JSON.stringify(elements)) return null;
       return {
         corrected: next[issue.index] ?? el, elements: next,
         beforeLabel: fix.beforeLabel, afterLabel: fix.afterLabel,
@@ -1357,6 +1344,8 @@ export function fixForIssue(
     }
     if (fix.kind === "insert-martyria") {
       const note = fix.insertNote ?? "Pa";
+      const after = elements[issue.index + 1];
+      if (after?.type === "martyria" && after.note === note) return null;
       return {
         insertAfter: {
           id: `mart-raport-${issue.reportNo ?? issue.index}`,
@@ -1368,15 +1357,14 @@ export function fixForIssue(
       };
     }
     if (fix.kind === "settings") {
+      if (options.pageSetup?.justify && options.pageSetup.neumeGapMm === 2) {
+        return null;
+      }
       return {
         corrected: el, settings: { justify: true, neumeGapMm: 2 },
         beforeLabel: fix.beforeLabel, afterLabel: fix.afterLabel,
       };
     }
-    return {
-      corrected: el, recordOnly: true,
-      beforeLabel: fix.beforeLabel, afterLabel: fix.afterLabel,
-    };
   }
 
   if (issue.agent === "cadente" && el.type === "barline") {
@@ -1397,26 +1385,9 @@ export function fixForIssue(
     };
   }
 
-  if (el.type === "martyria") {
-    const audit = auditMartyriae(elements, options.variant, options.strictMartyriae);
-    const proposal = audit.proposals.find((item) => item.index === issue.index);
-    if (!proposal) return null;
-    const corrected = {
-      ...el, note: proposal.to, rootSign: proposal.rootSign,
-      scale: proposal.scale,
-    };
-    return { corrected, beforeLabel, afterLabel: describeElement(corrected) };
-  }
-  if (el.type === "modekey") {
-    const corrected = {
-      ...el,
-      note: options.variant.initialNote,
-      rootSign: options.variant.rootSign,
-      scale: martyriaScaleFor(options.variant),
-    };
-    if (JSON.stringify(corrected) === JSON.stringify(el)) return null;
-    return { corrected, beforeLabel, afterLabel: describeElement(corrected) };
-  }
+  // Martiria nu se schimbă după socoteală și cheia de glas nu se
+  // rescrie singură: ambele sunt de verificat pe original.
+  if (el.type === "martyria" || el.type === "modekey") return null;
   if (el.type !== "note") return null;
 
   const placed = placeAccordingToCorpus(elements, {
@@ -1430,7 +1401,8 @@ export function fixForIssue(
     lyrics: textFixed.lyrics,
     melisma: textFixed.melisma,
     hyphen: textFixed.hyphen,
-    uncertain: undefined,
+    // Nesigurul rămâne nesigur până îl confirmă Stefan pe original;
+    // corectarea altui semn nu îl confirmă pe tăcute.
   };
   // Combinațiile interzise rămase se scot după regulile Neanes.
   if (corrected.gorgon
@@ -1514,4 +1486,44 @@ export function buildVideoSteps(
     if (at > 0) return [...steps.slice(at), ...steps.slice(0, at)];
   }
   return steps;
+}
+
+// O singură intrare per element: raportul Axion și verificarea curentă
+// nu mai arată același element de două-trei ori. Mesajele se adună,
+// eticheta rămâne cea mai concretă (raportul), severitatea cea mai mare.
+export function mergeIssues(groups: ScoreIssue[][]): ScoreIssue[] {
+  const byIndex = new Map<number, ScoreIssue>();
+  const order = { eroare: 0, avertisment: 1, sugestie: 2 } as const;
+  for (const group of groups) {
+    for (const issue of group) {
+      const existing = byIndex.get(issue.index);
+      if (!existing) {
+        byIndex.set(issue.index, { ...issue, messages: [...issue.messages] });
+        continue;
+      }
+      for (const message of issue.messages) {
+        if (!existing.messages.includes(message)) existing.messages.push(message);
+      }
+      if (order[issue.severity] < order[existing.severity]) {
+        existing.severity = issue.severity;
+      }
+      if (!existing.proposal && issue.proposal) existing.proposal = issue.proposal;
+      else if (issue.proposal && existing.proposal
+        && !existing.proposal.includes(issue.proposal)) {
+        existing.proposal = `${existing.proposal} ${issue.proposal}`;
+      }
+      if (!existing.reportFix && issue.reportFix) {
+        existing.reportFix = issue.reportFix;
+        existing.source = issue.source;
+        existing.id = issue.id;
+        existing.reportNo = issue.reportNo;
+      }
+      if (existing.rangeStart === undefined && issue.rangeStart !== undefined) {
+        existing.rangeStart = issue.rangeStart;
+        existing.rangeEnd = issue.rangeEnd;
+      }
+    }
+  }
+  return [...byIndex.values()].sort((a, b) =>
+    order[a.severity] - order[b.severity] || a.index - b.index);
 }

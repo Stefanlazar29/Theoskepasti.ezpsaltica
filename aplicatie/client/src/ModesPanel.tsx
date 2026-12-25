@@ -3,7 +3,7 @@
 // Figurine (diagrame decupate din carte, explicație pedagogică, schemă
 // curată redesenată alături de original și chat despre figurină).
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, Loader2, Send, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
@@ -255,6 +255,54 @@ function FigurineSchema({ figurine, variant }: {
   return <ScaleSchema variant={variant} />;
 }
 
+
+// Ilustrațiile SVG extrase din Theoreticon Mega (import pe loturi la
+// ciclul de 30 de minute): zoom de la 25%, pagina/paragraful sursă
+// și explicația, alături de figurinele decupate.
+function ImportedSvgFigurines() {
+  const query = useQuery({
+    queryKey: ["theoreticon-assets"],
+    queryFn: () => api.getTheoreticonAssets({}),
+    staleTime: 60_000,
+  });
+  const [zoom, setZoom] = useState(0.25);
+  const illustrations = query.data?.illustrations ?? [];
+  if (illustrations.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <h4 className="text-sm font-semibold">
+        Ilustrații SVG din Theoreticon ({illustrations.length})
+      </h4>
+      <div className="mt-1 flex items-center gap-2">
+        <button type="button" aria-label="Micșorează ilustrațiile SVG"
+          onClick={() => setZoom((z) => Math.max(0.25, z / 2))}>
+          <ZoomOut size={14} aria-hidden />
+        </button>
+        <span className="text-xs">{Math.round(zoom * 100)}%</span>
+        <button type="button" aria-label="Mărește ilustrațiile SVG"
+          onClick={() => setZoom((z) => Math.min(3, z * 2))}>
+          <ZoomIn size={14} aria-hidden />
+        </button>
+      </div>
+      <div className="mt-2 flex flex-col gap-3">
+        {illustrations.map((ill) => (
+          <figure key={ill.id}>
+            <img
+              src={`data:image/svg+xml;utf8,${encodeURIComponent(ill.svg)}`}
+              alt={`Ilustrație Theoreticon Mega: ${ill.title}`}
+              style={{ width: `${zoom * 100}%`, maxWidth: "100%" }}
+            />
+            <figcaption className="mt-1 text-xs leading-snug text-[var(--dim)]">
+              <strong>{ill.title}</strong> — Theoreticon Mega, p. {ill.page},{" "}
+              {ill.paragraph}. {ill.explanation}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function FigurinesPanel({ selectedId, onSelect, variant, docId, docTitle, onNotice }: {
   selectedId: string;
   onSelect: (id: string) => void;
@@ -307,6 +355,7 @@ export function FigurinesPanel({ selectedId, onSelect, variant, docId, docTitle,
         schema curată redesenată alături. Întreabă AI-ul despre figurina
         selectată; răspunsul citează regula și pagina.
       </p>
+      <ImportedSvgFigurines />
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="listbox"
         aria-label="Figurinele din carte, miniaturi la zoom 25%">
         {FIGURINES.map((f) => (

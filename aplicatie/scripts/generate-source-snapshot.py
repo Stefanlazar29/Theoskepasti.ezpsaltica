@@ -18,6 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = {
     "APP_SOURCE": "client/src/App.tsx",
     "NEUMES_SOURCE": "client/src/neumes.ts",
+    "NEANES_KEYBOARD_SOURCE": "client/src/neanesKeyboard.ts",
     "LOCAL_WORKSPACE_SOURCE": "client/src/localWorkspace.ts",
     "THEORY_PANEL_SOURCE": "client/src/TheoryPanel.tsx",
     "MODES_SOURCE": "client/src/modes.ts",
@@ -30,6 +31,7 @@ FILES = {
     "PROGRESS_SOURCE": "client/src/progress.tsx",
     "TRAINING_PANEL_SOURCE": "client/src/TrainingPanel.tsx",
     "SYNTAX_SUGGEST_SOURCE": "client/src/syntaxSuggest.ts",
+    "NEANES_DIFF_SOURCE": "client/src/neanesDiff.ts",
     "ACTIONS_SOURCE": "server/src/actions.ts",
     "TRAINING_SOURCE": "server/src/training.ts",
     "THEORY_SOURCE": "server/src/theory.ts",

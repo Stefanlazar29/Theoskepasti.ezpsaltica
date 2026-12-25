@@ -275,3 +275,20 @@ export const articleChanges = sqliteTable("article_changes", {
   summary: text("summary").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
 });
+
+// Memoria activă a fiecărui subagent: lecțiile lui, corecțiile lui
+// Stefan care îl privesc, preseturile, deciziile acceptate/respinse
+// și istoricul scorului — persistentă, consultată înainte de fiecare
+// sugestie. Ce e respins se memorează ca respins, ca să nu mai fie
+// propus la fel. În copia locală: invatare/memorie-activa/<agent>.json.
+export const agentMemory = sqliteTable("agent_memory", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  agent: text("agent").notNull(),
+  kind: text("kind").notNull().default("lectie"),
+  title: text("title").notNull().default(""),
+  body: text("body").notNull().default(""),
+  source: text("source").notNull().default(""),
+  hash: text("hash").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});

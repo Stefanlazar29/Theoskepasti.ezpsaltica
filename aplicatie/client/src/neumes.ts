@@ -1,5 +1,17 @@
 import { normalizeRootSignName } from "./modes";
 
+// Proveniența regulilor: comportamentul de scriere (selecție = punct de
+// inserare, moduri Auto/Insert/Single, Delete/Backspace, copiere/lipire,
+// tastatură, combinații permise/interzise și așezarea semnelor auxiliare
+// pe componente) urmează documentația oficială Neanes
+// (https://neanes.github.io/neanes/guide/editor-basics.html,
+// https://neanes.github.io/neanes/guide/writing-music.html,
+// https://neanes.github.io/neanes/guide/keyboard.html — citite la
+// 26 decembrie 2026). Neanes e GPL-3.0: codul de aici e Kratima propriu,
+// scris din reguli, fără fișiere Neanes copiate. Regula lui Stefan rămâne
+// peste Neanes unde diferă: gorgonul sus, sub oligon doar fără sprijin
+// dedesubt, 2 mm între neume, justify.
+//
 // Catalog complet de neume: glife SBMuFL (font Neanes), nume românești,
 // intervale, paletă (toate semnele simple și compuse din font), modificatori
 // (gorgon, timp, expresie vocală, fthore, alterații) și setările de pagină.
@@ -224,7 +236,7 @@ const QUANTITATIVE_TABLE: Array<[string, string, number]> = [
   // Kentima / kentemata și compusele lor (E080–E08D)
   ["Kentima", "E080", 1],
   ["Kentemata", "E081", 1],
-  ["OligonPlusKentemata", "E082", 2],
+  ["OligonPlusKentemata", "E082", 1],
   ["KentemataPlusOligon", "E083", 2],
   ["OligonPlusIsonPlusKentemata", "E084", 1],
   ["OligonPlusKentimaPlusKentemata", "E085", 3],
@@ -859,16 +871,27 @@ export function repositionElement<T extends ScoreElement>(el: T): T {
   return next;
 }
 
+// Numele Neanes ale sunetelor: Thi = δι (Di), Vou = βου (Vu). În
+// Kratima forma canonică e Di/Vu; fișierele vechi (.byzx, seed) cu
+// Thi/Vou se aduc aici, altfel socoteala martiriilor deplasează tot.
+export function canonicalNoteName(name: string | undefined): string | undefined {
+  if (name === "Thi") return "Di";
+  if (name === "Vou") return "Vu";
+  return name;
+}
+
 export function canonicalizeElement<T extends ScoreElement>(el: T): T {
   if (el.type !== "note") {
     return {
       ...el,
+      note: canonicalNoteName(el.note),
       rootSign: normalizeRootSignName(el.rootSign),
       offsets: cleanOffsets(el.offsets),
     };
   }
   return {
     ...el,
+    ison: canonicalNoteName(el.ison),
     gorgon: canonicalGorgon(el.gorgon),
     time: canonicalTime(el.time),
     vocal: canonicalVocal(el.vocal),
@@ -966,7 +989,7 @@ export const SYMBOL_GLYPH: Record<string, { glyph: string; label: string }> = {
 
 export const ISON_GLYPH: Record<string, string> = {
   Ni: cp("E264"), Pa: cp("E265"), Vu: cp("E266"), Ga: cp("E267"),
-  Di: cp("E268"), Ke: cp("E269"), Zo: cp("E263"), Thi: cp("E263"),
+  Di: cp("E268"), Ke: cp("E269"), Zo: cp("E263"), Thi: cp("E268"),
 };
 
 // Rădăcina implicită diatonică pe notă, după tabelul Neanes
@@ -980,17 +1003,17 @@ export const MARTYRIA_GLYPH: Record<string, { note: string; root: string }> = {
   Di: { note: cp("E13C"), root: cp("E155") },
   Ke: { note: cp("E13D"), root: cp("E156") },
   Zo: { note: cp("E137"), root: cp("E153") },
-  Thi: { note: cp("E137"), root: cp("E155") },
+  Thi: { note: cp("E13C"), root: cp("E155") },
 };
 
 export const NOTE_NAMES = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"];
 export const NOTE_GREEK: Record<string, string> = {
-  Ni: "νη", Pa: "πα", Vu: "βου", Ga: "γα", Di: "δι", Ke: "κε", Zo: "ζω", Thi: "ζω",
+  Ni: "νη", Pa: "πα", Vu: "βου", Ga: "γα", Di: "δι", Ke: "κε", Zo: "ζω", Thi: "δι", Vou: "βου",
 };
 
 // Treapta (relativ la Pa=0) a unei note numite, în octava de bază.
 export function noteStep(name: string | undefined): number {
-  const idx = NOTE_NAMES.indexOf(name === "Thi" ? "Zo" : name ?? "Pa");
+  const idx = NOTE_NAMES.indexOf(name === "Thi" ? "Di" : name === "Vou" ? "Vu" : name ?? "Pa");
   return (idx < 0 ? 1 : idx) - 1;
 }
 
@@ -1013,7 +1036,7 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "Ison", "Oligon", "Petasti", "Apostrophos", "Elaphron", "RunningElaphron",
     "Hyporoe", "Hamili", "Kentima", "Kentemata", "DoubleApostrophos",
   ]),
-  paletteGroup("Oligon compus", [
+  paletteGroup("Compuse — oligon", [
     "OligonPlusKentima", "OligonPlusKentimaBelow", "OligonPlusKentimaAbove",
     "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
     "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
@@ -1024,7 +1047,7 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "OligonPlusIson", "OligonPlusApostrophos", "OligonPlusHyporoe",
     "OligonPlusElaphron", "OligonPlusElaphronPlusApostrophos", "OligonPlusHamili",
   ]),
-  paletteGroup("Petasti compus ↑", [
+  paletteGroup("Compuse — petasti ↑", [
     "PetastiWithIson", "PetastiPlusOligon", "PetastiPlusKentimaAbove",
     "PetastiPlusHypsiliRight", "PetastiPlusHypsiliLeft",
     "PetastiPlusKentimaPlusHypsiliRight", "PetastiPlusKentimaPlusHypsiliMiddle",
@@ -1033,20 +1056,20 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "PetastiPlusTripleHypsili", "PetastiPlusKentemataPlusTripleHypsili",
     "PetastiPlusKentimaPlusTripleHypsili",
   ]),
-  paletteGroup("Descendente compuse", [
+  paletteGroup("Compuse — descendente", [
     "IsonPlusApostrophos", "ElaphronPlusApostrophos",
     "HamiliPlusApostrophos", "HamiliPlusElaphron", "HamiliPlusElaphronPlusApostrophos",
     "DoubleHamili", "DoubleHamiliPlusApostrophos", "DoubleHamiliPlusElaphron",
     "DoubleHamiliPlusElaphronPlusApostrophos", "TripleHamili",
   ]),
-  paletteGroup("Petasti compus ↓", [
+  paletteGroup("Compuse — petasti ↓", [
     "PetastiPlusApostrophos", "PetastiPlusHyporoe", "PetastiPlusElaphron",
     "PetastiPlusRunningElaphron", "PetastiPlusElaphronPlusApostrophos",
     "PetastiHamili", "PetastiPlusHamiliPlusApostrophos",
     "PetastiPlusHamiliPlusElaphron", "PetastiPlusHamiliPlusElaphronPlusApostrophos",
     "PetastiPlusDoubleHamili", "PetastiPlusDoubleHamiliPlusApostrophos",
   ]),
-  paletteGroup("Kentemata compuse", [
+  paletteGroup("Compuse — kentemata", [
     "OligonPlusKentemata", "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
     "OligonPlusKentimaPlusKentemata",
     "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
@@ -1074,7 +1097,7 @@ export type ModifierItem = {
 // scos, ifenul jos → sus → scos. Restul: apasă din nou ca să-l scoți.
 export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }> = [
   {
-    category: "Gorgon / argon",
+    category: "Temporale — gorgon / argon",
     items: [
       { kind: "gorgon", value: "Gorgon", label: "gorgon deasupra (la oligon fără sprijin dedesubt poate sta și sub; apasă din nou)", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
       { kind: "gorgon", value: "Digorgon", label: "digorgon (deasupra)", glyph: MODIFIER_GLYPH.digorgon, rubric: true },
@@ -1085,7 +1108,7 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     ],
   },
   {
-    category: "Timp",
+    category: "Temporale — timp (klasma, apli…)",
     items: [
       { kind: "time", value: "Klasma", label: "klasma (partea după neumă; apasă din nou pentru cealaltă parte)", glyph: MODIFIER_GLYPH.klasmaBelow },
       { kind: "time", value: "Apli", label: "apli (dedesubt)", glyph: MODIFIER_GLYPH.apli },
@@ -1096,7 +1119,7 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     ],
   },
   {
-    category: "Expresie vocală",
+    category: "Auxiliare — expresie vocală",
     items: [
       { kind: "flag", value: "vareia", label: "vareia (înaintea neumei)", glyph: MODIFIER_GLYPH.vareia },
       { kind: "vocal", value: "Psifiston", label: "psifiston", glyph: MODIFIER_GLYPH.psifiston },
@@ -1110,7 +1133,7 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     ],
   },
   {
-    category: "Fthore (sus → jos → scos)",
+    category: "Auxiliare — fthore (sus → jos → scos)",
     items: [
       { kind: "fthora", value: "FthoraDiatonicNi_Top", label: "fthora diatonică Ni", glyph: cp("E190"), rubric: true },
       { kind: "fthora", value: "FthoraDiatonicPa_Top", label: "fthora diatonică Pa", glyph: cp("E191"), rubric: true },
@@ -1130,7 +1153,7 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     ],
   },
   {
-    category: "Diesis (stânga) / yfesis (dreapta)",
+    category: "Auxiliare — diesis (stânga) / yfesis (dreapta)",
     items: [
       { kind: "accidental", value: "Diesis2", label: "diesis 2", glyph: cp("E1F0"), rubric: true },
       { kind: "accidental", value: "Diesis4", label: "diesis 4", glyph: cp("E1F1"), rubric: true },
@@ -1192,6 +1215,9 @@ export type PageSetup = {
   // părțile așezate înăuntru și spațierea laterală între căsuțe.
   // La tipărire/PDF căsuțele nu se văd niciodată (clean sheet).
   showElementBoxes: boolean;
+  // Căsuțele au fost pornite explicit de Stefan după curățarea ca în
+  // Neanes; vechiul implicit „pornit” nu mai acoperă partitura.
+  boxesChosen?: boolean;
   justify: boolean;
   lineHeight: number;
   neumeSize: number;
@@ -1219,7 +1245,7 @@ export const DEFAULT_PAGE_SETUP: PageSetup = {
   columns: 1,
   columnGap: 10,
   neumeGapMm: 2,
-  showElementBoxes: true,
+  showElementBoxes: false,
   // Justify real, implicit pornit: fiecare rând complet se întinde
   // uniform până la marginea dreaptă a coloanei (spațiul dintre căsuțe
   // crește egal, minim neumeGapMm); ultimul rând scurt al frazei/paginii
@@ -1293,8 +1319,12 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     columns: Math.round(clampNum(raw.columns, 1, 3, d.columns)),
     columnGap: clampNum(raw.columnGap, 2, 30, d.columnGap),
     neumeGapMm: clampNum(raw.neumeGapMm, 0, 6, d.neumeGapMm),
-    showElementBoxes: typeof raw.showElementBoxes === "boolean"
-      ? raw.showElementBoxes : d.showElementBoxes,
+    // Randare curată ca în Neanes: căsuțele vechi, pornite implicit,
+    // se sting; rămân doar dacă Stefan le pornește explicit din Setări.
+    showElementBoxes: raw.boxesChosen === true
+      && typeof raw.showElementBoxes === "boolean"
+      ? raw.showElementBoxes : false,
+    boxesChosen: raw.boxesChosen === true,
     justify: typeof raw.justify === "boolean" ? raw.justify : d.justify,
     lineHeight: clampNum(raw.lineHeight, 8, 30, d.lineHeight),
     // Vechea prestabilită (30 pt) trece la noua mărime, mai mică
@@ -1326,26 +1356,35 @@ export function checkMartyriae(elements: ScoreElement[]): MartyriaCheck[] {
   const checks: MartyriaCheck[] = [];
   let step = 0; // Pa
   let phraseLyrics = "";
+  let notesSinceMartyria = 0;
   elements.forEach((el, index) => {
     if (el.type === "note") {
       step += INTERVAL[el.q ?? ""] ?? 0;
       if (el.lyrics) phraseLyrics += el.lyrics;
+      if (!isRestNeume(el)) notesSinceMartyria += 1;
     } else if (el.type === "martyria" && el.note) {
       const writtenStep = noteStep(el.note);
-      // Compară clasa de înălțime (octava poate diferi în notație).
-      const ok = ((step - writtenStep) % 7 + 7) % 7 === 0;
-      checks.push({
-        elementIndex: index,
-        written: el.note,
-        computed: stepName(step),
-        ok,
-        phraseLyrics: phraseLyrics.slice(-42),
-      });
+      // Martirie de început (după titlu/cheie, fără neume de la ultima
+      // martirie): arată de unde se pornește, nu confirmă o frază —
+      // nu se verifică împotriva frazei dinainte.
+      if (notesSinceMartyria > 0) {
+        // Compară clasa de înălțime (octava poate diferi în notație).
+        const ok = ((step - writtenStep) % 7 + 7) % 7 === 0;
+        checks.push({
+          elementIndex: index,
+          written: el.note,
+          computed: stepName(step),
+          ok,
+          phraseLyrics: phraseLyrics.slice(-42),
+        });
+      }
       step = writtenStep;
       phraseLyrics = "";
+      notesSinceMartyria = 0;
     } else if (el.type === "modekey") {
       step = noteStep(el.note ?? "Pa");
       phraseLyrics = "";
+      notesSinceMartyria = 0;
     }
   });
   return checks;
@@ -1536,6 +1575,130 @@ export function elementsToByzx(
   }, null, 2);
 }
 
+
+// .byztex (exportul de layout Neanes 0.5.x, schemaVersion 3):
+// sections[].lines[].elements[] cu nume camelCase. Se transformă în
+// forma staff a .byzx, ca restul parserului să rămână același.
+function byztexToStaff(data: Record<string, unknown>): {
+  title: string; author: string; elements: Array<Record<string, unknown>>;
+} {
+  const Q: Record<string, string> = {
+    ison: "Ison", oligon: "Oligon", petasti: "Petasti",
+    apostrofos: "Apostrophos", yporroi: "Hyporoe", chamili: "Hamili",
+    kentimata: "Kentemata", kentima: "Kentima",
+    oligonKentimaBelow: "OligonPlusKentimaBelow",
+    oligonKentimaAbove: "OligonPlusKentimaAbove",
+    oligonKentimataBelow: "OligonPlusKentemata",
+    oligonKentimataAbove: "OligonPlusKentemata",
+    oligonApostrofosKentimata: "OligonPlusApostrophosPlusKentemata",
+    oligonIsonKentimata: "OligonPlusIsonPlusKentemata",
+    petastiOligon: "PetastiPlusOligon",
+    oligonYporroiKentimata: "OligonPlusHyporoePlusKentemata",
+    elafron: "Elaphron", elafronApostrofos: "ElaphronPlusApostrophos",
+    oligonKentimaMiddleKentimata: "OligonPlusKentimaPlusKentemata",
+    oligonKentimaMiddle: "OligonPlusKentima",
+    oligonYpsiliRight: "OligonPlusHypsiliRight",
+    oligonYpsiliRightKentimata: "OligonPlusHypsiliRightPlusKentemata",
+    petastiKentima: "PetastiPlusKentima",
+    petastiApostrofos: "PetastiPlusApostrophos",
+    oligonRunningElafronKentimata: "OligonPlusElaphronPlusKentemata",
+  };
+  const pascal = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
+  const noteName = (v: unknown) => String(v ?? "Pa")
+    .replace(/^martyriaNote/, "").replace(/^mode/, "")
+    .replace(/High$/, "").replace(/Low$/, "");
+  const out: Array<Record<string, unknown>> = [];
+  let title = "";
+  let author = "";
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  for (const section of sections as Array<Record<string, unknown>>) {
+    const lines = Array.isArray(section.lines) ? section.lines : [];
+    for (const line of lines as Array<Record<string, unknown>>) {
+      const els = Array.isArray(line.elements) ? line.elements : [];
+      for (const raw of els as Array<Record<string, unknown>>) {
+        const type = String(raw.type ?? "");
+        if (type === "textbox") {
+          const content = String(raw.content ?? "").trim();
+          if (!title && content) { title = content.split("\n")[0] ?? content; continue; }
+          if (!author && content) {
+            author = content.split("\n").filter(Boolean).join(" · ");
+            continue;
+          }
+          if (content) out.push({ elementType: "TextBox", content });
+        } else if (type === "modekey") {
+          out.push({
+            elementType: "ModeKey", scaleNote: noteName(raw.note),
+            content: "",
+          });
+        } else if (type === "tempo") {
+          out.push({ elementType: "Symbol", symbol: String(raw.neume ?? "") });
+        } else if (type === "dropcap") {
+          out.push({ elementType: "DropCap", content: String(raw.content ?? "") });
+        } else if (type === "martyria") {
+          out.push({
+            elementType: "Martyria", note: noteName(raw.note),
+            rootSign: String(raw.rootSign ?? "Alpha")
+              .replace(/^martyria/, "").replace(/Below$/, "").replace(/Above$/, ""),
+          });
+        } else if (type === "note") {
+          const bar = String(raw.measureBarLeft ?? "");
+          if (bar) {
+            out.push({
+              elementType: "Barline",
+              barlineType: /Double/.test(bar) ? "double"
+                : /Theseos/.test(bar) ? "theseos" : "single",
+            });
+          }
+          const el: Record<string, unknown> = {
+            elementType: "Note",
+            quantitativeNeume: Q[String(raw.quantitativeNeume ?? "ison")]
+              ?? pascal(String(raw.quantitativeNeume ?? "ison")),
+          };
+          const lyrics = typeof raw.lyrics === "string" ? raw.lyrics : "";
+          if (lyrics) el.lyrics = lyrics;
+          else el.isMelisma = true;
+          const gorgon = String(raw.gorgon ?? "");
+          if (gorgon) {
+            el.gorgonNeume = /^gorgonBelow/.test(gorgon) ? "Gorgon_Bottom"
+              : /^gorgon/.test(gorgon) ? "Gorgon_Top"
+              : /^digorgon/.test(gorgon) ? "Digorgon"
+              : /^trigorgon/.test(gorgon) ? "Trigorgon"
+              : gorgon === "argon" ? "Argon"
+              : gorgon === "diargon" ? "DiArgon" : pascal(gorgon);
+          }
+          const time = String(raw.time ?? "");
+          if (time) {
+            el.timeNeume = /^klasmaBelow/.test(time) ? "Klasma_Bottom"
+              : /^klasma/.test(time) ? "Klasma_Top" : pascal(time);
+          }
+          const fthora = String(raw.fthora ?? "");
+          if (fthora) {
+            const bottom = /Below$/.test(fthora);
+            el.fthora = `${pascal(fthora.replace(/Above$|Below$/, ""))}_${bottom ? "Bottom" : "Top"}`;
+          }
+          if (typeof raw.accidental === "string") {
+            el.accidental = pascal(raw.accidental);
+          }
+          if (typeof raw.ison === "string") {
+            el.ison = raw.ison.replace(/^isonIndicator/, "");
+          }
+          if (typeof raw.vocalExpression === "string") {
+            el.vocalExpressionNeume = pascal(raw.vocalExpression);
+          }
+          if (raw.vareia) el.vareia = true;
+          if (raw.koronis && !el.vocalExpressionNeume) {
+            el.vocalExpressionNeume = "Koronis";
+          }
+          out.push(el);
+        }
+      }
+      const last = out[out.length - 1];
+      if (last && line.paragraphEnd) last.lineBreak = true;
+    }
+  }
+  return { title: title || "Document Neanes", author, elements: out };
+}
+
 export function parseByzx(text: string): {
   title: string; author: string; elements: ScoreElement[]; pageSetup: PageSetup;
 } {
@@ -1568,7 +1731,9 @@ export function parseByzx(text: string): {
     headerText: typeof ps.headerText === "string" ? ps.headerText : undefined,
     footerText: typeof ps.footerText === "string" ? ps.footerText : undefined,
   }));
-  const raw = data.staff?.elements ?? [];
+  const byztex = Array.isArray((data as Record<string, unknown>).sections)
+    ? byztexToStaff(data as Record<string, unknown>) : null;
+  const raw = byztex ? byztex.elements : (data.staff?.elements ?? []);
   const elements: ScoreElement[] = [];
   raw.forEach((e, i) => {
     const type = String(e.elementType ?? "");
@@ -1673,8 +1838,8 @@ export function parseByzx(text: string): {
     elements.push(el);
     if (e.pageBreak) elements.push({ id: `imp-pb2-${i}`, type: "pagebreak" });
   });
-  const titleText = (data.documentProperties?.title ?? "").toLowerCase();
-  const authorText = (data.documentProperties?.author ?? "").toLowerCase();
+  const titleText = (byztex?.title ?? data.documentProperties?.title ?? "").toLowerCase();
+  const authorText = (byztex?.author ?? data.documentProperties?.author ?? "").toLowerCase();
   const deduped = elements.filter((el, i) => {
     if (el.type !== "text" || i > 3) return true;
     const content = (el.content ?? "").toLowerCase();
@@ -1684,8 +1849,8 @@ export function parseByzx(text: string): {
     return !(inTitle || inAuthor);
   });
   return {
-    title: data.documentProperties?.title ?? "Document importat",
-    author: data.documentProperties?.author ?? "",
+    title: byztex?.title ?? data.documentProperties?.title ?? "Document importat",
+    author: byztex?.author ?? data.documentProperties?.author ?? "",
     // Stavrosul/respirația din fișier (atașate sau Cross_Top) devin
     // neume separate, ca în Neanes.
     elements: normalizeElements(deduped),

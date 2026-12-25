@@ -24,13 +24,38 @@ import trainingData from "./training-data.json";
 import { pdfContracts } from "@space/privileged";
 
 export const AGENT_ROSTER = [
-  { id: "structura", name: "Structură/fraze", task: "nodurile de analiză: sunete, pauze (stavros separat), fraze și cadențe" },
-  { id: "martirii", name: "Martirii", task: "martiriile față de ihosul glasului" },
-  { id: "asezare", name: "Așezare/semne", task: "combinații interzise, partea semnelor și stilul neumelor" },
-  { id: "text", name: "Text/silabe", task: "alinierea silabă–neumă, paralaghia și ortografia" },
-  { id: "cadente", name: "Cadențe/glas", task: "cadențele frazelor, glasurile, scările și fthorele" },
-  { id: "corpus", name: "Corpus/diortosire", task: "așezarea față de corpus, diortosirea și memoria de fraze" },
-  { id: "sintaxa", name: "Sintaxă neumatică", task: "formule melodice, succesiuni de neume și legătura silabă–neumă din cântările liturgice; sugerează la scriere" },
+  // Scriere / eficiență — servesc direct paleta și sugestiile discrete.
+  { id: "sintaxa", family: "Scriere și eficiență", name: "Sintaxă neumatică", task: "succesiuni de neume și legătura silabă–neumă; sugerează discret la scriere" },
+  { id: "formule-cadenta", family: "Scriere și eficiență", name: "Formule de cadență", task: "formulele de încheiere a frazelor, pe glasuri" },
+  { id: "text", family: "Scriere și eficiență", name: "Silabe și melisme", task: "alinierea silabă–neumă, melisme, cratime" },
+  { id: "ortografie-greaca", family: "Scriere și eficiență", name: "Ortografie greacă", task: "silabele grecești sub neume, accente și spirite" },
+  { id: "ortografie-romana", family: "Scriere și eficiență", name: "Ortografie română", task: "diortosirea românească, diacritice și stilul edițiilor" },
+  { id: "paleta-contextuala", family: "Scriere și eficiență", name: "Paletă contextuală", task: "ce semn urmează: temporale/auxiliare aplicabile neumei selectate" },
+  { id: "structura", family: "Scriere și eficiență", name: "Structură/fraze", task: "nodurile de analiză: sunete, pauze, fraze și cadențe" },
+  // Semne / așezare.
+  { id: "asezare", family: "Semne și așezare", name: "Așezare semne temporale", task: "partea semnelor temporale și combinațiile permise/interzise" },
+  { id: "gorgon-klasma", family: "Semne și așezare", name: "Gorgon/klasma", task: "regula lui Stefan: gorgon sus, sub oligon doar fără sprijin dedesubt" },
+  { id: "semne-compuse", family: "Semne și așezare", name: "Semne compuse", task: "oligon/petasti compuse, kentima/kentemata, ipsili" },
+  { id: "spatiere-justify", family: "Semne și așezare", name: "Spațiere 2mm/justify", task: "2 mm între neume, rânduri justify, paginație curată" },
+  { id: "martirii-initiale", family: "Semne și așezare", name: "Martirii inițiale", task: "ihosul și rădăcina genului la începutul cântării" },
+  { id: "martirii", family: "Semne și așezare", name: "Martirii mediane/finale", task: "martiriile față de sunetul calculat și cadența finală" },
+  { id: "fthore-hroai", family: "Semne și așezare", name: "Fthore și hroai", task: "fthore diatonice/cromatice/enarmonice, zigos/kliton/spathi" },
+  { id: "diesis-yfesis", family: "Semne și așezare", name: "Diesis/yfesis", task: "alterațiile pe trepte, mărimi 2/4/6/8" },
+  // Glas / teorie.
+  { id: "glasuri-diatonice", family: "Glas și teorie", name: "Glasuri diatonice", task: "glasurile 1, 3, 4, plagal 1 și 4, variantele lor" },
+  { id: "glasuri-cromatice", family: "Glas și teorie", name: "Glasuri cromatice", task: "glasul 2, plagal 2, nenano și mixturile cromatice" },
+  { id: "scari-morii", family: "Glas și teorie", name: "Scări și morii", task: "intervalele scărilor, tetracorduri, sisteme" },
+  { id: "ison-dominanti", family: "Glas și teorie", name: "Ison și dominanți", task: "isonul glasului, sunetele dominante, indicatorii de ison" },
+  { id: "ritm-timpi", family: "Glas și teorie", name: "Ritm și timpi", task: "durate, apli/dipli, leime, agogi, argon" },
+  { id: "genuri-cantare", family: "Glas și teorie", name: "Genuri de cântare", task: "irmologic, stihiraric, papadic și tempo-ul lor" },
+  { id: "cadente", family: "Glas și teorie", name: "Cadențe/glas", task: "cadențele incomplete/complete/finale ale glasurilor" },
+  // Corpus / antrenare.
+  { id: "corpus", family: "Corpus și antrenare", name: "Corpus/diortosire", task: "așezarea față de corpus, diortosirea și memoria de fraze" },
+  { id: "glosar", family: "Corpus și antrenare", name: "Glosar greacă–română", task: "termenii și frazele de diortosire, cu sursa" },
+  { id: "citire-carti", family: "Corpus și antrenare", name: "Citirea cărților scanate", task: "Konstantinou, Ionașcu și cărțile încărcate, pe loturi de pagini" },
+  { id: "contradictii", family: "Corpus și antrenare", name: "Contradicții între cărți", task: "semnalarea contradicțiilor, fără ascundere" },
+  { id: "evaluare", family: "Corpus și antrenare", name: "Evaluare obiectivă", task: "setul-test, scorurile subagenților, blocarea la scădere" },
+  { id: "articole-vii", family: "Corpus și antrenare", name: "Articole vii", task: "fișele documentelor, versiuni și jurnalul schimbărilor" },
 ] as const;
 
 export type AgentId = (typeof AGENT_ROSTER)[number]["id"];
@@ -316,6 +341,8 @@ export async function regenerateSourceArticle(
 type ScoreEl = {
   type?: string; q?: string; lyrics?: string; note?: string;
   melisma?: boolean; uncertain?: boolean;
+  gorgon?: string; time?: string; fthora?: string; accidental?: string;
+  vocal?: string; ison?: string; vareia?: boolean;
 };
 
 export async function regenerateDocumentArticle(
@@ -471,7 +498,7 @@ export async function acceptUpload(
   const lower = args.filename.toLowerCase();
   const isPdf = args.mimeType === "application/pdf" || lower.endsWith(".pdf");
   const isImage = args.mimeType.startsWith("image/");
-  const isByzx = lower.endsWith(".byzx");
+  const isByzx = lower.endsWith(".byzx") || lower.endsWith(".byztex") || lower.endsWith(".byz");
   const isJson = lower.endsWith(".json");
   const isText = lower.endsWith(".txt") || lower.endsWith(".md")
     || args.mimeType.startsWith("text/");
@@ -594,11 +621,206 @@ async function ingestTextLessons(
   return added;
 }
 
+// ---- Memoria activă a subagenților ----------------------------------
+// Persistentă în agent_memory: lecții, corecții ale lui Stefan,
+// preseturi, decizii acceptate/respinse, scoruri. Consultată înainte
+// de sugestii (sintaxă/paletă/gorgon) și actualizată la fiecare
+// corecție confirmată și la fiecare ciclu orar.
+export async function rememberAgent(
+  ctx: Ctx, agent: string, kind: string, title: string,
+  body: string, source: string,
+): Promise<void> {
+  const db = ctx.db<typeof schema>();
+  const hash = hashText(`${agent}|${kind}|${title}|${body}`);
+  const existing = await db.select({ id: schema.agentMemory.id })
+    .from(schema.agentMemory)
+    .where(eq(schema.agentMemory.hash, hash)).limit(1);
+  const now = new Date();
+  if (existing[0]) {
+    await db.update(schema.agentMemory).set({ updatedAt: now })
+      .where(eq(schema.agentMemory.id, existing[0].id));
+    return;
+  }
+  await db.insert(schema.agentMemory).values({
+    agent, kind, title: title.slice(0, 240), body: body.slice(0, 1600),
+    source: source.slice(0, 240), hash, createdAt: now, updatedAt: now,
+  });
+}
+
+const EVENT_AGENTS: Array<[RegExp, string[]]> = [
+  [/neanes_martirii/, ["martirii", "martirii-initiale", "cadente", "sintaxa"]],
+  [/neanes_silaba/, ["text", "ortografie-greaca", "ortografie-romana", "sintaxa"]],
+  [/neanes_asezare/, ["asezare", "gorgon-klasma", "paleta-contextuala", "sintaxa"]],
+  [/neanes/, ["sintaxa", "paleta-contextuala", "asezare", "text"]],
+  [/sintaxa_acceptata/, ["sintaxa", "paleta-contextuala"]],
+  [/sintaxa_ignorata|sugestie_respinsa|propunere_respinsa/, ["sintaxa", "paleta-contextuala", "corpus"]],
+  [/sugestie_acceptata|propunere_confirmata/, ["sintaxa", "corpus"]],
+  [/martiri/, ["martirii", "martirii-initiale", "cadente"]],
+  [/preset|reglaj|asezare/, ["asezare", "gorgon-klasma", "paleta-contextuala"]],
+  [/asezare_pagina|justify/, ["spatiere-justify"]],
+  [/silaba|text/, ["text", "ortografie-greaca", "ortografie-romana"]],
+  [/corect/, ["asezare", "text", "corpus"]],
+  [/neuma_|inserat|stergere|mutat/, ["sintaxa", "paleta-contextuala"]],
+  [/diortos|glosar|fraza/, ["corpus", "glosar"]],
+];
+
+export async function rememberFromLearningEvent(
+  ctx: Ctx, kind: string, summary: string,
+): Promise<void> {
+  const rejected = /respins|ignorata/.test(kind);
+  const accepted = /acceptata|confirmata/.test(kind);
+  const memoryKind = rejected ? "decizie_respinsa"
+    : accepted ? "decizie_acceptata"
+    : /preset/.test(kind) ? "preset" : "corectie";
+  const agents = new Set<string>();
+  for (const [pattern, ids] of EVENT_AGENTS) {
+    if (pattern.test(kind)) ids.forEach((id) => agents.add(id));
+  }
+  if (agents.size === 0) agents.add("corpus");
+  for (const agent of agents) {
+    await rememberAgent(ctx, agent, memoryKind,
+      `${kind}: ${summary.slice(0, 160)}`, summary,
+      "corecție/alegere confirmată de Stefan");
+  }
+}
+
+export async function syncAgentMemory(ctx: Ctx): Promise<void> {
+  const db = ctx.db<typeof schema>();
+  const lessons = await db.select().from(schema.trainingLessons)
+    .orderBy(desc(schema.trainingLessons.id)).limit(400);
+  for (const lesson of lessons) {
+    await rememberAgent(ctx, lesson.agent, "lectie", lesson.title,
+      lesson.body, lesson.citation);
+  }
+  const presets = await db.select().from(schema.placementPresets);
+  for (const preset of presets) {
+    if (preset.status !== "confirmat" && preset.status !== "corectat") continue;
+    const body = `${preset.comboKey}: ${preset.offsetSteps} trepte (${preset.status}, ${preset.samples} probe)`;
+    await rememberAgent(ctx, "asezare", "preset", `Preset ${preset.comboKey}`, body, "preset confirmat de Stefan");
+    await rememberAgent(ctx, "gorgon-klasma", "preset", `Preset ${preset.comboKey}`, body, "preset confirmat de Stefan");
+    await rememberAgent(ctx, "paleta-contextuala", "preset", `Preset ${preset.comboKey}`, body, "preset confirmat de Stefan");
+  }
+  const agents = await db.select().from(schema.trainingAgents);
+  for (const agent of agents) {
+    if (agent.evalScore === null) continue;
+    await rememberAgent(ctx, agent.id, "scor",
+      `Scor ${agent.evalScore}% — ${agent.evalLabel}`,
+      `Nivel ${agent.level}; scor anterior ${agent.prevEvalScore ?? "nemăsurat"}; ${agent.lessons} lecții, ${agent.runs} cicluri.`,
+      "evaluare obiectivă pe date reale");
+  }
+  const events = await db.select().from(schema.learningEvents)
+    .orderBy(desc(schema.learningEvents.id)).limit(80);
+  for (const event of events) {
+    await rememberFromLearningEvent(ctx, event.kind, event.summary);
+  }
+}
+
+export async function agentMemoryEntries(
+  ctx: Ctx, agents: string[], limit = 60,
+) {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.agentMemory)
+    .orderBy(desc(schema.agentMemory.updatedAt)).limit(600);
+  return rows.filter((r) => agents.length === 0 || agents.includes(r.agent))
+    .slice(0, limit).map((r) => ({
+      id: r.id, agent: r.agent, kind: r.kind, title: r.title,
+      body: r.body, source: r.source,
+      updatedAt: r.updatedAt.toISOString(),
+    }));
+}
+
+// ---- Studiul orar de stil, atașare și utilizare ---------------------
+// La fiecare ciclu (programat la 30 de minute) subagenții recitesc corpusul
+// atașat prin lotul următor de pagini și, determinist, stilul real de
+// scriere din documentele și corecțiile lui Stefan: ce semn se atașează
+// la ce neumă/componentă, pe ce parte, în ce succesiuni și contexte.
+// Lecția se scrie doar când stilul măsurat s-a schimbat (hash), ca
+// ciclul orar să memoreze, nu să dubleze.
+async function studyStyleAndUse(ctx: Ctx): Promise<number[]> {
+  const db = ctx.db<typeof schema>();
+  const docs = await db.select().from(schema.documents);
+  const events = await db.select().from(schema.learningEvents)
+    .orderBy(desc(schema.learningEvents.id)).limit(120);
+  const presets = await db.select().from(schema.placementPresets);
+  const attach = new Map<string, number>();
+  const sequences = new Map<string, number>();
+  const contexts = new Map<string, number>();
+  let notes = 0;
+  const bump = (map: Map<string, number>, key: string) => {
+    map.set(key, (map.get(key) ?? 0) + 1);
+  };
+  for (const doc of docs) {
+    let elements: ScoreEl[] = [];
+    try {
+      const parsed = JSON.parse(doc.elementsJson) as unknown;
+      if (Array.isArray(parsed)) elements = parsed as ScoreEl[];
+    } catch { continue; }
+    let prevQ = "";
+    for (const el of elements) {
+      if (el.type !== "note" || !el.q || el.q === "Cross" || el.q === "Breath") {
+        if (el.type === "martyria") bump(contexts, `martirie după ${prevQ || "început"}`);
+        prevQ = "";
+        continue;
+      }
+      notes += 1;
+      if (prevQ) bump(sequences, `${prevQ} → ${el.q}`);
+      for (const [kind, value] of [
+        ["gorgon", el.gorgon], ["timp", el.time], ["fthora", el.fthora],
+        ["alterație", el.accidental], ["expresie", el.vocal],
+        ["ison", el.ison], ["vareia", el.vareia ? "vareia" : undefined],
+      ] as Array<[string, string | undefined]>) {
+        if (value) bump(attach, `${value} (${kind}) atașat la ${el.q}`);
+      }
+      if (el.lyrics) bump(contexts, `silabă pe ${el.q}`);
+      if (el.melisma) bump(contexts, `melismă pe ${el.q}`);
+      prevQ = el.q;
+    }
+  }
+  const top = (map: Map<string, number>, n: number) =>
+    [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n)
+      .map(([k, v]) => `${k}: ${v}`).join("; ");
+  const confirmed = presets.filter((x) =>
+    x.status === "confirmat" || x.status === "corectat");
+  const recentCorrections = events
+    .filter((e) => /corect|preset|asezare|mutat|inserat|stergere/.test(e.kind))
+    .slice(0, 8).map((e) => e.summary).filter(Boolean).join("; ");
+  const bodies: Array<{ agent: string; title: string; body: string }> = [
+    { agent: "asezare", title: "Stil de atașare măsurat din partiturile lui Stefan",
+      body: `Din ${notes} neume în ${docs.length} documente. Atașări frecvente: ${top(attach, 18) || "încă puține semne auxiliare"}. Regula lui Stefan rămâne: gorgon sus, sub oligon doar fără sprijin dedesubt, 2 mm între neume, justify. Preseturi confirmate: ${confirmed.length}.` },
+    { agent: "sintaxa", title: "Utilizare și succesiuni măsurate din corpusul de cântări",
+      body: `Succesiuni frecvente: ${top(sequences, 18) || "încă puține"}. Contexte: ${top(contexts, 12) || "încă puține"}. Sugestiile la scriere pornesc din aceste utilizări reale, nu din tipare inventate.` },
+    { agent: "corpus", title: "Corecții recente ale lui Stefan, memorate la ciclul orar",
+      body: recentCorrections
+        ? `Ultimele corecții/așezări înregistrate: ${recentCorrections}. Teoria intră automat; corecțiile pe partitura lui rămân doar cu confirmarea lui.`
+        : "Nicio corecție recentă înregistrată; subagenții așteaptă lucrul real al lui Stefan, fără să inventeze stil." },
+  ];
+  const added: number[] = [];
+  const now = new Date();
+  for (const lesson of bodies) {
+    const hash = hashText(lesson.body);
+    const existing = await db.select().from(schema.trainingLessons)
+      .where(eq(schema.trainingLessons.title, lesson.title))
+      .orderBy(desc(schema.trainingLessons.id)).limit(1);
+    if (existing[0]?.searchText.includes(`hash:${hash}`)) continue;
+    const inserted = await db.insert(schema.trainingLessons).values({
+      sourceId: null, agent: lesson.agent, kind: "stil",
+      title: lesson.title, body: lesson.body.slice(0, 1600),
+      sourcePage: "studiu orar",
+      citation: "documentele și corecțiile lui Stefan (studiu orar de stil/atașare/utilizare)",
+      status: "automat", contradictionWith: "",
+      searchText: `${normalizeSearch(`${lesson.title} ${lesson.body}`)} hash:${hash}`,
+      createdAt: now,
+    }).returning({ id: schema.trainingLessons.id });
+    if (inserted[0]) added.push(inserted[0].id);
+  }
+  return added;
+}
+
 // ---- Ciclul de antrenare constant -----------------------------------
 
 const extractSchema = z.object({
   lessons: z.array(z.object({
-    agent: z.enum(["structura", "martirii", "asezare", "text", "cadente", "corpus", "sintaxa"]),
+    agent: z.enum(["sintaxa", "formule-cadenta", "text", "ortografie-greaca", "ortografie-romana", "paleta-contextuala", "structura", "asezare", "gorgon-klasma", "semne-compuse", "spatiere-justify", "martirii-initiale", "martirii", "fthore-hroai", "diesis-yfesis", "glasuri-diatonice", "glasuri-cromatice", "scari-morii", "ison-dominanti", "ritm-timpi", "genuri-cantare", "cadente", "corpus", "glosar", "citire-carti", "contradictii", "evaluare", "articole-vii"]),
     kind: z.enum(["regula", "stil", "termen", "structura", "formula"]),
     title: z.string(),
     body: z.string(),
@@ -615,6 +837,11 @@ export async function runTrainingCycle(
 }> {
   await installTrainingSources(ctx);
   const db = ctx.db<typeof schema>();
+  // Evaluarea de dinainte: actualizarea ciclului orar se aplică doar
+  // dacă evaluarea de după nu scade față de ea.
+  await evaluateAgents(ctx);
+  const beforeAgents = await db.select().from(schema.trainingAgents);
+  const addedLessonIds: number[] = [];
   let lessonsAdded = 0;
   let pagesRead = 0;
   let sourceTitle = "";
@@ -648,7 +875,7 @@ export async function runTrainingCycle(
         const out = await ctx.inference.complete(
           `Sursa: «${pending.title}» (${pending.author || "autor necunoscut"}), `
           + `paginile ${startPage}–${startPage + pagesRead - 1} din ${pending.pages}. `
-          + "Extrage lecțiile de teorie și stil al neumelor din aceste pagini: reguli, "
+          + "Extrage lecțiile de teorie și stil al neumelor din aceste pagini: reguli, stilul de scriere, atașarea fiecărui semn la neuma/componenta lui și utilizarea în context, "
           + "stil de așezare a semnelor, termeni, structură de glasuri/cadențe, formule. "
           + "Fiecare lecție: agentul responsabil, titlu scurt, regula parafrazată fidel, "
           + "pagina exactă. Teoria e avizată academic și intră automat — nu cere "
@@ -668,7 +895,7 @@ export async function runTrainingCycle(
         );
         const now = new Date();
         for (const lesson of out.lessons) {
-          await db.insert(schema.trainingLessons).values({
+          const insertedLesson = await db.insert(schema.trainingLessons).values({
             sourceId: pending.id, agent: lesson.agent, kind: lesson.kind,
             title: lesson.title.slice(0, 220),
             body: lesson.body.slice(0, 1600),
@@ -678,7 +905,8 @@ export async function runTrainingCycle(
             contradictionWith: lesson.contradiction?.slice(0, 600) ?? "",
             searchText: normalizeSearch(`${lesson.title} ${lesson.body}`),
             createdAt: now,
-          });
+          }).returning({ id: schema.trainingLessons.id });
+          if (insertedLesson[0]) addedLessonIds.push(insertedLesson[0].id);
           lessonsAdded += 1;
         }
         const processed = pending.pagesProcessed + pagesRead;
@@ -718,12 +946,40 @@ export async function runTrainingCycle(
     }
   }
 
-  // 2) Articolele atinse de declanșatori se rescriu (versiune nouă
-  //    doar la schimbare reală de conținut).
+  // 2) Studiul orar de stil/atașare/utilizare din documente și
+  //    corecții, apoi articolele atinse de declanșatori.
+  const styleLessonIds = await studyStyleAndUse(ctx);
+  addedLessonIds.push(...styleLessonIds);
+  lessonsAdded += styleLessonIds.length;
   const articlesUpdated = await regenerateStaleArticles(ctx);
   await refreshAgentCounts(ctx);
   await evaluateAgents(ctx);
+  const afterAgents = await db.select().from(schema.trainingAgents);
+  const dropped = afterAgents.filter((agent) => {
+    const before = beforeAgents.find((x) => x.id === agent.id);
+    return before?.evalScore !== null && before?.evalScore !== undefined
+      && agent.evalScore !== null && agent.evalScore < before.evalScore;
+  });
+  let blockedNote = "";
+  if (dropped.length > 0 && addedLessonIds.length > 0) {
+    for (const id of addedLessonIds) {
+      await db.delete(schema.trainingLessons)
+        .where(eq(schema.trainingLessons.id, id));
+    }
+    lessonsAdded = Math.max(0, lessonsAdded - addedLessonIds.length);
+    for (const before of beforeAgents) {
+      await db.update(schema.trainingAgents).set({
+        evalScore: before.evalScore, prevEvalScore: before.prevEvalScore,
+        evalLabel: before.evalLabel, level: before.level,
+        updatedAt: new Date(),
+      }).where(eq(schema.trainingAgents.id, before.id));
+    }
+    await refreshAgentCounts(ctx);
+    blockedNote = ` Actualizarea lecțiilor a fost blocată: evaluarea a scăzut `
+      + `la ${dropped.map((x) => x.name).join(", ")}; profilul vechi rămâne activ.`;
+  }
 
+  await syncAgentMemory(ctx);
   // 3) Starea subagenților după ciclu.
   const now = new Date();
   const agents = await db.select().from(schema.trainingAgents);
@@ -745,9 +1001,9 @@ export async function runTrainingCycle(
     : articlesUpdated > 0
       ? `Antrenare (${options.trigger}): ${articlesUpdated} articole `
         + "actualizate pe declanșatori; nicio pagină nouă de citit în coadă."
-      : `Antrenare (${options.trigger}): coada e goală — subagenții așteaptă `
-        + "încărcări, corecții confirmate sau lecții noi. Nu re-citesc orb tot.";
-  return { ran: true, message, lessonsAdded, pagesRead, articlesUpdated, sourceTitle };
+      : `Antrenare (${options.trigger}): coada de pagini e goală; am studiat `
+        + "stilul, atașarea și utilizarea din documente/corecții și am evaluat subagenții.";
+  return { ran: true, message: message + blockedNote, lessonsAdded, pagesRead, articlesUpdated, sourceTitle };
 }
 
 // ---- Contextul lecțiilor pentru prompturi ---------------------------
@@ -901,13 +1157,17 @@ export async function trainingState(ctx: Ctx) {
     .orderBy(desc(schema.articleChanges.id)).limit(60);
   const lessonTotal = (await db.select({ id: schema.trainingLessons.id })
     .from(schema.trainingLessons)).length;
+  const memoryRows = await db.select().from(schema.agentMemory)
+    .orderBy(desc(schema.agentMemory.updatedAt));
   const totalPages = sources.reduce((sum, x) => sum + x.pages, 0);
   const readPages = sources.reduce((sum, x) => sum + x.pagesProcessed, 0);
   const queueProgress = totalPages > 0
     ? Math.round((readPages / totalPages) * 100) : 100;
   return {
     agents: agents.map((a) => ({
-      id: a.id, name: a.name, task: a.task, lessons: a.lessons,
+      id: a.id, name: a.name, task: a.task,
+      family: AGENT_ROSTER.find((r) => r.id === a.id)?.family ?? "Corpus și antrenare",
+      lessons: a.lessons,
       runs: a.runs, status: a.status, lastSummary: a.lastSummary,
       lastRunAt: a.lastRunAt ? a.lastRunAt.toISOString() : null,
       evalScore: a.evalScore, prevEvalScore: a.prevEvalScore,
@@ -917,6 +1177,10 @@ export async function trainingState(ctx: Ctx) {
       // Progresul actualizării: paginile citite din coada surselor.
       progressPercent: queueProgress,
       queuedPages: Math.max(0, totalPages - readPages),
+      memoryCount: memoryRows.filter((m) => m.agent === a.id).length,
+      memoryUpdatedAt: memoryRows.find((m) => m.agent === a.id)
+        ?.updatedAt.toISOString() ?? null,
+      memoryLatest: memoryRows.find((m) => m.agent === a.id)?.title ?? "",
     })),
     sources: sources.map((s) => ({
       id: s.id, slug: s.slug, title: s.title, author: s.author,
@@ -950,10 +1214,16 @@ export async function trainingState(ctx: Ctx) {
         })),
     })),
     totals: {
+      cadenceMinutes: 30,
+      lastRunAt: agents.reduce<string | null>((latest, agent) => {
+        const at = agent.lastRunAt?.toISOString() ?? null;
+        return at && (!latest || at > latest) ? at : latest;
+      }, null),
       lessons: lessonTotal, sources: sources.length,
       articles: articles.length,
       queuedPages: sources.reduce(
         (sum, s) => sum + Math.max(0, s.pages - s.pagesProcessed), 0),
+      ...(await theoreticonProgress(ctx)),
     },
   };
 }
@@ -1083,6 +1353,71 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
 
   const pct = (num: number, den: number): number | null =>
     den > 0 ? Math.round((num / den) * 100) : null;
+  // Măsurători înguste pentru rosterul extins (28 de subagenți):
+  // fiecare scor e un raport real din documente/corpus/evenimente;
+  // unde nu există date, scorul rămâne null = „nemăsurat”.
+  const allEls = parsed.flatMap((d) => d.elements);
+  const notesEls = allEls.filter((e) => e.type === "note" && e.q
+    && e.q !== "Cross" && e.q !== "Breath");
+  const certainOf = (els: ScoreEl[]) =>
+    els.filter((e) => !e.uncertain).length;
+  const compound = notesEls.filter((e) => (e.q ?? "").includes("Plus"));
+  const temporal = notesEls.filter((e) => e.gorgon || e.time);
+  const gorgons = notesEls.filter((e) => e.gorgon);
+  const gorgonTop = gorgons.filter((e) => !/bottom/i.test(e.gorgon ?? "")).length;
+  const fthoras = notesEls.filter((e) => e.fthora);
+  const accidentals = notesEls.filter((e) => e.accidental);
+  const isonNotes = notesEls.filter((e) => e.ison);
+  const rhythmNotes = notesEls.filter((e) => e.time || /argon/i.test(e.gorgon ?? ""));
+  const greekSyllables = syllablesInDocs.filter((x) => /[α-ω]/.test(x)).length;
+  const romanianTerms = glossary.map((g) => g.romanian).filter(Boolean);
+  const romanianClean = romanianTerms.filter((x) =>
+    !/[ãõşţ]/.test(x)).length;
+  const glossaryComplete = glossary.filter((g) =>
+    g.greek && g.romanian && (g.category || g.source)).length;
+  const modekeys = allEls.filter((e) => e.type === "modekey").length;
+  const docsSetup = docs.map((d) => {
+    try { return JSON.parse(d.pageSetupJson || "{}") as Record<string, unknown>; }
+    catch { return {}; }
+  });
+  const spacingOk = docsSetup.filter((x) =>
+    (x.neumeGapMm === undefined || x.neumeGapMm === 2)
+    && x.justify !== false).length;
+  const finalSeqs = new Map<string, number>();
+  for (const seq of docSequences) {
+    const notesOnly = seq.filter((q) => q !== "|");
+    if (notesOnly.length >= 3) {
+      const key = notesOnly.slice(-3).join(" ");
+      finalSeqs.set(key, (finalSeqs.get(key) ?? 0) + 1);
+    }
+  }
+  const repeatedFinals = [...finalSeqs.values()]
+    .filter((v) => v >= 2).reduce((a, b) => a + b, 0);
+  const sourcesAll = await db.select().from(schema.trainingSources);
+  const lessonsAll = await db.select({
+    agent: schema.trainingLessons.agent,
+    status: schema.trainingLessons.status,
+    searchText: schema.trainingLessons.searchText,
+  }).from(schema.trainingLessons);
+  const articlesAll = await db.select().from(schema.documentArticles);
+  const theoryAll = await db.select({
+    searchText: schema.theoryRules.searchText,
+    incredere: schema.theoryRules.incredere,
+  }).from(schema.theoryRules);
+  const theoryScore = (words: string[]) => {
+    const matched = theoryAll.filter((r) =>
+      words.some((w) => r.searchText.includes(w)));
+    return {
+      score: pct(matched.filter((r) => r.incredere !== "mica").length, matched.length),
+      label: `reguli din corpus pe domeniu, cu încredere peste mică: ${matched.filter((r) => r.incredere !== "mica").length}/${matched.length}`,
+    };
+  };
+  const paletteEvents = events.filter((e) =>
+    /neuma_inserata|semn|paleta|sintaxa/.test(e.kind)).length;
+  const pagesTotal = sourcesAll.reduce((a, x) => a + x.pages, 0);
+  const pagesReadAll = sourcesAll.reduce((a, x) => a + x.pagesProcessed, 0);
+  const contradictions = lessonsAll.filter((l) => l.status === "contradictie").length;
+
   const scores: Record<string, { score: number | null; label: string }> = {
     structura: {
       score: pct(closedPhrases, totalPhrases),
@@ -1115,6 +1450,91 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
         ? "predicția neumei următoare pe document ținut deoparte (holdout, top-3)"
         : `sugestii acceptate de Stefan: ${accepted}/${accepted + ignored}`,
     },
+    "formule-cadenta": {
+      score: pct(repeatedFinals, parsed.length),
+      label: `documente a căror formulă finală (3 neume) se repetă în corpus: ${repeatedFinals}/${parsed.length}`,
+    },
+    "ortografie-greaca": {
+      score: pct(greekSyllables, syllablesInDocs.length),
+      label: `silabe scrise cu litere grecești: ${greekSyllables}/${syllablesInDocs.length}`,
+    },
+    "ortografie-romana": {
+      score: pct(romanianClean, romanianTerms.length),
+      label: `termeni românești fără diacritice greșite (ã/ş/ţ): ${romanianClean}/${romanianTerms.length}`,
+    },
+    "paleta-contextuala": {
+      score: pct(accepted, accepted + ignored),
+      label: accepted + ignored > 0
+        ? `continuări acceptate de Stefan: ${accepted}/${accepted + ignored}`
+        : `nemăsurat încă: ${paletteEvents} evenimente de scriere înregistrate, nicio decizie pe sugestie`,
+    },
+    "gorgon-klasma": {
+      score: pct(gorgonTop, gorgons.length),
+      label: `gorgon deasupra (regula lui Stefan): ${gorgonTop}/${gorgons.length}`,
+    },
+    "semne-compuse": {
+      score: pct(certainOf(compound), compound.length),
+      label: `neume compuse sigure: ${certainOf(compound)}/${compound.length}`,
+    },
+    "spatiere-justify": {
+      score: pct(spacingOk, docs.length),
+      label: `documente cu 2 mm între neume și justify: ${spacingOk}/${docs.length}`,
+    },
+    "martirii-initiale": {
+      score: pct(Math.min(modekeys, parsed.length), parsed.length),
+      label: `documente cu martirie inițială: ${Math.min(modekeys, parsed.length)}/${parsed.length}`,
+    },
+    "fthore-hroai": {
+      score: pct(certainOf(fthoras), fthoras.length),
+      label: fthoras.length
+        ? `neume cu fthora, sigure: ${certainOf(fthoras)}/${fthoras.length}`
+        : "nemăsurat încă: nicio fthora în documente",
+    },
+    "diesis-yfesis": {
+      score: pct(certainOf(accidentals), accidentals.length),
+      label: accidentals.length
+        ? `neume cu diesis/yfesis, sigure: ${certainOf(accidentals)}/${accidentals.length}`
+        : "nemăsurat încă: niciun diesis/yfesis în documente",
+    },
+    "glasuri-diatonice": theoryScore(["diatonic"]),
+    "glasuri-cromatice": theoryScore(["cromatic", "nenano"]),
+    "scari-morii": theoryScore(["scara", "morie", "tetracord"]),
+    "ison-dominanti": {
+      score: pct(certainOf(isonNotes), isonNotes.length),
+      label: isonNotes.length
+        ? `neume cu indicator de ison, sigure: ${certainOf(isonNotes)}/${isonNotes.length}`
+        : "nemăsurat încă: niciun indicator de ison în documente",
+    },
+    "ritm-timpi": {
+      score: pct(certainOf(rhythmNotes), rhythmNotes.length),
+      label: rhythmNotes.length
+        ? `neume cu semn de timp/argon, sigure: ${certainOf(rhythmNotes)}/${rhythmNotes.length}`
+        : "nemăsurat încă: niciun semn de timp în documente",
+    },
+    "genuri-cantare": theoryScore(["irmologic", "stihiraric", "papadic"]),
+    glosar: {
+      score: pct(glossaryComplete, glossary.length),
+      label: `intrări de glosar complete (greacă, română, categorie/sursă): ${glossaryComplete}/${glossary.length}`,
+    },
+    "citire-carti": {
+      score: pct(pagesReadAll, pagesTotal),
+      label: `pagini citite din cărțile de antrenare: ${pagesReadAll}/${pagesTotal}`,
+    },
+    contradictii: {
+      score: lessonsAll.length
+        ? Math.round((1 - contradictions / lessonsAll.length) * 100) : null,
+      label: `lecții fără contradicție semnalată: ${lessonsAll.length - contradictions}/${lessonsAll.length}`,
+    },
+    "articole-vii": {
+      score: pct(articlesAll.filter((a) => a.stale !== 1).length, articlesAll.length),
+      label: `articole la zi (nu învechite): ${articlesAll.filter((a) => a.stale !== 1).length}/${articlesAll.length}`,
+    },
+  };
+  // Evaluarea obiectivă: cât din roster e măsurat cu cifre reale.
+  const measured = Object.values(scores).filter((x) => x.score !== null).length;
+  scores.evaluare = {
+    score: pct(measured, AGENT_ROSTER.length - 1),
+    label: `subagenți cu scor măsurat pe date reale: ${measured}/${AGENT_ROSTER.length - 1}`,
   };
 
   const agents = await db.select().from(schema.trainingAgents);
@@ -1132,4 +1552,140 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
       updatedAt: new Date(),
     }).where(eq(schema.trainingAgents.id, agent.id));
   }
+}
+
+// ---- Import Theoreticon: ilustrații SVG + articole traduse ----
+// Antrenarea, în sensul lui Stefan: extragerea grafică a
+// ilustrațiilor din Theoreticon Mega ca SVG-uri și traducerea
+// textului în articole românești. Manifestul de import (loturi, la
+// ciclul de 30 de minute) aduce ilustrații și articole; SVG-urile
+// intră în Figurine, articolele ca articole vii + lecții în memoria
+// activă a subagentului potrivit, cu progres în Dezvoltator.
+export interface TheoreticonManifest {
+  illustrations: Array<{
+    id: string; title: string; svg: string; page: string;
+    paragraph: string; explanation: string; agent: string;
+  }>;
+  articles: Array<{
+    id: string; title: string; bodyRo: string; page: string;
+    paragraph: string; agent: string;
+  }>;
+  totals: { illustrations: number; chapters: number };
+}
+
+export async function importTheoreticonAssets(
+  ctx: Ctx, manifest: TheoreticonManifest,
+): Promise<{ illustrations: number; articles: number; message: string }> {
+  const db = ctx.db<typeof schema>();
+  let illustrations = 0;
+  let articles = 0;
+  for (const ill of manifest.illustrations) {
+    const existing = await db.select().from(schema.trainingLessons)
+      .where(eq(schema.trainingLessons.title, `SVG ${ill.id}`)).limit(1);
+    if (existing.length > 0) continue;
+    await db.insert(schema.trainingLessons).values({
+      agent: ill.agent || "scari-morii", kind: "ilustratie_svg",
+      title: `SVG ${ill.id}`,
+      body: JSON.stringify(ill),
+      sourcePage: ill.page,
+      citation: `Theoreticon Mega, p. ${ill.page}, ${ill.paragraph}`,
+      status: "automat",
+      searchText: `${ill.title} ${ill.explanation}`.toLowerCase(),
+    });
+    await rememberAgent(ctx, ill.agent || "scari-morii", "lectie",
+      `Ilustrație Theoreticon: ${ill.title}`,
+      ill.explanation,
+      `Theoreticon Mega, p. ${ill.page}, ${ill.paragraph}`);
+    illustrations++;
+  }
+  for (const art of manifest.articles) {
+    const existing = await db.select().from(schema.trainingLessons)
+      .where(eq(schema.trainingLessons.title, `Articol ${art.id}`)).limit(1);
+    if (existing.length > 0) continue;
+    await db.insert(schema.trainingLessons).values({
+      agent: art.agent || "corpus", kind: "articol_tradus",
+      title: `Articol ${art.id}`,
+      body: art.bodyRo.slice(0, 20000),
+      sourcePage: art.page,
+      citation: `Theoreticon Mega, p. ${art.page}, ${art.paragraph}`,
+      status: "automat",
+      searchText: `${art.title} ${art.bodyRo.slice(0, 2000)}`.toLowerCase(),
+    });
+    await db.insert(schema.documentArticles).values({
+      title: art.title,
+      summary: art.bodyRo.slice(0, 300),
+      body: art.bodyRo.slice(0, 20000),
+      statsJson: JSON.stringify({ source: "Theoreticon Mega", page: art.page, paragraph: art.paragraph }),
+      contentHash: art.id, version: 1, stale: 0, staleReason: "",
+    });
+    await rememberAgent(ctx, art.agent || "corpus", "lectie",
+      `Articol tradus: ${art.title}`, art.bodyRo.slice(0, 1500),
+      `Theoreticon Mega, p. ${art.page}, ${art.paragraph}`);
+    articles++;
+  }
+  // Totalurile manifestului, pentru progresul din Dezvoltator.
+  const progressTitle = "Progres Theoreticon (totaluri manifest)";
+  const progressBody = JSON.stringify(manifest.totals);
+  const existingProgress = await db.select().from(schema.trainingLessons)
+    .where(eq(schema.trainingLessons.title, progressTitle)).limit(1);
+  if (existingProgress.length > 0) {
+    await db.update(schema.trainingLessons)
+      .set({ body: progressBody })
+      .where(eq(schema.trainingLessons.id, existingProgress[0]!.id));
+  } else {
+    await db.insert(schema.trainingLessons).values({
+      agent: "citire-carti", kind: "progres_theoreticon",
+      title: progressTitle, body: progressBody, status: "automat",
+      searchText: "progres theoreticon ilustratii capitole",
+    });
+  }
+  return {
+    illustrations, articles,
+    message: `Import Theoreticon: ${illustrations} ilustrații SVG noi în Figurine, ${articles} articole traduse ca articole vii + lecții în memoria activă.`,
+  };
+}
+
+export async function theoreticonAssets(ctx: Ctx) {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.trainingLessons)
+    .where(eq(schema.trainingLessons.kind, "ilustratie_svg"))
+    .orderBy(asc(schema.trainingLessons.id)).limit(200);
+  const illustrations = rows.map((row) => {
+    try {
+      const ill = JSON.parse(row.body) as TheoreticonManifest["illustrations"][number];
+      return {
+        id: ill.id, title: ill.title, svg: ill.svg, page: ill.page,
+        paragraph: ill.paragraph, explanation: ill.explanation,
+      };
+    } catch {
+      return null;
+    }
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+  return { illustrations };
+}
+
+export async function theoreticonProgress(ctx: Ctx) {
+  const db = ctx.db<typeof schema>();
+  const lessons = await db.select().from(schema.trainingLessons);
+  const illustrationsImported = lessons.filter((l) => l.kind === "ilustratie_svg").length;
+  const chaptersTranslated = lessons.filter((l) => l.kind === "articol_tradus").length;
+  let totals = { illustrations: 0, chapters: 0 };
+  const progress = lessons.find((l) => l.kind === "progres_theoreticon");
+  if (progress) {
+    try { totals = JSON.parse(progress.body) as typeof totals; } catch { /* gol */ }
+  }
+  const docs = await db.select().from(schema.documents);
+  const neanesDocs = docs.filter((d) => d.sourceLabel.startsWith("Importat din Neanes"));
+  let neanesNotes = 0;
+  for (const doc of neanesDocs) {
+    try {
+      const els = JSON.parse(doc.elementsJson) as Array<{ type: string }>;
+      neanesNotes += els.filter((e) => e.type === "note").length;
+    } catch { /* ignoră */ }
+  }
+  return {
+    illustrationsImported, illustrationsTotal: totals.illustrations,
+    chaptersTranslated, chaptersTotal: totals.chapters,
+    neanesNotes, neanesDocuments: neanesDocs.length,
+  };
 }

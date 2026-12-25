@@ -33,7 +33,7 @@
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS, INTERVAL,
   QUANTITATIVE_NAMES, temporalOffsetPercent,
-  ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, NOTE_GREEK, PALETTE,
+  ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
   SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS, elementsToByzx, parsePageSetup,
   argonAllowed, gorgonAllowed, gorgonBottomAllowed, klasmaPlacement,
   modifierBlockReason,
@@ -50,9 +50,9 @@ import { FIGURINE_IMAGES } from "./figurineImages";
 import {
   ACTIONS_SOURCE, AI_ADMIN_SOURCE, APP_SOURCE, CORPUS_PLACEMENT_SOURCE, FIGURINES_SOURCE, FONTS_CSS,
   LOCAL_WORKSPACE_SOURCE, MODES_PANEL_SOURCE, MODES_SOURCE,
-  NEUMES_SOURCE, PROGRESS_SOURCE, SCHEMA_SOURCE, THEORY_PANEL_SOURCE, THEORY_SOURCE,
+  NEANES_KEYBOARD_SOURCE, NEUMES_SOURCE, PROGRESS_SOURCE, SCHEMA_SOURCE, THEORY_PANEL_SOURCE, THEORY_SOURCE,
   THEORY_VERIFY_SOURCE, THEME_SOURCE, TRAINING_PANEL_SOURCE,
-  SYNTAX_SUGGEST_SOURCE, TRAINING_SOURCE,
+  SYNTAX_SUGGEST_SOURCE, NEANES_DIFF_SOURCE, TRAINING_SOURCE,
 } from "./sourceSnapshot";
 
 export type WorkspaceData = {
@@ -135,6 +135,11 @@ export type WorkspaceData = {
     confirmedBy: string;
   }>;
   localRules?: Array<{ id: string; text: string; source: string }>;
+  // Memoria activă a subagenților: invatare/memorie-activa/<agent>.json
+  agentMemory?: Array<{
+    agent: string; kind: string; title: string; body: string;
+    source: string; updatedAt: string;
+  }>;
   // Profilul modelului (Administrator / Student) si starea evolutiei
   // automate locale: calatoresc in date.json, ca editorul local sa le
   // pastreze intre deschideri si pachete.
@@ -296,6 +301,14 @@ workspace. Totul rămâne pe calculatorul tău: nimic nu pleacă automat
 spre web sau GitHub.
 
 Folderele, în română, fiecare cu CITESTE-MA-ul lui:
+- neanes/         PIPELINE NEANES: salvează aici din Neanes
+                  fișierele .byz/.byzx (Save As în acest folder;
+                  dacă Neanes are autosave/backup, îndreaptă-l
+                  tot aici). La fiecare salvare, Kratima compară
+                  versiunile element cu element și subagenții
+                  învață procedeele tale de scriere (memorie
+                  activă + raport în rapoarte/). Nimic nu pleacă
+                  de pe calculator.
 - documente-noi/  pune aici PDF-uri, poze și partituri noi
 - partituri/      partiturile .byzx verificate (cele de verificat
                   stau în partituri/de-verificat/)
@@ -523,7 +536,7 @@ Byzantine Music (Mănăstirea Sf. Antonie), textul grecesc GFS Didot
 function standaloneHtml(data: WorkspaceData): string {
   const glyphData = {
     GLYPH, ISON_GLYPH, MARTYRIA_GLYPH, BARLINE_GLYPH, SYMBOL_GLYPH, INTERVAL,
-    MODIFIER_GLYPH, NOTE_GREEK, PALETTE,
+    MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
     GORGON_OPTIONS: GORGON_OPTIONS.map(({ value, label }) => ({ value, label })),
     TIME_OPTIONS: TIME_OPTIONS.map(({ value, label }) => ({ value, label })),
     VOCAL_OPTIONS: VOCAL_OPTIONS.map(({ value, label }) => ({ value, label })),
@@ -548,6 +561,10 @@ function standaloneHtml(data: WorkspaceData): string {
         .filter((item) => modifierBlockReason(q, "vocal", item.value))
         .map((item) => item.value),
       blockedVareia: !!modifierBlockReason(q, "flag", "vareia"),
+      blockedModifiers: MODIFIER_PALETTE.flatMap((group) =>
+        group.items
+          .filter((item) => modifierBlockReason(q, item.kind, item.value))
+          .map((item) => item.kind + ":" + item.value)),
     }])),
     // Glasurile/variantele, scările cu morii și martiriile curate
     // (Theoreticon Mega) + figurinele pedagogice decupate din carte.
@@ -632,7 +649,7 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
    dreapta; spatiul dintre casute creste egal peste minimul de 2 mm.
    Ultimul rand scurt al frazei ramane natural (fara clasa). */
 .line.justify { justify-content:space-between; }
-.cell { position:relative; display:inline-flex; flex-direction:column;
+.cell { flex:0 0 auto; position:relative; display:inline-flex; flex-direction:column;
   align-items:center; justify-content:flex-end; background:none;
   min-width:calc(var(--neume-size) * 1.3); border-radius:6px; cursor:pointer;
   border:1px solid transparent;
@@ -647,12 +664,12 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
   outline:2px solid var(--gold); outline-offset:-1px; }
 .cell.uncertain { background:rgba(217,119,6,.16); }
 .flag-mark { position:absolute; top:-4px; right:-4px; z-index:1;
-  width:16px; height:16px; border-radius:999px; background:var(--rubric);
-  color:#fff; font-size:10px; line-height:16px; text-align:center;
+  width:16px; height:16px; border-radius:999px; background:#facc15;
+  color:#422006; font-size:10px; line-height:16px; text-align:center;
   pointer-events:none; }
 @media print { .flag-mark { display:none; } }
-.cell.issue-bad { outline:2px solid var(--rubric); outline-offset:-1px;
-  background:rgba(193,39,45,.13); }
+.cell.issue-bad { outline:2px solid #d9a400; outline-offset:-1px;
+  background:rgba(250,204,21,.22); }
 #lineEndBar { position:fixed; left:50%; transform:translateX(-50%);
   bottom:14px; z-index:20; display:none; flex-wrap:wrap; gap:8px;
   align-items:center; background:var(--gold-soft);
@@ -667,7 +684,7 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
   align-items:center; border-radius:12px; padding:10px 12px;
   margin-bottom:10px; font-family:system-ui,sans-serif; font-size:14px;
   background:var(--surface); }
-#issueBar { border:1px solid var(--rubric); }
+#issueBar { border:1px solid #d9a400; background:#fff7cc; color:#5c4300; }
 #videoBar { border:1px solid var(--gold); background:#fff8dd; }
 #videoBar .track { flex:1; min-width:90px; height:8px;
   border-radius:999px; background:var(--border); overflow:hidden; }
@@ -747,8 +764,19 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
 .notice { background:#fff8dd; border:1px solid var(--gold); border-radius:10px;
   padding:8px 12px; margin:0 12px; font-family:system-ui,sans-serif;
   font-size:13px; }
-@media (max-width:1000px) { main { flex-direction:column; }
-  #palette, #side { width:100%; position:static; max-height:none; } }
+@media (max-width:1000px) { main { flex-direction:column; padding-bottom:40dvh; }
+  #side { width:100%; position:static; max-height:none; }
+  /* Neumele in prim-plan si pe telefon: banda de scriere jos, mereu
+     vizibila, cu scroll propriu; partitura are spatiu sub ea. */
+  #palette { position:fixed; left:8px; right:8px; bottom:8px; z-index:15;
+    width:auto; max-height:36dvh; overflow-y:auto;
+    box-shadow:0 -8px 30px rgba(0,0,0,.3); } }
+#palette .writerow { display:flex; gap:4px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+#palette .writerow button { flex:1; padding:6px 4px; font-size:12px; }
+#palette #writeDelete { background:var(--rubric); color:#fff; border-color:var(--rubric);
+  font-weight:700; font-size:14px; }
+#palette button:disabled { opacity:.4; }
+#cursorStatus { font-family:system-ui,sans-serif; font-size:12px; color:var(--dim); }
 @media print { header, #palette, #side, #docmeta, .notice { display:none !important; }
   body { background:#fff; } #score { box-shadow:none; }
   #score .cell { border-color:transparent !important;
@@ -763,7 +791,7 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
   <button id="tbFigurine" type="button"
     title="Figurinele pedagogice din Theoreticon Mega, cu explicații simple">Figurine</button>
   <button id="tbGreseli" type="button" aria-pressed="false"
-    title="Selectează automat, pe rând, toate elementele cu probleme, încadrate roșu, cu explicația în chat">Greșeli</button>
+    title="Sugestii galbene: flag-urile apar doar cât fereastra e deschisă; la scriere partitura e curată">Sugestii</button>
   <span role="group" aria-label="Mărimea neumelor: Mic, Mediu sau Mare"
     style="display:inline-flex;gap:4px;align-items:center">
     <span style="font-family:system-ui,sans-serif;font-size:12px;color:var(--dim)">Neume</span>
@@ -795,12 +823,47 @@ preluate automat la deschiderea Kratima. Fiecare element stă în căsuța
 lui, minim 2 mm între căsuțe; la tipărire căsuțele nu se văd. Salvarea e
 automată în browser.</p>
 <main>
-  <aside id="palette" aria-label="Paleta de neume">
-    <input id="paletteSearch" type="text" placeholder="Caută neuma…" style="width:100%">
-    <div class="row" style="margin-top:8px">
-      <button id="paletteMode" type="button" aria-pressed="false">Mod: înlocuiește selecția</button>
+  <aside id="palette" aria-label="Scriere: paleta de neume">
+    <h2 style="margin-top:0">Scriere — neume</h2>
+    <div id="cursorStatus" role="status">Cursor: sfârșitul partiturii</div>
+    <div class="writerow" role="group" aria-label="Modul de scriere Neanes: Auto, Insert sau Single">
+      <button type="button" data-write-mode="auto" aria-pressed="true">Pe rând · Auto</button>
+      <button type="button" data-write-mode="insert" aria-pressed="false">Adaugă · Insert</button>
+      <button type="button" data-write-mode="single" aria-pressed="false">Înlocuiește · Single</button>
     </div>
+    <div class="writerow">
+      <button id="writePrev" type="button" aria-label="Cursorul la elementul anterior">‹</button>
+      <button id="writeNext" type="button" aria-label="Cursorul la elementul următor">›</button>
+      <button id="writeDelete" type="button" aria-label="Șterge elementul selectat">Șterge</button>
+      <button id="writeUndo" type="button" aria-label="Anulează ultima schimbare (Undo)">Undo</button>
+      <button id="writeRedo" type="button" aria-label="Refă schimbarea anulată (Redo)">Redo</button>
+    </div>
+    <div class="writerow">
+      <button id="writeCopy" type="button">Copiază</button>
+      <button id="writePaste" type="button">Lipește</button>
+      <button id="writePasteLyrics" type="button">Lipește cu silabe</button>
+    </div>
+    <form id="syllableForm" aria-label="Silaba de sub neuma selectată"
+      style="display:flex;gap:4px;margin-top:8px">
+      <input id="syllableInput" type="text"
+        placeholder="Silabă — Enter = următoarea neumă"
+        aria-label="Silaba de sub neuma selectată; Enter trece la următoarea neumă"
+        style="flex:1;min-width:0">
+      <button type="submit">Următoarea ↵</button>
+    </form>
+    <input id="paletteSearch" type="text" placeholder="Caută neuma…" style="width:100%;margin-top:8px">
     <div id="paletteGroups"></div>
+    <div id="modifierGroups"></div>
+    <h2>Martirii</h2>
+    <div class="writerow" id="martyriaRow"></div>
+    <p style="font-family:system-ui,sans-serif;font-size:11px;color:var(--dim)">
+      Selectează o neumă în partitură (cursor auriu), apoi apasă o neumă
+      din paletă: în Auto se scrie și cursorul avansează, în Insert se
+      adaugă după cursor, în Single se înlocuiește selecția. Delete
+      șterge selecția, Backspace elementul dinaintea cursorului.
+      Tastatură ca în Neanes: J ison, K oligon, N apostrof, M elafron,
+      H klasma, G gorgon, Y martirie; ține T/E/V/B/A/C/X/W/Z + tastă
+      pentru categoriile de semne.</p>
   </aside>
   <section id="center">
     <div id="docmeta">
@@ -815,7 +878,7 @@ automată în browser.</p>
         title="Pagină curată, fără elemente inutile, număr de pagină discret, 2 mm între căsuțe">Pagină curată</button>
       <button id="deleteDoc" type="button">Șterge documentul</button>
     </div>
-    <div id="issueBar" aria-label="Greșelile partiturii, pe rând"></div>
+    <div id="issueBar" aria-label="Fereastra de sugestii galbene"></div>
     <div id="videoBar" aria-label="Analiză video: corectura pas cu pas în partitură"></div>
     <div id="score" aria-label="Partitura"></div>
   </section>
@@ -959,6 +1022,13 @@ var docIndex = 0;
 var selection = null;
 var selectionRangeLocal = null;
 var insertMode = false;
+var paletteModeLocal = "auto";
+var entryPointLocal = "end";
+var clipboardLocal = [];
+var historyPastLocal = [];
+var historyFutureLocal = [];
+var heldCategoryLocal = null;
+var heldUsedLocal = false;
 var issuesLocal = [];
 var issueCursorLocal = 0;
 var issuesActiveLocal = false;
@@ -1074,6 +1144,12 @@ function normalizeLocalElements(elements) {
   var out = [];
   (elements || []).forEach(function (el) {
     if (el && el.rootSign) el.rootSign = normalizeRootLocal(el.rootSign);
+    // Numele vechi Neanes: Thi = Di, Vou = Vu. Fără canonicalizare,
+    // socoteala martiriilor se deplasează după fiecare Di.
+    if (el && el.note === "Thi") el.note = "Di";
+    if (el && el.note === "Vou") el.note = "Vu";
+    if (el && el.ison === "Thi") el.ison = "Di";
+    if (el && el.ison === "Vou") el.ison = "Vu";
     if (!el || el.type !== "note" || (!el.stavros && !el.breath)) {
       out.push(el); return;
     }
@@ -1244,8 +1320,8 @@ function cellHtml(el, index) {
   var sel = (selection === index ||
     (selectionRangeLocal && index >= selectionRangeLocal.start &&
      index <= selectionRangeLocal.end)) ? " selected" : "";
-  var unc = el.uncertain ? " uncertain" : "";
-  var flagMark = flaggedLocal[index]
+  var unc = issuesActiveLocal && el.uncertain ? " uncertain" : "";
+  var flagMark = issuesActiveLocal && flaggedLocal[index]
     ? '<span class="flag-mark" aria-hidden="true">⚑</span>' : "";
   if (issuesActiveLocal && issuesLocal.some(function (issue) {
     return issue.index === index;
@@ -1298,12 +1374,13 @@ function cellHtml(el, index) {
   if (el.type === "martyria") {
     var mg = G.MARTYRIA_GLYPH[el.note || "Pa"] || G.MARTYRIA_GLYPH.Pa;
     var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[el.rootSign] || mg.root;
-    var martyriaBad = (typeof martyriaBadLocal !== "undefined" &&
-      martyriaBadLocal[index]) ? "outline:2px solid var(--rubric);background:rgba(193,39,45,.13);" : "";
+    var martyriaBad = (issuesActiveLocal &&
+      typeof martyriaBadLocal !== "undefined" &&
+      martyriaBadLocal[index]) ? "outline:2px solid #d9a400;background:rgba(250,204,21,.22);" : "";
     return '<button type="button" class="cell' + sel + '" data-index="' + index +
       '" style="' + martyriaBad + '" title="Martirie ' + esc(el.note || "Pa") +
       (martyriaBad ? " — de verificat: nu cade pe sunetul calculat" : "") + '">' + flagMark +
-      '<span class="stack font-neanes rubric" style="font-size:calc(var(--neume-size) * .9);' +
+      '<span class="stack font-neanes rubric" style="font-size:var(--neume-size);' +
       offsetStyle(el, "base") + '">' +
       mg.note + '<span class="overlay" style="left:70%">' + rootGlyph + "</span></span>" +
       '<span class="lyrics"></span></button>';
@@ -1353,8 +1430,8 @@ function cellHtml(el, index) {
     : (el.melisma ? "‾" : "");
   return '<button type="button" class="cell' + sel + unc + '" data-index="' +
     index + '" title="' + esc(el.q || "") +
-    (flaggedLocal[index]
-      ? " — steguleț roșu: selectează și opțiunile de corectare apar în chat"
+    (issuesActiveLocal && flaggedLocal[index]
+      ? " — steguleț galben: sugestie, opțiunile apar în chat"
       : "") + '">' + flagMark +
     '<span class="stack font-neanes" style="font-size:var(--neume-size)">' +
     '<span style="display:inline-block;' + offsetStyle(el, "base") + '">' +
@@ -1375,7 +1452,7 @@ function renderScore() {
   });
   var d = doc();
   var clean = !!pageSetupOf(d).cleanSheet;
-  var boxes = pageSetupOf(d).showElementBoxes !== false;
+  var boxes = pageSetupOf(d).boxesChosen === true && pageSetupOf(d).showElementBoxes === true;
   var gapMm = Number(pageSetupOf(d).neumeGapMm);
   var scoreEl = document.getElementById("score");
   scoreEl.style.setProperty("--neume-gap",
@@ -1489,8 +1566,206 @@ function renderDocSelect() {
     String(INITIAL.exportedAt || "").slice(0, 10) +
     (fromLocal ? "; acum lucrezi pe datele salvate local în browser." : ".");
 }
+// ---- Scriere in prim-plan (local), ca in web / Neanes ----
+// Selectia e punctul de scriere; Auto scrie si avanseaza, Insert adauga
+// dupa cursor, Single schimba doar selectia. Delete sterge selectia,
+// Backspace elementul dinaintea cursorului. Undo/Redo pe elemente.
+function pushHistoryLocal() {
+  historyPastLocal.push(JSON.stringify(doc().elements));
+  if (historyPastLocal.length > 60) historyPastLocal.shift();
+  historyFutureLocal = [];
+}
+function undoLocal() {
+  var prev = historyPastLocal.pop();
+  if (prev == null) return;
+  historyFutureLocal.push(JSON.stringify(doc().elements));
+  doc().elements = JSON.parse(prev);
+  if (selection != null && selection >= doc().elements.length) {
+    selection = doc().elements.length ? doc().elements.length - 1 : null;
+  }
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function redoLocal() {
+  var next = historyFutureLocal.pop();
+  if (next == null) return;
+  historyPastLocal.push(JSON.stringify(doc().elements));
+  doc().elements = JSON.parse(next);
+  if (selection != null && selection >= doc().elements.length) {
+    selection = doc().elements.length ? doc().elements.length - 1 : null;
+  }
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function updateWritingHeaderLocal() {
+  var status = document.getElementById("cursorStatus");
+  if (!status) return;
+  var el = selection != null ? doc().elements[selection] : null;
+  status.textContent = el
+    ? "Cursor: " + (el.type === "note" ? el.q : el.type) +
+      (el.lyrics ? " «" + el.lyrics + "»" : "") +
+      " (poziția " + (selection + 1) + ")"
+    : entryPointLocal === "start"
+      ? "Cursor: începutul partiturii"
+      : "Cursor: sfârșitul partiturii — atinge o neumă ca s-o selectezi";
+  document.querySelectorAll("[data-write-mode]").forEach(function (btn) {
+    btn.setAttribute("aria-pressed",
+      String(btn.getAttribute("data-write-mode") === paletteModeLocal));
+  });
+  var del = document.getElementById("writeDelete");
+  if (del) del.disabled = selection == null;
+  var un = document.getElementById("writeUndo");
+  if (un) un.disabled = historyPastLocal.length === 0;
+  var re = document.getElementById("writeRedo");
+  if (re) re.disabled = historyFutureLocal.length === 0;
+  var syl = document.getElementById("syllableInput");
+  if (syl && document.activeElement !== syl) {
+    syl.value = el && el.type === "note"
+      ? (el.lyrics || "") + (el.hyphen ? "-" : "") : "";
+    syl.disabled = !el || el.type !== "note";
+  }
+}
+function moveCursorLocal(dir) {
+  var els = doc().elements;
+  if (!els.length) return;
+  if (selection == null) {
+    selection = entryPointLocal === "start" ? 0 : els.length - 1;
+  } else {
+    var next = selection + dir;
+    if (next < 0) { selection = null; entryPointLocal = "start"; }
+    else if (next >= els.length) { selection = null; entryPointLocal = "end"; }
+    else selection = next;
+  }
+  renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function deleteSelectionLocal() {
+  if (selection == null) return;
+  pushHistoryLocal();
+  doc().elements.splice(selection, 1);
+  if (!doc().elements.length) { selection = null; entryPointLocal = "end"; }
+  else if (selection >= doc().elements.length) {
+    selection = doc().elements.length - 1;
+  }
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function deleteBeforeLocal() {
+  var els = doc().elements;
+  if (selection == null) {
+    if (entryPointLocal === "end" && els.length) {
+      pushHistoryLocal();
+      els.splice(els.length - 1, 1);
+      selection = els.length ? els.length - 1 : null;
+      save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    }
+    return;
+  }
+  if (selection === 0) return;
+  pushHistoryLocal();
+  els.splice(selection - 1, 1);
+  selection -= 1;
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function copySelectionLocal(cut) {
+  if (selection == null) return;
+  clipboardLocal = [JSON.parse(JSON.stringify(doc().elements[selection]))];
+  if (cut) deleteSelectionLocal();
+  updateWritingHeaderLocal();
+}
+function pasteLocal(withLyrics) {
+  if (!clipboardLocal.length) return;
+  pushHistoryLocal();
+  var els = doc().elements;
+  var items = clipboardLocal.map(function (el) {
+    var copy = JSON.parse(JSON.stringify(el));
+    copy.id = uid("paste");
+    if (!withLyrics) {
+      delete copy.lyrics; delete copy.hyphen;
+      if (copy.type === "note") copy.melisma = true;
+    }
+    return copy;
+  });
+  var at;
+  if (selection == null) {
+    at = entryPointLocal === "start" ? 0 : els.length;
+    els.splice.apply(els, [at, 0].concat(items));
+  } else if (paletteModeLocal === "insert") {
+    at = selection + 1;
+    els.splice.apply(els, [at, 0].concat(items));
+  } else {
+    at = paletteModeLocal === "auto" ? selection + 1 : selection;
+    els.splice.apply(els, [at, items.length].concat(items));
+  }
+  selection = Math.min(at + items.length - 1, els.length - 1);
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function insertElementLocal(el) {
+  pushHistoryLocal();
+  var els = doc().elements;
+  var at = selection != null ? selection + 1
+    : entryPointLocal === "start" ? 0 : els.length;
+  els.splice(at, 0, el);
+  selection = at;
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
+function applyModifierLocal(kind, value) {
+  var el = selection != null ? doc().elements[selection] : null;
+  if (!el || el.type !== "note") return;
+  if (kind === "flag" && (value === "stavros" || value === "breath")) {
+    var q = value === "stavros" ? "Cross" : "Breath";
+    var next = doc().elements[selection + 1];
+    pushHistoryLocal();
+    if (next && next.q === q) doc().elements.splice(selection + 1, 1);
+    else doc().elements.splice(selection + 1, 0,
+      { id: uid(q.toLowerCase()), type: "note", q: q });
+    save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    return;
+  }
+  pushHistoryLocal();
+  if (kind === "flag") {
+    if (el.vareia) delete el.vareia; else el.vareia = true;
+  } else if (kind === "gorgon" && value === "Gorgon") {
+    var place = G.PLACEMENT[el.q] || {};
+    if (el.gorgon === "Gorgon_Top") {
+      if (place.gorgonBottom) el.gorgon = "Gorgon_Bottom";
+      else delete el.gorgon;
+    } else if (el.gorgon === "Gorgon_Bottom") delete el.gorgon;
+    else el.gorgon = el.q === "Kentemata" ? "Gorgon_Bottom" : "Gorgon_Top";
+  } else if (kind === "time" && value === "Klasma") {
+    var kl = (G.PLACEMENT[el.q] || {}).klasma;
+    if (kl === "none") { historyPastLocal.pop(); return; }
+    if (kl === "bottom") {
+      if (el.time === "Klasma_Bottom") delete el.time;
+      else el.time = "Klasma_Bottom";
+    } else if (kl === "top") {
+      if (el.time === "Klasma_Top") delete el.time;
+      else el.time = "Klasma_Top";
+    } else if (el.time === "Klasma_Bottom") el.time = "Klasma_Top";
+    else if (el.time === "Klasma_Top") delete el.time;
+    else el.time = "Klasma_Bottom";
+  } else if (kind === "fthora") {
+    var bottom = value.replace(/_Top$/, "_Bottom");
+    if (el.fthora === value) el.fthora = bottom;
+    else if (el.fthora === bottom) delete el.fthora;
+    else el.fthora = value;
+  } else if (kind === "vocal" && value === "Yfen") {
+    if (el.vocal === "Yfen_Bottom") el.vocal = "Yfen_Top";
+    else if (el.vocal === "Yfen_Top") delete el.vocal;
+    else el.vocal = "Yfen_Bottom";
+  } else {
+    if (el[kind] === value) delete el[kind]; else el[kind] = value;
+  }
+  applyConfirmedPresetsLocal(el);
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+}
 function renderPalette() {
   var query = document.getElementById("paletteSearch").value.toLowerCase();
+  var selectedNote = selection != null ? doc().elements[selection] : null;
+  var contextual = !query && selectedNote && selectedNote.type === "note";
+  var paletteEl = document.getElementById("palette");
+  var groupsEl = document.getElementById("paletteGroups");
+  var modsEl = document.getElementById("modifierGroups");
+  if (paletteEl && groupsEl && modsEl) {
+    if (contextual) paletteEl.insertBefore(modsEl, groupsEl);
+    else paletteEl.insertBefore(groupsEl, modsEl);
+  }
   var html = "";
   G.PALETTE.forEach(function (group) {
     var items = group.items.filter(function (item) {
@@ -1511,20 +1786,75 @@ function renderPalette() {
   document.querySelectorAll("#paletteGroups button[data-q]").forEach(function (btn) {
     btn.addEventListener("click", function () { applyPalette(btn.getAttribute("data-q")); });
   });
+  var mhtml = "";
+  (G.MODIFIER_PALETTE || []).forEach(function (group) {
+    var items = group.items.filter(function (item) {
+      if (query && item.label.toLowerCase().indexOf(query) < 0) return false;
+      if (contextual && ((G.PLACEMENT[selectedNote.q] || {}).blockedModifiers || [])
+          .indexOf(item.kind + ":" + item.value) >= 0) return false;
+      return true;
+    });
+    if (!items.length) return;
+    mhtml += "<h2>" + (contextual ? "Pentru neuma selectată — " : "") + esc(group.category) +
+      ' <span style="text-transform:none">(pe neuma selectată)</span></h2><div class="grid">';
+    items.forEach(function (item) {
+      mhtml += '<button type="button" data-mod-kind="' + esc(item.kind) +
+        '" data-mod-value="' + esc(item.value) + '" title="' + esc(item.label) +
+        '" aria-label="Semn ' + esc(item.label) + ' pe neuma selectată">' +
+        '<span class="font-neanes' + (item.rubric ? " rubric" : "") + '">' +
+        item.glyph + "</span></button>";
+    });
+    mhtml += "</div>";
+  });
+  document.getElementById("modifierGroups").innerHTML = mhtml;
+  document.querySelectorAll("#modifierGroups button[data-mod-kind]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyModifierLocal(btn.getAttribute("data-mod-kind"),
+        btn.getAttribute("data-mod-value"));
+    });
+  });
+  var row = document.getElementById("martyriaRow");
+  if (row && !row.children.length) {
+    ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].forEach(function (note) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = G.NOTE_GREEK[note] || note;
+      btn.setAttribute("aria-label", "Inserează martirie mediană " + note);
+      btn.addEventListener("click", function () {
+        var variant = currentVariant();
+        insertElementLocal({ id: uid("mart"), type: "martyria", note: note,
+          rootSign: rootForVariant(variant, note), scale: variant.scaleName });
+      });
+      row.appendChild(btn);
+    });
+  }
+  updateWritingHeaderLocal();
 }
 function applyPalette(q) {
   var d = doc();
   var selected = selection != null ? d.elements[selection] : null;
-  if (!insertMode && selected && selected.type === "note") {
+  pushHistoryLocal();
+  if (q === "Cross" || q === "Breath") {
+    var atRest = selection != null ? selection + 1
+      : entryPointLocal === "start" ? 0 : d.elements.length;
+    d.elements.splice(atRest, 0, { id: uid(q.toLowerCase()), type: "note", q: q });
+    selection = atRest;
+  } else if (paletteModeLocal === "single" && selected && selected.type === "note") {
     var beforeQ = selected.q;
     selected.q = q;
     applyConfirmedPresetsLocal(selected);
     recordLearning("neuma_inlocuita",
       "Neuma inlocuita: " + beforeQ + " -> " + q + " la pozitia " +
-        (selection + 1) + " (workspace local)",
+        (selection + 1) + " (workspace local, Single)",
       { field: "q", from: beforeQ, to: q, elementId: selected.id }, selection);
+  } else if (paletteModeLocal === "auto" && selection != null &&
+      d.elements[selection + 1] && d.elements[selection + 1].type === "note") {
+    selection += 1;
+    d.elements[selection].q = q;
+    applyConfirmedPresetsLocal(d.elements[selection]);
   } else {
-    var at = selection != null ? selection + 1 : d.elements.length;
+    var at = selection != null ? selection + 1
+      : entryPointLocal === "start" ? 0 : d.elements.length;
     var newNote = applyConfirmedPresetsLocal(
       { id: uid("note"), type: "note", q: q, melisma: true });
     d.elements.splice(at, 0, newNote);
@@ -1533,7 +1863,7 @@ function applyPalette(q) {
       "Neuma inserata: " + q + " la pozitia " + (at + 1) + " (workspace local)",
       { element: newNote, elementId: newNote.id }, at);
   }
-  save(); renderScore(); renderSelected();
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
 }
 function optionsHtml(options, current) {
   var html = '<option value="">— fără —</option>';
@@ -1706,8 +2036,7 @@ function renderSelected() {
     el.content = content.value; save(); renderScore();
   });
   document.getElementById("selDelete").addEventListener("click", function () {
-    d.elements.splice(selection, 1); selection = null;
-    save(); renderScore(); renderSelected();
+    deleteSelectionLocal();
   });
 }
 function insertToolsHtml() {
@@ -1968,7 +2297,7 @@ function adminPermsLocal() {
 var martyriaProposalsLocal = [];
 var martyriaBadLocal = {};
 function noteStepLocal(note) {
-  var map = { Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4, Zo: 5 };
+  var map = { Ni: -1, Pa: 0, Vu: 1, Vou: 1, Ga: 2, Di: 3, Thi: 3, Ke: 4, Zo: 5 };
   return map[note] != null ? map[note] : 0;
 }
 function stepNameLocal(step) {
@@ -2009,6 +2338,7 @@ function verifyMartyriaeLocal() {
   var step = 0;
   var phraseLyrics = "";
   var activeFthora = "";
+  var notesSinceMartyria = 0;
   var checks = [];
   var modeKey = null;
   var modeKeyIndex = -1;
@@ -2017,21 +2347,27 @@ function verifyMartyriaeLocal() {
       step += (G.INTERVAL || {})[el.q] || 0;
       if (el.lyrics) phraseLyrics += el.lyrics;
       if (el.fthora) activeFthora = el.fthora;
+      if (el.q !== "Cross" && el.q !== "Breath") notesSinceMartyria += 1;
     } else if (el.type === "martyria" && el.note) {
       var writtenStep = noteStepLocal(el.note);
-      checks.push({ index: index, written: el.note,
-        computed: stepNameLocal(step),
-        ok: ((step - writtenStep) % 7 + 7) % 7 === 0,
-        phraseLyrics: phraseLyrics.slice(-42), fthora: activeFthora,
-        rootSign: el.rootSign || "", scale: el.scale || "" });
+      // Martirie de început (fără neume de la ultima): nu se verifică.
+      if (notesSinceMartyria > 0) {
+        checks.push({ index: index, written: el.note,
+          computed: stepNameLocal(step),
+          ok: ((step - writtenStep) % 7 + 7) % 7 === 0,
+          phraseLyrics: phraseLyrics.slice(-42), fthora: activeFthora,
+          rootSign: el.rootSign || "", scale: el.scale || "" });
+      }
       step = writtenStep;
       phraseLyrics = "";
       activeFthora = "";
+      notesSinceMartyria = 0;
     } else if (el.type === "modekey") {
       modeKey = el; modeKeyIndex = index;
       step = noteStepLocal(el.note || "Pa");
       phraseLyrics = "";
       activeFthora = "";
+      notesSinceMartyria = 0;
     }
   });
   var okCount = 0;
@@ -2049,11 +2385,12 @@ function verifyMartyriaeLocal() {
       lines.push("✓ Martiria initiala " + written0 +
         " [TM-I-IB-102-1 · PDF 61 · §102].");
     } else {
-      martyriaBadLocal[modeKeyIndex] = true;
-      lines.push("⚠ Martiria initiala (pozitia " + (modeKeyIndex + 1) +
-        "): scrisa " + written0 + ", dar ihosul incepe pe " +
-        variant.initialNote + " — de verificat psaltic " +
-        "[TM-I-IB-102-1 · PDF 61 · §102; " + citation + "].");
+      // Început pe alt sunet decât cel obișnuit al glasului poate fi
+      // voit (apihima): se notează, nu se semnalează ca greșeală.
+      okCount += 1;
+      lines.push("✓ Martiria initiala " + written0 +
+        " (glasul incepe de obicei pe " + variant.initialNote +
+        ") [TM-I-IB-102-1 · PDF 61 · §102].");
     }
   }
   var incomplete = variant ? cadenceNotesLocal(variant.cadences.incomplete) : [];
@@ -2071,38 +2408,14 @@ function verifyMartyriaeLocal() {
         ? "sunet dominant al glasului" : "";
     var issues = [];
     if (!check.ok) {
-      issues.push("scrisa " + check.written +
-        ", dar intervalele cumulate dau " + check.computed +
+      // Martiria e citită din original: nu o schimbăm după socoteală.
+      // Fraza dinaintea ei se recitește pe original.
+      issues.push("fraza dinainte cade calculat pe " + check.computed +
         (check.phraseLyrics ? " dupa «…" + check.phraseLyrics + "»" : "") +
+        ", martiria scrisa e " + check.written +
+        " — de recitit pe original" +
         (check.fthora ? "; in fraza e activa fthora " + check.fthora +
-          ", care schimba scara — socoteala e orientativa, de verificat psaltic" : ""));
-      martyriaProposalsLocal.push({ index: check.index, from: check.written,
-        to: check.computed,
-        rootSign: variant ? rootForVariant(variant, check.computed) : "Alpha",
-        scale: variant ? variant.scaleName : "",
-        label: "martiria " + (i + 1) + " (" + kind + ", pozitia " +
-          (check.index + 1) + "): " + check.written + " → " + check.computed });
-    }
-    if (strict && variant && check.rootSign && !check.fthora) {
-      var rootExpected = rootForVariant(variant, check.written);
-      if (check.rootSign !== rootExpected) {
-        issues.push("radacina scrisa (" + check.rootSign +
-          ") nu e radacina genului pentru " + check.written +
-          " (" + rootExpected + ")");
-        if (check.ok) {
-          martyriaProposalsLocal.push({ index: check.index,
-            from: check.written, to: check.written,
-            rootSign: rootExpected, scale: variant.scaleName,
-            label: "martiria " + (i + 1) + " (" + kind + ", pozitia " +
-              (check.index + 1) + "): radacina " + check.rootSign +
-              " → " + rootExpected });
-        }
-      }
-    }
-    if (strict && kind === "finala" && variant &&
-        finalNotes.indexOf(check.written) < 0) {
-      issues.push("e ultima martirie, dar cadenta finala a glasului e pe " +
-        variant.cadences.final + " — daca e sfarsitul cantarii, de verificat psaltic");
+          ", care schimba scara — socoteala e orientativa" : ""));
     }
     var cite = kind === "finala"
       ? "TM-I-IB-103-1 · PDF 62 · §103; TM-121-188 · PDF 160 · §322"
@@ -2130,11 +2443,9 @@ function verifyMartyriaeLocal() {
       "deplaseaza toata fraza, iar fthorele schimba scara. Socoteala e " +
       "orientativa — ochiul psaltului decide.");
   }
-  if (martyriaProposalsLocal.length) {
-    lines.push("Corectia propusa (nu o aplic singur — martiriile se " +
-      "corecteaza doar cu confirmarea ta): " +
-      martyriaProposalsLocal.map(function (p) { return p.label; }).join("; ") +
-      ". Apasa „Aplica corectia martiriilor” daca esti de acord; Undo o anuleaza.");
+  if (badCount) {
+    lines.push("Martiriile nu se schimba dupa socoteala: sunt citite din " +
+      "original. Frazele semnalate se recitesc pe original.");
   }
   recordLearning("verificare_martirii_admin",
     "Verificare martirii (administrator local): " + okCount + " din " +
@@ -2144,37 +2455,9 @@ function verifyMartyriaeLocal() {
   return lines.join("\\n");
 }
 function applyMartyriaeLocal() {
-  if (!martyriaProposalsLocal.length) {
-    return "Nu am o corectie de martirii propusa. Apasa intai „Verifica " +
-      "martiriile”: iti arat raportul complet si martiria corecta propusa, " +
-      "cu citarea din Theoreticon.";
-  }
-  var d = doc();
-  var beforeMartyriae = JSON.stringify(d.elements);
-  corpusUndoLocal = { docIndex: docIndex,
-    elements: beforeMartyriae, pageSetupJson: d.pageSetupJson };
-  var applied = martyriaProposalsLocal;
-  applied.forEach(function (proposal) {
-    var el = d.elements[proposal.index];
-    if (el && el.type === "martyria") {
-      el.note = proposal.to;
-      el.rootSign = proposal.rootSign;
-      if (proposal.scale) el.scale = proposal.scale;
-    }
-  });
-  recordLearning("corectie_martirii_confirmata",
-    "Corectie de martirii confirmata de Stefan (local): " +
-      applied.map(function (p) { return p.label; }).join("; "),
-    { proposals: applied }, selection);
-  addLabeledExample("corectie_martirii_confirmata",
-    "Martirii corectate si confirmate de Stefan: " +
-      applied.map(function (p) { return p.label; }).join("; "),
-    beforeMartyriae, JSON.stringify(d.elements));
-  var report = verifyMartyriaeLocal();
-  save(); renderScore(); renderSelected();
-  return "Am aplicat corectia martiriilor confirmata de tine: " +
-    applied.map(function (p) { return p.label; }).join("; ") + ".\\n" +
-    report + "\\nUndo anuleaza corectia.";
+  return "Martiriile nu se schimba dupa socoteala intervalelor: sunt " +
+    "citite din original, iar derivele sunt in frazele dinaintea lor. " +
+    "Scrie „verifica martiriile” si reciteste frazele semnalate pe original.";
 }
 function correctScoreLocal() {
   var perms = adminPermsLocal();
@@ -2449,6 +2732,7 @@ function selectElementLocal(index, askLineEnd) {
     '#score .cell[data-index="' + index + '"]');
   if (cell) cell.classList.add("selected");
   renderSelected();
+  renderPalette();
   if (askLineEnd) startLineEndLocal(index);
 }
 function scrollToElementLocal(index) {
@@ -2476,309 +2760,641 @@ function recordLocal(beforeLabel, afterLabel) {
 var mark = markLocal;
 var record = recordLocal;
 var AXION_REPORT_LOCAL = [
-  // A. Fraze de recitit (martirii/cadențe)
-  {
-    reportNo: 1, agent: "martirii", severity: "eroare", index: 39,
-    rangeStart: 2, rangeEnd: 39,
-    label: "1. Fraza 1 Μεγαλύνομεν…τιμιωτέραν — martiria Thi, calculat KeLow (−6)",
-    messages: ["Cea mai mare neconcordanță: martiria Thi (Δ punctat) e citită corect din original, dar fraza dinaintea ei cade calculat pe KeLow, −6 trepte. Eroarea e în neumele transcrise, nu în martirie [TM-I-IB-103-1 · PDF 62 · §103; TM-SIN-006 · §§29/44/46]."],
-    proposal: "Recitirea integrală a frazei din imagine, atenție la hyporoe vs. vareia+apostrophos și oligon+kentemata. Martiria nu se schimbă. Aplică = marchez fraza ca nesigură, de recitit.",
-    confidence: "mare că eroarea e în neume",
-    reportFix: mark([7, 15, 20, 25, 27],
-      "fraza 1, calculat KeLow la martiria Thi",
-      "locurile suspecte marcate nesigure, de recitit din imagine; martiria Thi neschimbată"),
-  },
-  {
-    reportNo: 2, agent: "martirii", severity: "avertisment", index: 92,
-    rangeStart: 78, rangeEnd: 92,
-    label: "2. Fraza 3 Μυστήριον ξένον — martiria Pa, calculat Ga",
-    messages: ["Ga e chiar cadența imperfectă canonică a glasului 1: ori martiria din original e Ga, ori coada frazei e citită un pas prea sus. Aici stă și fthora de la ξένον (sugestia 8) [TM-121-185 · PDF 160 · §322]."],
-    proposal: "Verifică în original martiria și coada ξένον. Aplică = marchez fraza ca nesigură, de recitit.",
-    confidence: "medie",
-    reportFix: mark([88, 90, 91],
-      "fraza 3, calculat Ga la martiria Pa",
-      "coada ξένον marcată nesigură, de recitit; martiria Pa neschimbată"),
-  },
-  {
-    reportNo: 3, agent: "martirii", severity: "avertisment", index: 112,
-    rangeStart: 93, rangeEnd: 112,
-    label: "3. Fraza 4 ὁρῶ καὶ παράδοξον — martiria Pa, calculat Ni (−1)",
-    messages: ["Un singur semn citit greșit, probabil în melisma ξον de la capătul frazei [TM-I-IB-103-1 · PDF 62 · §103]."],
-    proposal: "Recitește melisma ξον din imagine. Aplică = o marchez ca nesigură.",
-    confidence: "medie",
-    reportFix: mark([110, 111],
-      "fraza 4, calculat Ni (−1) la martiria Pa",
-      "melisma ξον marcată nesigură, de recitit; martiria Pa neschimbată"),
-  },
-  {
-    reportNo: 4, agent: "martirii", severity: "avertisment", index: 125,
-    rangeStart: 113, rangeEnd: 125,
-    label: "4. Fraza 5 οὐρανὸν τὸ σπήλαιον — martiria Pa, calculat Vou (+1)",
-    messages: ["Vou nu e nici dominantă argos (πα/γα/κε), nici cadență — nu e intenționat. Verifică petasti+elaphron de la τὸ și coborârea λαι-ον [TM-121-181 · §321]."],
-    proposal: "Recitește τὸ σπήλαιον din imagine. Aplică = marchez locurile ca nesigure.",
-    confidence: "mare că Vou nu e intenționat",
-    reportFix: mark([118, 122, 124],
-      "fraza 5, calculat Vou (+1) la martiria Pa",
-      "τὸ și λαι-ον marcate nesigure, de recitit; martiria Pa neschimbată"),
-  },
-  {
-    reportNo: 5, agent: "martirii", severity: "avertisment", index: 152,
-    rangeStart: 134, rangeEnd: 152,
-    label: "5. Fraza 7 χερουβικὸν τὴν Παρθένον — martiria Pa, calculat Vou (+1)",
-    messages: ["Începutul frazei e curat; deriva pornește de la βι- încolo [TM-I-IB-103-1 · PDF 62 · §103]."],
-    proposal: "Recitește de la βι- până la Παρθένον. Aplică = marchez porțiunea ca nesigură.",
-    confidence: "medie-mare",
-    reportFix: mark([139, 144, 151],
-      "fraza 7, calculat Vou (+1) la martiria Pa",
-      "porțiunea de la βι- marcată nesigură, de recitit; martiria Pa neschimbată"),
-  },
-  {
-    reportNo: 6, agent: "cadente", severity: "avertisment", index: 193,
-    rangeStart: 182, rangeEnd: 206,
-    label: "6. Frazele 10–11 ἀχώρητος / Χριστὸς ὁ Θεός — martirii Thi, calculat Ke (+1 ambele)",
-    messages: ["Tipar identic: ambele fraze se încheie cu oligon+kentima. Dacă compusa finală e citită greșit, o singură corectură de citire repară ambele fraze. Ke ar fi cadență perfectă legitimă, de aceea trece neobservat la cântat [TM-121-186 · PDF 160 · §322]."],
-    proposal: "Verifică cele două compuse finale oligon+kentima în imagine. Aplică = le marchez ca nesigure.",
-    confidence: "medie-mare pentru tipar",
-    reportFix: mark([192, 205],
-      "ambele fraze, calculat Ke (+1) la martiriile Thi",
-      "compusele finale oligon+kentima marcate nesigure, de recitit; martiriile Thi neschimbate"),
-  },
-  {
-    reportNo: 7, agent: "cadente", severity: "avertisment", index: 238,
-    rangeStart: 238, rangeEnd: 250,
-    label: "7. Linia alternativă ἄνω στρατευ-… fără martirie proprie",
-    messages: ["Linia alternativă pornește calculat de pe Ni, dar în original e variantă a frazei din mijloc și nu are martirie de început proprie [TM-I-IB-102-1/102-2 · §102]."],
-    proposal: "Martirie de început proprie (Ni) după titlul liniei alternative, sau marcare explicită ca fragment. Aplică = inserez martiria Ni propusă, cu Undo.",
-    confidence: "mare",
-    reportFix: {
-      kind: "insert-martyria", insertNote: "Ni",
-      beforeLabel: "linia alternativă fără martirie de început",
-      afterLabel: "linia alternativă cu martirie Ni de început (propusă, cu Undo)",
-    },
-  },
-  // B. Fthore
-  {
-    reportNo: 8, agent: "martirii", severity: "eroare", index: 88,
-    rangeStart: 88, rangeEnd: 232,
-    label: "8. Trei fthore cromatice dure pe Thi (ξέ-, κα-, μεν), fără λύσις",
-    messages: ["Cea de la ξέ- stă corect pe Thi; cele de la κα- (gazdă Pa) și μεν (gazdă Ga) sunt pe alt sunet — după regula substituirii, gazda ar suna Thi și tot ce urmează se parallagizează de acolo, dar în fișier sunetele rămân diatonice. Trei semne identice în piesă scurtă, două pe gazde greșite, sugerează citire sistematic greșită; fthora se folosește rar [TM-385-03 · PDF 188 · §385; TM-415-01/02 · PDF 200 · §415]. Martiria Pa următoare poate ține loc de λύσις în practică [TM-383-03 · §383], dar de confirmat."],
-    proposal: "Verifică cele trei semne odată, în imagine mărită: fthora cromatică dură pe δι sau alt semn asemănător (diesis/fthora diatonică)? Aplică = marchez cele trei gazde ca nesigure.",
-    confidence: "mare că trebuie clarificat, mică asupra soluției fără imagine mărită",
-    reportFix: mark([88, 100, 232],
-      "trei fthore cromatice dure pe Thi, două pe gazde greșite, fără λύσις",
-      "cele trei gazde marcate nesigure, de verificat odată în imagine mărită"),
-  },
-  // C. Așezare și succesiuni
-  {
-    reportNo: 9, agent: "asezare", severity: "avertisment", index: 19,
-    rangeStart: 19, rangeEnd: 164,
-    label: "9. Kentemata după petasti — 3 cazuri certe + 1 probabil",
-    messages: ["Succesiune interzisă de carte: kentemata nu se pun după petasti. Cazuri certe la elementele 22, 86, 140 și unul probabil după petasti compusă (167) [TM-II-D-140-6 · PDF 77 · §140]."],
-    proposal: "Reverificare în original; dacă grafia e confirmată, păstrare ca transcriere fidelă cu notă; alternativa teoretică e oligon [TM-II-D-140-7]. Aplică = marchez cazurile ca nesigure.",
-    confidence: "mare pentru regulă, medie pentru aplicare",
-    reportFix: mark([19, 83, 137, 164],
-      "kentemata după petasti (3 certe + 1 probabil)",
-      "cazurile marcate nesigure, de reverificat în original"),
-  },
-  {
-    reportNo: 10, agent: "asezare", severity: "avertisment", index: 60,
-    rangeStart: 59, rangeEnd: 60,
-    label: "10. Hyporoe după kentemata — 1 caz (τῶν ἄ-νω)",
-    messages: ["Ipodroea urmează tuturor caracterelor afară de kentemata [TM-II-D-142-6 · PDF 78 · §142]."],
-    proposal: "Reverificare în original, fără corectare automată. Aplică = marchez hyporoe ca nesigură.",
-    confidence: "medie pentru aplicare",
-    reportFix: mark([60],
-      "hyporoe după kentemata",
-      "hyporoe marcată nesigură, de reverificat în original"),
-  },
-  {
-    reportNo: 11, agent: "asezare", severity: "sugestie", index: 2,
-    rangeStart: 2, rangeEnd: 39,
-    label: "11. Spațierea 2 mm și rândurile justify",
-    messages: ["În fișierul .byzx spațierea nu e codificată (neumeDefaultSpacing = 0) și preview-ul nu era justify — ține de randatorul Kratima, nu de date [regula lui Stefan: 2 mm între căsuțe]."],
-    proposal: "În Kratima: spațiere 2 mm între căsuțe + justify pe rândurile complete (rândurile scurte rămân naturale). Aplică = setez pagina așa, cu Undo prin Setări.",
-    confidence: "mare",
-    reportFix: {
-      kind: "settings",
-      beforeLabel: "spațiere necodificată în fișier, rânduri ne-justify",
-      afterLabel: "2 mm între căsuțe + justify pe rândurile complete",
-    },
-  },
-  {
-    reportNo: 12, agent: "asezare", severity: "sugestie", index: 59,
-    rangeStart: 59, rangeEnd: 195,
-    label: "12. Gorgon pe kentemata singură mereu sus (6 cazuri); oligon simplu cu gorgon sus (13)",
-    messages: ["Nu e încălcare dacă „poate sta sub” e permisiv: gorgonul stă sus, sub oligon doar când acesta nu are sprijin dedesubt [regula lui Stefan; TM-II-D-140-3 · §140]."],
-    proposal: "Confirmă intenția presetului: permisiv (sus, ca acum) sau preferință? Aplică = înregistrez decizia „permisiv, gorgon sus” în istoric, fără schimbare în partitură.",
-    confidence: "mare pentru date",
-    reportFix: record(
-      "gorgon mereu sus pe kentemata (6) și oligon simplu (13)",
-      "decizie înregistrată: permisiv — gorgonul sus, ca în partiturile de referință"),
-  },
-  {
-    reportNo: 13, agent: "asezare", severity: "sugestie", index: 2,
-    rangeStart: 2, rangeEnd: 111,
-    label: "13. Vareia (2 cazuri): poziția sus-stânga de verificat vizual",
-    messages: ["Din date se vede doar că vareia e prezentă, nu poziția ei sus-stânga. Purtătorii sunt admiși [TM-II-C-130-2 · §130]."],
-    proposal: "Verificare vizuală în Kratima, la cele două vareia. Aplică = le marchez ca nesigure până la verificare.",
-    confidence: "mare",
-    reportFix: mark([2, 111],
-      "vareia prezentă, poziție neverificabilă din date",
-      "cele două vareia marcate nesigure, de verificat vizual sus-stânga"),
-  },
-  {
-    reportNo: 14, agent: "asezare", severity: "avertisment", index: 33,
-    rangeStart: 33, rangeEnd: 176,
-    label: "14. Kentemata independentă cu silabă — 2 cazuri (ραν, κλί)",
-    messages: ["Kentemata pe oligon nu ia silabă; cele două cazuri poartă silabă plină [TM-II-D-140-2 · §140]."],
-    proposal: "Reverificare în original. Aplică = marchez cele două kentemata ca nesigure.",
-    confidence: "mică-medie",
-    reportFix: mark([33, 176],
-      "kentemata independentă cu silabă (ραν, κλί)",
-      "cele două kentemata marcate nesigure, de reverificat în original"),
-  },
-  {
-    reportNo: 15, agent: "asezare", severity: "sugestie", index: 4,
-    rangeStart: 4, rangeEnd: 195,
-    label: "15. 18 kentemata ca element independent — nu sunt „semn singur”",
-    messages: ["În Neanes kentemata independentă e normală; Kratima nu trebuie să o semnaleze ca semn singur (18 false pozitive) [TM-I-D-38-6 · §38]."],
-    proposal: "Verificatorul Kratima nu mai semnalează kentemata singură ca greșeală. Aplică = înregistrez decizia în istoric.",
-    confidence: "medie",
-    reportFix: record(
-      "18 kentemata independente semnalate ca „semn singur”",
-      "kentemata independentă nu mai e semnalată ca greșeală în Kratima"),
-  },
-  // D. Text și silabe
-  {
-    reportNo: 16, agent: "text", severity: "avertisment", index: 9,
-    rangeStart: 2, rangeEnd: 235,
-    label: "16. 10 silabe-ecou în plus, de normalizat ca melismă",
-    messages: ["Vocale-ecou rămase ca silabe pline: Μεγάλυνον (νο-νον, accent dublu); τιμιωτέραν (ραν+ρα-αν); Μυστήριον (η/ι ecou + ρί accentuat); κα-αὶ; φάτνην-ην; ἐν ᾧ ᾧ; Θεός ός; μεγαλύνο-με-μεν; linia alternativă ἄ-ἄ-νω. Textul e complet: 0 silabe canonice lipsă."],
-    proposal: "O singură convenție, alegerea ta: normalizarea ecourilor ca melismă (recomandat pentru diortosire). Aplică = marchez locurile ca nesigure până alegi convenția; nimic nu se șterge singur.",
-    confidence: "mare că inconsistența există",
-    reportFix: mark([6, 35, 36, 81, 85, 101, 159, 171, 205, 230, 239],
-      "10 silabe-ecou ca silabe pline",
-      "ecourile marcate nesigure, de normalizat ca melismă după convenția aleasă"),
-  },
-  {
-    reportNo: 17, agent: "text", severity: "avertisment", index: 14,
-    rangeStart: 2, rangeEnd: 78,
-    label: "17. Cratime false (χή-, νω-) și cratime lipsă (ε, υ după inițială)",
-    messages: ["χὴ- leagă ψυχή de μου și νω- leagă ἄνω de στρατευμάτων; ε și υ după inițiala decorativă n-au cratimă, deși cuvântul continuă."],
-    proposal: "Scoat cratimele false și adaug cratimă la ε și υ. Aplică = corectez cele patru locuri, cu Undo.",
-    confidence: "mare",
-    reportFix: {
-      kind: "patch",
-      patches: [
-        { index: 14, patch: { hyphen: false } },
-        { index: 2, patch: { hyphen: true } },
-        { index: 78, patch: { hyphen: true } },
-        { index: 65, patch: { hyphen: false } },
-      ],
-      beforeLabel: "cratime false χή-, νω-; cratime lipsă la ε, υ",
-      afterLabel: "χὴ μου și ἄνω στρατευμάτων fără cratimă falsă; ε- și υ- cu cratimă",
-    },
-  },
-  {
-    reportNo: 18, agent: "text", severity: "avertisment", index: 9,
-    rangeStart: 9, rangeEnd: 248,
-    label: "18. Silabă pe hyporoe: 12 cazuri + 3 în linia alternativă",
-    messages: ["Niciun sunet al ipodroei nu ia silabă semnificativă; probabil citire greșită a neumei (hyporoe vs. pereche de apostrophoi, care pot purta silabă) [TM-II-D-142-3 · §142; TM-II-D-141-1]."],
-    proposal: "Se leagă de recitirile de la fraze. Aplică = marchez hyporoe cu silabă ca nesigure.",
-    confidence: "medie",
-    reportFix: mark([9, 11, 45, 47, 55, 67, 69, 108, 144, 187, 189, 224, 239, 246, 248],
-      "15 hyporoe purtând silabă",
-      "hyporoe cu silabă marcate nesigure, de recitit (poate apostrophoi)"),
-  },
-  {
-    reportNo: 19, agent: "text", severity: "sugestie", index: 78,
-    rangeStart: 77, rangeEnd: 171,
-    label: "19. Ortografia e corectă; tăieri de rând nefericite (Μυ-, ἐν ᾧ | ᾧ)",
-    messages: ["Spiritele, accentele grave și iota subscript sunt corecte. Tăierile Μυ- la sfârșit de rând și ἐν ᾧ | ᾧ rup cuvântul nefericit."],
-    proposal: "La reașezare, capetele de rând să nu rupă Μυστήριον și ἐν ᾧ. Aplică = marchez locurile ca nesigure pentru reașezare.",
-    confidence: "mare pentru ortografie, medie pentru tăieri",
-    reportFix: mark([78, 169, 170, 171],
-      "Μυ- la sfârșit de rând; ἐν ᾧ | ᾧ rupt",
-      "locurile marcate nesigure, de reașezat fără ruperea cuvântului"),
-  },
-  {
-    reportNo: 20, agent: "text", severity: "avertisment", index: 2,
-    rangeStart: 2, rangeEnd: 237,
-    label: "20. Respirația: 14 marcaje pierdute; fraze lungi fără koronis",
-    messages: ["14 marcaje de respirație s-au pierdut la construire; frazele 1, 2 și 12 au 30–37 de note fără koronis. Stavros = suflu nou [TM-II-C-135-1 · §135]."],
-    proposal: "Recuperarea marcajelor din original înainte de a judeca lungimea frazelor. Aplică = marchez începuturile frazelor lungi ca nesigure, de recuperat respirațiile.",
-    confidence: "mare pentru recuperare",
-    reportFix: mark([2, 40, 207],
-      "fraze de 30–37 note fără koronis; 14 respirații pierdute",
-      "începuturile frazelor lungi marcate nesigure, de recuperat respirațiile din original"),
-  },
-  {
-    reportNo: 21, agent: "text", severity: "avertisment", index: 78,
-    rangeStart: 78, rangeEnd: 229,
-    label: "21. Isonul Ni (8 marcaje) și lipsa isonului Ga",
-    messages: ["Dominantele argos sunt Pa/Ga/Ke; Ni nu e dominantă. De verificat dacă isonurile Ni sunt ale originalului sau consecința derivei de sunet [TM-121-181 · §321]."],
-    proposal: "Verifică isonurile Ni în original, odată cu recitirea frazelor. Aplică = marchez purtătorii isonului Ni ca nesiguri.",
-    confidence: "medie",
-    reportFix: mark([78, 85, 134, 139, 153, 161, 199, 229],
-      "8 isonuri Ni, niciun ison Ga",
-      "purtătorii isonului Ni marcați nesiguri, de verificat în original"),
-  },
-  {
-    reportNo: 22, agent: "cadente", severity: "sugestie", index: 133,
-    rangeStart: 126, rangeEnd: 152,
-    label: "22. Fraza 6 θρόνον izolat pe Thi (7 note) — cadență sau control?",
-    messages: ["Dacă martiria Thi după θρόνον e doar control, frazele 5–7 sunt o singură perioadă [TM-I-IB-102-1 · §102]."],
-    proposal: "Confirmă rolul martiriei: cadență sau control. Aplică = o marchez ca nesigură până decizi.",
-    confidence: "medie",
-    reportFix: mark([133],
-      "θρόνον izolat pe Thi, rol neclar",
-      "martiria Thi marcată nesigură: cadență sau control, de confirmat"),
-  },
-  {
-    reportNo: 23, agent: "martirii", severity: "sugestie", index: 39,
-    rangeStart: 39, rangeEnd: 237,
-    label: "23. Sistemul martiriilor Trochos vs. Diapason — confruntare grafică",
-    messages: ["Grafemele martiriilor sunt generate de Neanes din ținte impuse manual, nu citite din original; de confruntat grafic, mai ales Δ punctat [TM-121-177 · §320; TM-121-189 · §322]."],
-    proposal: "Confruntare grafică a celor 13 martirii cu originalul. Aplică = le marchez ca nesigure până la confruntare; sunetele nu se schimbă.",
-    confidence: "mică-medie",
-    reportFix: mark([39, 76, 92, 112, 125, 133, 152, 168, 181, 193, 206, 237],
-      "grafemele martiriilor generate, neconfruntate cu originalul",
-      "martiriile marcate nesigure, de confruntat grafic (mai ales Δ punctat)"),
-  },
-  // E. Diortosire
-  {
-    reportNo: 24, agent: "corpus", severity: "sugestie", index: 2,
-    rangeStart: 2, rangeEnd: 237,
-    label: "24. Diortosirea propusă (12 fraze, neaplicată)",
-    messages: ["„Mărește, suflete al meu, pe cea mai cinstită și mai mărită decât oștile cele de sus. Taină străină văd și preaslăvită: cer fiind peștera, scaun de heruvimi, Fecioara, ieslea, sălășluire, întru care S-a culcat Cel neîncăput, Hristos Dumnezeu, pe Care lăudându-L, Îl mărim.” Frazele 1, 2, 12 au sursă parțială în corpusul tău („mai cinstită”, „mai mărită”, „mărim”); restul sunt propuneri libere din textul liturgic consacrat. 5 fraze exacte silabic, 4 cer desfacerea unei melisme (+1 silabă), 3 concentrarea ei (−1)."],
-    proposal: "Puncte de decizie: „pe cea mai cinstită” vs. „pe ceea ce este mai cinstită”; „mai mărită” (stilul tău) vs. „mai slăvită” (exact silabic); „întru care” vs. „în care”. Aplică = înregistrez propunerea ca bază de diortosire în istoric; textul partiturii nu se schimbă singur.",
-    confidence: "medie-ridicată pe frazele cu sursă, medie pe cele libere",
-    reportFix: record(
-      "diortosire nepropusă încă în partitură",
-      "diortosirea propusă înregistrată ca bază de lucru, cu punctele de decizie deschise"),
+ {
+  "reportNo": 1,
+  "agent": "martirii",
+  "severity": "eroare",
+  "index": 39,
+  "rangeStart": 2,
+  "rangeEnd": 39,
+  "label": "Fraza 1 Μεγαλύνομεν…τιμιωτέραν nu cade pe martiria Di",
+  "messages": [
+   "Martiria Di e citită din original, dar fraza dinaintea ei cade calculat mult mai jos. Eroarea e în neumele transcrise, nu în martirie [TM-I-IB-103-1 · PDF 62 · §103]."
+  ],
+  "proposal": "Recitește fraza din imagine, mai ales hyporoe și oligon+kentemata.",
+  "confidence": "mare că eroarea e în neume",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    7,
+    15,
+    20,
+    25,
+    27
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
   }
+ },
+ {
+  "reportNo": 2,
+  "agent": "martirii",
+  "severity": "avertisment",
+  "index": 92,
+  "rangeStart": 78,
+  "rangeEnd": 92,
+  "label": "Fraza 3 Μυστήριον ξένον cade pe Ga, martiria scrie Pa",
+  "messages": [
+   "Ga e cadența imperfectă a glasului 1: ori martiria din original e Ga, ori coada frazei e citită un pas prea sus [TM-121-185 · PDF 160 · §322]."
+  ],
+  "proposal": "Verifică în original martiria și coada ξένον.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    88,
+    90,
+    91
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 3,
+  "agent": "martirii",
+  "severity": "avertisment",
+  "index": 112,
+  "rangeStart": 93,
+  "rangeEnd": 112,
+  "label": "Fraza 4 ὁρῶ καὶ παράδοξον cade un pas sub martiria Pa",
+  "messages": [
+   "Probabil un singur semn citit greșit, în melisma ξον de la capătul frazei [TM-I-IB-103-1 · PDF 62 · §103]."
+  ],
+  "proposal": "Recitește melisma ξον din imagine.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    110,
+    111
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 4,
+  "agent": "martirii",
+  "severity": "avertisment",
+  "index": 125,
+  "rangeStart": 113,
+  "rangeEnd": 125,
+  "label": "Fraza 5 οὐρανὸν τὸ σπήλαιον cade un pas peste martiria Pa",
+  "messages": [
+   "Sunetul calculat nu e nici dominantă, nici cadență a glasului — nu e intenționat [TM-121-181 · §321]."
+  ],
+  "proposal": "Recitește τὸ σπήλαιον din imagine.",
+  "confidence": "mare",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    118,
+    122,
+    124
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 5,
+  "agent": "martirii",
+  "severity": "avertisment",
+  "index": 152,
+  "rangeStart": 134,
+  "rangeEnd": 152,
+  "label": "Fraza 7 χερουβικὸν τὴν Παρθένον cade un pas peste martiria Pa",
+  "messages": [
+   "Începutul frazei e curat; deriva pornește de la βι- încolo [TM-I-IB-103-1 · PDF 62 · §103]."
+  ],
+  "proposal": "Recitește de la βι- până la Παρθένον.",
+  "confidence": "medie-mare",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    139,
+    144,
+    151
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 6,
+  "agent": "cadente",
+  "severity": "avertisment",
+  "index": 193,
+  "rangeStart": 182,
+  "rangeEnd": 206,
+  "label": "Frazele ἀχώρητος și Χριστὸς ὁ Θεός se încheie la fel, cu oligon+kentima",
+  "messages": [
+   "Ambele fraze se încheie cu aceeași compusă finală; dacă e citită greșit, o singură corectură de citire le repară pe amândouă [TM-121-186 · PDF 160 · §322]."
+  ],
+  "proposal": "Verifică cele două compuse finale în imagine.",
+  "confidence": "medie-mare pentru tipar",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    192,
+    205
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 7,
+  "agent": "cadente",
+  "severity": "avertisment",
+  "index": 238,
+  "rangeStart": 238,
+  "rangeEnd": 250,
+  "label": "Linia alternativă ἄνω στρατευ-… nu are martirie de început",
+  "messages": [
+   "Linia alternativă e variantă a frazei din mijloc și nu are martirie proprie de început [TM-I-IB-102-1/102-2 · §102]."
+  ],
+  "proposal": "Pun martiria Ni de început după titlul liniei alternative. Se vede imediat și se anulează cu Undo.",
+  "confidence": "mare",
+  "reportFix": {
+   "kind": "insert-martyria",
+   "insertNote": "Ni",
+   "beforeLabel": "linia alternativă fără martirie de început",
+   "afterLabel": "linia alternativă cu martirie Ni de început"
+  }
+ },
+ {
+  "reportNo": 8,
+  "agent": "martirii",
+  "severity": "eroare",
+  "index": 88,
+  "rangeStart": 88,
+  "rangeEnd": 232,
+  "label": "Trei fthore cromatice dure pe Di, două pe gazde greșite",
+  "messages": [
+   "Cea de la ξέ- stă corect; cele de la κα- și μεν stau pe alt sunet decât Di. Trei semne identice în piesă scurtă sugerează citire sistematic greșită; fthora se folosește rar [TM-385-03 · PDF 188 · §385; TM-415-01/02 · PDF 200 · §415]."
+  ],
+  "proposal": "Verifică cele trei semne odată, în imagine mărită: fthora cromatică dură sau alt semn asemănător?",
+  "confidence": "mare că trebuie clarificat",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    88,
+    100,
+    232
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 9,
+  "agent": "asezare",
+  "severity": "sugestie",
+  "index": 19,
+  "rangeStart": 19,
+  "rangeEnd": 164,
+  "label": "Kentemata după petasti, în 3 locuri certe",
+  "messages": [
+   "Cartea spune că kentemata nu se pun după petasti; în notația modernă succesiunea apare des [TM-II-D-140-6 · PDF 77 · §140]."
+  ],
+  "proposal": "Dacă grafia e confirmată în original, rămâne ca transcriere fidelă.",
+  "confidence": "mare pentru regulă, medie pentru aplicare",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    19,
+    83,
+    137,
+    164
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 10,
+  "agent": "asezare",
+  "severity": "sugestie",
+  "index": 60,
+  "rangeStart": 59,
+  "rangeEnd": 60,
+  "label": "Hyporoe după kentemata, un caz (τῶν ἄ-νω)",
+  "messages": [
+   "Ipodroea urmează tuturor caracterelor afară de kentemata; după un compus modern succesiunea e obișnuită [TM-II-D-142-6 · PDF 78 · §142]."
+  ],
+  "proposal": "De verificat în original, fără corectare automată.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    60
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 11,
+  "agent": "asezare",
+  "severity": "sugestie",
+  "index": 2,
+  "rangeStart": 2,
+  "rangeEnd": 39,
+  "label": "Pagina: 2 mm între căsuțe și rânduri justify",
+  "messages": [
+   "Regula ta de așezare: 2 mm între căsuțe, rândurile complete întinse până la marginea dreaptă."
+  ],
+  "proposal": "Setez pagina așa. Se vede imediat; Undo anulează.",
+  "confidence": "mare",
+  "reportFix": {
+   "kind": "settings",
+   "beforeLabel": "pagină fără justify / spațiere nestandard",
+   "afterLabel": "2 mm între căsuțe + justify pe rândurile complete"
+  }
+ },
+ {
+  "reportNo": 13,
+  "agent": "asezare",
+  "severity": "sugestie",
+  "index": 2,
+  "rangeStart": 2,
+  "rangeEnd": 111,
+  "label": "Vareia, 2 cazuri: poziția sus-stânga de verificat vizual",
+  "messages": [
+   "Din date se vede doar că vareia e prezentă, nu poziția ei. Purtătorii sunt admiși [TM-II-C-130-2 · §130]."
+  ],
+  "proposal": "Uită-te la cele două vareia în partitură.",
+  "confidence": "mare",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    2,
+    111
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 14,
+  "agent": "asezare",
+  "severity": "sugestie",
+  "index": 33,
+  "rangeStart": 33,
+  "rangeEnd": 176,
+  "label": "Kentemata independentă cu silabă, 2 cazuri (ραν, κλί)",
+  "messages": [
+   "Kentemata pe oligon nu ia silabă; cele două cazuri poartă silabă plină [TM-II-D-140-2 · §140]."
+  ],
+  "proposal": "De reverificat în original.",
+  "confidence": "mică-medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    33,
+    176
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 16,
+  "agent": "text",
+  "severity": "avertisment",
+  "index": 9,
+  "rangeStart": 2,
+  "rangeEnd": 235,
+  "label": "10 silabe-ecou în plus (νο-νον, ραν+ρα-αν, κα-αὶ…)",
+  "messages": [
+   "Vocalele-ecou au rămas silabe pline. Textul e complet: nicio silabă canonică nu lipsește."
+  ],
+  "proposal": "Convenția e alegerea ta: ecourile ca melismă (recomandat pentru diortosire). Nimic nu se șterge singur.",
+  "confidence": "mare că inconsistența există",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    6,
+    35,
+    36,
+    81,
+    85,
+    101,
+    159,
+    171,
+    205,
+    230,
+    239
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 17,
+  "agent": "text",
+  "severity": "avertisment",
+  "index": 14,
+  "rangeStart": 2,
+  "rangeEnd": 78,
+  "label": "Cratime false (χή-, νω-) și cratime lipsă (ε, υ)",
+  "messages": [
+   "χὴ- leagă ψυχή de μου și νω- leagă ἄνω de στρατευμάτων; ε și υ după inițiala decorativă n-au cratimă, deși cuvântul continuă."
+  ],
+  "proposal": "Scot cratimele false și adaug cratimă la ε și υ. Se vede imediat; Undo anulează.",
+  "confidence": "mare",
+  "reportFix": {
+   "kind": "patch",
+   "patches": [
+    {
+     "index": 14,
+     "patch": {
+      "hyphen": false
+     }
+    },
+    {
+     "index": 2,
+     "patch": {
+      "hyphen": true
+     }
+    },
+    {
+     "index": 78,
+     "patch": {
+      "hyphen": true
+     }
+    },
+    {
+     "index": 65,
+     "patch": {
+      "hyphen": false
+     }
+    }
+   ],
+   "beforeLabel": "cratime false χή-, νω-; cratime lipsă la ε, υ",
+   "afterLabel": "χὴ μου și ἄνω στρατευμάτων fără cratimă falsă; ε- și υ- cu cratimă"
+  }
+ },
+ {
+  "reportNo": 18,
+  "agent": "text",
+  "severity": "avertisment",
+  "index": 9,
+  "rangeStart": 9,
+  "rangeEnd": 248,
+  "label": "Silabă pe hyporoe: 15 cazuri",
+  "messages": [
+   "Niciun sunet al ipodroei nu ia silabă semnificativă; probabil neuma e citită greșit (hyporoe în loc de pereche de apostrophoi, care pot purta silabă) [TM-II-D-142-3 · §142]."
+  ],
+  "proposal": "Se leagă de recitirile de la fraze.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    9,
+    11,
+    45,
+    47,
+    55,
+    67,
+    69,
+    108,
+    144,
+    187,
+    189,
+    224,
+    239,
+    246,
+    248
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 19,
+  "agent": "text",
+  "severity": "sugestie",
+  "index": 78,
+  "rangeStart": 77,
+  "rangeEnd": 171,
+  "label": "Tăieri de rând nefericite (Μυ-, ἐν ᾧ | ᾧ)",
+  "messages": [
+   "Ortografia e corectă; tăierile de rând rup cuvântul nefericit."
+  ],
+  "proposal": "La reașezare, capetele de rând să nu rupă Μυστήριον și ἐν ᾧ.",
+  "confidence": "mare pentru ortografie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    78,
+    169,
+    170,
+    171
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 20,
+  "agent": "text",
+  "severity": "avertisment",
+  "index": 2,
+  "rangeStart": 2,
+  "rangeEnd": 237,
+  "label": "14 respirații pierdute; fraze lungi fără koronis",
+  "messages": [
+   "14 marcaje de respirație s-au pierdut la construire; frazele 1, 2 și 12 au 30–37 de note fără koronis. Stavros = suflu nou [TM-II-C-135-1 · §135]."
+  ],
+  "proposal": "Recuperarea marcajelor din original, înainte de a judeca lungimea frazelor.",
+  "confidence": "mare pentru recuperare",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    2,
+    40,
+    207
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 21,
+  "agent": "text",
+  "severity": "sugestie",
+  "index": 78,
+  "rangeStart": 78,
+  "rangeEnd": 229,
+  "label": "Isonul Ni, 8 marcaje; lipsește isonul Ga",
+  "messages": [
+   "Dominantele argos sunt Pa/Ga/Ke; Ni nu e dominantă. De verificat dacă isonurile Ni sunt ale originalului [TM-121-181 · §321]."
+  ],
+  "proposal": "Verifică isonurile Ni în original, odată cu recitirea frazelor.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    78,
+    85,
+    134,
+    139,
+    153,
+    161,
+    199,
+    229
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 22,
+  "agent": "cadente",
+  "severity": "sugestie",
+  "index": 133,
+  "rangeStart": 126,
+  "rangeEnd": 152,
+  "label": "Fraza θρόνον, singură pe Di: cadență sau control?",
+  "messages": [
+   "Dacă martiria Di după θρόνον e doar control, frazele din jur sunt o singură perioadă [TM-I-IB-102-1 · §102]."
+  ],
+  "proposal": "Confirmă rolul martiriei: cadență sau control.",
+  "confidence": "medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    133
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ },
+ {
+  "reportNo": 23,
+  "agent": "martirii",
+  "severity": "sugestie",
+  "index": 39,
+  "rangeStart": 39,
+  "rangeEnd": 237,
+  "label": "Grafemele martiriilor, de confruntat cu originalul",
+  "messages": [
+   "Grafemele sunt generate de Neanes din ținte impuse manual, nu citite din original [TM-121-177 · §320]."
+  ],
+  "proposal": "Confruntare grafică a martiriilor cu originalul; sunetele nu se schimbă.",
+  "confidence": "mică-medie",
+  "reportFix": {
+   "kind": "mark-uncertain",
+   "indices": [
+    39,
+    76,
+    92,
+    112,
+    125,
+    133,
+    152,
+    168,
+    181,
+    193,
+    206,
+    237
+   ],
+   "beforeLabel": "",
+   "afterLabel": ""
+  }
+ }
 ];
 var AXION_REPORT_SUMMARY_LOCAL =
-  "Raport Axion Stanitsas (25 dec 2026): 24 de sugestii de la cei 5 " +
-  "subagenți. Martirii: 13 — 6 conforme, 7 de verificat; martiriile " +
-  "par citite corect din original, derivele sunt în frazele dinaintea " +
-  "lor. Nimic nu s-a aplicat automat din raport.";
+  "Raport Axion Stanitsas (25 dec 2026). Martiriile sunt citite din " +
+  "original; frazele care nu cad pe ele se recitesc pe original. " +
+  "Doar corecțiile sigure au buton „Corectează”.";
 function axionReportIssuesLocal() {
   var d = doc();
   if (!d || d.elements.length < 240 ||
       !/Χριστουγέννων|Stanitsas|Axion/i.test(d.title || "")) return [];
-  return AXION_REPORT_LOCAL.filter(function (item) {
-    return item.index < d.elements.length;
-  }).map(function (item) {
+  // Intrările sunt ancorate pe id-ul din fișierul original (ax3, ax4…):
+  // normalizarea separă stavrosul și pozițiile se deplasează.
+  var indexById = {};
+  d.elements.forEach(function (el, i) { indexById[el.id] = i; });
+  function remap(raw) {
+    var mapped = indexById["ax" + (raw + 3)];
+    if (mapped != null) return mapped;
+    return Math.min(Math.max(raw, 0), Math.max(d.elements.length - 1, 0));
+  }
+  return AXION_REPORT_LOCAL.map(function (item) {
     var copy = {};
     Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
     copy.id = "raport-axion-" + item.reportNo;
     copy.source = "raport-axion";
+    copy.index = remap(item.index);
+    if (item.rangeStart != null) copy.rangeStart = remap(item.rangeStart);
+    if (item.rangeEnd != null) copy.rangeEnd = remap(item.rangeEnd);
+    if (item.reportFix) {
+      var fix = {};
+      Object.keys(item.reportFix).forEach(function (k) {
+        fix[k] = item.reportFix[k];
+      });
+      if (fix.indices) fix.indices = fix.indices.map(remap);
+      if (fix.patches) fix.patches = fix.patches.map(function (entry) {
+        return { index: remap(entry.index), patch: entry.patch };
+      });
+      copy.reportFix = fix;
+    }
     return copy;
   });
 }
+// O singură listă, o singură intrare per element: raportul și
+// verificatorul generic nu mai dublează aceeași greșeală. Fiecare
+// intrare spune dacă se poate corecta sigur (fixable) sau e doar de
+// verificat pe original; intrările din raport deja rezolvate dispar.
 function allSuggestionsLocal() {
-  return axionReportIssuesLocal().concat(findIssuesLocal());
+  var byIndex = {};
+  var order = [];
+  var rank = { eroare: 0, avertisment: 1, sugestie: 2 };
+  axionReportIssuesLocal().concat(findIssuesLocal())
+    .forEach(function (issue) {
+      var existing = byIndex[issue.index];
+      if (!existing) {
+        byIndex[issue.index] = issue;
+        order.push(issue.index);
+        return;
+      }
+      issue.messages.forEach(function (message) {
+        if (existing.messages.indexOf(message) < 0)
+          existing.messages.push(message);
+      });
+      if (rank[issue.severity] < rank[existing.severity])
+        existing.severity = issue.severity;
+      if (!existing.proposal && issue.proposal)
+        existing.proposal = issue.proposal;
+      if (!existing.reportFix && issue.reportFix) {
+        existing.reportFix = issue.reportFix;
+        existing.source = issue.source;
+        existing.id = issue.id;
+        existing.label = issue.label;
+      }
+      if (existing.rangeStart == null && issue.rangeStart != null) {
+        existing.rangeStart = issue.rangeStart;
+        existing.rangeEnd = issue.rangeEnd;
+      }
+    });
+  var out = [];
+  order.forEach(function (index) {
+    var issue = byIndex[index];
+    var fix = fixForIssueLocal(issue);
+    var kind = issue.reportFix && issue.reportFix.kind;
+    if (!fix && issue.source === "raport-axion" &&
+        (kind === "patch" || kind === "settings" ||
+         kind === "insert-martyria")) return;
+    issue.fixable = !!fix;
+    out.push(issue);
+  });
+  return out.sort(function (a, b) {
+    return rank[a.severity] - rank[b.severity] || a.index - b.index;
+  });
 }
 function selectRangeLocal(issue) {
   selection = issue.index;
@@ -2800,7 +3416,8 @@ function findIssuesLocal() {
       byIndex[index] = { index: index, agent: agent, severity: severity,
         label: (el.type === "note"
           ? el.q + (el.lyrics ? " «" + el.lyrics + "»" : "")
-          : el.type === "martyria" ? "martiria " + (el.note || "Pa")
+          : el.type === "martyria"
+            ? "Fraza dinaintea martiriei " + (el.note || "Pa")
           : el.type === "modekey" ? "martiria inițială" : el.type) +
           " (poziția " + (index + 1) + ")",
         messages: [] };
@@ -2813,31 +3430,31 @@ function findIssuesLocal() {
     if (agent === "martirii") issue.agent = "martirii";
   }
   var step = 0;
+  var notesSinceMartyria = 0;
+  var uncertainIndices = [];
   d.elements.forEach(function (el, index) {
     if (el.type === "modekey") {
       step = noteStepLocal(el.note || "Pa");
-      if (variant && (el.note || variant.initialNote) !== variant.initialNote) {
-        add(index, "martirii", "avertisment",
-          "Martiria inițială scrisă " + (el.note || "?") +
-          ", dar ihosul începe pe " + variant.initialNote +
-          " [TM-I-IB-102-1 · PDF 61 · §102].");
-      }
+      notesSinceMartyria = 0;
       return;
     }
     if (el.type === "martyria" && el.note) {
       var writtenStep = noteStepLocal(el.note);
-      if (((step - writtenStep) % 7 + 7) % 7 !== 0) {
+      if (notesSinceMartyria > 0 &&
+          ((step - writtenStep) % 7 + 7) % 7 !== 0) {
         add(index, "martirii", "avertisment",
-          "Martirie neconformă: scrisă " + el.note +
-          ", dar intervalele cumulate dau " + stepNameLocal(step) +
-          ". Corecția propusă: " + el.note + " → " + stepNameLocal(step) +
-          " [TM-I-IB-103-1 · PDF 62 · §103].");
+          "Fraza cade calculat pe " + stepNameLocal(step) +
+          ", martiria scrisă e " + el.note +
+          ". Martiria e citită din original — recitește fraza pe " +
+          "original [TM-I-IB-103-1 · PDF 62 · §103].");
       }
       step = writtenStep;
+      notesSinceMartyria = 0;
       return;
     }
     if (el.type !== "note") return;
     step += (G.INTERVAL || {})[el.q] || 0;
+    if (el.q !== "Cross" && el.q !== "Breath") notesSinceMartyria += 1;
     var place = (G.PLACEMENT || {})[el.q] || {};
     if (el.gorgon === "Gorgon_Bottom" && !place.gorgonBottom) {
       add(index, "asezare", "avertisment",
@@ -2889,11 +3506,20 @@ function findIssuesLocal() {
       add(index, "text", "avertisment",
         "Silabă nealiniată: neuma are silabă, deci nu mai e melismă [aliniere silabă–neumă].");
     }
-    if (el.uncertain) {
-      add(index, "text", "sugestie",
-        "Neumă marcată nesigură la transcriere — verific-o pe imaginea originală [transcriere AI — de verificat psaltic].");
-    }
+    if (el.uncertain) uncertainIndices.push(index);
   });
+  if (uncertainIndices.length) {
+    add(uncertainIndices[0], "text", "sugestie",
+      uncertainIndices.length +
+      (uncertainIndices.length === 1
+        ? " neumă marcată nesigură"
+        : " neume marcate nesigure") +
+      " la transcriere — verifică-le pe imaginea originală. " +
+      "Nu le confirm singur [transcriere AI — de verificat psaltic].");
+    if (uncertainIndices.length > 1 && byIndex[uncertainIndices[0]])
+      byIndex[uncertainIndices[0]].label =
+        uncertainIndices.length + " neume marcate nesigure la transcriere";
+  }
   phraseCadencesLocal().forEach(function (phrase) {
     var endEl = d.elements[phrase.end];
     if (phrase.martyria || !endEl || endEl.type !== "barline") return;
@@ -2911,7 +3537,7 @@ function findIssuesLocal() {
     });
 }
 function issueExplanationLocal(issue, position, total) {
-  return "**Greșeala " + position + " din " + total + "** — " + issue.label +
+  return "**Sugestia " + position + " din " + total + "** — " + issue.label +
     " (" + issue.severity + ").\\n" +
     issue.messages.map(function (m) { return "• " + m; }).join("\\n") +
     (modelProfileLocal() === "student"
@@ -2924,27 +3550,27 @@ function renderIssueBar() {
   var btn = document.getElementById("tbGreseli");
   if (btn) {
     btn.setAttribute("aria-pressed", String(issuesActiveLocal));
-    btn.textContent = "Greșeli" +
+    btn.textContent = "Sugestii" +
       (issuesLocal.length ? " (" + issuesLocal.length + ")" : "");
   }
   if (!issuesActiveLocal) { bar.style.display = "none"; bar.innerHTML = ""; return; }
   bar.style.display = "flex";
   var issue = issuesLocal[Math.min(issueCursorLocal, issuesLocal.length - 1)];
   if (!issue) {
-    bar.innerHTML = "<strong>Nicio greșeală rămasă</strong>" +
+    bar.innerHTML = "<strong>Nicio sugestie rămasă</strong>" +
       "<span> — combinațiile, martiriile, silabele și așezarea sunt conforme.</span>" +
-      '<button type="button" id="issueClose" aria-label="Închide greșelile">×</button>';
+      '<button type="button" id="issueClose" aria-label="Închide fereastra de sugestii">×</button>';
   } else {
     bar.innerHTML = '<span style="flex:1;min-width:200px" role="status">' +
-      "<strong>Greșeala " + (Math.min(issueCursorLocal, issuesLocal.length - 1) + 1) +
+      "<strong>Sugestia " + (Math.min(issueCursorLocal, issuesLocal.length - 1) + 1) +
       " din " + issuesLocal.length + "</strong> — " + esc(issue.label) +
       " (" + issue.severity + "): " + esc(issue.messages[0]) + "</span>" +
       '<button type="button" id="issuePrev">‹ Anterioara</button>' +
       '<button type="button" id="issueNext">Următoarea ›</button>' +
       '<button type="button" id="issueCorrect" class="primary">' +
       (modelProfileLocal() === "student"
-        ? "Arată-mi corecția propusă" : "Corectează greșelile") + "</button>" +
-      '<button type="button" id="issueClose" aria-label="Închide greșelile">×</button>';
+        ? "Arată-mi sugestia" : "Aplică sugestiile sigure") + "</button>" +
+      '<button type="button" id="issueClose" aria-label="Închide fereastra de sugestii">×</button>';
   }
   var prev = document.getElementById("issuePrev");
   if (prev) prev.addEventListener("click", function () {
@@ -2973,7 +3599,7 @@ function openIssuesLocal() {
   if (!issuesLocal.length) {
     issuesActiveLocal = false;
     renderScore(); renderIssueBar();
-    toastLocal("Am verificat greșelile: niciun element cu probleme — combinațiile, martiriile, silabele și așezarea sunt conforme.");
+    toastLocal("Am verificat sugestiile: niciun element cu probleme — combinațiile, martiriile, silabele și așezarea sunt conforme.");
     return issuesLocal;
   }
   issuesActiveLocal = true;
@@ -3001,18 +3627,105 @@ function goToIssueLocal(cursor) {
   scrollToElementLocal(issue.index);
   pushChatLocal(issueExplanationLocal(issue, next + 1, issuesLocal.length));
 }
-function correctIssuesLocal() {
-  if (modelProfileLocal() === "student") {
-    return correctScoreProfileLocal() + "\\n" + correctTextProfileLocal();
+function correctIssuesLocal(confirmed) {
+  var before = allSuggestionsLocal();
+  var fixableBefore = before.filter(function (issue) {
+    return issue.fixable;
+  }).length;
+  if (modelProfileLocal() === "student" && !confirmed) {
+    if (fixableBefore > 0)
+      pendingStudentLocal = { kind: "toate", label: "corecțiile sigure" };
+    return "Am verificat: " + fixableBefore +
+      (fixableBefore === 1 ? " lucru se poate corecta" :
+        " lucruri se pot corecta") + " sigur, " +
+      (before.length - fixableBefore) +
+      " rămân de verificat pe original. Sunt student, nu aplic nimic " +
+      "singur — scrie „aplică totuși” dacă ești de acord.";
   }
-  var parts = [correctScoreLocal(), correctTextLocal()];
-  verifyMartyriaeLocal();
-  if (martyriaProposalsLocal.length) {
-    parts.push("Martiriile neconforme rămân propuse, nu aplicate: " +
-      martyriaProposalsLocal.map(function (p) { return p.label; }).join("; ") +
-      ". Apasă „Aplică corecția martiriilor” în chat dacă ești de acord.");
+  pendingStudentLocal = null;
+  var d = doc();
+  var perms = adminPermsLocal();
+  var beforeById = {};
+  d.elements.forEach(function (el) {
+    beforeById[el.id] = JSON.stringify(el);
+  });
+  var setupBefore = d.pageSetupJson;
+  snapshotUndoLocal();
+  var undoSnapshot = corpusUndoLocal;
+  var done = [];
+  if (perms.canCorrectScore !== false) {
+    var placedBefore = JSON.stringify(d.elements);
+    placeCorpusLocal();
+    if (JSON.stringify(d.elements) !== placedBefore)
+      done.push("așezarea semnelor");
   }
-  return parts.join("\\n");
+  if (perms.canCorrectText !== false) {
+    var textBefore = JSON.stringify(d.elements);
+    correctTextLocal();
+    if (JSON.stringify(d.elements) !== textBefore)
+      done.push("textul");
+  }
+  for (var guard = 0; guard < 80; guard += 1) {
+    var issues = allSuggestionsLocal();
+    var issue = null;
+    issues.forEach(function (item) {
+      if (!issue && item.fixable) issue = item;
+    });
+    if (!issue) break;
+    var fix = fixForIssueLocal(issue);
+    if (!fix) break;
+    if (fix.settings) {
+      var setup = pageSetupOf(d);
+      setup.justify = true;
+      setup.neumeGapMm = 2;
+      d.pageSetupJson = JSON.stringify(setup);
+    }
+    if (fix.elements) d.elements = fix.elements;
+    else if (fix.insertAfter)
+      d.elements.splice(issue.index + 1, 0, fix.insertAfter);
+    else d.elements[issue.index] = fix.corrected;
+    done.push(issue.label);
+  }
+  corpusUndoLocal = undoSnapshot;
+  var remaining = allSuggestionsLocal();
+  function stripMeta(el) {
+    var copy = {};
+    Object.keys(el).forEach(function (k) {
+      if (k !== "scale" && k !== "variant") copy[k] = el[k];
+    });
+    return JSON.stringify(copy);
+  }
+  var changed = d.elements.filter(function (el) {
+    var old = beforeById[el.id];
+    if (!old) return true;
+    return stripMeta(JSON.parse(old)) !== stripMeta(el);
+  }).length;
+  var setupChanged = d.pageSetupJson !== setupBefore;
+  issuesLocal = findIssuesLocal();
+  save(); renderScore(); renderSelected();
+  if (!changed && !setupChanged) {
+    corpusUndoLocal = null;
+    return before.length === 0
+      ? "Am verificat: nicio greșeală. Partitura e curată."
+      : "Nimic de corectat automat. Rămân " + remaining.length +
+        " de verificat pe original — le vezi în lista de mai sus.";
+  }
+  recordLearning("corectie_toate",
+    "Corectează toate (local): " + changed + " elemente schimbate (" +
+      done.join("; ") + "); rămân " + remaining.length +
+      " de verificat pe original",
+    { done: done, remaining: remaining.length }, selection);
+  toastLocal("Am corectat " + changed +
+    (changed === 1 ? " element" : " elemente") + ". Undo anulează tot.");
+  return "**Am corectat " + changed +
+    (changed === 1 ? " element" : " elemente") + "**: " +
+    done.join("; ") + ".\\n" +
+    (remaining.length > 0
+      ? "Rămân " + remaining.length +
+        " de verificat pe original (în lista de mai sus) — pe acelea " +
+        "nu le schimb singur. "
+      : "Nu mai rămâne nicio greșeală. ") +
+    "Undo anulează tot, dintr-o apăsare.";
 }
 
 // Sugestiile de analiză, generate din partitura deschisă și selecție.
@@ -3320,22 +4033,13 @@ function fixForIssueLocal(issue) {
   if (!el) return null;
   var variant = currentVariant();
   var beforeLabel = describeElementLocal(el);
-  if (issue.reportFix) {
+  if (issue.reportFix && issue.reportFix.kind !== "mark-uncertain" &&
+      issue.reportFix.kind !== "record") {
     var rfix = issue.reportFix;
     function cloneEl(item) {
       var copy = {};
       Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
       return copy;
-    }
-    if (rfix.kind === "mark-uncertain") {
-      var indices = rfix.indices || [issue.index];
-      var marked = d.elements.map(function (item, i) {
-        if (indices.indexOf(i) < 0) return item;
-        var copy = cloneEl(item); copy.uncertain = true; return copy;
-      });
-      var correctedMark = cloneEl(el); correctedMark.uncertain = true;
-      return { corrected: correctedMark, elements: marked,
-        beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
     }
     if (rfix.kind === "patch") {
       var patched = d.elements.map(function (item, i) {
@@ -3350,11 +4054,16 @@ function fixForIssueLocal(issue) {
         });
         return copy;
       });
+      if (JSON.stringify(patched) === JSON.stringify(d.elements))
+        return null;
       return { corrected: patched[issue.index] || el, elements: patched,
         beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
     }
     if (rfix.kind === "insert-martyria") {
       var note = rfix.insertNote || "Pa";
+      var nextEl = d.elements[issue.index + 1];
+      if (nextEl && nextEl.type === "martyria" && nextEl.note === note)
+        return null;
       return { insertAfter: { id: uid("mart"), type: "martyria",
           note: note,
           rootSign: variant ? rootForVariant(variant, note) : "Alpha",
@@ -3362,11 +4071,13 @@ function fixForIssueLocal(issue) {
         beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
     }
     if (rfix.kind === "settings") {
+      var setupNow = pageSetupOf(d);
+      if (setupNow.justify && Number(setupNow.neumeGapMm) === 2)
+        return null;
       return { corrected: el, settings: { justify: true, neumeGapMm: 2 },
         beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
     }
-    return { corrected: el, recordOnly: true,
-      beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
+    return null;
   }
   if (issue.agent === "cadente" && el.type === "barline") {
     var phrase = null;
@@ -3381,36 +4092,9 @@ function fixForIssueLocal(issue) {
     return { insertAfter: martyria, beforeLabel: beforeLabel,
       afterLabel: beforeLabel + " + " + describeElementLocal(martyria) };
   }
-  if (el.type === "martyria") {
-    var step = 0;
-    for (var i = 0; i < issue.index; i += 1) {
-      var item = d.elements[i];
-      if (item.type === "note") step += (G.INTERVAL || {})[item.q] || 0;
-      if (item.type === "martyria" && item.note) step = noteStepLocal(item.note);
-      if (item.type === "modekey") step = noteStepLocal(item.note || "Pa");
-    }
-    var computed = stepNameLocal(step);
-    if (computed === el.note) return null;
-    var correctedMart = {};
-    Object.keys(el).forEach(function (k) { correctedMart[k] = el[k]; });
-    correctedMart.note = computed;
-    if (variant) {
-      correctedMart.rootSign = rootForVariant(variant, computed);
-      correctedMart.scale = variant.scaleName;
-    }
-    return { corrected: correctedMart, beforeLabel: beforeLabel,
-      afterLabel: describeElementLocal(correctedMart) };
-  }
-  if (el.type === "modekey") {
-    if (!variant || el.note === variant.initialNote) return null;
-    var correctedKey = {};
-    Object.keys(el).forEach(function (k) { correctedKey[k] = el[k]; });
-    correctedKey.note = variant.initialNote;
-    correctedKey.rootSign = variant.rootSign;
-    correctedKey.scale = variant.scaleName;
-    return { corrected: correctedKey, beforeLabel: beforeLabel,
-      afterLabel: describeElementLocal(correctedKey) };
-  }
+  // Martiria și cheia de glas nu se rescriu automat: de verificat
+  // pe original.
+  if (el.type === "martyria" || el.type === "modekey") return null;
   if (el.type !== "note") return null;
   var corrected = {};
   Object.keys(el).forEach(function (k) { corrected[k] = el[k]; });
@@ -3430,7 +4114,6 @@ function fixForIssueLocal(issue) {
     delete corrected.vocal;
   if (corrected.vareia && place.blockedVareia) corrected.vareia = false;
   if (corrected.lyrics && corrected.melisma) delete corrected.melisma;
-  delete corrected.uncertain;
   if (JSON.stringify(corrected) === JSON.stringify(el)) return null;
   return { corrected: corrected, beforeLabel: beforeLabel,
     afterLabel: describeElementLocal(corrected) };
@@ -3439,20 +4122,21 @@ function applySuggestionLocal(issue) {
   selectRangeLocal(issue);
   var fix = fixForIssueLocal(issue);
   if (!fix) {
-    return "**" + issue.label + "** — " + issue.messages.join(" ") +
-      "\\nAici judecata psaltului decide: nu am o corecție sigură de aplicat singur.";
+    return "**De verificat pe original** — " + issue.label + ".\\n" +
+      (issue.messages[0] || "") +
+      (issue.proposal ? "\\n" + issue.proposal : "");
   }
   if (modelProfileLocal() === "student") {
     recordLearning("sugestie_student",
-      "Sugestie de corectura propusa de student, neaplicata (local): " +
-        issue.label, { index: issue.index, agent: issue.agent }, issue.index);
-    return "**Propunere de student** — " + issue.label + ".\\n" +
-      issue.messages.map(function (m) { return "• " + m; }).join("\\n") +
-      (issue.proposal ? "\\nPropunerea: " + issue.proposal : "") +
-      "\\nÎnainte: " + fix.beforeLabel + ". După: " + fix.afterLabel +
-      ". Nu aplic nimic singur: comută pe Administrator sau corectează tu elementul selectat.";
+      "Corecție propusă de student, neaplicată (local): " + issue.label,
+      { index: issue.index, agent: issue.agent }, issue.index);
+    return "**Propunere** — " + issue.label + ".\\nÎnainte: " +
+      fix.beforeLabel + ". După: " + fix.afterLabel +
+      ".\\nSunt student: nu aplic singur. Scrie „aplică totuși” sau " +
+      "comută pe Administrator.";
   }
   var d = doc();
+  var beforeJson = JSON.stringify(d.elements);
   snapshotUndoLocal();
   if (fix.settings) {
     var setup = pageSetupOf(d);
@@ -3461,20 +4145,25 @@ function applySuggestionLocal(issue) {
     d.pageSetupJson = JSON.stringify(setup);
   }
   if (fix.elements) d.elements = fix.elements;
-  else if (fix.insertAfter) d.elements.splice(issue.index + 1, 0, fix.insertAfter);
-  else if (!fix.recordOnly) d.elements[issue.index] = fix.corrected;
+  else if (fix.insertAfter)
+    d.elements.splice(issue.index + 1, 0, fix.insertAfter);
+  else d.elements[issue.index] = fix.corrected;
+  if (JSON.stringify(d.elements) === beforeJson && !fix.settings) {
+    return "**" + issue.label + "** — era deja corect, nu am schimbat nimic.";
+  }
   recordLearning("sugestie_aplicata",
-    "Sugestie de corectura aplicata (local, " + issue.agent + "): " +
-      issue.label + ": " + fix.beforeLabel + " -> " + fix.afterLabel,
+    "Corecție aplicată (local, " + issue.agent + "): " + issue.label +
+      ": " + fix.beforeLabel + " -> " + fix.afterLabel,
     { index: issue.index, agent: issue.agent }, issue.index);
   issuesLocal = findIssuesLocal();
+  var remaining = allSuggestionsLocal().length;
   save(); renderScore(); renderSelected();
-  toastLocal("Aplicat: " + issue.label + ". Undo anulează.");
-  return "**Aplicat** — " + issue.label + ".\\n" +
-    issue.messages.map(function (m) { return "• " + m; }).join("\\n") +
-    (issue.proposal ? "\\nPropunerea: " + issue.proposal : "") +
-    "\\nÎnainte: " + fix.beforeLabel + ". După: " + fix.afterLabel +
-    ". Undo anulează.";
+  toastLocal("Am corectat: " + issue.label + ". Undo anulează.");
+  return "**Am corectat** — " + issue.label + ".\\nÎnainte: " +
+    fix.beforeLabel + ". După: " + fix.afterLabel + ".\\n" +
+    (remaining > 0
+      ? "Rămân " + remaining + " de verificat. "
+      : "Nu mai rămâne nicio greșeală. ") + "Undo anulează.";
 }
 // Analiza video locală: selecția se mișcă element cu element,
 // înainte → după corecție, Play/Pauză și progres %.
@@ -3596,47 +4285,66 @@ function startVideoLocal(fromIssue) {
   selectRangeLocal(steps[0]);
   scheduleVideoLocal();
 }
+function rememberLocal(agent, kind, title, body) {
+  if (!Array.isArray(data.agentMemory)) data.agentMemory = [];
+  var key = agent + "|" + kind + "|" + title;
+  var existing = null;
+  data.agentMemory.forEach(function (e) {
+    if (e.agent + "|" + e.kind + "|" + e.title === key) existing = e;
+  });
+  if (existing) { existing.updatedAt = new Date().toISOString(); return; }
+  data.agentMemory.push({ agent: agent, kind: kind, title: title,
+    body: body, source: "workspace local",
+    updatedAt: new Date().toISOString() });
+}
 function redFlagsHtmlLocal() {
+  if (!issuesActiveLocal) return "";
   var issues = allSuggestionsLocal();
   var pending = issues.filter(function (issue) {
-    return !suggestionStateLocal[suggestionKeyLocal(issue)];
+    var state = suggestionStateLocal[suggestionKeyLocal(issue)];
+    return !state || state === "applied";
   });
   var later = issues.filter(function (issue) {
     return suggestionStateLocal[suggestionKeyLocal(issue)] === "later";
   });
-  var showLater = !!(agentsLocal && agentsLocal.showLater);
+  if (!pending.length && !later.length) return "";
+  var showAll = !!(agentsLocal && agentsLocal.showAllFlags);
+  var fixableCount = pending.filter(function (issue) {
+    return issue.fixable;
+  }).length;
   function sheetHtml(issue, isLater) {
     var key = suggestionKeyLocal(issue);
     var open = expandedSheetLocal === key;
     var html = '<div class="suggestion" style="' +
-      (open ? "border:2px solid var(--rubric)" : "") + '">' +
+      (open ? "border:2px solid #d9a400;background:#fffdf0" : "background:#fffdf0") + '">' +
       '<button type="button" data-flag-select="' + esc(key) + '" ' +
       'aria-expanded="' + String(open) + '" ' +
       'style="min-height:0;padding:0;border:none;background:none;' +
-      'text-align:left;width:100%" aria-label="Steguleț roșu: ' +
-      esc(issue.label) + '. Selectează și arată opțiunile de corectare">' +
+      'text-align:left;width:100%" aria-label="' +
+      esc(issue.label) + ". " +
+      (issue.fixable ? "Sugestie aplicabilă sigur" : "De verificat pe original") +
+      '">' +
       '<span aria-hidden="true" style="display:inline-block;' +
       'background:var(--rubric);color:#fff;border-radius:6px;' +
       'padding:1px 6px;font-weight:700">⚑</span> ' +
-      "<strong>" + esc(issue.label) + "</strong>" +
-      '<span style="color:var(--dim)"> · ' + issue.severity +
-      " · poziția " + (issue.index + 1) +
-      (issue.confidence ? " · încredere " + esc(issue.confidence) : "") +
-      "</span></button>";
+      "<strong>" + esc(issue.label) + "</strong><br>" +
+      (issue.fixable
+        ? '<span style="font-weight:600">' +
+          "Sugestie aplicabilă sigur</span>"
+        : '<span style="color:var(--dim)">' +
+          "De verificat pe original</span>") +
+      "</button>";
     if (open) {
-      html += "<br>" + issue.messages.map(esc).join("<br>") +
+      html += "<br>" + esc(issue.messages[0] || "") +
         (issue.proposal
-          ? '<br><span style="color:var(--dim)">Propunerea: ' +
+          ? '<br><span style="color:var(--dim)">' +
             esc(issue.proposal) + "</span>"
           : "") +
         '<div class="row" style="margin-top:6px">' +
-        '<button type="button" class="primary pill" ' +
-        'data-suggestion-apply="' + esc(key) + '">' +
-        (modelProfileLocal() === "student"
-          ? "Propune corecția" : "Aplică corecția") + "</button>" +
-        '<button type="button" class="pill" data-suggestion-video="' +
-        esc(key) + '" style="background:var(--gold);font-weight:600">' +
-        "▶ Analiză video</button>" +
+        (issue.fixable
+          ? '<button type="button" class="primary pill" ' +
+            'data-suggestion-apply="' + esc(key) + '">Aplică</button>'
+          : "") +
         '<button type="button" class="pill" data-suggestion-reject="' +
         esc(key) + '">Respinge</button>' +
         '<button type="button" class="pill" data-suggestion-later="' +
@@ -3646,41 +4354,45 @@ function redFlagsHtmlLocal() {
     }
     return html + "</div>";
   }
-  var html = '<div style="border:1px solid var(--rubric);' +
-    'border-radius:12px;padding:8px;margin-top:8px" ' +
-    'aria-label="Stegulețe roșii: greșelile de corectat">' +
-    '<p style="margin:0;font-size:12px;font-weight:700;' +
-    'letter-spacing:.04em;color:var(--rubric)">⚑ GREȘELI DE CORECTAT (' +
-    pending.length + ") " +
-    (pending.length
+  var html = '<div style="border:1px solid #d9a400;background:#fff7cc;color:#5c4300;' +
+    'border-radius:12px;padding:10px;margin-top:8px" ' +
+    'aria-label="Fereastra de sugestii galbene">' +
+    '<p style="margin:0;font-size:13px;font-weight:700">' +
+    '⚑ Sugestii (' + pending.length + ") " +
+    '<span style="font-weight:400;color:var(--dim)">' +
+    (fixableCount > 0
+      ? fixableCount + " se pot aplica sigur, restul de verificat pe original"
+      : "toate de verificat pe original") + "</span> " +
+    (fixableCount > 0
       ? '<button type="button" id="flagCorrectAll" class="pill" ' +
-        'style="min-height:0;padding:1px 8px;font-size:11px;' +
-        'background:var(--rubric);color:#fff;font-weight:600">' +
-        (modelProfileLocal() === "student"
-          ? "Arată corecțiile propuse" : "Corectează toate") + "</button> " +
-        '<button type="button" id="agentsVideo" class="pill" ' +
-        'style="min-height:0;padding:1px 8px;font-size:11px;' +
-        'background:var(--gold);font-weight:600">▶ Analiză video</button>'
+        'style="background:var(--rubric);color:#fff;font-weight:600">' +
+        "Corectează toate</button> "
+      : "") +
+    (corpusUndoLocal
+      ? '<button type="button" id="flagUndo" class="pill">Undo</button>'
       : "") + "</p>";
-  if (!pending.length && !later.length) {
-    html += '<p style="font-size:13px">Nicio greșeală semnalată: ' +
-      "subagenții din spate nu au găsit probleme.</p>";
-  }
-  pending.forEach(function (issue) { html += sheetHtml(issue, false); });
-  if (later.length) {
+  var visible = showAll ? pending : pending.slice(0, 3);
+  visible.forEach(function (issue) { html += sheetHtml(issue, false); });
+  if (pending.length > 3 || later.length) {
     html += '<div class="row"><button type="button" ' +
-      'id="suggestionsLater" class="pill">' + (showLater
-        ? "Ascunde amânatele"
-        : "Mai târziu (" + later.length + ")") + "</button></div>";
-    if (showLater)
-      later.forEach(function (issue) { html += sheetHtml(issue, true); });
+      'id="flagsShowAll" class="pill" aria-expanded="' +
+      String(showAll) + '">' + (showAll
+        ? "Arată mai puține"
+        : "Vezi toate (" + (pending.length + later.length) + ")") +
+      "</button></div>";
+  }
+  if (showAll && later.length) {
+    html += '<p style="font-size:12px;font-weight:600;color:var(--dim)">' +
+      "Amânate (" + later.length + ")</p>";
+    later.forEach(function (issue) { html += sheetHtml(issue, true); });
   }
   return html + "</div>";
 }
 function agentsHtmlLocal() {
   var issues = allSuggestionsLocal();
   var pending = issues.filter(function (issue) {
-    return !suggestionStateLocal[suggestionKeyLocal(issue)];
+    var state = suggestionStateLocal[suggestionKeyLocal(issue)];
+    return !state || state === "applied";
   });
   var later = issues.filter(function (issue) {
     return suggestionStateLocal[suggestionKeyLocal(issue)] === "later";
@@ -3744,9 +4456,10 @@ function agentsHtmlLocal() {
         : "") +
       "</button>" +
       '<div class="row" style="margin-top:6px">' +
-      '<button type="button" class="primary pill" data-suggestion-apply="' +
-      esc(key) + '">' +
-      (modelProfileLocal() === "student" ? "Propune" : "Aplică") + "</button>" +
+      (issue.fixable
+        ? '<button type="button" class="primary pill" ' +
+          'data-suggestion-apply="' + esc(key) + '">Aplică</button>'
+        : '<span style="color:var(--dim)">De verificat pe original</span>') +
       '<button type="button" class="pill" data-suggestion-video="' +
       esc(key) + '" style="background:var(--gold);font-weight:600">' +
       "▶ Analiză video</button>" +
@@ -3883,6 +4596,11 @@ function wireAgentsLocal(adminAction) {
         if (!issue) return;
         suggestionStateLocal[key] =
           modelProfileLocal() === "student" ? "proposed" : "applied";
+        rememberLocal(issue.agent || "corpus", "decizie_acceptata",
+          "Sugestie acceptată: " + issue.label, issue.label);
+        rememberLocal("sintaxa", "decizie_acceptata",
+          "Sugestie acceptată: " + issue.label, issue.label);
+        save();
         pushChatLocal(applySuggestionLocal(issue));
       });
     });
@@ -3897,8 +4615,16 @@ function wireAgentsLocal(adminAction) {
   document.querySelectorAll("[data-suggestion-reject]").forEach(
     function (btn) {
       btn.addEventListener("click", function () {
-        suggestionStateLocal[btn.getAttribute("data-suggestion-reject")] =
-          "rejected";
+        var key = btn.getAttribute("data-suggestion-reject");
+        var issue = issueByKey(key);
+        suggestionStateLocal[key] = "rejected";
+        if (issue) {
+          rememberLocal(issue.agent || "corpus", "decizie_respinsa",
+            "Sugestie respinsă: " + issue.label, issue.label);
+          rememberLocal("sintaxa", "decizie_respinsa",
+            "Sugestie respinsă: " + issue.label, issue.label);
+          save();
+        }
         renderChat();
       });
     });
@@ -3938,6 +4664,17 @@ function wireAgentsLocal(adminAction) {
   var flagAllBtn = document.getElementById("flagCorrectAll");
   if (flagAllBtn) flagAllBtn.addEventListener("click", function () {
     pushChatLocal(correctIssuesLocal());
+  });
+  var flagsShowAllBtn = document.getElementById("flagsShowAll");
+  if (flagsShowAllBtn) flagsShowAllBtn.addEventListener("click",
+    function () {
+      if (!agentsLocal) agentsLocal = { status: {}, showLater: false };
+      agentsLocal.showAllFlags = !agentsLocal.showAllFlags;
+      renderChat();
+    });
+  var flagUndoBtn = document.getElementById("flagUndo");
+  if (flagUndoBtn) flagUndoBtn.addEventListener("click", function () {
+    pushChatLocal(undoCorpusLocal());
   });
 }
 
@@ -4063,6 +4800,7 @@ function applyStudentLocal() {
   if (kind === "partitura") return correctScoreLocal();
   if (kind === "text") return correctTextLocal();
   if (kind === "justify") return setJustifyLocal();
+  if (kind === "toate") return correctIssuesLocal(true);
   return placeCorpusLocal();
 }
 
@@ -4398,33 +5136,32 @@ function renderChat() {
   var ev = evolutionLocal();
   var fresh = evolutionNewEventsLocal();
   var evaluation = data.pipeline && data.pipeline.lastEvaluation;
-  var html = "<h2>Chat AI local — modelul de pe calculatorul tău</h2>" +
+  var html = "<h2>Chat</h2>" +
+    '<form id="chatSearchForm" aria-label="Căutare în chat, corpus și teorie" ' +
+    'style="display:flex;gap:6px;align-items:center;border:2px solid var(--gold);' +
+    'border-radius:999px;padding:5px 8px;margin-bottom:8px">' +
+    '<span aria-hidden="true">⌕</span>' +
+    '<input type="text" id="chatSearchInput" ' +
+    'placeholder="Caută în chat, corpus, teorie…" ' +
+    'aria-label="Caută în chat, corpus și teorie" ' +
+    'style="flex:1;min-width:0;border:none;background:none">' +
+    '<button type="submit" class="pill" ' +
+    'style="background:var(--gold);font-weight:700">Caută</button></form>' +
+    '<div class="row" aria-label="Acțiuni separate ale chatului">' +
+    '<button type="button" id="chatSuggestionsBtn" class="pill" aria-pressed="' +
+    String(!!issuesActiveLocal) + '" style="background:#fff7cc;' +
+    'border:1px solid #d9a400;color:#5c4300;font-weight:600">⚑ Sugestii' +
+    (allSuggestionsLocal().length ? " (" + allSuggestionsLocal().length + ")" : "") +
+    "</button></div>" +
     '<div id="chatStatus"><p>Verific modelul local…</p></div>' +
     '<div class="row" style="align-items:center">' +
-    '<span style="border-radius:999px;padding:4px 10px;font-weight:600;' +
-    (isStudent
-      ? "background:var(--gold-soft);border:1px solid var(--gold)"
-      : "background:var(--rubric);color:#fff") + '">' +
-    (isStudent ? "Student" : "Administrator") + "</span>" +
-    '<button type="button" id="chatSettingsBtn" class="pill" ' +
-    'aria-expanded="' + String(chatSettingsOpenLocal) + '" ' +
-    'aria-label="Setările chatului: profilul modelului și evoluția automată">' +
-    "⚙ Setări chat</button></div>" +
-    '<div class="row" role="tablist" ' +
-    'aria-label="Împărțirea chatului: Chat și Dezvoltator" ' +
-    'style="margin-top:8px">' +
-    '<button type="button" id="chatTabChat" class="pill" role="tab" ' +
-    'aria-selected="' + String(chatTabLocal === "chat") + '"' +
-    (chatTabLocal === "chat"
-      ? ' style="font-weight:700;border:2px solid var(--rubric)"' : "") +
-    ">Chat ⚑ " + allSuggestionsLocal().filter(function (issue) {
-      return !suggestionStateLocal[suggestionKeyLocal(issue)];
-    }).length + "</button>" +
-    '<button type="button" id="chatTabDev" class="pill" role="tab" ' +
-    'aria-selected="' + String(chatTabLocal === "dezvoltator") + '"' +
     (chatTabLocal === "dezvoltator"
-      ? ' style="font-weight:700;border:2px solid var(--gold)"' : "") +
-    ">Dezvoltator — subagenți în spate</button></div>";
+      ? '<button type="button" id="chatBackBtn" class="pill">' +
+        "← Înapoi la Chat</button>"
+      : '<button type="button" id="chatSettingsBtn" class="pill" ' +
+        'aria-label="Dezvoltator: subagenți, analize, profilul ' +
+        'modelului și evoluția automată">⚙ Dezvoltator</button>') +
+    "</div>";
   if (chatTabLocal === "dezvoltator" && chatSettingsOpenLocal) {
     html += '<div style="border:1px solid var(--border);border-radius:12px;' +
       'padding:10px;font-size:13px;margin-top:8px;background:var(--surface2)">' +
@@ -4518,38 +5255,18 @@ function renderChat() {
       }).join("") + "</div>" +
       agentsHtmlLocal()
     : redFlagsHtmlLocal()) +
-    '<div class="row">' +
-    (pendingStudentLocal
-      ? '<button type="button" id="chatApplyStudent" class="primary pill">' +
-        "Aplică totuși (" + esc(pendingStudentLocal.label) + ")</button>"
+    (chatTabLocal === "chat" && pendingStudentLocal
+      ? '<div class="row"><button type="button" id="chatApplyStudent" ' +
+        'class="primary pill">Aplică totuși (' +
+        esc(pendingStudentLocal.label) + ")</button></div>"
       : "") +
-    '<button type="button" id="chatCorrectScore" class="primary pill">' +
-    (isStudent ? "Verifică partitura" : "Corectează partitura") + "</button>" +
-    '<button type="button" id="chatCorrectText" class="pill">' +
-    (isStudent ? "Verifică textul" : "Corectează textul") + "</button>" +
-    '<button type="button" id="chatVerifyMartyriae" class="pill">' +
-    "Verifică martiriile</button>" +
-    (martyriaProposalsLocal.length
-      ? '<button type="button" id="chatApplyMartyriae" class="primary pill">' +
-        "Aplică corecția martiriilor (" + martyriaProposalsLocal.length +
-        ")</button>"
+    (chatTabLocal === "dezvoltator"
+      ? '<div class="row">' +
+        '<button type="button" id="chatCheck" class="pill">' +
+        "Verifică din nou motorul</button>" +
+        '<button type="button" id="chatInstall" class="pill">' +
+        "Cum pornește motorul AI</button></div>"
       : "") +
-    '<button type="button" id="chatCorpus" class="pill">' +
-    (isStudent ? "Verifică conform corpusului"
-      : "Așază conform corpusului") + "</button>" +
-    '<button type="button" id="chatJustify" class="pill">Justify</button>' +
-    (isStudent
-      ? '<button type="button" id="chatFigurine" class="pill">' +
-        "Figurinele din Theoreticon</button>"
-      : "") +
-    (corpusUndoLocal
-      ? '<button type="button" id="chatCorpusUndo" class="pill">' +
-        "Anulează corecția (Undo)</button>"
-      : "") +
-    '<button type="button" id="chatCheck" class="pill">Verifică din nou</button>' +
-    '<button type="button" id="chatInstall" class="pill">' +
-    "Cum pornește motorul AI</button>" +
-    "</div>" +
     '<div id="chatInstallSteps" hidden style="background:#fff8dd;' +
     'border:1px solid var(--gold);border-radius:8px;padding:8px;' +
     'font-size:13px;margin-top:8px">' +
@@ -4569,19 +5286,19 @@ function renderChat() {
     "cod, fără model; modelul doar explică.</p></div>" +
     '<div class="chatlog" id="chatLog" aria-label="Conversația cu modelul local">';
   if (!data.localChat.length) {
+    var hasFlags = allSuggestionsLocal().some(function (issue) {
+      return !suggestionStateLocal[suggestionKeyLocal(issue)];
+    });
     html += '<div class="chatmsg assistant">' +
-      (isStudent
-        ? "Sunt studentul tău, fidel Theoreticon Mega, rulat pe " +
-          "calculatorul tău: învăț de la tine. Apasă „Verifică partitura” " +
-          "sau „Verifică martiriile” și îți explic pedagogic ce aș " +
-          "schimba și de ce, cu citare și figurina potrivită din toolbar " +
-          "— fără să aplic nimic singur."
-        : "Sunt administratorul partiturii tale, fidel Theoreticon Mega, " +
-          "rulat pe calculatorul tău. Apasă „Corectează partitura”, " +
-          "„Corectează textul” sau „Verifică martiriile”: lucrez instant " +
-          "în cod, raportez fiecare corecție cu citare și o anulezi cu " +
-          "Undo; nesigurul ți-l propun. Profilul și evoluția automată se " +
-          "setează din rotița chatului.") +
+      (!hasFlags
+        ? Nicio sugestie pentru partitura aceasta. " +
+          "Întreabă-mă aici orice."
+        : isStudent
+        ? "Sunt studentul tău: verific și îți explic, nu aplic nimic " +
+          "singur. Sugestiile galbene apar doar în fereastra Sugestii; întreabă-mă aici orice."
+        : "Partitura e curată la scriere. Sugestiile galbene apar doar " +
+          "când deschizi fereastra Sugestii. " +
+          "Întreabă-mă aici orice.") +
       "</div>";
   }
   data.localChat.forEach(function (message) {
@@ -4598,34 +5315,66 @@ function renderChat() {
     '<input type="text" id="chatInput" placeholder="Ce semn e acesta? Cum așez gorgonul aici?">' +
     '<button type="button" id="chatSend" class="primary">Trimite</button>' +
     "</div>" +
-    '<p style="font-size:12px;color:var(--dim)">Acțiunile deterministe ' +
-    "(justify, așezare, martirii, preseturi) se execută instant în cod, " +
-    "fără model. Răspunsurile modelului vin în streaming, cu procentul " +
-    "din tokenii primiți. Adaptarea automată se face pe preseturi și " +
-    "reguli confirmate de tine; codul nu se rescrie singur.</p>";
+    "";
   box.innerHTML = html;
+  var searchForm = document.getElementById("chatSearchForm");
+  if (searchForm) searchForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = document.getElementById("chatSearchInput").value.trim();
+    if (!q) return;
+    var plain = q.toLowerCase();
+    var hits = [];
+    data.localChat.forEach(function (m) {
+      if (String(m.content).toLowerCase().indexOf(plain) >= 0)
+        hits.push("• Chat: " + String(m.content).slice(0, 220));
+    });
+    (data.glossary || []).forEach(function (g) {
+      if ((g.greek + " " + g.romanian).toLowerCase().indexOf(plain) >= 0)
+        hits.push("• Glosar: " + g.greek + " = " + g.romanian);
+    });
+    (data.phrases || []).forEach(function (ph) {
+      if ((ph.greek + " " + ph.romanian).toLowerCase().indexOf(plain) >= 0)
+        hits.push("• Frază: " + ph.greek + " = " + ph.romanian);
+    });
+    (data.corpus || []).forEach(function (src) {
+      if (String(src.title || "").toLowerCase().indexOf(plain) >= 0)
+        hits.push("• Corpus: " + src.title);
+    });
+    data.localChat.push({ role: "user", content: "Caut: " + q });
+    data.localChat.push({ role: "assistant", content: "**Căutare: " + q + "**\n" +
+      (hits.length ? hits.slice(0, 10).join("\n")
+        : "Nimic găsit în chat, glosar, fraze sau corpusul local.") });
+    save(); renderChat();
+  });
+  var suggestionsBtn = document.getElementById("chatSuggestionsBtn");
+  if (suggestionsBtn) suggestionsBtn.addEventListener("click", function () {
+    if (issuesActiveLocal) {
+      issuesActiveLocal = false; renderScore(); renderIssueBar(); renderChat();
+    } else {
+      openIssuesLocal(); renderChat();
+    }
+  });
   var log = document.getElementById("chatLog");
   if (log) log.scrollTop = log.scrollHeight;
-  document.getElementById("chatCheck").addEventListener("click", checkEngine);
-  document.getElementById("chatInstall").addEventListener("click", function () {
+  var chatCheckBtn = document.getElementById("chatCheck");
+  if (chatCheckBtn) chatCheckBtn.addEventListener("click", checkEngine);
+  var chatInstallBtn = document.getElementById("chatInstall");
+  if (chatInstallBtn) chatInstallBtn.addEventListener("click", function () {
     var steps = document.getElementById("chatInstallSteps");
     if (steps) steps.hidden = !steps.hidden;
     checkEngine();
   });
-  document.getElementById("chatSettingsBtn").addEventListener("click",
+  var chatSettingsBtn = document.getElementById("chatSettingsBtn");
+  if (chatSettingsBtn) chatSettingsBtn.addEventListener("click",
     function () {
-      chatSettingsOpenLocal = !chatSettingsOpenLocal;
-      if (chatSettingsOpenLocal) chatTabLocal = "dezvoltator";
+      chatSettingsOpenLocal = true;
+      chatTabLocal = "dezvoltator";
       renderChat();
     });
-  var tabChatBtn = document.getElementById("chatTabChat");
-  if (tabChatBtn) tabChatBtn.addEventListener("click", function () {
+  var chatBackBtn = document.getElementById("chatBackBtn");
+  if (chatBackBtn) chatBackBtn.addEventListener("click", function () {
+    chatSettingsOpenLocal = false;
     chatTabLocal = "chat";
-    renderChat();
-  });
-  var tabDevBtn = document.getElementById("chatTabDev");
-  if (tabDevBtn) tabDevBtn.addEventListener("click", function () {
-    chatTabLocal = "dezvoltator";
     renderChat();
   });
   function switchProfileLocal(next) {
@@ -4695,34 +5444,6 @@ function renderChat() {
       ["Citesc propunerea confirmată", "Aplic în cod, instant",
        "Raportez cu citări"], applyStudentLocal);
   });
-  document.getElementById("chatCorrectScore").addEventListener("click",
-    function () {
-      adminAction(isStudent ? "Verifică partitura" : "Corectează partitura",
-        ["Verific căsuțele și regulile",
-         isStudent ? "Îți arăt ce aș corecta" : "Corectez în cod, instant",
-         "Raportez cu citări"], correctScoreProfileLocal);
-    });
-  document.getElementById("chatCorrectText").addEventListener("click",
-    function () {
-      adminAction(isStudent ? "Verifică textul" : "Corectează textul",
-        ["Verific silabele și ortografia",
-         isStudent ? "Îți arăt ce aș corecta" : "Corectez în cod, instant",
-         "Raportez cu surse"], correctTextProfileLocal);
-    });
-  document.getElementById("chatVerifyMartyriae").addEventListener("click",
-    function () {
-      adminAction("Verifică martiriile",
-        ["Calculez sunetele din intervale",
-         "Compar cu ihosul din Theoreticon", "Raportez fiecare martirie"],
-        verifyMartyriaeLocal);
-    });
-  var applyMartyriaeBtn = document.getElementById("chatApplyMartyriae");
-  if (applyMartyriaeBtn) applyMartyriaeBtn.addEventListener("click",
-    function () {
-      adminAction("Aplică corecția martiriilor",
-        ["Citesc corecția propusă", "Aplic martiriile confirmate",
-         "Verific din nou martiriile"], applyMartyriaeLocal);
-    });
   [["permScore", "canCorrectScore"], ["permText", "canCorrectText"],
    ["permMartyriae", "strictMartyriae"]].forEach(function (pair) {
     var boxEl = document.getElementById(pair[0]);
@@ -4744,28 +5465,6 @@ function renderChat() {
     });
   });
   wireAgentsLocal(adminAction);
-  document.getElementById("chatCorpus").addEventListener("click", function () {
-    adminAction(isStudent ? "Verifică conform corpusului"
-        : "Așază conform corpusului",
-      ["Compar fiecare căsuță cu corpusul",
-       isStudent ? "Îți arăt ce aș reașeza" : "Reașez căsuțele în cod",
-       "Raportez cu citări"], placeCorpusProfileLocal);
-  });
-  document.getElementById("chatJustify").addEventListener("click", function () {
-    adminAction("Pune textul în justify",
-      ["Citesc rândurile partiturii",
-       "Întind rândurile complete la marginea dreaptă", "Gata"],
-      setJustifyProfileLocal);
-  });
-  var figurineBtn = document.getElementById("chatFigurine");
-  if (figurineBtn) figurineBtn.addEventListener("click", function () {
-    openTabLocal("figurine");
-  });
-  var corpusUndoBtn = document.getElementById("chatCorpusUndo");
-  if (corpusUndoBtn) corpusUndoBtn.addEventListener("click", function () {
-    data.localChat.push({ role: "assistant", content: undoCorpusLocal() });
-    save(); renderChat();
-  });
   document.getElementById("chatImage").addEventListener("change", function (ev) {
     var file = ev.target.files[0];
     if (!file) return;
@@ -4793,6 +5492,13 @@ function renderChat() {
       adminAction(question,
         ["Citesc propunerea confirmată", "Aplic în cod, instant",
          "Raportez cu citări"], applyStudentLocal);
+      return;
+    }
+    if (plainQuestion.indexOf("corecteaza toate") >= 0 ||
+        plainQuestion.indexOf("corecteaza greselile") >= 0) {
+      adminAction(question,
+        ["Verific greșelile", "Corectez ce e sigur", "Gata"],
+        function () { return correctIssuesLocal(); });
       return;
     }
     if (plainQuestion.indexOf("justify") >= 0) {
@@ -5952,7 +6658,8 @@ function renderAll() {
 document.getElementById("boxesBtn").addEventListener("click", function () {
   var d = doc();
   var setup = pageSetupOf(d);
-  setup.showElementBoxes = setup.showElementBoxes === false ? true : false;
+  setup.showElementBoxes = !(setup.boxesChosen === true && setup.showElementBoxes === true);
+  setup.boxesChosen = true;
   d.pageSetupJson = JSON.stringify(setup);
   recordLearning("asezare_pagina",
     "Casutele elementelor " + (setup.showElementBoxes ? "pornite" : "oprite") + " (local)",
@@ -6002,11 +6709,197 @@ document.getElementById("zoom").addEventListener("input", function (ev) {
   document.getElementById("score").style.setProperty("--neume-size", ev.target.value + "px");
 });
 document.getElementById("paletteSearch").addEventListener("input", renderPalette);
-document.getElementById("paletteMode").addEventListener("click", function (ev) {
-  insertMode = !insertMode;
-  ev.target.setAttribute("aria-pressed", String(insertMode));
-  ev.target.textContent = insertMode
-    ? "Mod: inserează după selecție" : "Mod: înlocuiește selecția";
+document.getElementById("syllableForm").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  if (selection == null) return;
+  var el = doc().elements[selection];
+  if (!el || el.type !== "note") return;
+  pushHistoryLocal();
+  var raw = document.getElementById("syllableInput").value.trim();
+  var hyphen = raw.endsWith("-");
+  el.lyrics = hyphen ? raw.slice(0, -1) : raw;
+  el.hyphen = hyphen && !!el.lyrics;
+  el.melisma = !el.lyrics;
+  el.uncertain = false;
+  var next = selection + 1;
+  while (next < doc().elements.length &&
+      !(doc().elements[next].type === "note" &&
+        doc().elements[next].q !== "Cross" &&
+        doc().elements[next].q !== "Breath")) next += 1;
+  selection = next < doc().elements.length ? next : null;
+  if (selection == null) entryPointLocal = "end";
+  save(); renderScore(); renderSelected(); renderPalette();
+  var syl = document.getElementById("syllableInput");
+  if (syl && selection != null) { syl.focus(); syl.select(); }
+});
+document.querySelectorAll("[data-write-mode]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    paletteModeLocal = btn.getAttribute("data-write-mode");
+    updateWritingHeaderLocal();
+  });
+});
+document.getElementById("writePrev").addEventListener("click", function () { moveCursorLocal(-1); });
+document.getElementById("writeNext").addEventListener("click", function () { moveCursorLocal(1); });
+document.getElementById("writeDelete").addEventListener("click", deleteSelectionLocal);
+document.getElementById("writeUndo").addEventListener("click", undoLocal);
+document.getElementById("writeRedo").addEventListener("click", redoLocal);
+document.getElementById("writeCopy").addEventListener("click", function () { copySelectionLocal(false); });
+document.getElementById("writePaste").addEventListener("click", function () { pasteLocal(false); });
+document.getElementById("writePasteLyrics").addEventListener("click", function () { pasteLocal(true); });
+// Tastatura de neume ca in Neanes (cod propriu, din documentatia
+// oficiala): mana dreapta scrie, mana stanga tine categoria.
+var KEY_BASE_LOCAL = { j:"Ison", k:"Oligon", l:"OligonPlusKentimaBelow",
+  ";":"OligonPlusKentimaAbove", "'":"OligonPlusHypsiliRight",
+  u:"OligonPlusHypsiliLeft", i:"OligonPlusKentimaPlusHypsiliMiddle",
+  o:"OligonPlusKentimaPlusHypsiliRight", p:"OligonPlusDoubleHypsili",
+  n:"Apostrophos", m:"Elaphron", ",":"ElaphronPlusApostrophos",
+  ".":"Hamili", "/":"HamiliPlusApostrophos" };
+var KEY_SHIFT_LOCAL = { j:"PetastiWithIson", k:"Petasti", l:"PetastiPlusOligon",
+  ";":"PetastiPlusKentimaAbove", "'":"PetastiPlusHypsiliRight",
+  u:"PetastiPlusHypsiliLeft", i:"PetastiPlusKentimaPlusHypsiliMiddle",
+  o:"PetastiPlusKentimaPlusHypsiliRight", p:"PetastiPlusDoubleHypsili",
+  n:"PetastiPlusApostrophos", m:"PetastiPlusElaphron",
+  ",":"PetastiPlusElaphronPlusApostrophos" };
+var KEY_CAT_LOCAL = {
+  s:{ l:["neume","OligonPlusKentima"], n:["neume","IsonPlusApostrophos"],
+      m:["neume","DoubleApostrophos"], "/":["neume","HamiliPlusElaphron"] },
+  d:{ m:["neume","Hyporoe"], "/":["neume","HamiliPlusElaphronPlusApostrophos"] },
+  f:{ m:["neume","RunningElaphron"], "/":["neume","DoubleHamili"] },
+  r:{ ";":["neume","Kentemata"], j:["neume","OligonPlusIsonPlusKentemata"],
+      k:["neume","OligonPlusKentemata"], l:["neume","OligonPlusKentimaPlusKentemata"],
+      "'":["neume","OligonPlusHypsiliRightPlusKentemata"],
+      u:["neume","OligonPlusHypsiliLeftPlusKentemata"],
+      n:["neume","OligonPlusApostrophosPlusKentemata"],
+      m:["neume","OligonPlusElaphronPlusKentemata"],
+      ",":["neume","OligonPlusElaphronPlusApostrophosPlusKentemata"],
+      ".":["neume","OligonPlusHamiliPlusKentemata"],
+      "/":["neume","OligonPlusHyporoePlusKentemata"] },
+  t:{ j:["fthora","FthoraDiatonicNi_Top"], k:["fthora","FthoraDiatonicPa_Top"],
+      l:["fthora","FthoraDiatonicVu_Top"], ";":["fthora","FthoraDiatonicGa_Top"],
+      "'":["fthora","FthoraDiatonicDi_Top"], u:["fthora","FthoraDiatonicKe_Top"],
+      i:["fthora","FthoraDiatonicZo_Top"], o:["fthora","FthoraDiatonicNiHigh_Top"],
+      n:["fthora","FthoraSoftChromaticDi_Top"], m:["fthora","FthoraSoftChromaticKe_Top"],
+      ",":["fthora","FthoraHardChromaticPa_Top"], ".":["fthora","FthoraHardChromaticDi_Top"],
+      p:["fthora","FthoraEnharmonic_Top"], "7":["fthora","ChroaZygos_Top"],
+      "8":["fthora","ChroaKliton_Top"], "9":["fthora","ChroaSpathi_Top"] },
+  e:{ j:["accidental","Yfesis2"], k:["accidental","Yfesis4"],
+      l:["accidental","Yfesis6"], ";":["accidental","Yfesis8"],
+      u:["accidental","Diesis2"], i:["accidental","Diesis4"],
+      o:["accidental","Diesis6"], p:["accidental","Diesis8"] },
+  v:{ j:["flag","vareia"], k:["vocal","Psifiston"], l:["vocal","Antikenoma"],
+      u:["vocal","Omalon"], i:["vocal","OmalonConnecting"],
+      n:["vocal","Heteron"], m:["vocal","HeteronConnecting"],
+      ",":["vocal","Endofonon"], ".":["vocal","Yfen"] },
+  b:{ j:["time","Dipli"], k:["time","Tripli"], l:["time","Tetrapli"],
+      ";":["time","Koronis"] },
+  g:{ j:["gorgon","Digorgon"], k:["gorgon","Digorgon"], l:["gorgon","Digorgon"],
+      ";":["gorgon","Digorgon"], "'":["gorgon","Digorgon"],
+      u:["gorgon","Digorgon"], i:["gorgon","Trigorgon"],
+      o:["gorgon","Trigorgon"], p:["gorgon","Trigorgon"],
+      "[":["gorgon","Trigorgon"], n:["gorgon","Argon"],
+      m:["gorgon","DiArgon"], ",":["gorgon","TriArgon"] },
+  a:{ j:["ison","Ni"], k:["ison","Pa"], l:["ison","Vu"], ";":["ison","Ga"],
+      "'":["ison","Di"], u:["ison","Ke"], i:["ison","Zo"], n:["ison","Zo"],
+      m:["ison","Ke"], ",":["ison","Di"], ".":["ison","Ga"] },
+  c:{ j:["martyria","Ni"], k:["martyria","Pa"], l:["martyria","Vu"],
+      ";":["martyria","Ga"], "'":["martyria","Di"], u:["martyria","Ke"],
+      i:["martyria","Zo"], o:["martyria","Ni"], p:["martyria","Pa"],
+      "[":["martyria","Vu"], "]":["martyria","Ga"], "7":["martyria","Di"],
+      "8":["martyria","Ke"], n:["martyria","Zo"], m:["martyria","Ke"],
+      ",":["martyria","Di"], ".":["martyria","Ga"], "/":["martyria","Vu"] },
+  x:{ j:["symbol","agogiMesi"], k:["symbol","agogiGorgi"],
+      l:["symbol","agogiGorgoteri"], ";":["symbol","agogiPoliGorgi"],
+      n:["symbol","agogiMetria"], m:["symbol","agogiArgi"],
+      ",":["symbol","agogiArgoteri"], ".":["symbol","agogiPoliArgi"] },
+  w:{ j:["barline","single"], k:["barline","double"], l:["barline","theseos"] },
+  z:{ j:["scale","Diatonic"], k:["scale","SoftChromatic"],
+      l:["scale","HardChromatic"], ";":["scale","Enharmonic"] }
+};
+function runKeyActionLocal(action) {
+  if (!action) return;
+  var kind = action[0], value = action[1];
+  if (kind === "neume") applyPalette(value);
+  else if (kind === "martyria") {
+    var variant = currentVariant();
+    insertElementLocal({ id: uid("mart"), type: "martyria", note: value,
+      rootSign: rootForVariant(variant, value), scale: variant.scaleName });
+  } else if (kind === "symbol") {
+    insertElementLocal({ id: uid("sym"), type: "symbol", content: value });
+  } else if (kind === "barline") {
+    insertElementLocal({ id: uid("bar"), type: "barline", content: value });
+  } else if (kind === "ison") {
+    var el = selection != null ? doc().elements[selection] : null;
+    if (el && el.type === "note") {
+      pushHistoryLocal(); el.ison = value;
+      save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    }
+  } else if (kind === "scale") {
+    var mel = selection != null ? doc().elements[selection] : null;
+    if (mel && (mel.type === "martyria" || mel.type === "modekey")) {
+      pushHistoryLocal(); mel.scale = value;
+      save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    }
+  } else applyModifierLocal(kind, value);
+}
+document.addEventListener("keydown", function (ev) {
+  var target = ev.target;
+  if (target && ["INPUT", "TEXTAREA", "SELECT"].indexOf(target.tagName) >= 0) return;
+  var byCode = { Semicolon:";", Quote:"'", Comma:",", Period:".", Slash:"/",
+    Equal:"=", BracketLeft:"[", BracketRight:"]", Digit7:"7", Digit8:"8", Digit9:"9" };
+  var key = byCode[ev.code] || ev.key.toLowerCase();
+  var mod = ev.ctrlKey || ev.metaKey;
+  if (mod && key === "z") { ev.preventDefault(); if (ev.shiftKey) redoLocal(); else undoLocal(); return; }
+  if (mod && key === "y") { ev.preventDefault(); redoLocal(); return; }
+  if (mod && (key === "i" || key === "u")) {
+    ev.preventDefault();
+    var order = ["auto", "insert", "single"];
+    var at = order.indexOf(paletteModeLocal);
+    paletteModeLocal = order[(at + (key === "i" ? 1 : 2)) % 3];
+    updateWritingHeaderLocal(); return;
+  }
+  if (mod && key === "home") { ev.preventDefault(); selection = null; entryPointLocal = "start"; renderScore(); renderSelected(); updateWritingHeaderLocal(); return; }
+  if (mod && key === "end") { ev.preventDefault(); selection = null; entryPointLocal = "end"; renderScore(); renderSelected(); updateWritingHeaderLocal(); return; }
+  if (mod && key === "c") { ev.preventDefault(); copySelectionLocal(false); return; }
+  if (mod && key === "x") { ev.preventDefault(); copySelectionLocal(true); return; }
+  if (mod && key === "v") { ev.preventDefault(); pasteLocal(ev.shiftKey); return; }
+  if (mod || ev.altKey) return;
+  if (ev.key === "ArrowRight") { ev.preventDefault(); moveCursorLocal(1); return; }
+  if (ev.key === "ArrowLeft") { ev.preventDefault(); moveCursorLocal(-1); return; }
+  if (ev.key === "Delete") { ev.preventDefault(); deleteSelectionLocal(); return; }
+  if (ev.key === "Backspace") { ev.preventDefault(); deleteBeforeLocal(); return; }
+  if (ev.key === "Escape") {
+    selection = null; heldCategoryLocal = null;
+    renderScore(); renderSelected(); updateWritingHeaderLocal(); return;
+  }
+  if (KEY_CAT_LOCAL[key] && !ev.shiftKey && heldCategoryLocal === null) {
+    heldCategoryLocal = key; heldUsedLocal = false; return;
+  }
+  if (heldCategoryLocal && key !== heldCategoryLocal) {
+    var action = (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
+    if (action) { ev.preventDefault(); heldUsedLocal = true; runKeyActionLocal(action); }
+    return;
+  }
+  if (key === "=") { ev.preventDefault(); applyPalette(ev.shiftKey ? "Cross" : "Breath"); return; }
+  if (key === "h" && !ev.shiftKey) { ev.preventDefault(); applyModifierLocal("time", "Klasma"); return; }
+  if (key === "y" && !ev.shiftKey) {
+    ev.preventDefault();
+    var variant = currentVariant();
+    insertElementLocal({ id: uid("mart"), type: "martyria",
+      note: variant.initialNote,
+      rootSign: rootForVariant(variant, variant.initialNote),
+      scale: variant.scaleName });
+    return;
+  }
+  var q = ev.shiftKey ? KEY_SHIFT_LOCAL[key] : KEY_BASE_LOCAL[key];
+  if (q) { ev.preventDefault(); applyPalette(q); }
+});
+document.addEventListener("keyup", function (ev) {
+  var key = ev.key.toLowerCase();
+  if (heldCategoryLocal !== key) return;
+  var used = heldUsedLocal;
+  heldCategoryLocal = null; heldUsedLocal = false;
+  if (!used && key === "g") applyModifierLocal("gorgon", "Gorgon");
+  if (!used && key === "b") applyModifierLocal("time", "Apli");
 });
 document.querySelectorAll(".tabs button").forEach(function (btn) {
   btn.addEventListener("click", function () {
@@ -6076,11 +6969,16 @@ document.getElementById("tbChat").addEventListener("click",
 document.getElementById("tbActualizari").addEventListener("click",
   function () { openTabLocal("actualizari"); });
 document.getElementById("tbGreseli").addEventListener("click", function () {
+  if (issuesActiveLocal) {
+    issuesActiveLocal = false;
+    renderScore(); renderIssueBar(); renderChat();
+    return;
+  }
   var issues = openIssuesLocal();
   if (issues.length) {
-    pushChatLocal("**Greșeli** — " + issues.length +
-      " elemente cu probleme, încadrate roșu în partitură. Te duc pe rând " +
-      "la fiecare cu Următoarea/Anterioara:\\n" +
+    pushChatLocal("**Sugestii galbene** — " + issues.length +
+      " elemente de verificat, marcate galben doar cât fereastra e deschisă. " +
+      "Te duc pe rând la fiecare cu Următoarea/Anterioara:\\n" +
       issueExplanationLocal(issues[0], 1, issues.length));
   }
 });
@@ -6791,6 +7689,149 @@ if ($found) {
 Start-Sleep -Seconds 2
 `;
 
+
+// ---- Pipeline Neanes -> Kratima (folderul neanes/) ----
+// Stefan salveaza din Neanes fisierele .byz/.byzx in neanes/;
+// watcher-ul (pornit o data cu DESCHIDE-KRATIMA.bat, single-instance)
+// detecteaza fiecare salvare, compara versiunea noua cu cea
+// anterioara element cu element si scrie activitatea de scriere in
+// memoria activa a subagentilor + raport in rapoarte/. Nimic nu
+// pleaca de pe calculator. Script ASCII (PowerShell 5.1).
+const PS_NEANES_WATCH = String.raw`
+param([switch]$Once)
+$ErrorActionPreference = "SilentlyContinue"
+$Root = Split-Path -Parent $PSScriptRoot
+$WatchDir = Join-Path $Root "neanes"
+$StatePath = Join-Path $Root "actualizari\stare-neanes.json"
+$DatePath = Join-Path $Root "date\date.json"
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+foreach ($d in @($WatchDir, (Join-Path $Root "rapoarte"),
+    (Join-Path $Root "actualizari"), (Join-Path $Root "date"),
+    (Join-Path $Root "invatare\memorie-activa"))) {
+  if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+}
+$mutex = New-Object System.Threading.Mutex($false, "KratimaNeanesWatcher")
+if (-not $mutex.WaitOne(0)) { exit 0 }
+
+function Get-Signatures($path) {
+  try {
+    $json = Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json
+    $elements = @()
+    if ($json.elements) { $elements = @($json.elements) }
+    elseif ($json.score -and $json.score.elements) { $elements = @($json.score.elements) }
+    $sigs = @()
+    foreach ($el in $elements) {
+      $copy = $el.PSObject.Copy()
+      $copy.PSObject.Properties.Remove("id")
+      $sigs += ($copy | ConvertTo-Json -Compress -Depth 6)
+    }
+    return $sigs
+  } catch { return @() }
+}
+function Get-Label($sig) {
+  try {
+    $el = $sig | ConvertFrom-Json
+    if ($el.elementType -eq "Note") { return "neuma $($el.quantitativeNeume)" }
+    if ($el.elementType -eq "Martyria") { return "martirie $($el.note)" }
+    return "$($el.elementType)"
+  } catch { return "element" }
+}
+function Add-Memory($agent, $kind, $title, $body, $source) {
+  $stamp = (Get-Date).ToUniversalTime().ToString("o")
+  $entry = [ordered]@{ agent = $agent; kind = $kind; title = $title;
+    body = $body; source = $source; updatedAt = $stamp }
+  # date/date.json (exportul/importul workspace-ului)
+  try {
+    if (Test-Path $DatePath) {
+      $data = Get-Content $DatePath -Raw -Encoding UTF8 | ConvertFrom-Json
+      $mem = @()
+      if ($data.agentMemory) { $mem = @($data.agentMemory) }
+      $exists = $mem | Where-Object { $_.agent -eq $agent -and $_.title -eq $title }
+      if (-not $exists) {
+        $mem += [pscustomobject]$entry
+        $data | Add-Member -NotePropertyName agentMemory -NotePropertyValue $mem -Force
+        [IO.File]::WriteAllText($DatePath, ($data | ConvertTo-Json -Depth 12), $Utf8NoBom)
+      }
+    }
+  } catch { }
+  # invatare/memorie-activa/<agent>.json
+  try {
+    $memPath = Join-Path $Root "invatare\memorie-activa\$agent.json"
+    $entries = @()
+    if (Test-Path $memPath) {
+      $existing = Get-Content $memPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($existing.entries) { $entries = @($existing.entries) }
+    }
+    $exists = $entries | Where-Object { $_.title -eq $title }
+    if (-not $exists) {
+      $entries += [pscustomobject]$entry
+      $out = [ordered]@{ agent = $agent; updatedAt = $stamp; entries = $entries }
+      [IO.File]::WriteAllText($memPath, ($out | ConvertTo-Json -Depth 8), $Utf8NoBom)
+    }
+  } catch { }
+}
+
+function Invoke-NeanesScan {
+  $state = @{}
+  if (Test-Path $StatePath) {
+    try {
+      $raw = Get-Content $StatePath -Raw -Encoding UTF8 | ConvertFrom-Json
+      foreach ($prop in $raw.PSObject.Properties) { $state[$prop.Name] = $prop.Value }
+    } catch { }
+  }
+  $files = @(Get-ChildItem $WatchDir -File -Include *.byzx, *.byztex, *.byz -Recurse |
+    Where-Object { $_.Name -ne "CITESTE-MA.txt" })
+  foreach ($file in $files) {
+    $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+    $prev = $state[$file.Name]
+    if ($prev -and $prev.hash -eq $hash) { continue }
+    $sigs = @(Get-Signatures $file.FullName)
+    $prevSigs = @()
+    if ($prev -and $prev.signatures) { $prevSigs = @($prev.signatures) }
+    $added = @(); $removed = @()
+    $pool = [System.Collections.ArrayList]@($prevSigs)
+    foreach ($sig in $sigs) {
+      $idx = $pool.IndexOf($sig)
+      if ($idx -ge 0) { $pool.RemoveAt($idx) } else { $added += $sig }
+    }
+    $removed = @($pool)
+    $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+    $source = "Neanes, $($file.Name), $stamp"
+    $lines = @()
+    $lines += "Sesiune Neanes detectata: $($file.Name) ($stamp)"
+    if ($prevSigs.Count -eq 0) {
+      $lines += "Versiune noua: $($sigs.Count) elemente. Subagentii au memorat structura."
+    } else {
+      $lines += "Activitate: $($added.Count) elemente noi/modificate, $($removed.Count) sterse/modificate."
+      foreach ($sig in ($added | Select-Object -First 20)) {
+        $lines += "  + $(Get-Label $sig)"
+      }
+      foreach ($sig in ($removed | Select-Object -First 20)) {
+        $lines += "  - $(Get-Label $sig)"
+      }
+    }
+    $gorgonBelow = @($sigs | Where-Object { $_ -match 'GorgonBelow|gorgonBelow' }).Count
+    if ($gorgonBelow -gt 0) {
+      $lines += "Sugestie galbena de aliniere: $gorgonBelow gorgon sub neuma; regula ta e gorgonul deasupra. Fara corectie automata."
+    }
+    $summary = $lines -join [Environment]::NewLine
+    foreach ($agent in @("sintaxa", "paleta-contextuala", "asezare", "text")) {
+      Add-Memory $agent "lectie" "Neanes $($file.Name) $stamp" $summary $source
+    }
+    if (@($added | Where-Object { $_ -match 'Martyria' }).Count -gt 0) {
+      Add-Memory "martirii" "lectie" "Neanes martirii $($file.Name) $stamp" $summary $source
+    }
+    $reportPath = Join-Path $Root ("rapoarte\neanes-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".txt")
+    [IO.File]::WriteAllText($reportPath, $summary, $Utf8NoBom)
+    $state[$file.Name] = [pscustomobject]@{ hash = $hash; signatures = $sigs; updatedAt = $stamp }
+  }
+  [IO.File]::WriteAllText($StatePath, ($state | ConvertTo-Json -Depth 6), $Utf8NoBom)
+}
+
+if ($Once) { Invoke-NeanesScan; exit 0 }
+while ($true) { Invoke-NeanesScan; Start-Sleep -Seconds 5 }
+`;
+
 const PS_LAUNCH = PS_AI_COMMON + String.raw`
 # Evolutia automata la deschidere, fara pasi in plus: daca exista
 # documente noi in documente-noi\ sau setul-test din test\ nu a fost
@@ -6828,6 +7869,12 @@ try {
 # inclus: la prima rulare descarcarea poate dura cateva minute (cu
 # bara de progres in aceasta fereastra), dar editorul e deja deschis
 # si starea din tabul Chat AI local se actualizeaza singura.
+try {
+  Start-Process powershell -WindowStyle Hidden -ArgumentList @(
+    "-NoProfile", "-ExecutionPolicy", "Bypass",
+    "-File", (Join-Path $PSScriptRoot "urmareste-neanes.ps1"))
+  Write-Host "Pipeline Neanes pornit: salveaza .byzx in folderul neanes\ si subagentii vad activitatea."
+} catch { }
 $indexPath = Join-Path $Root "index.html"
 if (Test-Path $indexPath) { Start-Process $indexPath }
 if (Test-EngineReady) {
@@ -7809,6 +8856,21 @@ if (-not $AutomatLaDeschidere) {
 
 // Ghidul scurt al fiecărui folder din workspace (pipeline local).
 const FOLDER_READMES: Record<string, string> = {
+  "neanes": `NEANES — PIPELINE DE SCRIERE
+============================
+Salvează aici din Neanes fișierele .byz/.byzx (File → Save As în
+acest folder; dacă Neanes are autosave/backup, îndreaptă-l tot
+aici). Watcher-ul pornește singur cu DESCHIDE-KRATIMA.bat și
+detectează fiecare salvare: compară versiunea nouă cu cea
+anterioară element cu element (neume inserate/șterse, semne
+temporale atașate, martirii, silabe, capete de rând) și scrie
+activitatea în memoria activă a subagenților
+(invatare/memorie-activa/) + un raport scurt în rapoarte/.
+Diferențele față de regula ta (gorgon sus, 2 mm, justify) apar ca
+sugestii galbene de aliniere în raport, niciodată corecții
+automate. Nimic nu pleacă de pe calculator; sincronizarea cu
+web/GitHub doar la cererea ta.
+`,
   "documente-noi": `DOCUMENTE NOI
 =============
 Pune aici PDF-uri, poze (PNG/JPG) și partituri (.byzx) noi.
@@ -7894,6 +8956,7 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     pipeline,
     learningDataset: data.learningDataset ?? [],
     localRules: data.localRules ?? [],
+    agentMemory: data.agentMemory ?? [],
   };
   const corpusNormativJson = JSON.stringify({
     source: "Theoreticon Mega — Hrisant din Madytos, Trieste 1832 (306 pagini PDF studiate integral; reguli parafrazate, cu pagina sursă)",
@@ -7945,6 +9008,7 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
         "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0scripts\\actualizeaza-kratima.ps1\" -Revenire\r\n",
     },
     { path: `${root}/scripts/porneste-kratima.ps1`, content: PS_LAUNCH },
+    { path: `${root}/scripts/urmareste-neanes.ps1`, content: PS_NEANES_WATCH },
     { path: `${root}/scripts/porneste-motorul-ai.ps1`, content: PS_START_ENGINE },
     { path: `${root}/scripts/opreste-motorul-ai.ps1`, content: PS_STOP_ENGINE },
     { path: `${root}/scripts/actualizeaza-kratima.ps1`, content: PS_PIPELINE },
@@ -7959,10 +9023,25 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/corpus/inventar-corpus.csv`, content: corpusCsv },
     {
       path: `${root}/invatare/set-date-etichetat.jsonl`,
-      content: (exportData.learningDataset ?? [])
-        .map((example) => JSON.stringify(example)).join("\r\n") +
-        ((exportData.learningDataset ?? []).length ? "\r\n" : ""),
+      content: [
+        ...(exportData.learningDataset ?? [])
+          .map((example) => JSON.stringify(example)),
+        ...(exportData.agentMemory ?? []).map((entry) =>
+          JSON.stringify({ type: "agent_memory", ...entry })),
+      ].join("\r\n") +
+        (((exportData.learningDataset ?? []).length
+          || (exportData.agentMemory ?? []).length) ? "\r\n" : ""),
     },
+    ...[...new Set((exportData.agentMemory ?? []).map((e) => e.agent))]
+      .map((agent) => ({
+        path: `${root}/invatare/memorie-activa/${agent}.json`,
+        content: JSON.stringify({
+          agent,
+          updatedAt: exportData.exportedAt,
+          entries: (exportData.agentMemory ?? [])
+            .filter((e) => e.agent === agent),
+        }, null, 2),
+      })),
     // Fișierele editabile din actualizari/: preluate la pornire,
     // fără reinstalare (DESCHIDE-KRATIMA.bat -> pipeline -LaPornire).
     {
@@ -8068,6 +9147,7 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/dezvoltare/CITESTE-MA-dezvoltare.txt`, content: DEV_README },
     { path: `${root}/dezvoltare/client/src/App.tsx`, content: APP_SOURCE },
     { path: `${root}/dezvoltare/client/src/neumes.ts`, content: NEUMES_SOURCE },
+    { path: `${root}/dezvoltare/client/src/neanesKeyboard.ts`, content: NEANES_KEYBOARD_SOURCE },
     {
       path: `${root}/dezvoltare/client/src/localWorkspace.ts`,
       content: LOCAL_WORKSPACE_SOURCE,
@@ -8096,6 +9176,7 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/dezvoltare/server/src/schema.ts`, content: SCHEMA_SOURCE },
     { path: `${root}/dezvoltare/client/src/TrainingPanel.tsx`, content: TRAINING_PANEL_SOURCE },
     { path: `${root}/dezvoltare/client/src/syntaxSuggest.ts`, content: SYNTAX_SUGGEST_SOURCE },
+    { path: `${root}/dezvoltare/client/src/neanesDiff.ts`, content: NEANES_DIFF_SOURCE },
     { path: `${root}/dezvoltare/server/src/training.ts`, content: TRAINING_SOURCE },
   ];
   const usedNames = new Set<string>();

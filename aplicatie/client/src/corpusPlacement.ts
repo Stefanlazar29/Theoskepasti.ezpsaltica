@@ -195,10 +195,14 @@ export function placeAccordingToCorpus(
       if (el.type === "modekey" && !el.variant) patch.variant = variant.id;
       if (Object.keys(patch).length > 0) {
         el = { ...el, ...patch };
-        addReason(
-          `martiria ${note} a primit rădăcina genului (${root}) și scara ${scale}, curată și roșie`,
-          variantCitation,
-        );
+        // Doar rădăcina lipsă e schimbare vizibilă; scara/varianta sunt
+        // metadate și nu se raportează ca o corecție a partiturii.
+        if (patch.rootSign) {
+          addReason(
+            `martiria ${note} a primit rădăcina genului (${root}), curată și roșie`,
+            variantCitation,
+          );
+        }
       }
     }
 
@@ -228,7 +232,11 @@ export function placeAccordingToCorpus(
     }
     if (offsetsChanged) el = { ...el, offsets: cleanOffsets(offsets) };
 
-    if (JSON.stringify(el) !== JSON.stringify(original)) {
+    const stripMeta = (item: ScoreElement) => {
+      const { scale: _scale, variant: _variant, ...rest } = item;
+      return JSON.stringify(rest);
+    };
+    if (stripMeta(el) !== stripMeta(original)) {
       changes.push({
         index, elementId: el.id, label: elementLabel(el), reasons,
       });

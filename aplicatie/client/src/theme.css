@@ -78,6 +78,10 @@
      cerneala care trece de cutie se desenează peste spațiul de deasupra
      celulei, fără tăiere (nu există overflow:hidden pe celulă). */
   line-height: 1.12;
+  /* Fidelitate Neanes: glifa nu se scalează neuniform niciodată —
+     aceeași mărime pe ambele axe, fără strivire din căsuțe/justify. */
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 /* Semnele suprapuse (ison, gorgon, klasma, fthora, expresie vocală) au în
    font avans zero și sunt desenate centrate pe origine, la aceeași mărime
@@ -125,6 +129,7 @@
 }
 
 .note-cell {
+  flex: 0 0 auto;
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -157,6 +162,7 @@
   background: rgba(169, 126, 18, 0.045);
 }
 .element-box {
+  flex: 0 0 auto;
   border: 1px solid transparent;
   border-radius: 6px;
 }
@@ -169,13 +175,23 @@
 }
 .note-cell.uncertain { background: rgba(217, 119, 6, 0.16); }
 .note-cell.uncertain.selected { background: var(--gold-soft); }
-.note-cell.proposed { outline: 2px dashed var(--rubric); outline-offset: -1px; }
-/* Martirie semnalată la verificarea strictă a administratorului:
-   încadrată roșu în editor până la corectare; la tipărire nu se vede. */
+.note-cell.proposed { outline: 2px dashed #d9a400; outline-offset: -1px; }
+/* Sugestii galbene, doar cât fereastra de sugestii e deschisă:
+   marcaj cald, nu alarmă roșie. La scriere normală și la tipărire
+   partitura rămâne curată, ca în Neanes. */
 .note-cell.martyria-bad, .element-box.martyria-bad {
-  outline: 2px solid var(--rubric);
+  outline: 2px solid #d9a400;
   outline-offset: -1px;
-  background: rgba(193, 39, 45, 0.13);
+  background: rgba(250, 204, 21, 0.22);
+}
+.suggestion-yellow {
+  border-color: #d9a400 !important;
+  background: #fff7cc;
+  color: #5c4300;
+}
+.suggestion-flag {
+  background: #facc15;
+  color: #422006;
 }
 
 /* Bare de scroll vizibile mereu (sus/jos) pentru partitură și paletă:
@@ -304,4 +320,74 @@
   .chat-msg-in, .typing-dots span { animation: none; }
   .progress-fill { transition: none; }
   .chat-scroll { scroll-behavior: auto; }
+}
+
+/* Neumele în prim-plan la scriere: paleta e mereu vizibilă lângă
+   partitură. Telefon: bandă jos, deasupra chatului (--writing-bottom =
+   înălțimea măsurată a chatului), cu scroll propriu; partitura are
+   spațiu jos cât banda + chatul, ca nimic să nu fie acoperit.
+   Desktop: coloană permanentă în stânga, lipită sus, scroll propriu. */
+.writing-dock {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: var(--writing-bottom, 0px);
+  z-index: 5;
+}
+.writing-dock-inner {
+  max-height: 30dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+@media (min-width: 1024px) {
+  .writing-dock {
+    position: sticky;
+    top: 0.5rem;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+  }
+  .writing-dock-inner {
+    max-height: calc(100dvh - 92px);
+  }
+}
+@media print {
+  .writing-dock { display: none !important; }
+}
+
+/* Cursorul de scriere: bară verticală aurie după elementul selectat,
+   ca punctul de inserare să se vadă mereu în partitură. */
+.note-cell.selected::after, .element-box.selected::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 12%;
+  bottom: 12%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: cursor-blink 1.1s steps(1) infinite;
+  pointer-events: none;
+}
+.element-box { position: relative; }
+@keyframes cursor-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-cell.selected::after, .element-box.selected::after {
+    animation: none;
+  }
+}
+
+/* Telefon: banda de scriere compactă — controale mai joase, ca primul
+   rând de neume să se vadă fără derulare, iar partitura să rămână
+   vizibilă deasupra benzii + chatului. */
+@media (max-width: 1023px) {
+  .writing-dock-inner { max-height: 24dvh; }
+  .chat-dock input { min-height: 1.95rem; }
+  .chat-dock button { min-height: 1.95rem; }
+  .writing-dock button { min-height: 1.95rem; }
+  .writing-dock input { min-height: 1.95rem; }
 }

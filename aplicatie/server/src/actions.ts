@@ -5,6 +5,7 @@ import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk"
 import { asc, desc, eq } from "drizzle-orm";
 import * as schema from "./schema";
 import { AXION_ELEMENTS } from "./axion-data";
+import neanesSeed from "./neanes-seed.json";
 import { pdfContracts } from "@space/privileged";
 import {
   THEORY_TRANSCRIBE_CONSTRAINTS, installTheoryCorpus, ruleCitation,
@@ -14,7 +15,8 @@ import {
   acceptUpload, installTrainingSources,
   regenerateDocumentArticle, regenerateSourceArticle, runTrainingCycle,
   syntaxModel,
-  trainingContext, trainingState,
+  trainingContext, trainingState, rememberFromLearningEvent, agentMemoryEntries, rememberAgent, syncAgentMemory,
+  importTheoreticonAssets, theoreticonAssets,
 } from "./training";
 
 // Toate cele 78 de semne cantitative simple și compuse (ca în paleta
@@ -193,6 +195,7 @@ async function recordLearning(
       selectionLabel: (event.selectionLabel ?? "").slice(0, 500),
     });
     recorded += 1;
+    await rememberFromLearningEvent(ctx, event.kind, event.summary);
     if (event.kind === "reglaj_vertical") {
       const updated = await learnPlacementPreset(ctx, event);
       if (updated) presetsUpdated += 1;
@@ -1640,6 +1643,10 @@ export const Actions = {
         offsetSteps: z.number(), samples: z.number(), status: z.string(),
         source: z.string(), updatedAt: z.string(),
       })),
+      agentMemory: z.array(z.object({
+        agent: z.string(), kind: z.string(), title: z.string(),
+        body: z.string(), source: z.string(), updatedAt: z.string(),
+      })),
       learningProfile: z.object({
         summary: z.string(), preferencesJson: z.string(),
         requestsJson: z.string(), recommendationsJson: z.string(),
@@ -1666,10 +1673,17 @@ export const Actions = {
       const theoryTermRows = await db.select().from(schema.theoryTerms).orderBy(asc(schema.theoryTerms.termenGrec));
       const learningRows = await db.select().from(schema.learningEvents).orderBy(asc(schema.learningEvents.id));
       const presetRows = await db.select().from(schema.placementPresets).orderBy(asc(schema.placementPresets.id));
+      await syncAgentMemory(ctx);
+      const memoryRows = await db.select().from(schema.agentMemory)
+        .orderBy(asc(schema.agentMemory.agent), asc(schema.agentMemory.id));
       const [latestProfile] = await db.select().from(schema.learningProfiles)
         .orderBy(desc(schema.learningProfiles.id)).limit(1);
       return {
         exportedAt: new Date().toISOString(),
+        agentMemory: memoryRows.map((r) => ({
+          agent: r.agent, kind: r.kind, title: r.title, body: r.body,
+          source: r.source, updatedAt: r.updatedAt.toISOString(),
+        })),
         documents: docs.map((r) => ({
           id: r.id, title: r.title, author: r.author, mode: r.mode,
           language: r.language, status: r.status, sourceLabel: r.sourceLabel,
@@ -1746,6 +1760,7 @@ export const Actions = {
         placementPresets?: Array<Record<string, unknown>>;
         pipeline?: Record<string, unknown>;
         learningDataset?: Array<Record<string, unknown>>;
+        agentMemory?: Array<Record<string, unknown>>;
       };
       let data: WorkspaceImport;
       let packagePipeline: Record<string, unknown> | null = null;
@@ -1924,6 +1939,11 @@ export const Actions = {
             presetsAdded += 1;
           }
         }
+      }
+      for (const entry of (data.agentMemory ?? []).slice(0, 2000)) {
+        await rememberAgent(ctx, str(entry.agent, 60) || "corpus",
+          str(entry.kind, 40) || "lectie", str(entry.title, 240),
+          str(entry.body, 1600), str(entry.source, 240) || "workspace local");
       }
       // Starea pipeline-ului local (versiune, evaluare obiectivă,
       // istoric) se înregistrează ca eveniment, ca panoul web
@@ -2691,7 +2711,7 @@ export const Actions = {
     request: z.object({}),
     response: z.object({
       agents: z.array(z.object({
-        id: z.string(), name: z.string(), task: z.string(),
+        id: z.string(), name: z.string(), task: z.string(), family: z.string(),
         lessons: z.number(), runs: z.number(), status: z.string(),
         lastSummary: z.string(), lastRunAt: z.string().nullable(),
         evalScore: z.number().nullable(),
@@ -2699,6 +2719,8 @@ export const Actions = {
         evalLabel: z.string(), level: z.string(),
         delta: z.number().nullable(),
         progressPercent: z.number(), queuedPages: z.number(),
+        memoryCount: z.number(), memoryUpdatedAt: z.string().nullable(),
+        memoryLatest: z.string(),
       })),
       sources: z.array(z.object({
         id: z.number(), slug: z.string(), title: z.string(),
@@ -2733,12 +2755,128 @@ export const Actions = {
         })),
       })),
       totals: z.object({
+        cadenceMinutes: z.number(), lastRunAt: z.string().nullable(),
         lessons: z.number(), sources: z.number(), articles: z.number(),
         queuedPages: z.number(),
+        illustrationsImported: z.number(), illustrationsTotal: z.number(),
+        chaptersTranslated: z.number(), chaptersTotal: z.number(),
+        neanesNotes: z.number(), neanesDocuments: z.number(),
       }),
     }),
     async handler(ctx) {
       return trainingState(ctx);
+    },
+  }),
+
+  importNeanesSeed: defineAction({
+    description: "Importă o singură dată fișierele Neanes reale ale lui Stefan (Heruvic Pringgos glas 4 și Anastasimatar pe lucrări) ca documente editabile, cu analiza în memoria activă a subagenților.",
+    request: z.object({}),
+    response: z.object({ imported: z.number(), message: z.string() }),
+    async handler(ctx) {
+      const seed = neanesSeed as {
+        documents: Array<{
+          title: string; author: string;
+          elements: Array<Record<string, unknown>>;
+          pageSetup: Record<string, unknown>; sourceLabel: string;
+        }>;
+      };
+      const db = ctx.db<typeof schema>();
+      const existing = await db.select().from(schema.documents);
+      const labels = new Set(existing.map((d) => d.sourceLabel));
+      let imported = 0;
+      for (const doc of seed.documents) {
+        if (labels.has(doc.sourceLabel)) continue;
+        const notes = doc.elements.filter((e) => e.type === "note");
+        const count = (pred: (e: Record<string, unknown>) => boolean) =>
+          notes.filter(pred).length;
+        const analysis = [
+          `${notes.length} note`,
+          `gorgon sus ${count((e) => e.gorgon === "Gorgon_Top")}, jos ${count((e) => e.gorgon === "Gorgon_Bottom")}`,
+          `digorgon ${count((e) => e.gorgon === "Digorgon")}, trigorgon ${count((e) => e.gorgon === "Trigorgon")}`,
+          `klasma ${count((e) => String(e.time ?? "").startsWith("Klasma"))}`,
+          `silabe ${count((e) => !!e.lyrics)}, melisme ${count((e) => !!e.melisma)}`,
+          `martirii ${doc.elements.filter((e) => e.type === "martyria").length}`,
+        ].join("; ");
+        await db.insert(schema.documents).values({
+          title: doc.title, author: doc.author, mode: "",
+          language: "el", status: "draft",
+          elementsJson: JSON.stringify(doc.elements),
+          pageSetupJson: JSON.stringify(doc.pageSetup),
+          sourceLabel: doc.sourceLabel,
+        });
+        for (const agent of ["sintaxa", "paleta-contextuala", "gorgon-klasma", "martirii", "text"]) {
+          await rememberAgent(ctx, agent, "lectie",
+            `Neanes: ${doc.title}`,
+            `Scrierea reală a lui Stefan în Neanes (${doc.sourceLabel}): ${analysis}. Succesiunile și atașarea semnelor din această lucrare sunt material de antrenare pentru sintaxă, paleta contextuală și așezare.`,
+            doc.sourceLabel);
+        }
+        imported++;
+      }
+      ctx.invalidateQueries();
+      return {
+        imported,
+        message: imported > 0
+          ? `Am importat ${imported} lucrări Neanes (Heruvic Pringgos + Anastasimatar pe lucrări); analiza a intrat în memoria activă a subagenților.`
+          : "Lucrările Neanes sunt deja importate.",
+      };
+    },
+  }),
+
+  importTheoreticonAssets: defineAction({
+    description: "Importă un lot din manifestul Theoreticon Mega: ilustrații SVG în Figurine și articole traduse în română ca articole vii + lecții în memoria activă, cu progres în Dezvoltator.",
+    request: z.object({
+      illustrations: z.array(z.object({
+        id: z.string().max(120), title: z.string().max(300),
+        svg: z.string().max(400000), page: z.string().max(40),
+        paragraph: z.string().max(80), explanation: z.string().max(4000),
+        agent: z.string().max(60),
+      })).max(60).default([]),
+      articles: z.array(z.object({
+        id: z.string().max(120), title: z.string().max(300),
+        bodyRo: z.string().max(30000), page: z.string().max(40),
+        paragraph: z.string().max(80), agent: z.string().max(60),
+      })).max(60).default([]),
+      totals: z.object({
+        illustrations: z.number().int().min(0).max(100000),
+        chapters: z.number().int().min(0).max(100000),
+      }),
+    }),
+    response: z.object({
+      illustrations: z.number(), articles: z.number(), message: z.string(),
+    }),
+    async handler(ctx, args) {
+      const result = await importTheoreticonAssets(ctx, args);
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  getTheoreticonAssets: defineAction({
+    description: "Ilustrațiile SVG extrase din Theoreticon Mega, pentru fila Figurine (zoom de la 25%, pagina și paragraful sursă, explicație).",
+    request: z.object({}),
+    response: z.object({
+      illustrations: z.array(z.object({
+        id: z.string(), title: z.string(), svg: z.string(),
+        page: z.string(), paragraph: z.string(), explanation: z.string(),
+      })),
+    }),
+    async handler(ctx) {
+      return theoreticonAssets(ctx);
+    },
+  }),
+
+  getAgentMemory: defineAction({
+    description: "Memoria activă persistentă a subagenților ceruți: lecții, corecții, preseturi și decizii acceptate/respinse, consultată înainte de sugestii.",
+    request: z.object({ agents: z.array(z.string().max(60)).max(28).default([]) }),
+    response: z.object({
+      entries: z.array(z.object({
+        id: z.number(), agent: z.string(), kind: z.string(),
+        title: z.string(), body: z.string(), source: z.string(),
+        updatedAt: z.string(),
+      })),
+    }),
+    async handler(ctx, args) {
+      return { entries: await agentMemoryEntries(ctx, args.agents) };
     },
   }),
 

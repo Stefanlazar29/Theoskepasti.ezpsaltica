@@ -1,0 +1,244 @@
+// Tastatura de neume după comportamentul Neanes (documentația oficială:
+// https://neanes.github.io/neanes/guide/keyboard.html și
+// https://neanes.github.io/neanes/guide/editor-basics.html, citite la
+// 26 decembrie 2026). Neanes e GPL-3.0: aici e cod Kratima propriu, scris
+// din regulile documentate (mâna dreaptă scrie semnele cantitative, mâna
+// stângă ține tasta de categorie), nu cod copiat din Neanes.
+// Regula lui Stefan rămâne peste Neanes unde diferă: gorgonul sus, sub
+// oligon doar fără sprijin dedesubt, 2 mm între neume, justify.
+
+import type { ModifierItem } from "./neumes";
+
+export type KeyboardAction =
+  | { kind: "neume"; q: string }
+  | { kind: "modifier"; item: ModifierItem }
+  | { kind: "martyria"; note: string }
+  | { kind: "martyriaAuto" }
+  | { kind: "ison"; note: string | null }
+  | { kind: "symbol"; content: string }
+  | { kind: "barline"; content: string }
+  | { kind: "martyriaScale"; scale: string }
+  | { kind: "klasma" }
+  | { kind: "gorgon" };
+
+const neume = (q: string): KeyboardAction => ({ kind: "neume", q });
+const mod = (
+  kind: ModifierItem["kind"], value: string, label: string,
+): KeyboardAction => ({
+  kind: "modifier",
+  item: { kind, value, label, glyph: "" },
+});
+
+// Semne cantitative fără tastă de categorie (mâna dreaptă), ca în Neanes:
+// J ison, K oligon, L oligon+kentima jos, ; oligon+kentima sus,
+// ' oligon+ipsili dreapta, U oligon+ipsili stânga, I/O oligon+kentima+ipsili,
+// P oligon+ipsili dublu, N apostrof, M elafron, , elafron+apostrof,
+// . hamili, / hamili+apostrof, = respirație, Shift+= stavros.
+const BASE: Record<string, string> = {
+  j: "Ison", k: "Oligon", l: "OligonPlusKentimaBelow",
+  ";": "OligonPlusKentimaAbove", "'": "OligonPlusHypsiliRight",
+  u: "OligonPlusHypsiliLeft", i: "OligonPlusKentimaPlusHypsiliMiddle",
+  o: "OligonPlusKentimaPlusHypsiliRight", p: "OligonPlusDoubleHypsili",
+  n: "Apostrophos", m: "Elaphron", ",": "ElaphronPlusApostrophos",
+  ".": "Hamili", "/": "HamiliPlusApostrophos",
+};
+// Cu Shift: familia petasti, pe aceleași taste.
+const BASE_SHIFT: Record<string, string> = {
+  j: "PetastiWithIson", k: "Petasti", l: "PetastiPlusOligon",
+  ";": "PetastiPlusKentimaAbove", "'": "PetastiPlusHypsiliRight",
+  u: "PetastiPlusHypsiliLeft", i: "PetastiPlusKentimaPlusHypsiliMiddle",
+  o: "PetastiPlusKentimaPlusHypsiliRight", p: "PetastiPlusDoubleHypsili",
+  n: "PetastiPlusApostrophos", m: "PetastiPlusElaphron",
+  ",": "PetastiPlusElaphronPlusApostrophos",
+};
+
+// Tastele de categorie ținute cu mâna stângă, ca în Neanes:
+// S/D/F modificatori cantitativi, R kentemata, T fthore, E alterații,
+// V expresie vocală, B timp, G gorgon, A ison, C martirii, X tempo,
+// W bare, Z scări de martirie.
+export const CATEGORY_KEYS = new Set([
+  "s", "d", "f", "r", "t", "e", "v", "b", "g", "a", "c", "x", "w", "z",
+]);
+
+const FTHORA_BY_KEY: Record<string, [string, string]> = {
+  j: ["FthoraDiatonicNi_Top", "fthora diatonică Ni"],
+  k: ["FthoraDiatonicPa_Top", "fthora diatonică Pa"],
+  l: ["FthoraDiatonicVu_Top", "fthora diatonică Vu"],
+  ";": ["FthoraDiatonicGa_Top", "fthora diatonică Ga"],
+  "'": ["FthoraDiatonicDi_Top", "fthora diatonică Di"],
+  u: ["FthoraDiatonicKe_Top", "fthora diatonică Ke"],
+  i: ["FthoraDiatonicZo_Top", "fthora diatonică Zo"],
+  o: ["FthoraDiatonicNiHigh_Top", "fthora diatonică Ni înalt"],
+  n: ["FthoraSoftChromaticDi_Top", "fthora cromatică moale Di"],
+  m: ["FthoraSoftChromaticKe_Top", "fthora cromatică moale Ke"],
+  ",": ["FthoraHardChromaticPa_Top", "fthora cromatică tare Pa"],
+  ".": ["FthoraHardChromaticDi_Top", "fthora cromatică tare Di"],
+  p: ["FthoraEnharmonic_Top", "fthora enarmonică"],
+  "7": ["ChroaZygos_Top", "hroa zigos"],
+  "8": ["ChroaKliton_Top", "hroa kliton"],
+  "9": ["ChroaSpathi_Top", "hroa spathi"],
+};
+
+const NOTE_BY_KEY: Record<string, string> = {
+  j: "Ni", k: "Pa", l: "Vu", ";": "Ga", "'": "Di", u: "Ke", i: "Zo",
+  o: "Ni", p: "Pa", "[": "Vu", "]": "Ga", "7": "Di", "8": "Ke",
+  n: "Zo", m: "Ke", ",": "Di", ".": "Ga", "/": "Vu",
+};
+
+const TEMPO_BY_KEY: Record<string, string> = {
+  j: "agogiMesi", k: "agogiGorgi", l: "agogiGorgoteri",
+  ";": "agogiPoliGorgi", n: "agogiMetria", m: "agogiArgi",
+  ",": "agogiArgoteri", ".": "agogiPoliArgi",
+};
+
+// Rezolvă o apăsare: categoria ținută (sau null) + tasta + Shift.
+// Întoarce null când combinația nu e în tastatura Neanes.
+export function keyboardAction(
+  category: string | null, key: string, shift: boolean,
+): KeyboardAction | null {
+  const k = key.toLowerCase();
+  if (!category) {
+    if (k === "=") return neume(shift ? "Cross" : "Breath");
+    if (k === "y" && !shift) return { kind: "martyriaAuto" };
+    if (k === "h" && !shift) return { kind: "klasma" };
+    if (k === "g" && !shift) return { kind: "gorgon" };
+    if (k === "b" && !shift) return mod("time", "Apli", "apli (dedesubt)");
+    const q = shift ? BASE_SHIFT[k] : BASE[k];
+    return q ? neume(q) : null;
+  }
+  switch (category) {
+    case "s":
+      if (shift && k === "m") return neume("PetastiPlusRunningElaphron");
+      return {
+        l: neume("OligonPlusKentima"), n: neume("IsonPlusApostrophos"),
+        m: neume("DoubleApostrophos"), "/": neume("HamiliPlusElaphron"),
+      }[k] ?? null;
+    case "d":
+      if (shift && k === "m") return neume("PetastiPlusHyporoe");
+      if (shift && k === "/") {
+        return neume("OligonPlusHyporoePlusKentemata");
+      }
+      return {
+        m: neume("Hyporoe"),
+        "/": neume("HamiliPlusElaphronPlusApostrophos"),
+      }[k] ?? null;
+    case "f":
+      if (shift) {
+        return {
+          j: neume("OligonPlusIsonPlusKentemata"),
+          n: neume("OligonPlusApostrophosPlusKentemata"),
+          m: neume("OligonPlusElaphronPlusKentemata"),
+          ",": neume("OligonPlusElaphronPlusApostrophosPlusKentemata"),
+          ".": neume("OligonPlusHamiliPlusKentemata"),
+        }[k] ?? null;
+      }
+      return {
+        m: neume("RunningElaphron"), "/": neume("DoubleHamili"),
+      }[k] ?? null;
+    case "r":
+      if (shift && k === "k") return neume("KentemataPlusOligon");
+      if (shift && k === "m") {
+        return neume("OligonPlusRunningElaphronPlusKentemata");
+      }
+      return {
+        ";": neume("Kentemata"), j: neume("OligonPlusIsonPlusKentemata"),
+        k: neume("OligonPlusKentemata"),
+        l: neume("OligonPlusKentimaPlusKentemata"),
+        "'": neume("OligonPlusHypsiliRightPlusKentemata"),
+        u: neume("OligonPlusHypsiliLeftPlusKentemata"),
+        n: neume("OligonPlusApostrophosPlusKentemata"),
+        m: neume("OligonPlusElaphronPlusKentemata"),
+        ",": neume("OligonPlusElaphronPlusApostrophosPlusKentemata"),
+        ".": neume("OligonPlusHamiliPlusKentemata"),
+        "/": neume("OligonPlusHyporoePlusKentemata"),
+      }[k] ?? null;
+    case "t": {
+      const fthora = FTHORA_BY_KEY[k];
+      return fthora ? mod("fthora", fthora[0], fthora[1]) : null;
+    }
+    case "e":
+      return {
+        j: mod("accidental", "Yfesis2", "yfesis 2"),
+        k: mod("accidental", "Yfesis4", "yfesis 4"),
+        l: mod("accidental", "Yfesis6", "yfesis 6"),
+        ";": mod("accidental", "Yfesis8", "yfesis 8"),
+        u: mod("accidental", "Diesis2", "diesis 2"),
+        i: mod("accidental", "Diesis4", "diesis 4"),
+        o: mod("accidental", "Diesis6", "diesis 6"),
+        p: mod("accidental", "Diesis8", "diesis 8"),
+      }[k] ?? null;
+    case "v":
+      return {
+        j: mod("flag", "vareia", "vareia (înaintea neumei)"),
+        k: mod("vocal", "Psifiston", "psifiston"),
+        l: mod("vocal", "Antikenoma", "antikenoma (dedesubt)"),
+        u: mod("vocal", "Omalon", "omalon (dedesubt)"),
+        i: mod("vocal", "OmalonConnecting", "omalon legat (dedesubt)"),
+        n: mod("vocal", "Heteron", "heteron (dedesubt, doar ison/oligon)"),
+        m: mod("vocal", "HeteronConnecting", "heteron legat (dedesubt)"),
+        ",": mod("vocal", "Endofonon", "endofonon (dedesubt)"),
+        ".": mod("vocal", "Yfen", "ifen (jos → sus → scos)"),
+      }[k] ?? null;
+    case "b":
+      if (shift) {
+        const leimma = { j: "leimma1", k: "leimma2", l: "leimma3", ";": "leimma4" }[k];
+        return leimma ? { kind: "symbol", content: leimma } : null;
+      }
+      return {
+        j: mod("time", "Dipli", "dipli (dedesubt)"),
+        k: mod("time", "Tripli", "tripli (dedesubt)"),
+        l: mod("time", "Tetrapli", "tetrapli (dedesubt)"),
+        ";": mod("time", "Koronis", "koronis (deasupra)"),
+      }[k] ?? null;
+    case "g":
+      return {
+        j: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        k: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        l: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        ";": mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        "'": mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        u: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        i: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
+        o: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
+        p: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
+        "[": mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
+        n: mod("gorgon", "Argon", "argon (oligon cu kentemata dedesubt)"),
+        m: mod("gorgon", "DiArgon", "diargon (oligon cu kentemata dedesubt)"),
+        ",": mod("gorgon", "TriArgon", "triargon (oligon cu kentemata dedesubt)"),
+      }[k] ?? null;
+    case "a":
+      if (k === "o") return { kind: "ison", note: null };
+      return NOTE_BY_KEY[k] && "jkl;'uinm,.".includes(k)
+        ? { kind: "ison", note: NOTE_BY_KEY[k] } : null;
+    case "c": {
+      const note = NOTE_BY_KEY[k];
+      return note ? { kind: "martyria", note } : null;
+    }
+    case "x": {
+      const tempo = TEMPO_BY_KEY[k];
+      return tempo ? { kind: "symbol", content: tempo } : null;
+    }
+    case "w":
+      return {
+        j: { kind: "barline", content: shift ? "shortSingle" : "single" },
+        k: { kind: "barline", content: shift ? "shortDouble" : "double" },
+        l: { kind: "barline", content: "theseos" },
+      }[k] as KeyboardAction | undefined ?? null;
+    case "z":
+      return {
+        j: { kind: "martyriaScale", scale: "Diatonic" },
+        k: { kind: "martyriaScale", scale: "SoftChromatic" },
+        l: { kind: "martyriaScale", scale: "HardChromatic" },
+        ";": { kind: "martyriaScale", scale: "Enharmonic" },
+        "'": { kind: "martyriaScale", scale: "Enharmonic" },
+        u: { kind: "martyriaScale", scale: "Enharmonic" },
+        i: { kind: "martyriaScale", scale: "Enharmonic" },
+        o: { kind: "martyriaScale", scale: "Enharmonic" },
+        p: { kind: "martyriaScale", scale: "Zygos" },
+        "[": { kind: "martyriaScale", scale: "Spathi" },
+        "]": { kind: "martyriaScale", scale: "Kliton" },
+      }[k] as KeyboardAction | undefined ?? null;
+    default:
+      return null;
+  }
+}
