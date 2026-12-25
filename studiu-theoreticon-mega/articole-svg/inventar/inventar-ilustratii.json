@@ -1,0 +1,855 @@
+{
+  "sursa": "Theoreticon Mega (Θεωρητικόν Μέγα τῆς Μουσικῆς), Hrisant din Madytos, Trieste 1832",
+  "metoda": "Parcurgere vizuală a tuturor celor 306 randări (planșe de contact 6×6) + notele notes-pages-*.md + verificare individuală a paginilor candidate. Unitate de numărare = bloc grafic (diagramă/tabel/listă de semne/exemplu neumat bloc/vinietă). Neumele singulare din proză NU sunt numărate individual; sunt grupate per capitol (marcat «Grupat»).",
+  "corespondenta_pagini": "PDF 17–238 = tipărit 1–222 (PDF−16); PDF 241–306 = tipărit I–LXVI (PDF−240); PDF 1–16 frontispiciu; PDF 239–240 titlul Părții a II-a.",
+  "total_ilustratii": 70,
+  "ilustratii": [
+    {
+      "id": "il-001",
+      "titlu_ro": "Vinietă gravată pe pagina de titlu (liră/instrumente)",
+      "pagina_pdf": 3,
+      "pagina_tiparita": "— (frontispiciu, nenumerotat în arabă)",
+      "paragraf_capitol": "Pagina de titlu",
+      "tip": "ilustrație",
+      "prioritate": "scăzută",
+      "nota": "Gravură tipografică, nu diagramă muzicală."
+    },
+    {
+      "id": "il-002",
+      "titlu_ro": "Cuprinsul capitolelor Cărții I (Πίναξ τῶν Κεφαλαίων), prima pagină",
+      "pagina_pdf": 12,
+      "pagina_tiparita": "— (frontispiciu, nenumerotat în arabă)",
+      "paragraf_capitol": "Cuprins",
+      "tip": "tabel",
+      "prioritate": "scăzută",
+      "nota": "Listă tipografică în două coloane."
+    },
+    {
+      "id": "il-003",
+      "titlu_ro": "Cuprinsul capitolelor, a doua pagină + notă tipografică despre două semne",
+      "pagina_pdf": 13,
+      "pagina_tiparita": "— (frontispiciu, nenumerotat în arabă)",
+      "paragraf_capitol": "Cuprins",
+      "tip": "tabel",
+      "prioritate": "scăzută",
+      "nota": "Nota despre semne parțial ilizibilă."
+    },
+    {
+      "id": "il-004",
+      "titlu_ro": "Ornament de deschidere a Cărții I",
+      "pagina_pdf": 17,
+      "pagina_tiparita": "1",
+      "paragraf_capitol": "Cartea I, Cap. Αʹ, §1",
+      "tip": "ilustrație",
+      "prioritate": "scăzută",
+      "nota": "Bandă ornamentală tipografică."
+    },
+    {
+      "id": "il-005",
+      "titlu_ro": "Scara diatonică după sistemul diapason (Ἡ Διατονικὴ Κλῖμαξ κατὰ τὸ Διαπασῶν Σύστημα)",
+      "pagina_pdf": 24,
+      "pagina_tiparita": "8",
+      "paragraf_capitol": "§18, Cap. Βʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Scară verticală πα–Πα, intervale 9-7-12-12-9-7-12 (de jos în sus), martirii în stânga, φθόγγοι în dreapta."
+    },
+    {
+      "id": "il-006",
+      "titlu_ro": "Cele zece semne cantitative (Ἴσον, Ὀλίγον, Πεταστή, Κεντήματα, Κέντημα, Ὑψηλή, Ἀπόστροφος, Ὑπορροή, Ἐλαφρόν, Χαμηλή) cu valori α/β/δ",
+      "pagina_pdf": 27,
+      "pagina_tiparita": "11",
+      "paragraf_capitol": "§27, Cap. Γʹ",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Listă grafică cu acolade Ἀνιόντες / Κατιόντες."
+    },
+    {
+      "id": "il-007",
+      "titlu_ro": "Exemple de sinteză a semnelor cantitative",
+      "pagina_pdf": 30,
+      "pagina_tiparita": "14",
+      "paragraf_capitol": "§40–§41, Cap. Δʹ",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Grupuri de neume cu valori, în text."
+    },
+    {
+      "id": "il-008",
+      "titlu_ro": "Πίναξ al sintezei: grupuri de semne cu valori crescânde (până la 15)",
+      "pagina_pdf": 31,
+      "pagina_tiparita": "15",
+      "paragraf_capitol": "§42, Cap. Δʹ",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "Pagină pur grafică, fără text; glife mărunte."
+    },
+    {
+      "id": "il-009",
+      "titlu_ro": "Paralaghia continuă a genului diatonic (Ἡ κατὰ τὸ συνεχὲς Παραλλαγὴ τοῦ Διατονικοῦ Γένους)",
+      "pagina_pdf": 33,
+      "pagina_tiparita": "17",
+      "paragraf_capitol": "§45, Cap. Εʹ",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Neume cu silabe νη πα βου γα δι κε ζω dedesubt, bare de frazare."
+    },
+    {
+      "id": "il-010",
+      "titlu_ro": "Exemple de paralaghie: ὑπερβατόν și citire pe semne",
+      "pagina_pdf": 34,
+      "pagina_tiparita": "18",
+      "paragraf_capitol": "§46–§49, Cap. Εʹ",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Rânduri neumate cu silabe."
+    },
+    {
+      "id": "il-011",
+      "titlu_ro": "Rapoarte numerice ale intervalelor (listă cu fracții)",
+      "pagina_pdf": 39,
+      "pagina_tiparita": "23",
+      "paragraf_capitol": "§53–§54, Cap. ΣΤʹ",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Listă în text; fracții mici."
+    },
+    {
+      "id": "il-012",
+      "titlu_ro": "Exemple de consonanță (συμφωνία) pe semne",
+      "pagina_pdf": 40,
+      "pagina_tiparita": "24",
+      "paragraf_capitol": "§55–§58, Cap. Ζʹ",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Exemple neumate scurte."
+    },
+    {
+      "id": "il-013",
+      "titlu_ro": "Diagrama pandourii/monocordului (κανών/πανδουρίς) cu legăturile tonurilor și fracții",
+      "pagina_pdf": 44,
+      "pagina_tiparita": "28",
+      "paragraf_capitol": "§63–§65, Cap. Ηʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Instrument desenat orizontal: Σκάφη, Ζυγός, Ὑπαγώγιον; trepte Δι κε ζω νη πα βου γα δι."
+    },
+    {
+      "id": "il-014",
+      "titlu_ro": "Roata trohosului (Τροχός): cerc cu patru diametre și martiriile celor opt sunete",
+      "pagina_pdf": 46,
+      "pagina_tiparita": "30",
+      "paragraf_capitol": "§68, Cap. Θʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Cerc cu 8 capete de diametre purtând semnele sunetelor polisilabice."
+    },
+    {
+      "id": "il-015",
+      "titlu_ro": "Melosul scris al sunetelor trohosului (exemplu neumat cu silabe polisilabice)",
+      "pagina_pdf": 46,
+      "pagina_tiparita": "30",
+      "paragraf_capitol": "§68, Cap. Θʹ",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Sub roată; bare de măsură, silabe ἀαλες/λεαλες/γαλὰ/ἁγία etc."
+    },
+    {
+      "id": "il-016",
+      "titlu_ro": "Πίναξ al trohosului cu corespondențe europene (τα/φα, τε/μι, τω/ρε, τη/ουτ, σολ, λα, σι) și martirii",
+      "pagina_pdf": 49,
+      "pagina_tiparita": "33",
+      "paragraf_capitol": "§73, Cap. Θʹ",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "Tabel 8 rânduri: silabe vechi, notație europeană, sunete polisilabice urcare/coborâre, trepte, martirii."
+    },
+    {
+      "id": "il-017",
+      "titlu_ro": "Șiruri de semne pentru însușirile sunetelor trohosului (urcări/coborâri de toni)",
+      "pagina_pdf": 51,
+      "pagina_tiparita": "35",
+      "paragraf_capitol": "§77–§86, Cap. Ιʹ (PDF 51–55)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Grupat: exemple neumate în text pe 5 pagini."
+    },
+    {
+      "id": "il-018",
+      "titlu_ro": "Șiruri polisilabice ale trifoniei și metoda lui Ioan Plusiadinul (Τροχὸς Ἰωάννου τοῦ Πλουσιαδηνοῦ)",
+      "pagina_pdf": 57,
+      "pagina_tiparita": "41",
+      "paragraf_capitol": "§87–§100, Cap. ΙΑʹ (PDF 55–60)",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Grupat; șirul tip. 41 jos, de la δι grav la κε acut."
+    },
+    {
+      "id": "il-019",
+      "titlu_ro": "Martiriile arhetipale și derivate, în text (δι, πα, βου, γα și nașterile lor)",
+      "pagina_pdf": 61,
+      "pagina_tiparita": "45",
+      "paragraf_capitol": "§101–§110, Cap. ΙΒʹ (PDF 61–65)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Grupat: glife mici în proză."
+    },
+    {
+      "id": "il-020",
+      "titlu_ro": "Tabelul martiriilor diatonice I: ἀρχικαί, πρῶται, πέμπται/ὄγδοαι/δωδέκαται ἐπὶ τὸ ὀξύ, τέταρται/ὄγδοαι ἐπὶ τὸ βαρύ",
+      "pagina_pdf": 65,
+      "pagina_tiparita": "49",
+      "paragraf_capitol": "§111, Cap. ΙΒʹ",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "4 coloane (γα βου πα δι), 7 rânduri etichetate în dreapta."
+    },
+    {
+      "id": "il-021",
+      "titlu_ro": "Tabelul martiriilor diatonice II: Ὑπατοειδής, Μεσοειδής, Νητοειδής (trei arcuri)",
+      "pagina_pdf": 66,
+      "pagina_tiparita": "50",
+      "paragraf_capitol": "§111, Cap. ΙΒʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Pagină întreagă: 22 de rânduri ζω–Ζω, martirii în stânga/dreapta, trei semicercuri etichetate."
+    },
+    {
+      "id": "il-022",
+      "titlu_ro": "Semnele de timp (Ὑποστάσεις): listă și exemple în text",
+      "pagina_pdf": 69,
+      "pagina_tiparita": "53",
+      "paragraf_capitol": "§116–§128, Cartea II Cap. Βʹ (PDF 69–73)",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Grupat: κλάσμα, γοργόν, ἀργόν, ἁπλῆ/διπλῆ etc. în proză."
+    },
+    {
+      "id": "il-023",
+      "titlu_ro": "Ipostasurile fără timp (calitative): Βαρεῖα, Ὁμαλόν, Ἀντικένωμα, Ψηφιστόν, Ἕτερον, Σταυρός, Ἐνδόφωνον",
+      "pagina_pdf": 74,
+      "pagina_tiparita": "58",
+      "paragraf_capitol": "§129–§136, Cartea II Cap. Γʹ (PDF 73–75)",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Listă grafică nume–semn la începutul paginii tip. 58."
+    },
+    {
+      "id": "il-024",
+      "titlu_ro": "Exemple de emitere/calitate a caracterelor cantitative",
+      "pagina_pdf": 76,
+      "pagina_tiparita": "60",
+      "paragraf_capitol": "§137–§143, Cartea II Cap. Δʹ (PDF 76–78)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Grupat: exemple scurte în text."
+    },
+    {
+      "id": "il-025",
+      "titlu_ro": "Semnele timpilor: ἄστικτον, ἁπλῆ, διπλῆ (puncte de durată 0/1)",
+      "pagina_pdf": 83,
+      "pagina_tiparita": "67",
+      "paragraf_capitol": "§150, Cap. ΣΤʹ Περὶ Χρόνων",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Notație 0/1 cu puncte, în text."
+    },
+    {
+      "id": "il-026",
+      "titlu_ro": "Exemplu lucrat de picior ritmic cu mișcarea mâinilor",
+      "pagina_pdf": 84,
+      "pagina_tiparita": "68",
+      "paragraf_capitol": "§153–§154",
+      "tip": "diagramă",
+      "prioritate": "medie",
+      "nota": "Tipar 0̇10 explicat grafic/textual."
+    },
+    {
+      "id": "il-027",
+      "titlu_ro": "Listele picioarelor ritmice (tipare 0/1)",
+      "pagina_pdf": 85,
+      "pagina_tiparita": "69",
+      "paragraf_capitol": "§155–§160, Cap. Ζʹ Περὶ Ποδῶν (PDF 85–87)",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Liste tipografice, nu diagrame desenate."
+    },
+    {
+      "id": "il-028",
+      "titlu_ro": "Exemplu ritmic neumat cu tipare de timpi",
+      "pagina_pdf": 90,
+      "pagina_tiparita": "74",
+      "paragraf_capitol": "§170–§172",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Rând neumat cu cifre deasupra."
+    },
+    {
+      "id": "il-029",
+      "titlu_ro": "Listele ritmurilor și ale ritmurilor otomane (tipare 0/1 cu totaluri)",
+      "pagina_pdf": 92,
+      "pagina_tiparita": "76",
+      "paragraf_capitol": "§173–§179 (PDF 92–96)",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Liste lungi; tiparele otomane greu lizibile."
+    },
+    {
+      "id": "il-030",
+      "titlu_ro": "Exemplu de ritm scris cu neume și timpi (ἰαμβικὴ ῥυθμοποιία)",
+      "pagina_pdf": 97,
+      "pagina_tiparita": "81",
+      "paragraf_capitol": "§183, Cap. ΙΑʹ",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Neume cu cifre 0/1 deasupra și dedesubt."
+    },
+    {
+      "id": "il-031",
+      "titlu_ro": "Exemple de încheiere ritmică (κατάληξις) cu neume și timpi",
+      "pagina_pdf": 98,
+      "pagina_tiparita": "82",
+      "paragraf_capitol": "§184–§186",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Continuarea exemplului ritmic."
+    },
+    {
+      "id": "il-032",
+      "titlu_ro": "Chironomia (Περὶ Χειρονομίας) — capitol fără nicio ilustrație grafică",
+      "pagina_pdf": 107,
+      "pagina_tiparita": "91",
+      "paragraf_capitol": "§208–§214, Cap. ΙΕʹ (PDF 107–109)",
+      "tip": "chironomie",
+      "prioritate": "înaltă",
+      "nota": "CONSTATARE: cartea nu desenează mâini/gesturi; doar text. Nu există diagramă de extras."
+    },
+    {
+      "id": "il-033",
+      "titlu_ro": "Tetracordurile antice: ὑπατῶν, μέσων, συνημμένων, διεζευγμένων, ὑπερβολαίων, cu numere de coardă",
+      "pagina_pdf": 112,
+      "pagina_tiparita": "96",
+      "paragraf_capitol": "§221–§222, Cartea III",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Tabel rotit 90°, numere 2304–9216, trepte κε δι γα βου πα νη ζω."
+    },
+    {
+      "id": "il-034",
+      "titlu_ro": "Πίναξ al rapoartelor intervalelor (δι:κε=9:8, πα:βου=12:11, βου:γα=88:81, πα:δι=4:3, diapason 1:½) cu corespondențe europene",
+      "pagina_pdf": 115,
+      "pagina_tiparita": "99",
+      "paragraf_capitol": "§228",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "Tabel numeric clar, două jumătăți (greacă/europeană)."
+    },
+    {
+      "id": "il-035",
+      "titlu_ro": "Exemple de scară a genului diatonic (sunete διατονικοί)",
+      "pagina_pdf": 118,
+      "pagina_tiparita": "102",
+      "paragraf_capitol": "§233–§239",
+      "tip": "diagramă",
+      "prioritate": "medie",
+      "nota": "Rânduri de trepte cu semne mici."
+    },
+    {
+      "id": "il-036",
+      "titlu_ro": "Scările cromatice A și B cu intervale numerice (7, 12, 18, 3…)",
+      "pagina_pdf": 122,
+      "pagina_tiparita": "106",
+      "paragraf_capitol": "§244–§245, Cap. Δʹ Περὶ Χρωματικοῦ Γένους",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Două bare orizontale segmentate, martirii deasupra, trepte dedesubt."
+    },
+    {
+      "id": "il-037",
+      "titlu_ro": "Scările cromatice/mixte Γ și Δ cu intervale numerice",
+      "pagina_pdf": 123,
+      "pagina_tiparita": "107",
+      "paragraf_capitol": "§245–§246",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Două bare orizontale în partea de sus a paginii."
+    },
+    {
+      "id": "il-038",
+      "titlu_ro": "Exemplu cântat pe scara cromatică A (neume + paralaghie polisilabică)",
+      "pagina_pdf": 123,
+      "pagina_tiparita": "107",
+      "paragraf_capitol": "§246, Cap. Εʹ",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Sub diagramele de scară."
+    },
+    {
+      "id": "il-039",
+      "titlu_ro": "Exemple de paralaghie pe scările mixte Γ și Δ",
+      "pagina_pdf": 124,
+      "pagina_tiparita": "108",
+      "paragraf_capitol": "§247–§250 (PDF 124–125)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Pagini de exemple neumate."
+    },
+    {
+      "id": "il-040",
+      "titlu_ro": "Martiriile cromatice și tabelul de pornire a paralaghiei cromatice, în text",
+      "pagina_pdf": 126,
+      "pagina_tiparita": "110",
+      "paragraf_capitol": "§252–§254, Cap. ΣΤʹ (PDF 126–127)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Glife mici compuse; tabel textual martirie→sunet."
+    },
+    {
+      "id": "il-041",
+      "titlu_ro": "Paralaghia continuă a genului cromatic (Ἡ κατὰ τὸ συνεχὲς Παραλλαγὴ τοῦ Χρωματικοῦ Γένους)",
+      "pagina_pdf": 128,
+      "pagina_tiparita": "112",
+      "paragraf_capitol": "§255",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Neume cu nume monosilabice dedesubt."
+    },
+    {
+      "id": "il-042",
+      "titlu_ro": "Formele scării enarmonice (trepte cu διέσεις/ὑφέσεις), în text",
+      "pagina_pdf": 129,
+      "pagina_tiparita": "113",
+      "paragraf_capitol": "§257–§261, Cap. Ζʹ (PDF 129–130)",
+      "tip": "diagramă",
+      "prioritate": "medie",
+      "nota": "Liste de trepte cu semne de alterație mici."
+    },
+    {
+      "id": "il-043",
+      "titlu_ro": "Scările mixte enarmonice (patru bare cu intervale 13, 3, 12, 9, 7, 18…)",
+      "pagina_pdf": 131,
+      "pagina_tiparita": "115",
+      "paragraf_capitol": "§262",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Patru diagrame orizontale segmentate pe o pagină."
+    },
+    {
+      "id": "il-044",
+      "titlu_ro": "Scară enarmonică suplimentară (a cincea)",
+      "pagina_pdf": 132,
+      "pagina_tiparita": "116",
+      "paragraf_capitol": "§263",
+      "tip": "diagramă",
+      "prioritate": "medie",
+      "nota": "Bară orizontală în partea de sus."
+    },
+    {
+      "id": "il-045",
+      "titlu_ro": "Listele χροαί (culorilor) cu semne pe trepte și nume de makam-uri în note",
+      "pagina_pdf": 135,
+      "pagina_tiparita": "119",
+      "paragraf_capitol": "§271–§273, Cap. Θʹ (PDF 135–137)",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Liste tipografice, nu diagrame desenate."
+    },
+    {
+      "id": "il-046",
+      "titlu_ro": "Vinietă gravată (draperie/instrumente) la sfârșitul capitolului despre χροαί",
+      "pagina_pdf": 138,
+      "pagina_tiparita": "122",
+      "paragraf_capitol": "§277, sfârșitul Cărții III",
+      "tip": "ilustrație",
+      "prioritate": "scăzută",
+      "nota": "Gravură tipografică."
+    },
+    {
+      "id": "il-047",
+      "titlu_ro": "Listele modurilor antice și ale celor șapte moduri ale diapasonului",
+      "pagina_pdf": 142,
+      "pagina_tiparita": "126",
+      "paragraf_capitol": "§283–§284, Cartea IV Cap. Αʹ",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Liste de trepte în text."
+    },
+    {
+      "id": "il-048",
+      "titlu_ro": "Scările celor opt glasuri după Manuil Vriennios, în text",
+      "pagina_pdf": 143,
+      "pagina_tiparita": "127",
+      "paragraf_capitol": "§286–§293, Cap. Βʹ (PDF 143–145)",
+      "tip": "tabel",
+      "prioritate": "medie",
+      "nota": "Liste de trepte κε δι γα… pentru fiecare glas."
+    },
+    {
+      "id": "il-049",
+      "titlu_ro": "Sistemul pentacordal și tetracordurile comune ale celor opt glasuri (Τὸ Πενταχορδικὸν Σύστημα / Τὰ κοινὰ Τετράχορδα τῶν ὀκτὼ Ἤχων)",
+      "pagina_pdf": 144,
+      "pagina_tiparita": "128",
+      "paragraf_capitol": "§293–§294, Cap. Βʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Pagină-diagramă rotită 90°, cercuri intersectate + tabel προσλαμβανόμενος/ὑπάτη/μέση/νήτη; scris mic cursiv."
+    },
+    {
+      "id": "il-050",
+      "titlu_ro": "Diagrama pentacordului glasurilor principale (intervale 12-7-9-12, trepte δι γα βου πα νη / Πα νη ζω κε δι)",
+      "pagina_pdf": 146,
+      "pagina_tiparita": "130",
+      "paragraf_capitol": "§298, Cap. Γʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Diagramă laterală în text, cu martirii."
+    },
+    {
+      "id": "il-051",
+      "titlu_ro": "Scara celor opt glasuri (Δεύτερος, Πρῶτος, Τέταρτος, Τρίτος, Πλάγ. Βʹ, Πλάγ. Αʹ, Πλάγ. Δʹ, Βαρύς) cu intervale 9-12-12-7-9-12-12-7",
+      "pagina_pdf": 147,
+      "pagina_tiparita": "131",
+      "paragraf_capitol": "§299, Cap. Γʹ",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Diagramă verticală laterală cu martirii; tetracord acut = principali, grav = plagali."
+    },
+    {
+      "id": "il-052",
+      "titlu_ro": "Apihimele glasurilor I și II (forme vechi, „după noi”, monosilabice)",
+      "pagina_pdf": 153,
+      "pagina_tiparita": "137",
+      "paragraf_capitol": "§309–§310, Cap. Εʹ Περὶ Ἀπηχημάτων",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Rânduri neumate etichetate."
+    },
+    {
+      "id": "il-053",
+      "titlu_ro": "Apihimele glasurilor III și IV (inclusiv varianta lui Petros Peloponnesios)",
+      "pagina_pdf": 154,
+      "pagina_tiparita": "138",
+      "paragraf_capitol": "§311–§312",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Rânduri neumate etichetate."
+    },
+    {
+      "id": "il-054",
+      "titlu_ro": "Apihimele plagalului I și plagalului II",
+      "pagina_pdf": 155,
+      "pagina_tiparita": "139",
+      "paragraf_capitol": "§313–§314",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Rânduri neumate etichetate."
+    },
+    {
+      "id": "il-055",
+      "titlu_ro": "Apihimele Varisului și plagalului IV",
+      "pagina_pdf": 156,
+      "pagina_tiparita": "140",
+      "paragraf_capitol": "§315–§316",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Rânduri neumate etichetate."
+    },
+    {
+      "id": "il-056",
+      "titlu_ro": "Al doilea apihima al glasului IV (λέγετος) și al plagalului II (λεζαρω)",
+      "pagina_pdf": 157,
+      "pagina_tiparita": "141",
+      "paragraf_capitol": "§317 (PDF 157–158)",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Zece apihime pentru opt glasuri."
+    },
+    {
+      "id": "il-057",
+      "titlu_ro": "Semnele ftorelor glasurilor, în text (capitolele fiecărui glas)",
+      "pagina_pdf": 160,
+      "pagina_tiparita": "144",
+      "paragraf_capitol": "§318–§376 (PDF 160–183)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Grupat: câte un semn de fthora per glas, glife mici în proză."
+    },
+    {
+      "id": "il-058",
+      "titlu_ro": "Tabel lung: martiriile după trohos (stânga), martiriile după diapason (dreapta) și ftorele genului diatonic (Αἱ φθοραὶ τοῦ Διατονικοῦ Γένους)",
+      "pagina_pdf": 162,
+      "pagina_tiparita": "146",
+      "paragraf_capitol": "§325",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "Coloană verticală cu intervale 7/9/12 repetate, martirii și semne de fthora de o parte și de alta."
+    },
+    {
+      "id": "il-059",
+      "titlu_ro": "Πίναξ: isonul, martiriile glasurilor, martiriile sunetelor și glasurile (Πρῶτος–Βαρύς, 7 rânduri)",
+      "pagina_pdf": 184,
+      "pagina_tiparita": "168",
+      "paragraf_capitol": "§376–§377, Cap. Περὶ Μεταθέσεως καὶ Φθορῶν",
+      "tip": "tabel",
+      "prioritate": "înaltă",
+      "nota": "Plagalul II lipsește ca rând separat: πα e ison și pentru plagal I, și pentru plagal II."
+    },
+    {
+      "id": "il-060",
+      "titlu_ro": "Semnele celor 16 ftore (8 diatonice, 5 cromatice, 3 enarmonice), în text",
+      "pagina_pdf": 186,
+      "pagina_tiparita": "170",
+      "paragraf_capitol": "§379",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Șir de glife mici în proză."
+    },
+    {
+      "id": "il-061",
+      "titlu_ro": "Scara unei ftore enarmonice (bară segmentată cu martirii)",
+      "pagina_pdf": 186,
+      "pagina_tiparita": "170",
+      "paragraf_capitol": "§380–§381",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Bară orizontală, trepte νη πα βου… dedesubt."
+    },
+    {
+      "id": "il-062",
+      "titlu_ro": "Scările ftorelor (două bare segmentate)",
+      "pagina_pdf": 187,
+      "pagina_tiparita": "171",
+      "paragraf_capitol": "§382–§383",
+      "tip": "diagramă",
+      "prioritate": "înaltă",
+      "nota": "Două diagrame orizontale pe pagină."
+    },
+    {
+      "id": "il-063",
+      "titlu_ro": "Scara ftorei, continuare",
+      "pagina_pdf": 189,
+      "pagina_tiparita": "173",
+      "paragraf_capitol": "§384–§388",
+      "tip": "diagramă",
+      "prioritate": "medie",
+      "nota": "Bară segmentată în text."
+    },
+    {
+      "id": "il-064",
+      "titlu_ro": "Exemple de μετάθεσις (transpoziție) pe semne",
+      "pagina_pdf": 191,
+      "pagina_tiparita": "175",
+      "paragraf_capitol": "§389–§397 (PDF 191–192)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Exemple neumate scurte."
+    },
+    {
+      "id": "il-065",
+      "titlu_ro": "Exemplu în notație europeană pe portativ (cinci linii), cu corespondent neumatic dedesubt",
+      "pagina_pdf": 238,
+      "pagina_tiparita": "222",
+      "paragraf_capitol": "§462, sfârșitul părții teoretice (tip. 222)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Singurul portativ european din carte."
+    },
+    {
+      "id": "il-066",
+      "titlu_ro": "Aceeași frază în notație veche (cu ipostasuri) și „după Metoda noastră” (numai semne cantitative)",
+      "pagina_pdf": 287,
+      "pagina_tiparita": "XLVII",
+      "paragraf_capitol": "Partea II, §71–§72 (tip. XLVII)",
+      "tip": "semne",
+      "prioritate": "înaltă",
+      "nota": "Exemplu-cheie al transcrierii explicative (ἐξηγηματικόν)."
+    },
+    {
+      "id": "il-067",
+      "titlu_ro": "Exemple de notație veche/nouă, continuare",
+      "pagina_pdf": 288,
+      "pagina_tiparita": "XLVIII",
+      "paragraf_capitol": "Partea II, §73–§76 (tip. XLVIII)",
+      "tip": "semne",
+      "prioritate": "medie",
+      "nota": "Rânduri neumate comparative."
+    },
+    {
+      "id": "il-068",
+      "titlu_ro": "Errata (Διόρθωσις παροραμάτων τινῶν τυπογραφικῶν)",
+      "pagina_pdf": 298,
+      "pagina_tiparita": "LVIII",
+      "paragraf_capitol": "Partea II, tip. LVIII",
+      "tip": "tabel",
+      "prioritate": "scăzută",
+      "nota": "Listă de corecții tipografice."
+    },
+    {
+      "id": "il-069",
+      "titlu_ro": "Catalogul subscriitorilor (Κατάλογος Συνδρομητῶν), pe orașe",
+      "pagina_pdf": 299,
+      "pagina_tiparita": "LIX",
+      "paragraf_capitol": "Partea II, tip. LIX–LXVI (PDF 299–306)",
+      "tip": "tabel",
+      "prioritate": "scăzută",
+      "nota": "Liste tipografice în două coloane; grupat ca o singură unitate."
+    },
+    {
+      "id": "il-070",
+      "titlu_ro": "Ornamente de sfârșit de capitol/carte (filete tipografice recurente)",
+      "pagina_pdf": 27,
+      "pagina_tiparita": "11",
+      "paragraf_capitol": "Recurent, ex. PDF 27, 81, 107, 138, 146",
+      "tip": "ilustrație",
+      "prioritate": "scăzută",
+      "nota": "Grupat: un singur tip de ornament repetat, numărat o dată."
+    }
+  ],
+  "svg_extrase": [
+    {
+      "fisier": "01-scara-diatonica-diapason-s18.svg",
+      "metoda": "redesenare",
+      "latime": 640,
+      "inaltime": 980
+    },
+    {
+      "fisier": "02-semne-cantitative-s27.svg",
+      "metoda": "decupaj",
+      "latime": 1090,
+      "inaltime": 1096
+    },
+    {
+      "fisier": "03-pinax-sinteza-semnelor-s42.svg",
+      "metoda": "decupaj",
+      "latime": 1554,
+      "inaltime": 2288
+    },
+    {
+      "fisier": "04-paralaghie-diatonica-s45.svg",
+      "metoda": "decupaj",
+      "latime": 1454,
+      "inaltime": 1602
+    },
+    {
+      "fisier": "05-pandoura-monocord-s63.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 816
+    },
+    {
+      "fisier": "06-trohos-roata-s68.svg",
+      "metoda": "decupaj",
+      "latime": 1254,
+      "inaltime": 1068
+    },
+    {
+      "fisier": "07-trohos-pinax-s73.svg",
+      "metoda": "decupaj",
+      "latime": 1386,
+      "inaltime": 1196
+    },
+    {
+      "fisier": "08-sisteme-trifonie-trohos-diapason.svg",
+      "metoda": "redesenare-sinteză",
+      "latime": 1000,
+      "inaltime": 640
+    },
+    {
+      "fisier": "09-martirii-diatonice-tabel1-s111.svg",
+      "metoda": "decupaj",
+      "latime": 1354,
+      "inaltime": 994
+    },
+    {
+      "fisier": "10-martirii-diatonice-tabel2-s111.svg",
+      "metoda": "decupaj",
+      "latime": 1386,
+      "inaltime": 2338
+    },
+    {
+      "fisier": "11-semne-calitative-s129.svg",
+      "metoda": "decupaj",
+      "latime": 1122,
+      "inaltime": 816
+    },
+    {
+      "fisier": "12-exemplu-ritmic-s183.svg",
+      "metoda": "decupaj",
+      "latime": 1486,
+      "inaltime": 1628
+    },
+    {
+      "fisier": "13-scari-cromatice-ab-s245.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 1146
+    },
+    {
+      "fisier": "14-scari-enarmonice-mixte-s262.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 1754
+    },
+    {
+      "fisier": "15-sistem-pentacordal-s293.svg",
+      "metoda": "decupaj",
+      "latime": 2208,
+      "inaltime": 1522
+    },
+    {
+      "fisier": "16-scara-celor-opt-glasuri-s299.svg",
+      "metoda": "redesenare",
+      "latime": 760,
+      "inaltime": 900
+    },
+    {
+      "fisier": "17-apihime-glasuri-1-2-s309.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 2288
+    },
+    {
+      "fisier": "18-martirii-trohos-diapason-fthore-s325.svg",
+      "metoda": "decupaj",
+      "latime": 956,
+      "inaltime": 2414
+    },
+    {
+      "fisier": "19-pinax-glasuri-martirii-s376.svg",
+      "metoda": "decupaj",
+      "latime": 1188,
+      "inaltime": 1424
+    },
+    {
+      "fisier": "20-fthora-scara-s380.svg",
+      "metoda": "decupaj",
+      "latime": 1484,
+      "inaltime": 690
+    },
+    {
+      "fisier": "21-fthore-scari-s382.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 1500
+    },
+    {
+      "fisier": "22-chironomie-s208.svg",
+      "metoda": "decupaj",
+      "latime": 1420,
+      "inaltime": 1374
+    },
+    {
+      "fisier": "23-tetracorduri-antice-s221.svg",
+      "metoda": "decupaj",
+      "latime": 1518,
+      "inaltime": 1424
+    },
+    {
+      "fisier": "24-rapoarte-intervale-pinax-s228.svg",
+      "metoda": "decupaj",
+      "latime": 1420,
+      "inaltime": 1044
+    }
+  ],
+  "total_svg": 24
+}

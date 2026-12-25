@@ -1,0 +1,822 @@
+{
+ "sursa": "Theoreticon Mega — Hrisant din Madytos, Trieste 1832 (306 pagini PDF studiate integral)",
+ "generat": "2026-12-26",
+ "destinatie": "Kratima: Figurine (SVG) + articole vii + memoria activa a subagentilor",
+ "total_ilustratii_inventariate": 70,
+ "svg_extrase": 24,
+ "articole": 62,
+ "indexuri": 3,
+ "cuvinte_articole": 48692,
+ "acoperire": "Parte I §1-462 integral + Parte II §1-84 + frontispiciu/errata/subscriitori",
+ "lista_articole": [
+  {
+   "fisier": "articole/00-frontispiciu-prolog-cuprins.md",
+   "titlu": "Frontispiciu, prolog și cuprins — ΘΕΩΡΗΤΙΚΟΝ ΜΕΓΑ ΤΗΣ ΜΟΥΣΙΚΗΣ · ΠΡΟΛΟΓΟΣ · ΠΙΝΑΞ ΤΩΝ ΚΕΦΑΛΑΙΩΝ",
+   "index": false,
+   "cuvinte": 1156,
+   "reguli_referite": 6,
+   "svg_referite": [
+    "00-cei-trei-dascali.svg",
+    "00-frontispiciu-prolog-cuprins-arhitectura.svg"
+   ]
+  },
+  {
+   "fisier": "articole/INDEX-carti-1-2.md",
+   "titlu": "Theoreticon Mega — Articolele Cărților I–II (INDEX)",
+   "index": true,
+   "cuvinte": 990,
+   "reguli_referite": 0,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/INDEX-carti-3-5.md",
+   "titlu": "Theoreticon Mega — articolele cărților III–V (index)",
+   "index": true,
+   "cuvinte": 968,
+   "reguli_referite": 0,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/INDEX-partea2.md",
+   "titlu": "Index — Partea a II-a istorică + frontispiciu/prolog/cuprins",
+   "index": true,
+   "cuvinte": 666,
+   "reguli_referite": 21,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea1-cap01-definitia-muzicii.md",
+   "titlu": "Cartea I, Capitolul I — Definiția și împărțirea muzicii",
+   "index": false,
+   "cuvinte": 736,
+   "reguli_referite": 29,
+   "svg_referite": [
+    "cartea1-cap01-poson-poion.svg",
+    "cartea1-cap01-structura-muzicii.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap02-ftongii.md",
+   "titlu": "Cartea I, Capitolul al II-lea — Cantitatea melosului: ftongii",
+   "index": false,
+   "cuvinte": 744,
+   "reguli_referite": 29,
+   "svg_referite": [
+    "cartea1-cap02-scara-diatonica.svg",
+    "cartea1-cap02-urcare-coborare-egalitate.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap03-caracterele-ftongilor.md",
+   "titlu": "Cartea I, Capitolul al III-lea — Caracterele ftongilor",
+   "index": false,
+   "cuvinte": 603,
+   "reguli_referite": 22,
+   "svg_referite": [
+    "cartea1-cap03-zece-caractere.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap04-compunerea-caracterelor.md",
+   "titlu": "Cartea I, Capitolul al IV-lea — Compunerea caracterelor",
+   "index": false,
+   "cuvinte": 600,
+   "reguli_referite": 35,
+   "svg_referite": [
+    "cartea1-cap04-subordonare.svg",
+    "cartea1-cap04-tabel-compuneri.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap05-parallaghi.md",
+   "titlu": "Cartea I, Capitolul al V-lea — Parallaghi a genului diatonic",
+   "index": false,
+   "cuvinte": 596,
+   "reguli_referite": 14,
+   "svg_referite": [
+    "cartea1-cap05-parallaghi-salt.svg",
+    "cartea1-cap05-parallaghi-treptat.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap06-intervalele.md",
+   "titlu": "Cartea I, Capitolul al VI-lea — Intervalele",
+   "index": false,
+   "cuvinte": 527,
+   "reguli_referite": 22,
+   "svg_referite": [
+    "cartea1-cap06-intervalele-12-9-7.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap07-simfonia.md",
+   "titlu": "Cartea I, Capitolul al VII-lea — Simfonia (consonanța)",
+   "index": false,
+   "cuvinte": 570,
+   "reguli_referite": 26,
+   "svg_referite": [
+    "cartea1-cap07-coarda-armonice.svg",
+    "cartea1-cap07-simfoniile.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap08-sistemul-diapason.md",
+   "titlu": "Cartea I, Capitolul al VIII-lea — Sistemul diapason",
+   "index": false,
+   "cuvinte": 425,
+   "reguli_referite": 13,
+   "svg_referite": [
+    "cartea1-cap08-diapason.svg",
+    "cartea1-cap08-pandoura.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap09-trohosul.md",
+   "titlu": "Cartea I, Capitolul al IX-lea — Trohosul",
+   "index": false,
+   "cuvinte": 646,
+   "reguli_referite": 25,
+   "svg_referite": [
+    "cartea1-cap09-trohos-urcare-coborare.svg",
+    "trochos.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap10-insusirile-ftongilor-trohosului.md",
+   "titlu": "Cartea I, Capitolul al X-lea — Unele însușiri ale ftongilor trohosului",
+   "index": false,
+   "cuvinte": 565,
+   "reguli_referite": 24,
+   "svg_referite": [
+    "cartea1-cap10-doua-martirii.svg",
+    "cartea1-cap10-presupunerea-sunetelor.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap11-trifonia.md",
+   "titlu": "Cartea I, Capitolul al XI-lea — Trifonia",
+   "index": false,
+   "cuvinte": 644,
+   "reguli_referite": 28,
+   "svg_referite": [
+    "cartea1-cap11-diapason-din-trifonie-trohos.svg",
+    "cartea1-cap11-trifonia.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea1-cap12-martiriile-diatonice.md",
+   "titlu": "Cartea I, Capitolul al XII-lea — Martiriile genului diatonic",
+   "index": false,
+   "cuvinte": 728,
+   "reguli_referite": 43,
+   "svg_referite": [
+    "cartea1-cap12-martirii-arhetipale.svg",
+    "cartea1-cap12-tabel-martirii.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap01-calitatea-melodiei.md",
+   "titlu": "Cartea a II-a, Capitolul I — Calitatea în melodie",
+   "index": false,
+   "cuvinte": 353,
+   "reguli_referite": 8,
+   "svg_referite": [
+    "cartea2-cap01-calitatea.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap02-ipostasurile.md",
+   "titlu": "Cartea a II-a, Capitolul al II-lea — Ipostasurile",
+   "index": false,
+   "cuvinte": 817,
+   "reguli_referite": 48,
+   "svg_referite": [
+    "cartea2-cap02-gorgoane.svg",
+    "cartea2-cap02-ipostasuri-timp.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap03-ipostasurile-fara-timp.md",
+   "titlu": "Cartea a II-a, Capitolul al III-lea — Ipostasurile fără timp",
+   "index": false,
+   "cuvinte": 534,
+   "reguli_referite": 17,
+   "svg_referite": [
+    "cartea2-cap03-ipostasuri-expresive.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap04-emiterea-caracterelor.md",
+   "titlu": "Cartea a II-a, Capitolul al IV-lea — Deosebirea emiterii ftongilor caracterelor",
+   "index": false,
+   "cuvinte": 693,
+   "reguli_referite": 29,
+   "svg_referite": [
+    "cartea2-cap04-calitatea-caracterelor.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap05-ritmul.md",
+   "titlu": "Cartea a II-a, Capitolul al V-lea — Ritmul",
+   "index": false,
+   "cuvinte": 387,
+   "reguli_referite": 14,
+   "svg_referite": [
+    "cartea2-cap05-ritmul.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap06-timpii.md",
+   "titlu": "Cartea a II-a, Capitolul al VI-lea — Timpii",
+   "index": false,
+   "cuvinte": 569,
+   "reguli_referite": 22,
+   "svg_referite": [
+    "cartea2-cap06-thesis-arsis.svg",
+    "cartea2-cap06-timpii.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap07-picioarele.md",
+   "titlu": "Cartea a II-a, Capitolul al VII-lea — Picioarele",
+   "index": false,
+   "cuvinte": 545,
+   "reguli_referite": 26,
+   "svg_referite": [
+    "cartea2-cap07-picioarele.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap08-masurile.md",
+   "titlu": "Cartea a II-a, Capitolul al VIII-lea — Măsurile",
+   "index": false,
+   "cuvinte": 578,
+   "reguli_referite": 17,
+   "svg_referite": [
+    "cartea2-cap08-emfaza-kyrie.svg",
+    "cartea2-cap08-masurile.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap09-ritmurile.md",
+   "titlu": "Cartea a II-a, Capitolul al IX-lea — Ritmurile",
+   "index": false,
+   "cuvinte": 499,
+   "reguli_referite": 17,
+   "svg_referite": [
+    "cartea2-cap09-ritmurile.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap10-ritmurile-otomane.md",
+   "titlu": "Cartea a II-a, Capitolul al X-lea — Catalogul ritmurilor otomane",
+   "index": false,
+   "cuvinte": 470,
+   "reguli_referite": 22,
+   "svg_referite": [
+    "cartea2-cap10-usul.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap11-emfaza-ritmica.md",
+   "titlu": "Cartea a II-a, Capitolul al XI-lea — Emfaza ritmică",
+   "index": false,
+   "cuvinte": 519,
+   "reguli_referite": 16,
+   "svg_referite": [
+    "cartea2-cap11-emfaza-ritmica.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap12-modurile-ritmurilor.md",
+   "titlu": "Cartea a II-a, Capitolul al XII-lea — Modurile ritmurilor",
+   "index": false,
+   "cuvinte": 378,
+   "reguli_referite": 13,
+   "svg_referite": [
+    "cartea2-cap12-modurile-ritmurilor.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap13-schimbarea-in-ritmuri.md",
+   "titlu": "Cartea a II-a, Capitolul al XIII-lea — Schimbarea în ritmuri",
+   "index": false,
+   "cuvinte": 395,
+   "reguli_referite": 9,
+   "svg_referite": [
+    "cartea2-cap13-metavoli-agoghiei.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap14-ritmopoieia.md",
+   "titlu": "Cartea a II-a, Capitolul al XIV-lea — Ritmopoieia",
+   "index": false,
+   "cuvinte": 454,
+   "reguli_referite": 13,
+   "svg_referite": [
+    "cartea2-cap14-ritmopoieia.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea2-cap15-cheironomia.md",
+   "titlu": "Cartea a II-a, Capitolul al XV-lea — Cheironomia",
+   "index": false,
+   "cuvinte": 583,
+   "reguli_referite": 20,
+   "svg_referite": [
+    "cartea2-cap15-cheironomia.svg",
+    "cartea2-cap15-pnevmate-somate.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea3-01-genuri-scari-diesis-yfesis.md",
+   "titlu": "Genurile muzicii, scara diatonică, hemitonurile, diesis și yfesis",
+   "index": false,
+   "cuvinte": 1379,
+   "reguli_referite": 108,
+   "svg_referite": [
+    "23-tetracorduri-antice-s221.svg",
+    "24-rapoarte-intervale-pinax-s228.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea3-02-genul-cromatic.md",
+   "titlu": "Genul cromatic: scări, sunete polisilabice, martirii și parallagie",
+   "index": false,
+   "cuvinte": 1048,
+   "reguli_referite": 30,
+   "svg_referite": [
+    "13-scari-cromatice-ab-s245.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea3-03-genul-enarmonic.md",
+   "titlu": "Genul enarmonic: sferturi de ton și scări mixte",
+   "index": false,
+   "cuvinte": 832,
+   "reguli_referite": 16,
+   "svg_referite": [
+    "14-scari-enarmonice-mixte-s262.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea3-04-chroai-culorile-scarii.md",
+   "titlu": "Chroai — culorile (nuanțele) scării și câte sunt posibile",
+   "index": false,
+   "cuvinte": 958,
+   "reguli_referite": 38,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-01-glasul-ehos.md",
+   "titlu": "Despre glas (ἦχος): scară sistematică și idee a melodiei",
+   "index": false,
+   "cuvinte": 665,
+   "reguli_referite": 15,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-02-opt-glasuri-vriennios.md",
+   "titlu": "Cele opt glasuri după Manuil Vriennios",
+   "index": false,
+   "cuvinte": 799,
+   "reguli_referite": 18,
+   "svg_referite": [
+    "15-sistem-pentacordal-s293.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea4-03-opt-glasuri-psalmozi-pentacord.md",
+   "titlu": "Cele opt glasuri după psalmozi: sistemul pentacordal",
+   "index": false,
+   "cuvinte": 679,
+   "reguli_referite": 13,
+   "svg_referite": [
+    "16-scara-celor-opt-glasuri-s299.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea4-04-elemente-constitutive-ale-glasurilor.md",
+   "titlu": "Elementele constitutive ale glasurilor: apihimă, scară, dominanți, cadențe",
+   "index": false,
+   "cuvinte": 891,
+   "reguli_referite": 21,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-05-apihimele.md",
+   "titlu": "Apihimele: pregătirea glasului, zece pentru opt glasuri",
+   "index": false,
+   "cuvinte": 765,
+   "reguli_referite": 21,
+   "svg_referite": [
+    "17-apihime-glasuri-1-2-s309.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea4-06-glasul-1.md",
+   "titlu": "Glasul I (Πρῶτος Ἦχος)",
+   "index": false,
+   "cuvinte": 770,
+   "reguli_referite": 28,
+   "svg_referite": [
+    "18-martirii-trohos-diapason-fthore-s325.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea4-07-glasul-2.md",
+   "titlu": "Glasul al II-lea (Δεύτερος Ἦχος)",
+   "index": false,
+   "cuvinte": 679,
+   "reguli_referite": 25,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-08-glasul-3.md",
+   "titlu": "Glasul al III-lea (Τρίτος Ἦχος)",
+   "index": false,
+   "cuvinte": 708,
+   "reguli_referite": 21,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-09-glasul-4.md",
+   "titlu": "Glasul al IV-lea (Τέταρτος Ἦχος) și λέγετος",
+   "index": false,
+   "cuvinte": 710,
+   "reguli_referite": 18,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-10-plagalul-1.md",
+   "titlu": "Plagalul I (Πλάγιος Πρῶτος)",
+   "index": false,
+   "cuvinte": 701,
+   "reguli_referite": 19,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-11-plagalul-2.md",
+   "titlu": "Plagalul II (Πλάγιος Δεύτερος)",
+   "index": false,
+   "cuvinte": 661,
+   "reguli_referite": 16,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-12-varis.md",
+   "titlu": "Varis (Βαρύς Ἦχος), plagalul Glasului III",
+   "index": false,
+   "cuvinte": 670,
+   "reguli_referite": 18,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea4-13-plagalul-4-sinteza.md",
+   "titlu": "Plagalul IV și sinteza celor opt glasuri",
+   "index": false,
+   "cuvinte": 786,
+   "reguli_referite": 18,
+   "svg_referite": [
+    "19-pinax-glasuri-martirii-s376.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea4-14-transpozitie-fthore.md",
+   "titlu": "Transpoziție și fthore: δέσις, λύσις și cele șaisprezece fthore",
+   "index": false,
+   "cuvinte": 1122,
+   "reguli_referite": 29,
+   "svg_referite": [
+    "20-fthora-scara-s380.svg",
+    "21-fthore-scari-s382.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea5-01-melopeie-definitii.md",
+   "titlu": "Melopeia: a inventa melodii, registre, părți și ethosuri",
+   "index": false,
+   "cuvinte": 770,
+   "reguli_referite": 21,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-02-cum-se-melizau-genuri-notatie-veche.md",
+   "titlu": "Cum se melizau psalmodiile: cele patru genuri de cântare și notația veche",
+   "index": false,
+   "cuvinte": 808,
+   "reguli_referite": 18,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-03-modul-actual-de-compunere.md",
+   "titlu": "Modul actual de a compune: experiență, artă, știință",
+   "index": false,
+   "cuvinte": 771,
+   "reguli_referite": 19,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-04-melopeie-formule-cadente-transcriere.md",
+   "titlu": "Stiluri, formule și cadențe; transcrierea după auz",
+   "index": false,
+   "cuvinte": 1213,
+   "reguli_referite": 79,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-05-instrumente-muzicale.md",
+   "titlu": "Despre instrumentele muzicale: pandoura, avlosul, lira",
+   "index": false,
+   "cuvinte": 755,
+   "reguli_referite": 29,
+   "svg_referite": [
+    "05-pandoura-monocord-s63.svg"
+   ]
+  },
+  {
+   "fisier": "articole/cartea5-06-dispozitiile-ascultatorilor.md",
+   "titlu": "Dispozițiile ascultătorilor muzicii",
+   "index": false,
+   "cuvinte": 768,
+   "reguli_referite": 27,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-07-folosirea-muzicii.md",
+   "titlu": "Folosirea muzicii: imn, plăcerea oamenilor și animalele",
+   "index": false,
+   "cuvinte": 851,
+   "reguli_referite": 37,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/cartea5-08-armonie.md",
+   "titlu": "Despre armonie: sensul antic, sensul european și exemplul faux-bourdon",
+   "index": false,
+   "cuvinte": 999,
+   "reguli_referite": 44,
+   "svg_referite": []
+  },
+  {
+   "fisier": "articole/parte2-01-origini-muzica.md",
+   "titlu": "Originile muzicii: de la Scriptură la Muze — Ἀφήγησις περὶ ἀρχῆς καὶ προόδου τῆς Μουσικῆς",
+   "index": false,
+   "cuvinte": 1470,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-01-linie-timp-origini.svg",
+    "parte2-01-muze-tonuri-moduri.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-02-melozi-antici.md",
+   "titlu": "Melozii și muzicienii greci arhaici, de la Polimnest la Timoteu — (continuarea Ἀφηγήσεως)",
+   "index": false,
+   "cuvinte": 1809,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-02-coarde-lira.svg",
+    "parte2-02-linie-timp-melozi-antici.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-03-scriitori-despre-muzica.md",
+   "titlu": "Scriitorii despre muzică, de la Aristoxen la europeni — (continuarea Ἀφηγήσεως)",
+   "index": false,
+   "cuvinte": 1129,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-03-poson-poion-scriitori.svg",
+    "parte2-03-scriitori-linie-timp.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-04-muzica-bisericeasca-melozi.md",
+   "titlu": "Muzica bisericească și lista alfabetică a melozilor — (continuarea Ἀφηγήσεως)",
+   "index": false,
+   "cuvinte": 1509,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-04-melozi-linie-timp.svg",
+    "parte2-04-migratie-psalmodie.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-05-scrieri-psaltice-marele-ison.md",
+   "titlu": "Scrierile psaltice păstrate și Marele Ison al lui Cucuzel — (continuarea Ἀφηγήσεως)",
+   "index": false,
+   "cuvinte": 859,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-05-marele-ison-teze.svg",
+    "parte2-05-scrieri-psaltice.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-06-notatie-veche-reforma-hrisantica.md",
+   "titlu": "Istoria notației și reforma celor Trei Dascăli — (continuarea Ἀφηγήσεως)",
+   "index": false,
+   "cuvinte": 2134,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-06-citire-compuse-vechi.svg",
+    "parte2-06-parallaghi-metrofonie-melos.svg",
+    "parte2-06-reforma-linie-timp.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-07-cum-ne-apropiem-de-muzica.md",
+   "titlu": "Cum trebuie să ne apropiem de Muzică — ΠΩΣ ΠΡΟΣΙΤΕΟΝ ΤΗ ΜΟΥΣΙΚΗ",
+   "index": false,
+   "cuvinte": 856,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-07-patru-lucruri-ucenicul.svg",
+    "parte2-07-psaltul-frumos.svg"
+   ]
+  },
+  {
+   "fisier": "articole/parte2-08-errata-subscriitori.md",
+   "titlu": "Errata și catalogul subscriitorilor — ΔΙΟΡΘΩΣΙΣ ΠΑΡΟΡΑΜΑΤΩΝ · ΚΑΤΑΛΟΓΟΣ ΣΥΝΔΡΟΜΗΤΩΝ",
+   "index": false,
+   "cuvinte": 854,
+   "reguli_referite": 2,
+   "svg_referite": [
+    "parte2-08-errata-paragrafe.svg",
+    "parte2-08-subscriitori-harta.svg"
+   ]
+  }
+ ],
+ "lista_svg": [
+  {
+   "fisier": "svg/01-scara-diatonica-diapason-s18.svg",
+   "titlu": "Scara diatonică după sistemul diapason (§18)",
+   "sursa": "Redesenare vectorială fidelă după Theoreticon Mega, §18, PDF 24 / tipărit 8. Înălțimile segmentelor sunt proporționale cu intervalele tipărite (9,7,12,12,9,7,12). Literele martiriilor sunt simplificate tipografic; pentru glifele exacte vezi decupajul paginii.",
+   "metoda": "redesenare-vectoriala",
+   "bytes": 7478
+  },
+  {
+   "fisier": "svg/02-semne-cantitative-s27.svg",
+   "titlu": "Cele zece semne cantitative (§27)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §27, PDF 27 / tipărit 11. Ἴσον, Ὀλίγον, Πεταστή, Κεντήματα, Κέντημα, Ὑψηλή (Ἀνιόντες); Ἀπόστροφος, Ὑπορροή, Ἐλαφρόν, Χαμηλή (Κατιόντες), cu valorile α/β/δ.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 504898
+  },
+  {
+   "fisier": "svg/03-pinax-sinteza-semnelor-s42.svg",
+   "titlu": "Πίναξ al sintezei semnelor (§42)",
+   "sursa": "Decupaj fidel (pagină întreagă grafică) din Theoreticon Mega §42, PDF 31 / tipărit 15. Grupuri de semne cantitative cu valorile lor.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 954985
+  },
+  {
+   "fisier": "svg/04-paralaghie-diatonica-s45.svg",
+   "titlu": "Paralaghia continuă a genului diatonic (§45)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §45, PDF 33 / tipărit 17. Ἡ κατὰ τὸ συνεχὲς Παραλλαγὴ τοῦ Διατονικοῦ Γένους.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 989849
+  },
+  {
+   "fisier": "svg/05-pandoura-monocord-s63.svg",
+   "titlu": "Pandoura/monocordul cu legăturile tonurilor (§§63–65)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§63–65, PDF 44 / tipărit 28. Σκάφη, Ζυγός, Ὑπαγώγιον; fracțiile de deasupra/dedesubt sunt mici în original.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 260513
+  },
+  {
+   "fisier": "svg/06-trohos-roata-s68.svg",
+   "titlu": "Roata trohosului (Τροχός, §68)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §68, PDF 46 / tipărit 30. Cerc cu patru diametre; la capete, martiriile celor opt sunete polisilabice.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 410924
+  },
+  {
+   "fisier": "svg/07-trohos-pinax-s73.svg",
+   "titlu": "Πίναξ al trohosului cu corespondențe europene (§73)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §73, PDF 49 / tipărit 33. Silabe vechi, notație europeană, sunete polisilabice, trepte și martirii.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 763198
+  },
+  {
+   "fisier": "svg/08-sisteme-trifonie-trohos-diapason.svg",
+   "titlu": "Cele trei sisteme: trifonie, trohos, diapason",
+   "sursa": "Redesenare-sinteză după Theoreticon Mega §§59 (diapason), 66 (trohos), 87 (trifonie) și diagrama §18, PDF 24/44/55. Nu este facsimilul unei singure pagini: cartea nu tipărește cele trei sisteme într-o singură diagramă.",
+   "metoda": "redesenare-vectoriala",
+   "bytes": 9881
+  },
+  {
+   "fisier": "svg/09-martirii-diatonice-tabel1-s111.svg",
+   "titlu": "Tabelul martiriilor diatonice I (§111)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §111, PDF 65 / tipărit 49. Rânduri: ἀρχικαί, πρῶται, πέμπται/ὄγδοαι/δωδέκαται ἐπὶ τὸ ὀξύ, τέταρται/ὄγδοαι ἐπὶ τὸ βαρύ.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 473050
+  },
+  {
+   "fisier": "svg/10-martirii-diatonice-tabel2-s111.svg",
+   "titlu": "Tabelul martiriilor diatonice II: Ὑπατοειδής, Μεσοειδής, Νητοειδής (§111)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §111, PDF 66 / tipărit 50. Pagină întreagă cu trei arcuri etichetate.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 914446
+  },
+  {
+   "fisier": "svg/11-semne-calitative-s129.svg",
+   "titlu": "Ipostasurile fără timp (semne calitative, §129)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §129, PDF 74 / tipărit 58. Βαρεῖα, Ὁμαλόν, Ἀντικένωμα, Ψηφιστόν, Ἕτερον, Σταυρός, Ἐνδόφωνον.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 184625
+  },
+  {
+   "fisier": "svg/12-exemplu-ritmic-s183.svg",
+   "titlu": "Exemplu de ritm cu neume și timpi (§183)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §183, PDF 97 / tipărit 81.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 834586
+  },
+  {
+   "fisier": "svg/13-scari-cromatice-ab-s245.svg",
+   "titlu": "Scările cromatice A și B (§245)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §245, PDF 122 / tipărit 106. Bare segmentate cu intervale numerice, martirii deasupra, trepte dedesubt.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 423723
+  },
+  {
+   "fisier": "svg/14-scari-enarmonice-mixte-s262.svg",
+   "titlu": "Scările mixte enarmonice (§262)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §262, PDF 131 / tipărit 115. Patru bare segmentate cu intervale (13, 3, 12, 9, 7, 18…).",
+   "metoda": "decupaj-incorporat",
+   "bytes": 787407
+  },
+  {
+   "fisier": "svg/15-sistem-pentacordal-s293.svg",
+   "titlu": "Sistemul pentacordal și tetracordurile comune ale celor opt glasuri (§§293–294)",
+   "sursa": "Decupaj fidel, rotit pentru lizibilitate, din Theoreticon Mega PDF 144 / tipărit 128. Τὸ Πενταχορδικὸν Σύστημα, Τὰ κοινὰ Τετράχορδα τῶν ὀκτὼ Ἤχων. Scrisul mic cursiv rămâne greu lizibil, ca în original.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 1402144
+  },
+  {
+   "fisier": "svg/16-scara-celor-opt-glasuri-s299.svg",
+   "titlu": "Scara celor opt glasuri (§299)",
+   "sursa": "Redesenare vectorială după Theoreticon Mega §299, PDF 147 / tipărit 131. Ordinea și intervalele (9,12,12,7,9,12,12,7 de sus în jos) sunt cele tipărite; martiriile din dreapta diagramei originale nu sunt reproduse ca glife.",
+   "metoda": "redesenare-vectoriala",
+   "bytes": 5746
+  },
+  {
+   "fisier": "svg/17-apihime-glasuri-1-2-s309.svg",
+   "titlu": "Apihimele glasurilor I și II (§§309–310)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§309–310, PDF 153 / tipărit 137. Forme vechi, „după noi” și monosilabice.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 1328269
+  },
+  {
+   "fisier": "svg/18-martirii-trohos-diapason-fthore-s325.svg",
+   "titlu": "Martiriile după trohos și după diapason, cu ftorele genului diatonic (§325)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §325, PDF 162 / tipărit 146. Αἱ κατὰ τὸν Τροχὸν μαρτυρίαι / Αἱ κατὰ τὸ Διαπασῶν μαρτυρίαι / Αἱ φθοραὶ τοῦ Διατονικοῦ Γένους.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 1124726
+  },
+  {
+   "fisier": "svg/19-pinax-glasuri-martirii-s376.svg",
+   "titlu": "Πίναξ: isonul, martiriile glasurilor și ale sunetelor, glasurile (§§376–377)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§376–377, PDF 184 / tipărit 168. Șapte rânduri Πρῶτος–Βαρύς; πα e ison pentru plagal I și plagal II.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 514223
+  },
+  {
+   "fisier": "svg/20-fthora-scara-s380.svg",
+   "titlu": "Scara unei ftore enarmonice (§§380–381)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§380–381, PDF 186 / tipărit 170. Semnele celor 16 ftore sunt în textul §379, deasupra diagramei.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 326840
+  },
+  {
+   "fisier": "svg/21-fthore-scari-s382.svg",
+   "titlu": "Scările ftorelor (§§382–383)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§382–383, PDF 187 / tipărit 171. Două bare segmentate cu martirii.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 851021
+  },
+  {
+   "fisier": "svg/22-chironomie-s208.svg",
+   "titlu": "Chironomia (§208) — capitol fără ilustrație în carte",
+   "sursa": "Decupaj fidel din Theoreticon Mega §208, PDF 107 / tipărit 91. ATENȚIE: cartea NU conține niciun desen de mână/gest chironomic; capitolul §§208–214 e numai text. Acest SVG păstrează definiția tipărită, nu o ilustrație inventată.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 1123350
+  },
+  {
+   "fisier": "svg/23-tetracorduri-antice-s221.svg",
+   "titlu": "Tetracordurile antice cu numere de coardă (§§221–222)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §§221–222, PDF 112 / tipărit 96. Tetracordurile ὑπατῶν, μέσων, συνημμένων, διεζευγμένων, ὑπερβολαίων; tabelul e rotit în original.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 1034189
+  },
+  {
+   "fisier": "svg/24-rapoarte-intervale-pinax-s228.svg",
+   "titlu": "Πίναξ al rapoartelor intervalelor (§228)",
+   "sursa": "Decupaj fidel din Theoreticon Mega §228, PDF 115 / tipărit 99. δι:κε=9:8, πα:βου=12:11, βου:γα=88:81, πα:δι=4:3, diapason 1:½, cu corespondențe europene.",
+   "metoda": "decupaj-incorporat",
+   "bytes": 579645
+  }
+ ],
+ "inventar": "inventar/inventar-ilustratii.json"
+}
