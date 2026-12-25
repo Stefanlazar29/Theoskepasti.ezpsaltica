@@ -1,0 +1,27 @@
+{
+  "antrenare_total": 2637,
+  "test_total": 245,
+  "imagine_structura": 3,
+  "pe_categorii": {
+    "reguli-istorie-teorie": 277,
+    "reguli-timp-ritm": 188,
+    "reguli-fthore-alteratii": 63,
+    "reguli-transpozitie-modulatie": 35,
+    "reguli-didactica": 71,
+    "reguli-melopeie-compozitie": 81,
+    "reguli-semne-calitative": 48,
+    "reguli-scari-genera": 137,
+    "reguli-glasuri": 108,
+    "verificare-editor": 414,
+    "reguli-intervale": 132,
+    "reguli-semne-cantitative": 89,
+    "reguli-ortografie-pozitionare": 29,
+    "reguli-martirii": 69,
+    "reguli-parallaghi-solfegiu": 60,
+    "reguli-ison": 41,
+    "reguli-cadente-formule": 70,
+    "glosar": 715,
+    "asezare": 5,
+    "diortosire": 5
+  }
+}

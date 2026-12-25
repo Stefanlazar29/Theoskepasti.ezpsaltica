@@ -1,0 +1,2231 @@
+{
+ "descriere": "Tabele structurate din cele 4 documente incarcate 2026-12-25 (trepte, marturii, semne, scari, frecvente).",
+ "total": 26,
+ "pe_sursa": {
+  "ionascu-teoria-muzicii-psaltice": 6,
+  "partituri-grecesti-luca": 3,
+  "tabele-psaltica": 7,
+  "teoretikon-konstantinou": 10
+ },
+ "tabele": [
+  {
+   "sursa": "partituri-grecesti-luca",
+   "titlu": "Frecvența glasurilor în liniile citibile 'ἦχος ...' (text integral, nu număr de piese)",
+   "coloane": [
+    "glas",
+    "linii"
+   ],
+   "randuri": [
+    [
+     "γ΄ (3)",
+     32
+    ],
+    [
+     "β΄ (2)",
+     15
+    ],
+    [
+     "πλ.δ΄ (plagal 4)",
+     13
+    ],
+    [
+     "δ΄ (4)",
+     6
+    ],
+    [
+     "πλ.β΄ (plagal 2)",
+     3
+    ],
+    [
+     "πλ.α΄ (plagal 1)",
+     2
+    ],
+    [
+     "α΄ (1)",
+     2
+    ],
+    [
+     "βαρύς (varis)",
+     1
+    ]
+   ],
+   "pagina_sursa": "căutare integrală",
+   "incredere_citire": "mare"
+  },
+  {
+   "sursa": "partituri-grecesti-luca",
+   "titlu": "Secțiuni din antetul editorial (număr de pagini cu antet detectat, total 193)",
+   "coloane": [
+    "sectiune",
+    "pagini_cu_antet"
+   ],
+   "randuri": [
+    [
+     "Λειτουργικά",
+     22
+    ],
+    [
+     "Ἀπόστολος",
+     19
+    ],
+    [
+     "Στιχολογία",
+     17
+    ],
+    [
+     "Ἐν πρώτοις, μνήσθητι...",
+     17
+    ],
+    [
+     "Θεοτοκίον",
+     12
+    ],
+    [
+     "Συναπτή",
+     9
+    ],
+    [
+     "Εἴσοδος",
+     8
+    ],
+    [
+     "Ἀναστάσιμον τροπάριον",
+     7
+    ],
+    [
+     "Νῦν ἀπολύεις",
+     6
+    ],
+    [
+     "Δοξαστικόν",
+     5
+    ],
+    [
+     "Εἰσοδικόν",
+     5
+    ],
+    [
+     "Στιχηρά",
+     4
+    ],
+    [
+     "Προσόμοια Ἀποστόλου Λουκᾶ",
+     8
+    ],
+    [
+     "Ἑσπέρας προκείμενον",
+     4
+    ],
+    [
+     "Τιμιωτέρα",
+     4
+    ],
+    [
+     "Ἐξαποστειλάρια + ἀπ.Λουκᾶ",
+     8
+    ],
+    [
+     "Εὐλογητάρια",
+     3
+    ],
+    [
+     "Καταβασία θ΄ ᾠδῆς",
+     3
+    ],
+    [
+     "Θεία Λειτουργία",
+     3
+    ],
+    [
+     "Τάξις Ἑωθινοῦ Εὐαγγελίου",
+     2
+    ],
+    [
+     "Δοξολογία",
+     2
+    ],
+    [
+     "Ἀπολυτίκια",
+     2
+    ],
+    [
+     "Αἶνοι",
+     1
+    ],
+    [
+     "Ἀναβαθμοί",
+     1
+    ],
+    [
+     "Μακαρισμοί",
+     1
+    ],
+    [
+     "Ἄξιόν ἐστιν...",
+     1
+    ],
+    [
+     "Ἀπόλυσις",
+     1
+    ]
+   ],
+   "pagina_sursa": "antete pp.63-812",
+   "incredere_citire": "mare"
+  },
+  {
+   "sursa": "partituri-grecesti-luca",
+   "titlu": "Index chinonice (eșantion structurat, pp.660-661; număr = valoarea din index, neinterpretată)",
+   "coloane": [
+    "glas",
+    "numar_index",
+    "compozitor"
+   ],
+   "randuri": [
+    [
+     "α΄",
+     385,
+     "Πέτρου Λαμπαδαρίου"
+    ],
+    [
+     "α΄",
+     130,
+     "Ἰωάσαφ Διονυσιάτου"
+    ],
+    [
+     "α΄",
+     301,
+     "Δημητρίου Κουτσαρδάκη"
+    ],
+    [
+     "β΄",
+     395,
+     "Πέτρου Λαμπαδαρίου"
+    ],
+    [
+     "γ΄",
+     518,
+     "Πέτρου Λαμπαδαρίου"
+    ],
+    [
+     "δ΄",
+     459,
+     "Πέτρου Λαμπαδαρίου"
+    ],
+    [
+     "πλ.α΄",
+     663,
+     "Γεωργίου Ἀργυροπούλου"
+    ],
+    [
+     "πλ.β΄",
+     472,
+     "Χουρμουζίου Χαρτοφύλακος"
+    ],
+    [
+     "βαρύς",
+     468,
+     "Γεωργίου τοῦ Κρητός"
+    ],
+    [
+     "πλ.δ΄",
+     468,
+     "Πέτρου Λαμπαδαρίου"
+    ]
+   ],
+   "pagina_sursa": "660-661",
+   "incredere_citire": "medie"
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-01",
+   "titlu": "Structura cărții (din Cuprins)",
+   "pagina_pdf": [
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "Prefață ediția românească",
+     13
+    ],
+    [
+     "Nota traducătorului",
+     15
+    ],
+    [
+     "Prefața autorului",
+     23
+    ],
+    [
+     "Cap. I Notația, timpul/ritmul, intervalele",
+     29
+    ],
+    [
+     "Cap. II Elemente de expresie",
+     61
+    ],
+    [
+     "Cap. III Generalități despre glasuri",
+     81
+    ],
+    [
+     "Cap. IV Diatonic moale (A)",
+     101
+    ],
+    [
+     "Cap. V Diatonic dur (A)",
+     175
+    ],
+    [
+     "Cap. VI Diatonic moale (B)",
+     197
+    ],
+    [
+     "Cap. VII Diatonic dur (B)",
+     221
+    ],
+    [
+     "Cap. VIII Cromatic moale (A)",
+     231
+    ],
+    [
+     "Cap. IX Cromatic dur (A)",
+     257
+    ],
+    [
+     "Cap. X Cromatic moale (B)",
+     273
+    ],
+    [
+     "Cap. XI Cromatic dur (B) / Nenano",
+     283
+    ],
+    [
+     "Anexa I Paralaghie scară naturală",
+     289
+    ],
+    [
+     "Anexa II Paralaghie semne consonantice",
+     331
+    ],
+    [
+     "Anexa III Fraze treptat/salt",
+     339
+    ],
+    [
+     "Anexa IV Exemple de execuție",
+     359
+    ],
+    [
+     "Anexa V Partea teoretică",
+     363
+    ],
+    [
+     "Anexa VI Apihime",
+     371
+    ],
+    [
+     "Anexa VII Roata",
+     383
+    ],
+    [
+     "Anexa VIII Material audio cuprins",
+     391
+    ],
+    [
+     "Bibliografie",
+     399
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-02",
+   "titlu": "Semne vocalice și valoare în secunde/trepte",
+   "pagina_pdf": [
+    34,
+    35
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "ison (menținere)",
+     0
+    ],
+    [
+     "oligon",
+     1
+    ],
+    [
+     "oxia",
+     1
+    ],
+    [
+     "petasti",
+     1
+    ],
+    [
+     "chendime (pereche)",
+     1
+    ],
+    [
+     "o chendimă (comasat)",
+     2
+    ],
+    [
+     "ipsili (comasat)",
+     4
+    ],
+    [
+     "apostrof",
+     -1
+    ],
+    [
+     "iporoi (consecutiv)",
+     -2
+    ],
+    [
+     "elafron (comasat)",
+     -2
+    ],
+    [
+     "hamili (comasat)",
+     -4
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-03",
+   "titlu": "Semne temporale de zăbovire",
+   "pagina_pdf": [
+    41
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "clasma / țakisma",
+     "+1 timp"
+    ],
+    [
+     "apli",
+     "+1 timp"
+    ],
+    [
+     "dipli",
+     "+2 timpi"
+    ],
+    [
+     "tripli",
+     "+3 timpi"
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-04",
+   "titlu": "Semne care împart și măresc (argon family)",
+   "pagina_pdf": [
+    47,
+    48
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "argon",
+     "gorgon + clasma (+1)"
+    ],
+    [
+     "tri(i)miargon / imiolion",
+     "gorgon + dipli (+2)"
+    ],
+    [
+     "diargon",
+     "gorgon + tripli (+3)"
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-05",
+   "titlu": "Scara naturală diatonic moale din Ni (secțiuni)",
+   "pagina_pdf": [
+    53,
+    101
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "Ni-Pa",
+     12
+    ],
+    [
+     "Pa-Vu",
+     10
+    ],
+    [
+     "Vu-Ga",
+     8
+    ],
+    [
+     "Ga-Di (despărțitor în plagal IV)",
+     12
+    ],
+    [
+     "Di-Ke",
+     12
+    ],
+    [
+     "Ke-Zo'",
+     10
+    ],
+    [
+     "Zo'-Ni'",
+     8
+    ],
+    [
+     "total",
+     72
+    ],
+    [
+     "tetracord",
+     30
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-06",
+   "titlu": "Intervale după distanța în trepte",
+   "pagina_pdf": [
+    54,
+    55,
+    363
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     1,
+     "ton/secundă",
+     "disonant"
+    ],
+    [
+     2,
+     "difonie/terță",
+     "imperfect"
+    ],
+    [
+     3,
+     "trifonie/cvartă/tetracord",
+     "consonant"
+    ],
+    [
+     4,
+     "tetrafonie/cvintă/pentacord",
+     "consonant"
+    ],
+    [
+     5,
+     "pentafonie/sextă",
+     "imperfect"
+    ],
+    [
+     6,
+     "hexafonie/septimă",
+     "disonant"
+    ],
+    [
+     7,
+     "heptafonie/diapazon/octavă",
+     "consonant"
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-07",
+   "titlu": "Tabel semne urcătoare/coborâtoare 1-12 trepte (structură)",
+   "pagina_pdf": [
+    60
+   ],
+   "incredere_citire": "medie",
+   "randuri": [
+    [
+     "trepte",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    ],
+    [
+     "coloane",
+     [
+      "Urcătoare (mai multe combinații grafice pe rând)",
+      "Coborâtoare (o combinație grafică pe rând)"
+     ]
+    ],
+    [
+     "nota",
+     "Glifele trebuie mapate vizual pe Neanes/font; nu au fost transcrise ca text."
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-08",
+   "titlu": "Apihime polisilabice",
+   "pagina_pdf": [
+    85,
+    371
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "Ananes",
+     "Glas I"
+    ],
+    [
+     "Neanes",
+     "Glas II"
+    ],
+    [
+     "Nana",
+     "Glas III"
+    ],
+    [
+     "Aghia",
+     "Glas IV"
+    ],
+    [
+     "Aneanes",
+     "Plagal I"
+    ],
+    [
+     "Neheanes / Leghetos",
+     "Plagal II"
+    ],
+    [
+     "Aanes",
+     "Plagal III / Varis"
+    ],
+    [
+     "Neaghie",
+     "Plagal IV"
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-09",
+   "titlu": "Cadențe după punctuație",
+   "pagina_pdf": [
+    82
+   ],
+   "incredere_citire": "mare",
+   "randuri": [
+    [
+     "virgulă",
+     "imperfectă",
+     "difonie/tetrafonie/heptafonie"
+    ],
+    [
+     "punct și virgulă / punct",
+     "perfectă",
+     "tetrafonie sau bază"
+    ],
+    [
+     "încheierea textului",
+     "finală",
+     "treapta I, formulă specifică"
+    ]
+   ]
+  },
+  {
+   "sursa": "teoretikon-konstantinou",
+   "id": "TAB-10",
+   "titlu": "Glas I cromatic moale difonic de la Ke - schemă intervalică grafică",
+   "pagina_pdf": [
+    280
+   ],
+   "incredere_citire": "medie",
+   "randuri": [
+    [
+     "secțiuni citite în schemă",
+     [
+      10,
+      8,
+      8,
+      16,
+      6,
+      12,
+      12
+     ]
+    ],
+    [
+     "nota",
+     "Ordinea treptelor/mărturiilor din schemă citită vizual; verificarea mapării exacte cere imagine mărită."
+    ]
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T1",
+   "nr_sursa": 1,
+   "titlu": "Denumirea treptelor",
+   "pagini": [
+    1
+   ],
+   "tip": "listă (fără chenar)",
+   "coloane": [
+    "scriere latinească",
+    "scriere grecească (inițială majusculă)",
+    "scriere grecească (minusculă)",
+    "corespondență muzică apuseană"
+   ],
+   "incredere_citire": "mare",
+   "neclaritati": [],
+   "intrari": [
+    {
+     "ordine": 1,
+     "latina": "NI",
+     "greaca_majuscula": "Νη",
+     "greaca_minuscula": "νη",
+     "apusean": "Do",
+     "pagina": 1
+    },
+    {
+     "ordine": 2,
+     "latina": "PA",
+     "greaca_majuscula": "Πα",
+     "greaca_minuscula": "πα",
+     "apusean": "Re",
+     "pagina": 1
+    },
+    {
+     "ordine": 3,
+     "latina": "VU",
+     "greaca_majuscula": "Βου",
+     "greaca_minuscula": "βου",
+     "apusean": "Mi",
+     "pagina": 1
+    },
+    {
+     "ordine": 4,
+     "latina": "GA",
+     "greaca_majuscula": "Γα",
+     "greaca_minuscula": "γα",
+     "apusean": "Fa",
+     "pagina": 1
+    },
+    {
+     "ordine": 5,
+     "latina": "DI",
+     "greaca_majuscula": "Δι",
+     "greaca_minuscula": "δι",
+     "apusean": "Sol",
+     "pagina": 1
+    },
+    {
+     "ordine": 6,
+     "latina": "KE",
+     "greaca_majuscula": "Κε",
+     "greaca_minuscula": "κε",
+     "apusean": "La",
+     "pagina": 1
+    },
+    {
+     "ordine": 7,
+     "latina": "ZO",
+     "greaca_majuscula": "Ζω",
+     "greaca_minuscula": "ζω",
+     "apusean": "Si",
+     "pagina": 1
+    },
+    {
+     "ordine": 8,
+     "latina": "NI (octavă)",
+     "greaca_majuscula": "Νη",
+     "greaca_minuscula": "νη",
+     "apusean": "Do",
+     "pagina": 1
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T2",
+   "nr_sursa": 2,
+   "titlu": "Mărturiile scărilor diatonice",
+   "pagini": [
+    1
+   ],
+   "tip": "rând unic de mărturii (fără chenar); NU sunt tabele separate pe glasuri/scări",
+   "coloane": [
+    "treaptă (dedesubt, latină)",
+    "literă deasupra (=treapta)",
+    "scaunul treptei (dedesubtul literei)"
+   ],
+   "incredere_citire": "mare pentru trepte/ordine; medie pentru transcrierea grafică a scaunelor (font psaltic vechi, fără echivalent Unicode sigur)",
+   "neclaritati": [
+    "Scaunele sunt descrise grafic, nu codificate Unicode; pentru Kratima se leagă de glifele Neanes după treaptă, nu după descriere.",
+    "Zo, = Zo grav (virgulă jos); Zo'/Ni'/Pa' = octava superioară (apostrof)."
+   ],
+   "intrari": [
+    {
+     "ordine": 1,
+     "treapta": "Zo,",
+     "litera_deasupra": "ζ",
+     "scaun_descriere_grafica": "semn ondulat orizontal (scaun)",
+     "pagina": 1
+    },
+    {
+     "ordine": 2,
+     "treapta": "Ni",
+     "litera_deasupra": "ν",
+     "scaun_descriere_grafica": "scaun tip α/„d” cu cârlig",
+     "pagina": 1
+    },
+    {
+     "ordine": 3,
+     "treapta": "Pa",
+     "litera_deasupra": "π",
+     "scaun_descriere_grafica": "scaun tip q",
+     "pagina": 1
+    },
+    {
+     "ordine": 4,
+     "treapta": "Vu",
+     "litera_deasupra": "β (formă mică, ca 6)",
+     "scaun_descriere_grafica": "scaun tip λ/χ",
+     "pagina": 1
+    },
+    {
+     "ordine": 5,
+     "treapta": "Ga",
+     "litera_deasupra": "γ (formă ca Γ mic)",
+     "scaun_descriere_grafica": "scaun tip „n” dublu",
+     "pagina": 1
+    },
+    {
+     "ordine": 6,
+     "treapta": "Di",
+     "litera_deasupra": "Δ cu două puncte dedesubt",
+     "scaun_descriere_grafica": "scaun tip α/„d” cu cârlig",
+     "pagina": 1
+    },
+    {
+     "ordine": 7,
+     "treapta": "Ke",
+     "litera_deasupra": "χ cu două puncte dedesubt",
+     "scaun_descriere_grafica": "scaun tip q",
+     "pagina": 1
+    },
+    {
+     "ordine": 8,
+     "treapta": "Zo'",
+     "litera_deasupra": "ζ'",
+     "scaun_descriere_grafica": "scaun tip λ/χ",
+     "pagina": 1
+    },
+    {
+     "ordine": 9,
+     "treapta": "Ni'",
+     "litera_deasupra": "ν'",
+     "scaun_descriere_grafica": "scaun tip „n” dublu",
+     "pagina": 1
+    },
+    {
+     "ordine": 10,
+     "treapta": "Pa'",
+     "litera_deasupra": "π'",
+     "scaun_descriere_grafica": "scaun tip q",
+     "pagina": 1
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T3",
+   "nr_sursa": 3,
+   "titlu": "Semne vocalice (sau intervalice) simple",
+   "pagini": [
+    1
+   ],
+   "tip": "tabel cu chenar, 6 coloane (Ascendente: Semn|Denumire|Salt/Interval; Descendente: Semne|Denumire|Salt/Interval) + rând Ison pe toată lățimea",
+   "coloane": [
+    "direcție",
+    "denumire",
+    "trepte (semnat: + asc / − desc)",
+    "interval",
+    "funcție/notă",
+    "culoare în sursă"
+   ],
+   "incredere_citire": "mare",
+   "neclaritati": [
+    "Nu există semn simplu descendent de 3 trepte (cvartă) în tabel."
+   ],
+   "intrari": [
+    {
+     "directie": "neutru",
+     "denumire": "Ison",
+     "trepte": 0,
+     "interval": "primă",
+     "functie": "Menține sunetul arătat de caracterul/mărturia precedentă; nu urcă, nu coboară.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Oligon",
+     "trepte": 1,
+     "interval": "secundă",
+     "functie": "Neaccentuat; de obicei pe silabă consonantă.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Oxia",
+     "trepte": 1,
+     "interval": "secundă",
+     "functie": "Semn eliminat de sistima nouă (notat cu roșu).",
+     "culoare": "roșu",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Petasti",
+     "trepte": 1,
+     "interval": "secundă",
+     "functie": "Accentuat; numai pe consoană; precede semn descendent.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Două chendime",
+     "trepte": 1,
+     "interval": "secundă",
+     "functie": "Neaccentuate; pe prelungire de vocală.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Chendima",
+     "trepte": 2,
+     "interval": "terță",
+     "functie": "Apare doar sprijinită sau combinată.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "ascendent",
+     "denumire": "Ipsili",
+     "trepte": 4,
+     "interval": "cvintă",
+     "functie": "Apare doar sprijinit sau combinat.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "descendent",
+     "denumire": "Epstrof [sic; altundeva: epistrof]",
+     "trepte": -1,
+     "interval": "secundă",
+     "functie": "",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "descendent",
+     "denumire": "Iporoi",
+     "trepte": -2,
+     "interval": "secundă+secundă (1+1)",
+     "functie": "Pe prelungire de vocală.",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "descendent",
+     "denumire": "Elafron",
+     "trepte": -2,
+     "interval": "terță",
+     "functie": "",
+     "culoare": "negru",
+     "pagina": 1
+    },
+    {
+     "directie": "descendent",
+     "denumire": "Hamili",
+     "trepte": -4,
+     "interval": "cvintă",
+     "functie": "",
+     "culoare": "negru",
+     "pagina": 1
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T4",
+   "nr_sursa": 4,
+   "titlu": "Semne vocalice (sau intervalice) compuse (sprijinite, combinate, înlănțuite)",
+   "pagini": [
+    2,
+    3,
+    4
+   ],
+   "tip": "tabel cu chenar 6 coloane (Ascendente: Semn|Relație|Salt/Interval; Descendente: Semne|Relație|Salt/Interval), precedat de 3 rânduri de primă; la p.4 subtabel rar 8–15 trepte (3 coloane, fără titluri)",
+   "coloane": [
+    "pagină",
+    "direcție",
+    "relație",
+    "trepte",
+    "interval",
+    "funcție/notă",
+    "culoare în sursă"
+   ],
+   "incredere_citire": "mare pentru relație/interval/note; medie pentru identitatea componentelor fiecărei glife compuse (nu sunt numite în sursă; variantele negru/roșu/petasti se disting grafic)",
+   "neclaritati": [
+    "Semnele compuse nu au denumiri proprii în sursă, doar relație (sprijinite/combinate/înlănțuite).",
+    "Roșul nu e explicat global; explicit doar oxia = eliminată de sistima nouă (p.1). Nu se presupune că tot roșul = eliminat.",
+    "Subtabelul 8–15 trepte: direcțiile coloanelor deduse, nu etichetate (încredere medie)."
+   ],
+   "intrari": [
+    {
+     "pagina": 2,
+     "directie": "neutru",
+     "relatie": "Sprijinite",
+     "trepte": "0",
+     "interval": "primă",
+     "functie": "Menține sunetul; accentuat, pe consoană; precede semn descendent (variantă petasti).",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "neutru",
+     "relatie": "Sprijinite",
+     "trepte": "0",
+     "interval": "primă",
+     "functie": "Menține sunetul (variantă oligon).",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "neutru",
+     "relatie": "Sprijinite",
+     "trepte": "0",
+     "interval": "primă",
+     "functie": "Menține sunetul (variantă oxia).",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+2",
+     "interval": "terță",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1",
+     "interval": "secundă",
+     "functie": "Accentuat, pe consoană.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+2",
+     "interval": "terță",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1",
+     "interval": "secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+2",
+     "interval": "terță",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1",
+     "interval": "secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+2",
+     "interval": "terță",
+     "functie": "De regulă precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-2",
+     "interval": "terță",
+     "functie": "Accentuat, pe consoană.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Srijinite [sic = Sprijinite]",
+     "trepte": "+2",
+     "interval": "terță",
+     "functie": "De regulă precede semn descendent.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-2",
+     "interval": "terță",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Înlănțuire",
+     "trepte": "+1+1",
+     "interval": "secundă+secundă",
+     "functie": "Sunetul 2 pe prelungire de vocală.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-2",
+     "interval": "terță",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Înlănțuire",
+     "trepte": "+1+1",
+     "interval": "secundă+secundă",
+     "functie": "Sunetul 2 pe prelungire de vocală.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Înlănțuire",
+     "trepte": "-1-1",
+     "interval": "secundă+secundă",
+     "functie": "Prima notă într-o bătaie cu nota dinaintea ei.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "+2+1",
+     "interval": "terță+secundă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite+Înlănțuite",
+     "trepte": "-1-1",
+     "interval": "secundă+secundă",
+     "functie": "Ca rândul de deasupra; a 2-a notă are accent.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "+2+1",
+     "interval": "terță+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1-1",
+     "interval": "secundă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 2,
+     "directie": "ascendent",
+     "relatie": "Înlănțuire",
+     "trepte": "+1+1",
+     "interval": "secundă+secundă",
+     "functie": "Sunetul 1 pe prelungire de vocală.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 2,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1-1",
+     "interval": "secundă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Înlănțuire",
+     "trepte": "+1+1",
+     "interval": "secundă+secundă",
+     "functie": "Sunetul 1 pe prelungire de vocală.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-1-1",
+     "interval": "secundă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+3",
+     "interval": "cvartă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate",
+     "trepte": "-3",
+     "interval": "cvartă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+3",
+     "interval": "cvartă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-3",
+     "interval": "cvartă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+3",
+     "interval": "cvartă",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-3",
+     "interval": "cvartă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+4",
+     "interval": "cvintă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-3",
+     "interval": "cvartă",
+     "functie": "Accentuat, pe consoană.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+4",
+     "interval": "cvintă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-4",
+     "interval": "cvintă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Sprijinite",
+     "trepte": "+4",
+     "interval": "cvintă",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-4",
+     "interval": "cvintă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+5",
+     "interval": "sextă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Sprijinite",
+     "trepte": "-4",
+     "interval": "cvintă",
+     "functie": "Accentuat, pe consoană.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+5",
+     "interval": "sextă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate",
+     "trepte": "-5",
+     "interval": "sextă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+5",
+     "interval": "sextă",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-5",
+     "interval": "sextă",
+     "functie": "Accentuat, pe consoană; petastiul poate fi înlocuit cu oligon sau oxia.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate+Înlănțuite",
+     "trepte": "+5+1",
+     "interval": "sextă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate",
+     "trepte": "-6",
+     "interval": "septimă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Combinate+Înlănțuite",
+     "trepte": "+5+1",
+     "interval": "sextă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-6",
+     "interval": "septimă",
+     "functie": "Accentuat, pe consoană; petastiul poate fi înlocuit cu oligon sau oxia.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Sprijinite+Combinate",
+     "trepte": "+6",
+     "interval": "septimă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate",
+     "trepte": "-7",
+     "interval": "octavă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 3,
+     "directie": "ascendent",
+     "relatie": "Sprijinite+Combinate",
+     "trepte": "+6",
+     "interval": "septimă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 3,
+     "directie": "descendent",
+     "relatie": "Combinate+Sprijinite",
+     "trepte": "-7",
+     "interval": "octavă",
+     "functie": "Accentuat, pe consoană; petastiul poate fi înlocuit cu oligon sau oxia.",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Sprijinite+Combinate",
+     "trepte": "+6",
+     "interval": "septimă",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Combinate+Sprijinite+Înlănțuite",
+     "trepte": "+6+1",
+     "interval": "septimă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Sprijinite+Combinate+Înlănțuite",
+     "trepte": "+6+1",
+     "interval": "septimă+secundă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+7",
+     "interval": "octavă",
+     "functie": "",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+7",
+     "interval": "octavă",
+     "functie": "",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 4,
+     "directie": "ascendent",
+     "relatie": "Combinate",
+     "trepte": "+7",
+     "interval": "octavă",
+     "functie": "Accentuat, pe consoană; precede semn descendent.",
+     "culoare": "negru"
+    }
+   ],
+   "subtabel_rar_8_15": [
+    {
+     "pagina": 4,
+     "trepte": 8,
+     "variante_grafice_stanga_ascendente": 3,
+     "variante_grafice_dreapta_descendente": 1,
+     "descriere_descendent": "",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 9,
+     "variante_grafice_stanga_ascendente": 3,
+     "variante_grafice_dreapta_descendente": 2,
+     "descriere_descendent": "",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 10,
+     "variante_grafice_stanga_ascendente": 3,
+     "variante_grafice_dreapta_descendente": 1,
+     "descriere_descendent": "",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 11,
+     "variante_grafice_stanga_ascendente": 3,
+     "variante_grafice_dreapta_descendente": 1,
+     "descriere_descendent": "",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 12,
+     "variante_grafice_stanga_ascendente": 3,
+     "variante_grafice_dreapta_descendente": 1,
+     "descriere_descendent": "",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 13,
+     "variante_grafice_stanga_ascendente": 2,
+     "variante_grafice_dreapta_descendente": 0,
+     "descriere_descendent": "Descendent: 3 hamili suprapuși cu epistrof sub ei.",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 14,
+     "variante_grafice_stanga_ascendente": 2,
+     "variante_grafice_dreapta_descendente": 0,
+     "descriere_descendent": "Descendent: 3 hamili suprapuși cu elafron sub ei.",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    },
+    {
+     "pagina": 4,
+     "trepte": 15,
+     "variante_grafice_stanga_ascendente": 1,
+     "variante_grafice_dreapta_descendente": 0,
+     "descriere_descendent": "Descendent: 3 hamili suprapuși cu elafron combinat cu epistrof sub ei.",
+     "culoare": "roșu (tot subtabelul)",
+     "nota": "Coloanele subtabelului rar nu au titluri; stânga=ascendente, dreapta=descendente dedus din descrierile cu hamili (semn descendent)."
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T5",
+   "nr_sursa": 5,
+   "titlu": "Semne vocalice compuse ascendent și descendent (sau invers) în același timp",
+   "pagini": [
+    5
+   ],
+   "tip": "tabel 4 coloane fără titluri (Semn|Efect|Semn|Efect); stânga 7 rânduri, dreapta 6 rânduri",
+   "coloane": [
+    "efect (succesiune de salturi)",
+    "variante grafice",
+    "culoare"
+   ],
+   "incredere_citire": "mare pentru efecte; medie pentru componentele glifelor (nenumite)",
+   "neclaritati": [
+    "Stânga: câte 2 variante (negru + roșu). Dreapta (5–10 desc.): câte 1 variantă, toate roșii."
+   ],
+   "intrari": [
+    {
+     "pagina": 5,
+     "efect": "Menține +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "1 descendent +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "2 descendent +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "1+1 descendent +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "1+1 descendent (prima într-o bătaie cu nota precedentă) +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "3 descendent +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "4 descendent +1 ascendent",
+     "variante_grafice": 2,
+     "culoare": "negru+roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "5 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "6 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "7 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "8 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "9 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 5,
+     "efect": "10 descendent +1 ascendent",
+     "variante_grafice": 1,
+     "culoare": "roșu"
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T6",
+   "nr_sursa": 6,
+   "titlu": "Semnele temporale",
+   "pagini": [
+    5,
+    6
+   ],
+   "tip": "tabel 4 coloane fără titluri (Semn|Denumire+funcție|Exemplu|Exemplu); coloanele 3–4 = exemple grafice nenumite",
+   "coloane": [
+    "denumire",
+    "funcție",
+    "nr. exemple grafice în coloanele 3–4",
+    "culoare"
+   ],
+   "incredere_citire": "mare pentru denumiri/funcții; medie pentru citirea exemplelor grafice compuse",
+   "neclaritati": [
+    "Exemplele din coloanele 3–4 nu au legendă; sunt înregistrate doar ca număr, nu transcrise neumă cu neumă."
+   ],
+   "intrari": [
+    {
+     "pagina": 5,
+     "denumire": "Gorgon",
+     "functie": "2 semne într-o bătaie; notat pe al 2-lea sunet.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 5,
+     "denumire": "Digorgon",
+     "functie": "3 semne într-o bătaie; notat pe al 2-lea sunet.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 5,
+     "denumire": "Trigorgon",
+     "functie": "4 semne într-o bătaie; notat pe al 2-lea sunet.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 5,
+     "denumire": "Clasma",
+     "functie": "Dublează durata notei pe care e notată.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Apli",
+     "functie": "Adaugă 1 bătaie notei.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Dipli",
+     "functie": "Adaugă 2 bătăi notei.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Tripli",
+     "functie": "Adaugă 3 bătăi notei.",
+     "exemple_grafice": 0,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Argonul",
+     "functie": "Cele 2 semne dinainte: într-o bătaie; semnul purtător prelungit +1 timp.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Trimiargonul",
+     "functie": "Cele 2 semne dinainte: într-o bătaie; purtătorul prelungit +2 timpi.",
+     "exemple_grafice": 2,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Diargonul",
+     "functie": "Cele 2 semne dinainte: într-o bătaie; purtătorul prelungit +3 timpi.",
+     "exemple_grafice": 0,
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Pauză (varia + gorgon + punct)",
+     "functie": "Pauză de 1/2 timp.",
+     "exemple_grafice": 0,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Pauză (varia + punct)",
+     "functie": "Pauză de 1 timp.",
+     "exemple_grafice": 0,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Pauză (varia + 2 puncte)",
+     "functie": "Pauză de 2 timpi.",
+     "exemple_grafice": 0,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Pauză (varia + 3 puncte)",
+     "functie": "Pauză de 3 timpi.",
+     "exemple_grafice": 0,
+     "culoare": "negru"
+    },
+    {
+     "pagina": 6,
+     "denumire": "Împărțire inegală a timpului (gorgon/digorgon/trigorgon cu 1–2 puncte)",
+     "functie": "Semnul vocalic de lângă semnul temporal: durată dublă (1 punct) / triplă (2 puncte) față de celelalte din grup. Exemple: ison 2/3 + oligon 1/3; oligon 2/4 + 2 isoane câte 1/4.",
+     "exemple_grafice": 2,
+     "culoare": "negru"
+    }
+   ]
+  },
+  {
+   "sursa": "tabele-psaltica",
+   "id": "T7",
+   "nr_sursa": "6 (duplicat în sursă)",
+   "titlu": "Elemente de expresie muzicală (semne hironomice) — semne pe care se fac ornamente muzicale",
+   "pagini": [
+    7
+   ],
+   "tip": "tabel 3 coloane (Semn|Denumire|Categorie, cu celule de categorie comasate)",
+   "coloane": [
+    "denumire",
+    "categorie",
+    "culoare"
+   ],
+   "incredere_citire": "mare",
+   "neclaritati": [
+    "Numerotarea secțiunii repetă „6.” (ca semnele temporale) — eroare de numerotare în sursă, nu de conținut."
+   ],
+   "intrari": [
+    {
+     "pagina": 7,
+     "denumire": "Petasti",
+     "categorie": "semn vocalic",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Psifiston",
+     "categorie": "semn consonantic, fără valoare temporală",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Varia",
+     "categorie": "semn consonantic, fără valoare temporală",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Omalon",
+     "categorie": "semn consonantic, fără valoare temporală",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Antichenoma",
+     "categorie": "semn consonantic, fără valoare temporală",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Eteron",
+     "categorie": "semn consonantic, fără valoare temporală",
+     "culoare": "negru"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Isaki",
+     "categorie": "semn vocalic",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Oxia",
+     "categorie": "semn vocalic",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Țakisma",
+     "categorie": "semn temporal",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Piesma",
+     "categorie": "semn cu aspect consonantic",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Tromikon",
+     "categorie": "semn cu aspect consonantic",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Ekstrepton",
+     "categorie": "semn cu aspect consonantic",
+     "culoare": "roșu"
+    },
+    {
+     "pagina": 7,
+     "denumire": "Lighisma",
+     "categorie": "semn cu aspect consonantic",
+     "culoare": "roșu"
+    }
+   ]
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "trepte",
+   "continut": {
+    "scara": [
+     "Ni",
+     "Pa",
+     "Vu",
+     "Ga",
+     "Di",
+     "Ke",
+     "Zo",
+     "Ni'"
+    ],
+    "corespondent_liniar": [
+     "Do",
+     "Re",
+     "Mi",
+     "Fa",
+     "Sol",
+     "La",
+     "Si",
+     "Do'"
+    ],
+    "pagina": 82
+   }
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "semne_vocalice_pana_la_octava",
+   "continut": {
+    "ison": 0,
+    "ascendent_1": [
+     "oligon",
+     "petasti",
+     "kentime (2 kentime)"
+    ],
+    "ascendent_2": [
+     "oligon+kentimă",
+     "petasti+kentimă"
+    ],
+    "descendent_1": [
+     "epistrof"
+    ],
+    "descendent_2_consecutiv": [
+     "hamilton/iporoi"
+    ],
+    "descendent_2_salt": [
+     "elafron"
+    ],
+    "descendent_3_7": "combinații elafron+semne descendente",
+    "pagina": 27,
+    "incredere_citire": "medie pentru glife, mare pentru valori"
+   }
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "temporale_batai",
+   "continut": {
+    "clasma": 2,
+    "apli": 2,
+    "dipli": 3,
+    "tripli": 4,
+    "gorgon": "2 semne/1 bătaie",
+    "digorgon": "3 semne/1 bătaie",
+    "trigorgon": "4 semne/1 bătaie",
+    "pagina": 36
+   }
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "scari_intervale_sectiuni_sau_tonuri",
+   "continut": {
+    "nota": "intervale de jos în sus, în secțiuni (autentic bizantin) / tonuri (convențional temperat)",
+    "glas_I_Pa": {
+     "autentic_22": [
+      3,
+      2,
+      4,
+      4,
+      3,
+      2,
+      4
+     ],
+     "conventional": [
+      1,
+      0.5,
+      1,
+      1,
+      1,
+      0.5,
+      1
+     ],
+     "pagina": 104
+    },
+    "glas_III_Ga_enarmonic": {
+     "autentic": [
+      4,
+      4,
+      1,
+      4,
+      4,
+      1,
+      4
+     ],
+     "conventional": [
+      1,
+      1,
+      0.5,
+      1,
+      1,
+      0.5,
+      1
+     ],
+     "pagina": 115
+    },
+    "glas_IV_leghetos_Vu": {
+     "autentic": [
+      2,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3
+     ],
+     "conventional": [
+      0.5,
+      1,
+      1,
+      1,
+      0.5,
+      1,
+      1
+     ],
+     "pagina": 120
+    },
+    "glas_VII_enarmonic_Ga": {
+     "autentic": [
+      4,
+      4,
+      1,
+      4,
+      4,
+      1,
+      4
+     ],
+     "conventional": [
+      1,
+      1,
+      0.5,
+      1,
+      1,
+      1,
+      0.5
+     ],
+     "pagina": 141,
+     "incredere_citire": "medie (ultimul interval convențional neclar în scan)"
+    },
+    "glas_VIII_Ni": {
+     "autentic": [
+      4,
+      3,
+      2,
+      4,
+      4,
+      3,
+      2
+     ],
+     "conventional": [
+      1,
+      1,
+      0.5,
+      1,
+      1,
+      1,
+      0.5
+     ],
+     "pagina": 150
+    },
+    "glas_II_cromatic_Ni_Ni'": {
+     "hrisant_68": [
+      7,
+      14,
+      7,
+      12,
+      7,
+      14,
+      7
+     ],
+     "pann_22": [
+      2,
+      5,
+      2,
+      4,
+      2,
+      5,
+      2
+     ],
+     "konstantinou_72": [
+      8,
+      16,
+      6,
+      12,
+      8,
+      16,
+      6
+     ],
+     "temperat_12": [
+      0.5,
+      1.5,
+      0.5,
+      1,
+      0.5,
+      1.5,
+      0.5
+     ],
+     "pagina": 101,
+     "incredere_citire": "medie"
+    },
+    "glas_VI_cromatic_Ni_Ni'": {
+     "hrisant_68": [
+      7,
+      18,
+      3,
+      12,
+      7,
+      18,
+      3
+     ],
+     "pann_22": [
+      2,
+      6,
+      1,
+      4,
+      2,
+      6,
+      1
+     ],
+     "konstantinou_72": [
+      6,
+      18,
+      6,
+      12,
+      6,
+      18,
+      6
+     ],
+     "temperat_12": [
+      0.5,
+      1.5,
+      0.5,
+      1,
+      0.5,
+      1.5,
+      0.5
+     ],
+     "pagina": 101,
+     "incredere_citire": "medie"
+    }
+   }
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "glasuri_baze",
+   "continut": {
+    "I": "Pa (dorios)",
+    "II": "Di (lidios, cromatic)",
+    "III": "Ga (frigios, enarmonic/diatonic)",
+    "IV": "Vu leghetos (mixolidian)",
+    "V": "Pa (hipodorios)",
+    "VI": "Pa (hipolidios, cromatic)",
+    "VII": "Ga enarmonic / Zo varis (hipofrigian)",
+    "VIII": "Ni (hipomixolidios)",
+    "pagina": 84
+   }
+  },
+  {
+   "sursa": "ionascu-teoria-muzicii-psaltice",
+   "titlu": "marturii",
+   "continut": {
+    "categorii": [
+     "diatonice (ehuri 1,4,5,8)",
+     "cromatice eh2",
+     "cromatice eh6",
+     "muștar",
+     "enarmonice agem eh3,7",
+     "nisabur",
+     "hisar"
+    ],
+    "trepte": [
+     "Pa",
+     "Vu",
+     "Ga",
+     "Di",
+     "Ke",
+     "Zo",
+     "Ni",
+     "Pa'"
+    ],
+    "pagina": 82,
+    "nota": "glifele mărturiilor nu se pot reda fidel text; se păstrează structura tabelului pentru randare din imagine la nevoie",
+    "incredere_citire": "medie"
+   }
+  }
+ ]
+}

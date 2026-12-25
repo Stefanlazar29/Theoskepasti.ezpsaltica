@@ -5,7 +5,7 @@
 // acțiune «refuza»/«avertizeaza» care se pot verifica determinist pe
 // elementele partiturii; unde practica Neanes/modernă diferă de carte,
 // constatarea e avertisment, nu eroare, și diferența e spusă explicit.
-import { checkMartyriae, neumeName, type ScoreElement } from "./neumes";
+import { checkMartyriae, gorgonBottomAllowed, neumeName, type ScoreElement } from "./neumes";
 
 export type TheoryFinding = {
   severity: "eroare" | "avertisment" | "sugestie";
@@ -72,6 +72,8 @@ export function verifyScoreTheory(elements: ScoreElement[]): TheoryFinding[] {
   let hasYfesis = false;
   let uncertainCount = 0;
   let firstUncertain: number | null = null;
+  let gorgonBelowCount = 0;
+  let firstGorgonBelow: number | null = null;
 
   elements.forEach((el, index) => {
     if (el.type !== "note" || !el.q) return;
@@ -172,6 +174,10 @@ export function verifyScoreTheory(elements: ScoreElement[]): TheoryFinding[] {
       });
     }
     const gorgon = el.gorgon ?? "";
+    if (gorgon === "Gorgon_Bottom" && !gorgonBottomAllowed(q)) {
+      gorgonBelowCount += 1;
+      if (firstGorgonBelow === null) firstGorgonBelow = index;
+    }
     if (/argon/i.test(gorgon) && q !== "OligonPlusKentemata" && q !== "KentemataPlusOligon") {
       findings.push({
         severity: "eroare", elementIndex: index,
@@ -210,6 +216,15 @@ export function verifyScoreTheory(elements: ScoreElement[]): TheoryFinding[] {
         ruleId: "TM-I-E-44-1", citation: RULES.martyriaStart,
       });
     }
+  }
+
+  if (gorgonBelowCount > 0) {
+    findings.push({
+      severity: "sugestie",
+      elementIndex: firstGorgonBelow,
+      message: `${gorgonBelowCount} ${gorgonBelowCount === 1 ? "gorgon stă" : "gorgoane stau"} dedesubt pe neume unde regula de așezare cere deasupra (dedesubt doar la oligonul fără sprijin dedesubt și la kentemata singură, cum se vede în partiturile încărcate). Butonul „Repoziționează semnele” le urcă deasupra.`,
+      ruleId: "", citation: "regula de așezare din partiturile încărcate",
+    });
   }
 
   if (uncertainCount > 0) {

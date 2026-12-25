@@ -102,3 +102,176 @@ export const corrections = sqliteTable("corrections", {
   context: text("context").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
 });
+
+// Istoricul de învățare al modelului AI: fiecare mișcare/așezare a
+// neumelor (inserare, înlocuire, mutare în partitură, reglaj fin
+// sus/jos, semne temporale, așezare pagină) și fiecare cerere către AI
+// (chat, diortosire, transcriere, propunere confirmată/respinsă) se
+// înregistrează cu poziția și contextul exact. Din repetări se nasc
+// preseturile de așezare; din tot istoricul, profilul învățat care
+// intră în prompturile chatului, diortosirii și transcrierii.
+export const learningEvents = sqliteTable("learning_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  clientEventId: text("client_event_id"),
+  documentId: integer("document_id"),
+  documentTitle: text("document_title").notNull().default(""),
+  kind: text("kind").notNull(),
+  summary: text("summary").notNull().default(""),
+  detailJson: text("detail_json").notNull().default("{}"),
+  beforeJson: text("before_json").notNull().default(""),
+  afterJson: text("after_json").notNull().default(""),
+  elementId: text("element_id").notNull().default(""),
+  elementIndex: integer("element_index"),
+  selectionLabel: text("selection_label").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Metode prestabilite de așezare, învățate din repetări: pentru o
+// combinație exactă (semn bazic + semn temporal/ajutător + parte
+// sus/jos) rețin deplasarea verticală finală aleasă de Stefan.
+// Status: observare (o singură probă) → propus (repetări consecvente)
+// → confirmat/corectat de Stefan (se aplică automat la inserări).
+export const placementPresets = sqliteTable("placement_presets", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  comboKey: text("combo_key").notNull(),
+  baseQ: text("base_q").notNull().default(""),
+  signKind: text("sign_kind").notNull().default("base"),
+  signValue: text("sign_value").notNull().default(""),
+  side: text("side").notNull().default("automat"),
+  offsetSteps: integer("offset_steps").notNull().default(0),
+  samples: integer("samples").notNull().default(0),
+  status: text("status").notNull().default("observare"),
+  source: text("source").notNull().default("invatare"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Instantanee ale profilului învățat, generate de AI din istoric:
+// rezumat, preferințe de așezare/diortosire cu dovezi, cereri
+// frecvente și recomandări. Cel mai recent intră în prompturi.
+export const learningProfiles = sqliteTable("learning_profiles", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  summary: text("summary").notNull().default(""),
+  preferencesJson: text("preferences_json").notNull().default("[]"),
+  requestsJson: text("requests_json").notNull().default("[]"),
+  recommendationsJson: text("recommendations_json").notNull().default("[]"),
+  basedOnEvents: integer("based_on_events").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Subagenții de analiză și antrenare (în spate, fila Dezvoltator):
+// fiecare are domeniul lui, lecțiile învățate din cărți/încărcări și
+// istoricul rulărilor. Teoria și stilul neumelor din materiale
+// avizate academic intră automat (fără confirmare manuală), cu
+// sursa și pagina; confirmarea lui Stefan rămâne pentru corecțiile
+// concrete pe partitura lui. Contradicțiile între surse se
+// semnalează pe lecție (status=contradictie), nu se ascund.
+export const trainingAgents = sqliteTable("training_agents", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull().default(""),
+  task: text("task").notNull().default(""),
+  lessons: integer("lessons").notNull().default(0),
+  runs: integer("runs").notNull().default(0),
+  status: text("status").notNull().default("asteptare"),
+  lastSummary: text("last_summary").notNull().default(""),
+  // Nivelul de inteligență măsurat obiectiv: scor de evaluare pe
+  // documentele reale (set-test), eticheta a ce s-a măsurat și
+  // scorul anterior, pentru evoluția +/−. Nimic inventat.
+  evalScore: integer("eval_score"),
+  prevEvalScore: integer("prev_eval_score"),
+  evalLabel: text("eval_label").notNull().default(""),
+  level: text("level").notNull().default("nemasurat"),
+  lastRunAt: integer("last_run_at", { mode: "timestamp_ms" }),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Sursele de antrenare: cărți de teorie, tabele, cărți de cântări și
+// orice încărcare acceptată de algoritmul de intrare. Paginile
+// scanate se citesc pe loturi (pages_processed crește la fiecare
+// ciclu de antrenare), nu toate odată.
+export const trainingSources = sqliteTable("training_sources", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  author: text("author").notNull().default(""),
+  kind: text("kind").notNull().default("teorie"),
+  language: text("language").notNull().default(""),
+  filename: text("filename").notNull().default(""),
+  pages: integer("pages").notNull().default(0),
+  pagesProcessed: integer("pages_processed").notNull().default(0),
+  status: text("status").notNull().default("in_coada"),
+  blobKey: text("blob_key"),
+  note: text("note").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Lecțiile subagenților: reguli, stil de neume, termeni, structură —
+// extrase din surse și intrate automat în corpusul normativ de
+// lucru, fiecare cu citarea sursei și paginii.
+export const trainingLessons = sqliteTable("training_lessons", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceId: integer("source_id"),
+  agent: text("agent").notNull().default("corpus"),
+  kind: text("kind").notNull().default("regula"),
+  title: text("title").notNull().default(""),
+  body: text("body").notNull().default(""),
+  sourcePage: text("source_page").notNull().default(""),
+  citation: text("citation").notNull().default(""),
+  status: text("status").notNull().default("automat"),
+  contradictionWith: text("contradiction_with").notNull().default(""),
+  searchText: text("search_text").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Coada de încărcări: algoritmul de intrare clasifică fiecare fișier
+// încărcat din aplicație (partitură / teorie / tabel / text /
+// Neanes) și îl rutează spre transcriere, antrenare sau import —
+// nimic nu se respinge fără drum.
+export const uploadJobs = sqliteTable("upload_jobs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  filename: text("filename").notNull().default(""),
+  mimeType: text("mime_type").notNull().default(""),
+  sizeBytes: integer("size_bytes").notNull().default(0),
+  kind: text("kind").notNull().default("necunoscut"),
+  route: text("route").notNull().default(""),
+  status: text("status").notNull().default("primit"),
+  pages: integer("pages").notNull().default(0),
+  pagesProcessed: integer("pages_processed").notNull().default(0),
+  sourceId: integer("source_id"),
+  documentId: integer("document_id"),
+  message: text("message").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+// Articolul viu al fiecărui document încărcat: ce este, structură,
+// ehuri/martirii, reguli extrase cu pagină, stilul neumelor,
+// contradicții, lecții învățate. Se actualizează pe declanșatori
+// (încărcare nouă, corecție confirmată, lecție nouă care îl atinge),
+// cu versiuni și jurnal „ce s-a schimbat” — nu prin re-citire oarbă
+// periodică a tot.
+export const documentArticles = sqliteTable("document_articles", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceId: integer("source_id"),
+  documentId: integer("document_id"),
+  title: text("title").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  body: text("body").notNull().default(""),
+  statsJson: text("stats_json").notNull().default("{}"),
+  contentHash: text("content_hash").notNull().default(""),
+  version: integer("version").notNull().default(1),
+  stale: integer("stale").notNull().default(0),
+  staleReason: text("stale_reason").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
+export const articleChanges = sqliteTable("article_changes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  articleId: integer("article_id").notNull(),
+  version: integer("version").notNull().default(1),
+  triggerKind: text("trigger_kind").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});

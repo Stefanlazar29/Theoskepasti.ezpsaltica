@@ -29,6 +29,20 @@
       "when": 1798154423847,
       "tag": "0004_corpus_normativ_theoreticon_mega",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798156376040,
+      "tag": "0005_istoric_invatare_ai_si_preseturi_asezare",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798234308885,
+      "tag": "0006_subagenti_antrenare_incarcari_articole",
+      "breakpoints": true
     }
   ]
 }

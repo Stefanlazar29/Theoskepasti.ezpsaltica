@@ -1,0 +1,2766 @@
+{
+ "sources": [
+  {
+   "slug": "tabele-psaltica",
+   "kind": "tabel",
+   "title": "Tabele psaltice",
+   "author": "Krys (PDFCreator, 2011)",
+   "language": "română",
+   "filename": "Tabele-psaltica.pdf",
+   "pages": 7,
+   "note": "Tabele de referință: trepte, mărturiile scărilor, semne vocalice/temporale, glasuri. Text extragibil integral; lecțiile intră automat, cu pagina."
+  },
+  {
+   "slug": "louka-liturghier-grec",
+   "kind": "partitura",
+   "title": "Τοῦ Ἀποστόλου καὶ Εὐαγγελιστοῦ Λουκᾶ — Ἦχος Γ΄, Ἑωθινὸν Θ΄ (carte de cântări grecească)",
+   "author": "ἐπιμέλεια Λουκᾶς Λουκᾶ, Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "language": "greacă",
+   "filename": "18102026___________-__________________1___1.pdf",
+   "pages": 812,
+   "note": "Carte de cântări grecească (812 p., text extragibil): structura pe secțiuni, compozitori și ehuri intră automat ca lecții de structură/corpus, cu pagina; textul liturgic grecesc alimentează memoria de fraze la diortosire."
+  },
+  {
+   "slug": "konstantinou-teoria-practica-1",
+   "kind": "teorie",
+   "title": "Teoria și practica muzicii bisericești, volumul I",
+   "author": "Georgios N. Konstantinou (trad. Adrian Sîrbu, Iași 2012, ed. a II-a)",
+   "language": "română",
+   "filename": "Teoretikon.pdf",
+   "pages": 404,
+   "note": "Teorie avizată academic: structura pe capitole (din cuprins, cu pagina tipărită) intră automat în lecțiile agenților; paginile scanate se citesc pe loturi la încărcarea din aplicație și lecțiile noi intră automat, cu pagina."
+  },
+  {
+   "slug": "ionascu-teoria-muzicii-psaltice",
+   "kind": "teorie",
+   "title": "Teoria muzicii psaltice",
+   "author": "Pr. Stelian Ionașcu (prefață Pr. Prof. Univ. Dr. Nicu Moldoveanu, 2006)",
+   "language": "română",
+   "filename": "toaz.info-stelian-ionascu-teoria-muzicii-psalticepdf-pr_267e404f16909fd1310e44511619ab17_0_72cj.pdf",
+   "pages": 155,
+   "note": "Teorie avizată academic (scan, pagini duble): lecțiile din introducere și structură intră automat; paginile scanate se citesc pe loturi la încărcarea din aplicație și lecțiile noi intră automat, cu pagina."
+  }
+ ],
+ "lessons": [
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "corpus",
+   "kind": "regula",
+   "title": "1. Denumirea Treptelor",
+   "body": "(În scriere latinească şi grecească plus corespondenţa lor în muzica apuseană) NI - Nh - nh (Do), PA - Pa - pa (Re), VU - Bou - bou (Mi), GA - Ga - ga (Fa), DI - Di - di (Sol), KE - Ke - ke (La), ZO - Zw - zw (Si), NI - Nh - nh (Do)",
+   "page": "1"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "martirii",
+   "kind": "regula",
+   "title": "2. Mărturiilescărilor Diatonice",
+   "body": "Litera de sus indică treapta iar dedesubt se află scaunul treptei Zo, Pa Vu Ga Di Ni Ke Zo´ Ni´ Pa´",
+   "page": "1"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "3. Semne Vocalice (Sau Intervalice) Simple",
+   "body": "*Notele ascendente se citesc de jos în sus iar cele descendente se citesc de sus în jos! Ison Semn Denumire Oligon Oxia Petasti x Nu urcă, nici coboară ci menţine sunetul pe care îl arată caracterul sau mărturia precedentă (primă) Ascendente Două chendime Chendima Ipsili Salt/Interval 1 treaptă ascendent, neaccentuată, de obicei pe o silabă consonantă. (secundă) 1 treaptă ascendent. Unul din semnele eliminate de sistima nouă. (secundă) 1 treaptă ascendent, accentuată, situată numai pe consoană. Precede semn descendent. (secundă) 1 treaptă ascendent, neaccentuată, situate pe prelungire de vocală. (secundă) 2 trepte ascendente. O întâlnim doar sprijinită sau combinată. (terţă) 4 trepte ascendente. Îl întâlnim doar sprijinit sau combinat. (cvintă) Descendente Semne Denumire Epstrof Iporoi Elafron 1+1 trepte descendent, pe prelungire de vocală. (sec. + sec.) 2 trepte descendent. (terţă) Hamili 4 trepte descendent. (cvintă) Salt/Interval 1 treaptă descendent. (secundă)",
+   "page": "1"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "4. Semne Vocalice (Sau Intervalice) Compuse",
+   "body": "(SPRIJINITE, COMBINATE, ÎNLĂNŢUITE) Sprijinite Menţine sunetul. Sunetul este accentuat, pe consoană. Precede semn descendent. (primă) Sprijinite Menţine sunetul (primă) Sprijinite Menţine sunetul (primă) Semn Ascendente Relaţie Salt/Interval 2 trepte ascendent, Combinate accentuat, pe consoană. Precede semn descendent. (terţă) Sprijinite 2 trepte ascendent. (terţă) Sprijinite 2 trepte ascendent (terţă) Sprijinite Srijinite 2 trepte ascendent. De regulă, precede semn descendent. (terţă) 2 trepte ascendent. De regulă, precede semn descendent. (terţă) 1+1 trepte ascendent. Sunetul 2 pe prelungire de vocală (sec. + sec.) 1+1 trepte ascendent. Sunetul 2 pe prelungire de vocală (sec. + sec.) Înlănţuire Înlănţuire Combinate Sprijinite 2+1 trepte ascendent. (terţă + secundă) Combinate Sprijinite 2+1 trepte ascendent. (terţă + secundă) Înlănţuire 1+1 trepte ascendent. Sunetul 1 pe prelungire de vocală (sec. + sec.) Semne Descendente Relaţie Salt/Interval 1 treptă descendent, Sprijinite accentuat, pe consoană. (secundă) Sprijinite Sprijinite 1 treptă descendent. (secundă) 1 treptă descendent. (secundă) Sprijinite Sprijinite 2 trepte descendent, accentuat, pe consoană. (terţă) 2 trepte descendent. (terţă) Sprijinite 2 trepte descendent. (terţă) Înlănţuire Sprijinite Înlănţuite Sprijinite Sprijinite 1 + 1 descendent. Prima notă se cântă într-o bătaie cu nota dinaintea ei. (sec. + sec.) 1 + 1 descendent. Idem (sus). A 2-a notă are accent (sec. + sec.) 1+1 trepte descendent (secundă + secundă) 1+1 trepte descendent (secundă + secundă)",
+   "page": "2"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "sintaxa",
+   "kind": "formula",
+   "title": "5. Semne Vocalice Compuse Ascendent Şi Descendent (Sau Invers) În Acelaşi Timp",
+   "body": "´ Menţine + 1 ascendent ´ 1 descendent + 1 ascendent ´ ´ 2 descendent + 1 ascendent 1+1 descendent + 1 ascendent ´ ´ ´ Z [ \\ ] 1+1 descendent (prima într-o bătaie cu nota precedentă) + 1 ascendent 3 descendent + 1 ascendent ^ 4 descendent + 1 ascendent _ 5 descendent + 1 ascendent 6 descendent + 1 ascendent 7 descendent + 1 ascendent 8 descendent + 1 ascendent 9 descendent + 1 ascendent 10 descendent + 1 ascendent",
+   "page": "5"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "6. Semnele Temporale",
+   "body": "Gorgon. Se execută 2 semne într-o singură bătaie. Se notează pe al 2lea sunet. Digorgon. Se execută 3 semne într-o singură bătaie. Se notează pe al 2lea sunet. Trigorgon. Se execută 4 semne într-o singură bătaie. Se notează pe al 2lea sunet. Clasma. Dublează durata notei pe care este notată.",
+   "page": "5"
+  },
+  {
+   "sourceSlug": "tabele-psaltica",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "6. Elemente De Expresie Muzicală (Semne Hironomice)",
+   "body": "Semne pe care se fac ornamente muzicale Petasti Psifiston Omalon semn vocalic Varia Antichenoma semne consonantice, fără valoare temporală Eteron Isaki semn vocalic Oxia semn vocalic Ţakisma semn temporal Tromikon Piesma semne cu aspect consonantic Ekstrepton Lighisma",
+   "page": "7"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "corpus",
+   "kind": "structura",
+   "title": "Τοῦ Ἀποστόλου καὶ Εὐαγγελιστοῦ Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 1: Τοῦ Ἀποστόλου καὶ Εὐαγγελιστοῦ Λουκᾶ. Începutul textului: Ἦχος Γ΄ - Ἑωθινὸν Θ΄",
+   "page": "1"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἐπιμέλεια",
+   "body": "Secțiune din cartea grecească de cântări, p. 2: Ἐπιμέλεια. Începutul textului: Λουκᾶς Λουκᾶ Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "2"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 2: Λουκᾶς Λουκᾶ. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης Λογισμικὸν Συγγραφῆς Βυζαντινῆς Μουσικῆς",
+   "page": "2"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Εἴσοδος Ἀρχιερέως",
+   "body": "Secțiune din cartea grecească de cântări, p. 3: Εἴσοδος Ἀρχιερέως. Începutul textului: Εὐλογητὸς ὁ Θεὸς ἡμῶν, πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν.",
+   "page": "3"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δημητρίου Σουρλαντζή",
+   "body": "Secțiune din cartea grecească de cântări, p. 4: Δημητρίου Σουρλαντζή. Începutul textului: Θ. Λειτουργία 1992 σ.1*",
+   "page": "4"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Αθωνική Μουσική Ανθοδέσμη",
+   "body": "Secțiune din cartea grecească de cântări, p. 6: Αθωνική Μουσική Ανθοδέσμη. Începutul textului: Εσπερινός 1991 σ.97#",
+   "page": "6"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰακώβου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 6: Ἰακώβου Πρωτοψάλτου. Începutul textului: Πέτρου Βυζαντίου",
+   "page": "6"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Βυζαντίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 7: Πέτρου Βυζαντίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "7"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 7: Ἰωάννου Πρωτοψάλτου. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "7"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στιχηρὰ Ἀνατολικὰ",
+   "body": "Secțiune din cartea grecească de cântări, p. 8: Στιχηρὰ Ἀνατολικὰ. Începutul textului: Γενηθήτω τὰ ὦτά σου προσέχοντα εἰς τὴν φωνὴν τῆς δεήσεώς μου. Τὸν Σταυρόν σου τὸν τίμιον, προσκυνοῦμεν Χριστέ, καὶ τὴν ἀνάστασίν σου ὑμνοῦμεν καὶ",
+   "page": "8"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 8: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "8"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Παπαγιάννη",
+   "body": "Secțiune din cartea grecească de cântări, p. 9: Κωνσταντίνου Παπαγιάννη. Începutul textului: ἦχος πλ.β΄ Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι.",
+   "page": "9"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στέφανου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 9: Στέφανου Λαμπαδαρίου. Începutul textului: Πανατιώτου Κηλτζανίδου",
+   "page": "9"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Σ ύντομον",
+   "body": "Secțiune din cartea grecească de cântări, p. 10: Σ ύντομον. Începutul textului: Πέτρου Λαμπαδαρίου Ἰωάννου Πρωτοψάλτου",
+   "page": "10"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 10: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰωάννου Πρωτοψάλτου Κωνσταντίνου Παπαγιάννη",
+   "page": "10"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριήλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 11: Γαβριήλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.215*",
+   "page": "11"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικόν Πεντηκοστάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 11: Μουσικόν Πεντηκοστάριον. Începutul textului: ἐπανέκδοσις 1991 σ.215*",
+   "page": "11"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κύριε ἐλέησον. (γ΄)",
+   "body": "Secțiune din cartea grecească de cântări, p. 12: Κύριε ἐλέησον. (γ΄). Începutul textului: Ἔτι δεόμεθα ὑπὲρ τοῦ ἀρχιεπισκόπου ἡμῶν. Κύριε ἐλέησον. (γ΄) Ἔτι δεόμεθα ὑπὲρ τῶν ἀδελφῶν ἡμῶν, τῶν ἱερέων, ἱερομονάχων, ἱεροδιακόνων καὶ",
+   "page": "12"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πληρωτικὰ",
+   "body": "Secțiune din cartea grecească de cântări, p. 12: Πληρωτικὰ. Începutul textului: Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.",
+   "page": "12"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 14: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "14"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 14: Ἰωάννου Πρωτοψάλτου. Începutul textului: Κωνσταντίνου Πρίγγου",
+   "page": "14"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀργοσύντομο",
+   "body": "Secțiune din cartea grecească de cântări, p. 15: Ἀργοσύντομο. Începutul textului: Ἰωάννου Πρωτοψάλτου Σύντομο",
+   "page": "15"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 15: Ἰωάννου Πρωτοψάλτου. Începutul textului: Σύντομο Πέτρου Βυζαντίου",
+   "page": "15"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 16: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "16"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 16: Ἰωάννου Πρωτοψάλτου. Începutul textului: Χρυσοστόμου μοναχοῦ",
+   "page": "16"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κύριε ἐλέησον. (γ΄)",
+   "body": "Secțiune din cartea grecească de cântări, p. 17: Κύριε ἐλέησον. (γ΄). Începutul textului: Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων, ἀμήν. Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς, ἁγιασθήτω τὸ ὄνομά σου· ἐλθέτω ἡ βασιλεία σου· γενηθήτω",
+   "page": "17"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κύριε, ἐλέησον. (γ΄)",
+   "body": "Secțiune din cartea grecească de cântări, p. 18: Κύριε, ἐλέησον. (γ΄). Începutul textului: Ἔτι δεόμεθα ὑπὲρ τῶν εὐσεβῶν καὶ ὀρθοδόξων Χριστιανῶν. Κύριε, ἐλέησον. (γ΄) Ἔτι δεόμεθα ὑπὲρ τοῦ ἀρχιεπισκόπου ἡμῶν καὶ πάσης τῆς ἐν Χριστῷ ἡμῶν ἀδελφότητος.",
+   "page": "18"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "corpus",
+   "kind": "structura",
+   "title": "Κύριε, ἐλέησον. (μετά ἀπό κάθε δέησιν)",
+   "body": "Secțiune din cartea grecească de cântări, p. 23: Κύριε, ἐλέησον. (μετά ἀπό κάθε δέησιν). Începutul textului: Ὑπὲρ τῆς ἄνωθεν εἰρήνης καὶ τῆς σωτηρίας τῶν ψυχῶν ἡμῶν, τοῦ Κυρίου δεηθῶμεν. Ὑπὲρ τῆς εἰρήνης τοῦ σύμπαντος κόσμου, εὐσταθείας τῶν ἁγίων τοῦ Θεοῦ Ἐκκλησιῶν καὶ τῆς τῶν πάντων ἑνώσεως, τοῦ Κυρίου δεηθῶμεν.",
+   "page": "23"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 24: Ἰωάννου Πρωτοψάλτου. Începutul textului: Χρυσοστόμου μοναχοῦ",
+   "page": "24"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Χρυσοστόμου μοναχοῦ",
+   "body": "Secțiune din cartea grecească de cântări, p. 24: Χρυσοστόμου μοναχοῦ. Începutul textului: Κωνσταντίνου Πρίγγου",
+   "page": "24"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 25: Κωνσταντίνου Πρίγγου. Începutul textului: Γαβριήλ Κουντιάδου",
+   "page": "25"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριήλ Κουντιάδου",
+   "body": "Secțiune din cartea grecească de cântări, p. 25: Γαβριήλ Κουντιάδου. Începutul textului: Ἔτι καὶ ἔτι... Ἀντιλαβοῦ, σῶσον...",
+   "page": "25"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 26: Πέτρου Εφεσίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "26"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 26: Ἰωάννου Πρωτοψάλτου. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "26"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Παπαγιάννη",
+   "body": "Secțiune din cartea grecească de cântări, p. 27: Κωνσταντίνου Παπαγιάννη. Începutul textului: Ἔτι καὶ ἔτι... Ἀντιλαβοῦ, σῶσον...",
+   "page": "27"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Γέμελου",
+   "body": "Secțiune din cartea grecească de cântări, p. 27: Γεωργίου Γέμελου. Începutul textului: Κύριε, ἐλέησον. Κύριε, ἐλέησον.",
+   "page": "27"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀντίφωνον Β΄",
+   "body": "Secțiune din cartea grecească de cântări, p. 28: Ἀντίφωνον Β΄. Începutul textului: Ἐὰν μὴ Κύριος οἰκοδομήσῃ οἶκον τῶν ἀρετῶν, μάτην κοπιῶμεν, τὴν δὲ ψυχὴν σκέποντος, οὐδεὶς ἡμῶν πορθεῖται τὴν πόλιν.",
+   "page": "28"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀντίφωνον Γ΄",
+   "body": "Secțiune din cartea grecească de cântări, p. 28: Ἀντίφωνον Γ΄. Începutul textului: Οἱ φοβούμενοι τὸν Κύριον, μακάριοι τρίβους βαδιοῦνται, τῶν ἐντολῶν φάγονται· ζωηρὰν γὰρ παγκαρπίαν.",
+   "page": "28"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κύριε, ἐλέησον. (γ΄)",
+   "body": "Secțiune din cartea grecească de cântări, p. 29: Κύριε, ἐλέησον. (γ΄). Începutul textului: Σοφία. Ὀρθοί, ἀκούσωμεν τοῦ ἁγίου εὐαγγελίου. Εἰρήνη πᾶσι. Καὶ τῷ πνεύματί σου. Ἐκ τοῦ κατὰ Ἰωάννην ἁγίου εὐαγγελίου τὸ ἀνάγνωσμα.",
+   "page": "29"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Ραιδεστηνοῦ",
+   "body": "Secțiune din cartea grecească de cântări, p. 31: Γεωργίου Ραιδεστηνοῦ. Începutul textului: ἦχος β΄ Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι.",
+   "page": "31"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Πρωγάκη Ι",
+   "body": "Secțiune din cartea grecească de cântări, p. 32: Γεωργίου Πρωγάκη Ι. Începutul textului: Γεωργίου Πρωγάκη ΙΙ",
+   "page": "32"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Πρωγάκη ΙΙ",
+   "body": "Secțiune din cartea grecească de cântări, p. 32: Γεωργίου Πρωγάκη ΙΙ. Începutul textului: Γαβριήλ Κουντιάδου",
+   "page": "32"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Σὺ εἶ τὸ στερέωμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 35: Σὺ εἶ τὸ στερέωμα. Începutul textului: Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "35"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Παπαγιάννη",
+   "body": "Secțiune din cartea grecească de cântări, p. 35: Κωνσταντίνου Παπαγιάννη. Începutul textului: Ἔτι καὶ ἔτι... Ἀντιλαβοῦ, σῶσον...",
+   "page": "35"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 36: Θεοτοκίον. Începutul textului: Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων, ἀμήν.",
+   "page": "36"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἐπέβης ἐφ' ἵππους",
+   "body": "Secțiune din cartea grecească de cântări, p. 37: Ἐπέβης ἐφ' ἵππους. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "37"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Φώτισον ἡμᾶς",
+   "body": "Secțiune din cartea grecească de cântări, p. 37: Φώτισον ἡμᾶς. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "37"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Τὴν δέησιν ἐκχεῶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 38: Τὴν δέησιν ἐκχεῶ. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "38"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 39: Ἰωάννου Πρωτοψάλτου. Începutul textului: Ὁ οὐρανὸς καὶ ἡ γῆ σήμερον χορευέτωσαν, καὶ Χριστὸν τὸν Θεὸν ὁμοφρόνως ὑμνείτωσαν, ὅτι τοὺς δεσμίους ἐκ τῶν τάφων ἀνέστησε. Συγχαίρει πᾶσα ἡ κτίσις, προσφέρουσα ἐπάξια",
+   "page": "39"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Παῖδες Ἑβραίων",
+   "body": "Secțiune din cartea grecească de cântări, p. 41: Παῖδες Ἑβραίων. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "41"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Τὸν ἐν ὄρει ἁγίῳ",
+   "body": "Secțiune din cartea grecească de cântări, p. 42: Τὸν ἐν ὄρει ἁγίῳ. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "42"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὅρους παρῆλθες",
+   "body": "Secțiune din cartea grecească de cântări, p. 43: Ὅρους παρῆλθες. Începutul textului: ἦχος πλ.δ΄ Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.",
+   "page": "43"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Σύντομοι",
+   "body": "Secțiune din cartea grecească de cântări, p. 44: Σύντομοι. Începutul textului: ὑπὸ Κωνσταντίνου Παπαγιάννη",
+   "page": "44"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 44: Ἰωάννου Πρωτοψάλτου. Începutul textului: ὑπὸ Γαβριὴλ Κουντιάδου",
+   "page": "44"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου τοῦ Πελοποννησίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 45: Πέτρου τοῦ Πελοποννησίου. Începutul textului: Θρασυβούλου Στανίτσα",
+   "page": "45"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θρασυβούλου Στανίτσα",
+   "body": "Secțiune din cartea grecească de cântări, p. 45: Θρασυβούλου Στανίτσα. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "45"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 46: Πέτρου Λαμπαδαρίου. Începutul textului: Χρυσάνθου Θεοδοσοπούλου",
+   "page": "46"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Χρυσάνθου Θεοδοσοπούλου",
+   "body": "Secțiune din cartea grecească de cântări, p. 46: Χρυσάνθου Θεοδοσοπούλου. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "46"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 47: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰακώβου Πρωτοψάλτου",
+   "page": "47"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰακώβου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 47: Ἰακώβου Πρωτοψάλτου. Începutul textului: Κωνσταντίνου Πρίγγου",
+   "page": "47"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Παπαγιάννη",
+   "body": "Secțiune din cartea grecească de cântări, p. 48: Κωνσταντίνου Παπαγιάννη. Începutul textului: ἦχος γ΄ Τοῦ ποιῆσαι ἐν αὐτοῖς κρῖμα ἔγγραπτον. Δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ.",
+   "page": "48"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 48: Πέτρου Λαμπαδαρίου. Începutul textului: Ἰωάννου Πρωτοψάλτου",
+   "page": "48"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Νεφέλην σε φωτός",
+   "body": "Secțiune din cartea grecească de cântări, p. 49: Νεφέλην σε φωτός. Începutul textului: ἦχος α΄ Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ.",
+   "page": "49"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λέοντος Μαΐστορος",
+   "body": "Secțiune din cartea grecească de cântări, p. 49: Λέοντος Μαΐστορος. Începutul textului: Οἱ οὐρανοὶ διηγοῦνται δόξαν Θεοῦ, ποίησιν δὲ χειρῶν αὐτοῦ ἀναγγέλλει τὸ στερέωμα.",
+   "page": "49"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στέφανου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 50: Στέφανου Λαμπαδαρίου. Începutul textului: Παναγιώτου Κηλτζανίδου",
+   "page": "50"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Παναγιώτου Κηλτζανίδου",
+   "body": "Secțiune din cartea grecească de cântări, p. 50: Παναγιώτου Κηλτζανίδου. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "50"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀ ρ γ αὶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 51: Ἀ ρ γ αὶ. Începutul textului: Πέτρου Λαμπαδαρίου",
+   "page": "51"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 51: Πέτρου Λαμπαδαρίου. Începutul textului: Πέτρου Λαμπαδαρίου",
+   "page": "51"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δημητρίου Σουρλαντζή",
+   "body": "Secțiune din cartea grecească de cântări, p. 52: Δημητρίου Σουρλαντζή. Începutul textului: Θ. Λειτουργία 1992 σ.1*",
+   "page": "52"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἁγιορείτικης Παραδόσεως",
+   "body": "Secțiune din cartea grecească de cântări, p. 53: Ἁγιορείτικης Παραδόσεως. Începutul textului: ὑπό Λυκούργου Ἀγγελοπούλου Ἀντίφωνον α΄",
+   "page": "53"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀντίφωνον α΄",
+   "body": "Secțiune din cartea grecească de cântări, p. 53: Ἀντίφωνον α΄. Începutul textului: Πατριαρχικῆς Παραδόσεως ὑπό Δημοσθένους Παϊκοπούλου",
+   "page": "53"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀντίφωνον β΄",
+   "body": "Secțiune din cartea grecească de cântări, p. 54: Ἀντίφωνον β΄. Începutul textului: ὑπάρχω. 145:1-2",
+   "page": "54"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 55: Πέτρου Λαμπαδαρίου. Începutul textului: Γαβριὴλ Κουντιάδου",
+   "page": "55"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου",
+   "body": "Secțiune din cartea grecească de cântări, p. 55: Γαβριὴλ Κουντιάδου. Începutul textului: Χρυσάνθου Θεοδοσοπούλου",
+   "page": "55"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Πρωγάκη",
+   "body": "Secțiune din cartea grecească de cântări, p. 56: Γεωργίου Πρωγάκη. Începutul textului: Κωνσταντίνου Παπαγιάννη",
+   "page": "56"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Λάμπρου",
+   "body": "Secțiune din cartea grecească de cântări, p. 56: Κωνσταντίνου Λάμπρου. Începutul textului: Τοῦ Κυρίου δεηθῶμεν. Κύριε, ἐλέησον.",
+   "page": "56"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Σοφία",
+   "body": "Secțiune din cartea grecească de cântări, p. 57: Σοφία. Începutul textului: Πρὸς Κολασσαεῖς ἐπιστολῆς Παύλου τὸ ἀνάγνωσμα. Πρόσχωμεν 4:5-11, 14-18",
+   "page": "57"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πρόσχωμεν",
+   "body": "Secțiune din cartea grecească de cântări, p. 57: Πρόσχωμεν. Începutul textului: 4:5-11, 14-18 Ἀδελφοί, 5 ἐν σοφίᾳ περιπατεῖτε πρὸς τοὺς ἔξω, τὸν καιρὸν ἐξαγοραζόμενοι. 6 Ὁ λόγος",
+   "page": "57"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 58: Πέτρου Λαμπαδαρίου. Începutul textului: Γεωργίου Πρωγάκη Μουσική συλλογή",
+   "page": "58"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Πρωγάκη",
+   "body": "Secțiune din cartea grecească de cântări, p. 58: Γεωργίου Πρωγάκη. Începutul textului: Μουσική συλλογή Λειτουργία 1909 σ.59/733*",
+   "page": "58"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κύριε, ἐλέησον. (γ΄)",
+   "body": "Secțiune din cartea grecească de cântări, p. 59: Κύριε, ἐλέησον. (γ΄). Începutul textului: Ἔτι δεόμεθα ὑπὲρ τοῦ ἀρχιεπισκόπου ἡμῶν, τῶν πρεσβυτέρων, τῶν διακόνων καὶ τῶν μοναχῶν καὶ πάσης τῆς ἐν Χριστῷ ἡμῶν ἀδελφότητος. Κύριε, ἐλέησον. (γ΄)",
+   "page": "59"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δέησις ὑπὲρ τῶν κατηχουμένων",
+   "body": "Secțiune din cartea grecească de cântări, p. 59: Δέησις ὑπὲρ τῶν κατηχουμένων. Începutul textului: Εὔξασθε οἱ κατηχούμενοι τῷ Κυρίῳ. Κύριε, ἐλέησον.",
+   "page": "59"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λειτουργία τῶν πιστῶν",
+   "body": "Secțiune din cartea grecească de cântări, p. 60: Λειτουργία τῶν πιστῶν. Începutul textului: Ὅσοι πιστοί, ἔτι καὶ ἔτι ἐν εἰρήνῃ τοῦ Κυρίου δεηθῶμεν. Κύριε, ἐλέησον.",
+   "page": "60"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Σοφία!",
+   "body": "Secțiune din cartea grecească de cântări, p. 60: Σοφία!. Începutul textului: Ὅπως ὑπὸ τοῦ κράτους σου πάντοτε φυλαττόμενοι, σοὶ δόξαν ἀναπέμπωμεν, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν.",
+   "page": "60"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Λάμπρου",
+   "body": "Secțiune din cartea grecească de cântări, p. 61: Κωνσταντίνου Λάμπρου. Începutul textului: Βασιλείου Νικολαΐδη",
+   "page": "61"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Βασιλείου Νικολαΐδη",
+   "body": "Secțiune din cartea grecească de cântări, p. 61: Βασιλείου Νικολαΐδη. Începutul textului: Κωνσταντίνου Πρίγγου",
+   "page": "61"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 63: Λουκᾶς Λουκᾶ. Începutul textului: Σῶσον ὁ Θεὸς τὸν λαόν σου καὶ εὐλόγησον τὴν κληρονομίαν σου. Θεὸς Κύριος καὶ ἐπέφανεν ἡμῖν.",
+   "page": "63"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μανουήλ Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 63: Μανουήλ Πρωτοψάλτου. Începutul textului: Γαβριὴλ Κουντιάδου",
+   "page": "63"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ι. Μ. Βατοπαιδίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 64: Ι. Μ. Βατοπαιδίου. Începutul textului: ἦχος πλ.α΄ Ι.Μ.Σίμωνος Πέτρας Ι",
+   "page": "64"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ι.Μ.Σίμωνος Πέτρας Ι",
+   "body": "Secțiune din cartea grecească de cântări, p. 64: Ι.Μ.Σίμωνος Πέτρας Ι. Începutul textului: Ι.Μ.Σίμωνος Πέτρας ΙΙ",
+   "page": "64"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δημητρίου Σουρλαντζή",
+   "body": "Secțiune din cartea grecească de cântări, p. 65: Δημητρίου Σουρλαντζή. Începutul textului: Βυζαντινή Θεία Λειτουργία 1992 σ.563#",
+   "page": "65"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 70: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον Βουκουρέστι 1820 σ.60*",
+   "page": "70"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Αναστασιματάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 70: Αναστασιματάριον. Începutul textului: Βουκουρέστι 1820 σ.60*",
+   "page": "70"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στιχολογία",
+   "body": "Secțiune din cartea grecească de cântări, p. 71: Στιχολογία. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "71"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 71: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "71"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 73: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π ρί γ γο υ",
+   "page": "73"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 73: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.40*",
+   "page": "73"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στιχολογία",
+   "body": "Secțiune din cartea grecească de cântări, p. 74: Στιχολογία. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "74"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 74: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου",
+   "page": "74"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Στιχολογία",
+   "body": "Secțiune din cartea grecească de cântări, p. 76: Στιχολογία. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "76"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 76: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "76"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 77: Λουκᾶς Λουκᾶ. Începutul textului: Πέτρου Βυζαντίου",
+   "page": "77"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 77: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον Βουκουρέστι 1820 σ.61*",
+   "page": "77"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 82: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "82"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 82: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.103#",
+   "page": "82"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 91: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ",
+   "page": "91"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 91: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον Βουκουρέστι 1820 σ.64*",
+   "page": "91"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 97: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Προσόμοια Ἀποστόλου Λουκᾶ",
+   "page": "97"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 97: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "97"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 99: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.465#",
+   "page": "99"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 101: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Προσόμοια Ἀποστόλου Λουκᾶ",
+   "page": "101"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 101: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π ρί γ γο υ",
+   "page": "101"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 103: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.42*",
+   "page": "103"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 106: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Προσόμοια Ἀποστόλου Λουκᾶ",
+   "page": "106"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 106: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου",
+   "page": "106"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 110: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Τἰ ὑμᾶς καλέσωμεν ἅγιοι",
+   "page": "110"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Τἰ ὑμᾶς καλέσωμεν ἅγιοι",
+   "body": "Secțiune din cartea grecească de cântări, p. 110: Τἰ ὑμᾶς καλέσωμεν ἅγιοι. Începutul textului: Προσόμοια Ἀποστόλου Λουκᾶ",
+   "page": "110"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 114: Λουκᾶς Λουκᾶ. Începutul textului: Σ τ ε φ ά ν ο υ Λα μ π α δα ρ ί ο υ",
+   "page": "114"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσική Κυψέλη Α’",
+   "body": "Secțiune din cartea grecească de cântări, p. 114: Μουσική Κυψέλη Α’. Începutul textului: Στεφάνου Λαμπαδαρίου Ι.Μ.Γρηγορίου 2005 σ.125/128*",
+   "page": "114"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Παναγιώτου Κηλτζανίδου",
+   "body": "Secțiune din cartea grecească de cântări, p. 117: Παναγιώτου Κηλτζανίδου. Începutul textului: Δοξαστάριον 1886 σ.115*",
+   "page": "117"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 119: Λουκᾶς Λουκᾶ. Începutul textului: Ἀθανασίου Καραμάνη Νέα Μουσικὴ Κυψέλη",
+   "page": "119"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀθανασίου Καραμάνη",
+   "body": "Secțiune din cartea grecească de cântări, p. 119: Ἀθανασίου Καραμάνη. Începutul textului: Νέα Μουσικὴ Κυψέλη Τόμος Γ’ Μέρος Α’1965 σ.109*",
+   "page": "119"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 122: Θεοτοκίον. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "122"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 122: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "122"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 124: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ",
+   "page": "124"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 124: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.69*",
+   "page": "124"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Εἴσοδος",
+   "body": "Secțiune din cartea grecească de cântări, p. 126: Εἴσοδος. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "126"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 126: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ ο ψ ά λτ ο υ Ι Ι Ἀργοσύντομο",
+   "page": "126"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 128: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ ο ψ ά λτ ο υ Ι Σύντομον",
+   "page": "128"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 128: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.467*",
+   "page": "128"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 129: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου Ἀργοσύντομο",
+   "page": "129"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριήλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 129: Γαβριήλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.87*",
+   "page": "129"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 131: Λουκᾶς Λουκᾶ. Începutul textului: Κ ων σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η Ι Ι Ἀργοσύντομο",
+   "page": "131"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 133: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η Ι Σύντομον",
+   "page": "133"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Εἴσοδος",
+   "body": "Secțiune din cartea grecească de cântări, p. 135: Εἴσοδος. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "135"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 135: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Φ ι λα ν θί δ ο υ",
+   "page": "135"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 137: Λουκᾶς Λουκᾶ. Începutul textului: Κ ων σ τ α ν τ ί ν ου Π ρί γ γο υ Ἀργοσύντομο",
+   "page": "137"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 137: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.44*",
+   "page": "137"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 142: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἑσπέρας προκείμενον",
+   "page": "142"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 142: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Σ α κ ε λλ α ρ ί δ ο υ",
+   "page": "142"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 143: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἑσπέρας προκείμενον",
+   "page": "143"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀργοσύντομον",
+   "body": "Secțiune din cartea grecească de cântări, p. 144: Ἀργοσύντομον. Începutul textului: Γεωργίου Τσατσαρώνη Βυζαντινός Ἑσπερινός",
+   "page": "144"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεωργίου Τσατσαρώνη",
+   "body": "Secțiune din cartea grecească de cântări, p. 144: Γεωργίου Τσατσαρώνη. Începutul textului: Βυζαντινός Ἑσπερινός 1993 σ.167*",
+   "page": "144"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 145: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἑσπέρας προκείμενον",
+   "page": "145"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 145: Λουκᾶς Λουκᾶ. Începutul textului: Ἐ λ ε υθ ε ρί ο υ Γε ω ρ γι ά δ η",
+   "page": "145"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 146: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἑσπέρας προκείμενον",
+   "page": "146"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 146: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ",
+   "page": "146"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δοξαστικὸν",
+   "body": "Secțiune din cartea grecească de cântări, p. 149: Δοξαστικὸν. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "149"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 150: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ. 468#",
+   "page": "150"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Δοξαστικὸν",
+   "body": "Secțiune din cartea grecească de cântări, p. 152: Δοξαστικὸν. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π ρί γ γο υ",
+   "page": "152"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 153: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.45*",
+   "page": "153"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 155: Λουκᾶς Λουκᾶ. Începutul textului: Δ ο ξα σ τ ι κ ὸ ν Σ τ ε φ ά ν ο υ Λα μ π α δα ρ ί ο υ",
+   "page": "155"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσική Κυψέλη Α’",
+   "body": "Secțiune din cartea grecească de cântări, p. 155: Μουσική Κυψέλη Α’. Începutul textului: Στεφάνου Λαμπαδαρίου Ι.Μ.Γρηγορίου 2005 σ.127/130*",
+   "page": "155"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 157: Θεοτοκίον. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "157"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 157: Λουκᾶς Λουκᾶ. Începutul textului: Π α ν α γι ώ τ ο υ Κ ηλ τ ζ α ν ί δ ο υ",
+   "page": "157"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 159: Λουκᾶς Λουκᾶ. Începutul textului: Ἀ θ α ν α σ ί ο υ Κ α ρα μ ά ν η",
+   "page": "159"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀθανασίου Καραμάνη",
+   "body": "Secțiune din cartea grecească de cântări, p. 159: Ἀθανασίου Καραμάνη. Începutul textului: Νέα Μουσικὴ Κυψέλη Τόμος Γ’ Μέρος Α’ 1965 σ.111*",
+   "page": "159"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 161: Θεοτοκίον. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "161"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 161: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "161"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 163: Λουκᾶς Λουκᾶ. Începutul textului: Θ ε ο τ ο κ ί ον Πέτρου Βυζαντίου",
+   "page": "163"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 163: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.165*",
+   "page": "163"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 164: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ ο ψ ά λτ ο υ Ι Ι Ἀργοσύντομον",
+   "page": "164"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 164: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.276#",
+   "page": "164"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Νῦν ἀπολύεις",
+   "body": "Secțiune din cartea grecească de cântări, p. 166: Νῦν ἀπολύεις. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "166"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 166: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ ο ψ ά λτ ο υ Ι",
+   "page": "166"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 167: Λουκᾶς Λουκᾶ. Începutul textului: Κ ων σ τ α ν τ ί ν ου Π ρί γ γο υ Σύντομο",
+   "page": "167"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 167: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.106*",
+   "page": "167"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 168: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ὴ λ Κ ο υν τ ι ά δ ου Σύντομο",
+   "page": "168"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 168: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.501*",
+   "page": "168"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 169: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η Σύντομο",
+   "page": "169"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 171: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.73*",
+   "page": "171"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 171: Ὄρθρος. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "171"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 172: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.115#",
+   "page": "172"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 172: Ὄρθρος. Începutul textului: Θεία Λειτουργία",
+   "page": "172"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 173: Ὄρθρος. Începutul textului: Θεία Λειτουργία",
+   "page": "173"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεία Λειτουργία",
+   "body": "Secțiune din cartea grecească de cântări, p. 173: Θεία Λειτουργία. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου ἀπολυτίκιον ἀναστάσιμον",
+   "page": "173"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 174: Ὄρθρος. Începutul textului: Θεία Λειτουργία",
+   "page": "174"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεία Λειτουργία",
+   "body": "Secțiune din cartea grecească de cântări, p. 174: Θεία Λειτουργία. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "174"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 175: Ὄρθρος. Începutul textului: Θεία Λειτουργία",
+   "page": "175"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεία Λειτουργία",
+   "body": "Secțiune din cartea grecească de cântări, p. 175: Θεία Λειτουργία. Începutul textului: Χ ρ υσ οσ τ όμ ο υ μ ο ν α χ ο ῦ ἀπολυτίκιον ἀναστάσιμον",
+   "page": "175"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 176: Ὄρθρος. Începutul textului: Θεία Λειτουργία",
+   "page": "176"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεία Λειτουργία",
+   "body": "Secțiune din cartea grecească de cântări, p. 176: Θεία Λειτουργία. Începutul textului: Ἀ π ο λ υτ ί κι ον ἀ π ο σ τ όλ ο υ Λ ο υκ ᾶ",
+   "page": "176"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος",
+   "body": "Secțiune din cartea grecească de cântări, p. 177: Ὄρθρος. Începutul textului: ἀπολυτίκιον ναοῦ",
+   "page": "177"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 177: Θεοτοκίον. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ Θεοτοκίον",
+   "page": "177"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἑσπέρας: Ἀπόλυσις",
+   "body": "Secțiune din cartea grecească de cântări, p. 178: Ἑσπέρας: Ἀπόλυσις. Începutul textului: Ὄρθρος: Κάθισμα",
+   "page": "178"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος: Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 178: Ὄρθρος: Κάθισμα. Începutul textului: Ἰ ωά ν ν ο υ Π ρ ωτ οψ ά λτ ου Θεοτοκίον",
+   "page": "178"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἑσπέρας: Ἀπόλυσις",
+   "body": "Secțiune din cartea grecească de cântări, p. 179: Ἑσπέρας: Ἀπόλυσις. Începutul textului: Ὄρθρος: Κάθισμα",
+   "page": "179"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος: Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 179: Ὄρθρος: Κάθισμα. Începutul textului: Κ ων σ τ α ν τ ί ν ου Π ρί γ γο υ",
+   "page": "179"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἑσπέρας: Ἀπόλυσις",
+   "body": "Secțiune din cartea grecească de cântări, p. 180: Ἑσπέρας: Ἀπόλυσις. Începutul textului: Ὄρθρος: Κάθισμα",
+   "page": "180"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος: Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 180: Ὄρθρος: Κάθισμα. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου",
+   "page": "180"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἑσπέρας: Ἀπόλυσις",
+   "body": "Secțiune din cartea grecească de cântări, p. 181: Ἑσπέρας: Ἀπόλυσις. Începutul textului: Ὄρθρος: Κάθισμα",
+   "page": "181"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος: Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 181: Ὄρθρος: Κάθισμα. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "181"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἑσπέρας: Ἀπόλυσις",
+   "body": "Secțiune din cartea grecească de cântări, p. 182: Ἑσπέρας: Ἀπόλυσις. Începutul textului: Ὄρθρος: Κάθισμα",
+   "page": "182"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ὄρθρος: Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 182: Ὄρθρος: Κάθισμα. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "182"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 183: Λουκᾶς Λουκᾶ. Începutul textului: Κ ων σ τ α ν τ ί ν ου Π ρί γ γο υ",
+   "page": "183"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κωνσταντίνου Πρίγγου",
+   "body": "Secțiune din cartea grecească de cântări, p. 183: Κωνσταντίνου Πρίγγου. Începutul textului: Ἀναστασιματάριον 1952 σ.50*",
+   "page": "183"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 184: Λουκᾶς Λουκᾶ. Începutul textului: Χ ρ υσ οσ τ όμ ο υ μ ο ν α χ ο ῦ",
+   "page": "184"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Χρυσοστόμου Mοναχοῦ",
+   "body": "Secțiune din cartea grecească de cântări, p. 184: Χρυσοστόμου Mοναχοῦ. Începutul textului: Μουσικόν Ἀπάνθισμα Κωνσταντινούπολη 1904 σ.428* (διασκ. Γερασίμου μοναχοῦ)",
+   "page": "184"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 185: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.73*",
+   "page": "185"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 186: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.74*",
+   "page": "186"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μετὰ τὴν β΄ στιχολογίαν",
+   "body": "Secțiune din cartea grecească de cântări, p. 187: Μετὰ τὴν β΄ στιχολογίαν. Începutul textului: τῶν ἐξηγητῶν Τὴν ὡραιότητα",
+   "page": "187"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 187: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.75*",
+   "page": "187"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Θεοτοκίον",
+   "body": "Secțiune din cartea grecească de cântări, p. 189: Θεοτοκίον. Începutul textului: τῶν ἐξηγητῶν Τὴν ὡραιότητα",
+   "page": "189"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 189: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.76*",
+   "page": "189"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 190: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ωά ν ν ο υ Π ρ ωτ οψ ά λτ ου Μετὰ τὴν α΄ Στιχολογίαν",
+   "page": "190"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 190: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.116#",
+   "page": "190"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 192: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.117#",
+   "page": "192"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Τὴν ὡραιότητα",
+   "body": "Secțiune din cartea grecească de cântări, p. 193: Τὴν ὡραιότητα. Începutul textului: Ἰωάννου Πρωτοψάλτου Αναστασιματάριον 1905 σ.117#",
+   "page": "193"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἰωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 193: Ἰωάννου Πρωτοψάλτου. Începutul textului: Αναστασιματάριον 1905 σ.117#",
+   "page": "193"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 195: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η Μετὰ τὴν α΄ στιχολογίαν",
+   "page": "195"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Εὐλογητάρια",
+   "body": "Secțiune din cartea grecească de cântări, p. 201: Εὐλογητάρια. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "201"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 201: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "201"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 207: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ τ ο ῦ Π ε λ οπ ον ν ησ ί ου ( †1 7 7 8)",
+   "page": "207"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ιωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 207: Ιωάννου Πρωτοψάλτου. Începutul textului: Ἀναστασιματάριον 1905 σ. 17*",
+   "page": "207"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 214: Λουκᾶς Λουκᾶ. Începutul textului: Χ ρ ήσ τ ου Τ σ α κ ί ρ ο γ λο υ",
+   "page": "214"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Συναπτή",
+   "body": "Secțiune din cartea grecească de cântări, p. 218: Συναπτή. Începutul textului: Γ α β ρι ὴ λ Κ ο υν τ ι ά δ ου",
+   "page": "218"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 219: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.222*",
+   "page": "219"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικόν Πεντηκοστάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 219: Μουσικόν Πεντηκοστάριον. Începutul textului: ἐπανέκδοσις 1991 σ.222*",
+   "page": "219"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 223: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "223"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 228: Λουκᾶς Λουκᾶ. Începutul textului: Γ ε ωρ γ ί ο υ Γ έ μ ε λ ο υ",
+   "page": "228"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Χαραλάμπους Καρακατσάνη",
+   "body": "Secțiune din cartea grecească de cântări, p. 228: Χαραλάμπους Καρακατσάνη. Începutul textului: Οκτάηχον Μουσικόν Λειμωνάριον τόμος Στ΄ 1985-1993 σ.50*",
+   "page": "228"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 233: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.76#",
+   "page": "233"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀναβαθμοὶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 234: Ἀναβαθμοὶ. Începutul textului: Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "page": "234"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 234: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Ε φ ε σ ί ου",
+   "page": "234"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 238: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.76*",
+   "page": "238"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 239: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Τάξις Ἑωθινοῦ Εὐαγγελίου",
+   "page": "239"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 239: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου",
+   "page": "239"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 244: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Τάξις Ἑωθινοῦ Εὐαγγελίου",
+   "page": "244"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 244: Λουκᾶς Λουκᾶ. Începutul textului: Γ ε ω ρ γ ί ο υ Ρ α ι δ ε σ τ ην ο ῦ",
+   "page": "244"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 250: Λουκᾶς Λουκᾶ. Începutul textului: Π ε ν τ ηκ οσ τ ά ρι α Γ ε ω ρ γ ί ο υ Π ρ ω γά κ η Ι",
+   "page": "250"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσική Συλλογή",
+   "body": "Secțiune din cartea grecească de cântări, p. 250: Μουσική Συλλογή. Începutul textului: Πρωγάκη 1909 σ.157#",
+   "page": "250"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 252: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Σῶσον ὁ Θεὸς τὸν λαὸν σου",
+   "page": "252"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 252: Λουκᾶς Λουκᾶ. Începutul textului: Γ ε ω ρ γ ί ο υ Π ρ ω γά κ η Ι Ι Μέλος ἀργόν κατά μίμησιν τῶν ἀρχαίων διδασκάλων",
+   "page": "252"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 254: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Σῶσον ὁ Θεὸς τὸν λαὸν σου",
+   "page": "254"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 254: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ή λ Κ ο υν τ ι ά δ ου",
+   "page": "254"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 255: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Σῶσον ὁ Θεὸς τὸν λαὸν σου",
+   "page": "255"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "corpus",
+   "kind": "structura",
+   "title": "Σῶσον ὁ Θεὸς τὸν λαὸν σου",
+   "body": "Secțiune din cartea grecească de cântări, p. 255: Σῶσον ὁ Θεὸς τὸν λαὸν σου. Începutul textului: Κ α ν ὼ ν Ἀν α σ τ ά σ ι μ ο ς , ᾠ δ ὴ α ΄",
+   "page": "255"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Αναστασιματάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 256: Αναστασιματάριον. Începutul textului: Ἰωάννου Πρωτοψάλτου 1905 σ.122#",
+   "page": "256"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικὸν Μηνολόγιον",
+   "body": "Secțiune din cartea grecească de cântări, p. 258: Μουσικὸν Μηνολόγιον. Începutul textului: 2007 σ.105/2126*",
+   "page": "258"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Αναστασιματάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 261: Αναστασιματάριον. Începutul textului: Ἰωάννου Πρωτοψάλτου 1905 σ.123#",
+   "page": "261"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικὸν Μηνολόγιον",
+   "body": "Secțiune din cartea grecească de cântări, p. 264: Μουσικὸν Μηνολόγιον. Începutul textului: 2007 σ.107/2128*",
+   "page": "264"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 265: Λουκᾶς Λουκᾶ. Începutul textului: Κάθισμα Τὴν Σοφίαν καὶ Λόγον",
+   "page": "265"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Κάθισμα",
+   "body": "Secțiune din cartea grecească de cântări, p. 265: Κάθισμα. Începutul textului: Τὴν Σοφίαν καὶ Λόγον",
+   "page": "265"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 268: Λουκᾶς Λουκᾶ. Începutul textului: Αναστασιματάριον Ἰωάννου Πρωτοψάλτου",
+   "page": "268"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Αναστασιματάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 268: Αναστασιματάριον. Începutul textului: Ἰωάννου Πρωτοψάλτου Ι.Μ.Βατοπαιδίου 2015 σ.666#",
+   "page": "268"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 269: Λουκᾶς Λουκᾶ. Începutul textului: Ἰ ω ά ν ν ο υ Π ρ ω τ οψ ά λτ ου ᾠδὴ α΄",
+   "page": "269"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ιωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 269: Ιωάννου Πρωτοψάλτου. Începutul textului: Ειρμολόγιον 1903 σ.330# .",
+   "page": "269"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 273: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.511*",
+   "page": "273"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικόν Πεντηκοστάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 273: Μουσικόν Πεντηκοστάριον. Începutul textului: ἐπανέκδοσις 1991 σ.511* .",
+   "page": "273"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 276: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ ( ὑ π ὸ Κ . Π α π α γι ά ν ν η) ᾠδὴ α΄",
+   "page": "276"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικὸν Μηνολόγιον",
+   "body": "Secțiune din cartea grecească de cântări, p. 276: Μουσικὸν Μηνολόγιον. Începutul textului: 2007 σ.234/1932* .",
+   "page": "276"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 282: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ ( ὑπ ὸ Γ. Κ ο υν τ ι ά δο υ)",
+   "page": "282"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 282: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.507*",
+   "page": "282"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 287: Λουκᾶς Λουκᾶ. Începutul textului: Τ ι μ ι ω τ έ ρα Π έ τ ρ ο υ τ ο ῦ Π ε λ οπ ον ν ησ ί ου",
+   "page": "287"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Λαμπαδαρίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 288: Πέτρου Λαμπαδαρίου. Începutul textului: Πανδέκτη Όρθρος 1850 σ.502#",
+   "page": "288"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πανδέκτη",
+   "body": "Secțiune din cartea grecească de cântări, p. 288: Πανδέκτη. Începutul textului: Όρθρος 1850 σ.502# .",
+   "page": "288"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 294: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Καταβασία θ΄ ᾠδῆς",
+   "page": "294"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 294: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η",
+   "page": "294"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 299: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Καταβασία θ΄ ᾠδῆς",
+   "page": "299"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 299: Λουκᾶς Λουκᾶ. Începutul textului: Κ α τ α βα σ ί α θ΄ ᾠ δ ῆ ς Ἰ ω ά ν ν ο υ Π ρ ω τ ο ψ ά λτ ο υ Ι",
+   "page": "299"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 300: Λουκᾶς Λουκᾶ. Începutul textului: Γ α β ρι ὴ λ Κ ο υν τ ι ά δ ου",
+   "page": "300"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 300: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.514*",
+   "page": "300"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ιωάννου Πρωτοψάλτου",
+   "body": "Secțiune din cartea grecească de cântări, p. 301: Ιωάννου Πρωτοψάλτου. Începutul textului: Ειρμολόγιον 1905 σ.55# .",
+   "page": "301"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 302: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ ( ὑπ ὸ Κ . Π α π α γι ά ν ν η)",
+   "page": "302"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσικὸν Μηνολόγιον",
+   "body": "Secțiune din cartea grecească de cântări, p. 302: Μουσικὸν Μηνολόγιον. Începutul textului: 2007 σ.237/1936* .",
+   "page": "302"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 303: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ ( ὑπ ὸ Γ. Κ ο υν τ ι ά δο υ)",
+   "page": "303"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γαβριὴλ Κουντιάδου ἱερομονάχου",
+   "body": "Secțiune din cartea grecească de cântări, p. 303: Γαβριὴλ Κουντιάδου ἱερομονάχου. Începutul textului: Μουσικόν Πεντηκοστάριον ἐπανέκδοσις 1991 σ.510*",
+   "page": "303"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 304: Λουκᾶς Λουκᾶ. Începutul textului: Π έ τ ρ ο υ Λα μ π α δ α ρί ο υ ( † 1 7 7 8)",
+   "page": "304"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Πέτρου Εφεσίου",
+   "body": "Secțiune din cartea grecească de cântări, p. 304: Πέτρου Εφεσίου. Începutul textului: Αναστασιματάριον 1820 σ.237#",
+   "page": "304"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 305: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἐξαποστειλάριον ἀπ.Λουκᾶ",
+   "page": "305"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 305: Λουκᾶς Λουκᾶ. Începutul textului: Κ ω ν σ τ α ν τ ί ν ου Π α π α γ ι ά ν ν η ( †2 0 1 4 )",
+   "page": "305"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Μουσική Παρακλητική",
+   "body": "Secțiune din cartea grecească de cântări, p. 306: Μουσική Παρακλητική. Începutul textului: 2004 σ.476/1346#",
+   "page": "306"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 307: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἐξαποστειλάριον ἀπ.Λουκᾶ",
+   "page": "307"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 307: Λουκᾶς Λουκᾶ. Începutul textului: Ἀθανασίου Παναγιωτίδη",
+   "page": "307"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἀθανασίου Παναγιωτίδη",
+   "body": "Secțiune din cartea grecească de cântări, p. 308: Ἀθανασίου Παναγιωτίδη. Începutul textului: Ἐπίτομον Ἀναστασιματάριον Θεσσαλονίκη 1955 σ.11#",
+   "page": "308"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Ἐπίτομον Ἀναστασιματάριον",
+   "body": "Secțiune din cartea grecească de cântări, p. 308: Ἐπίτομον Ἀναστασιματάριον. Începutul textului: Θεσσαλονίκη 1955 σ.11#",
+   "page": "308"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Χρυσάνθου Θεοδοσοπούλου",
+   "body": "Secțiune din cartea grecească de cântări, p. 309: Χρυσάνθου Θεοδοσοπούλου. Începutul textului: Ἀκολουθία τοῦ Ὄρθρου σ.224#",
+   "page": "309"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Γεράσιμος Μοναχὸς Ἁγιορείτης",
+   "body": "Secțiune din cartea grecească de cântări, p. 310: Γεράσιμος Μοναχὸς Ἁγιορείτης. Începutul textului: Ἐξαποστειλάριον ἀπ.Λουκᾶ",
+   "page": "310"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 310: Λουκᾶς Λουκᾶ. Începutul textului: Ἐ ξα π οσ τ ε ι λ ά ρ ι ο ν ἀ π ο σ τ ό λ ο υ Λ ο υ κ ᾶ Τοῖς μαθηταῖς συνέλθωμεν",
+   "page": "310"
+  },
+  {
+   "sourceSlug": "louka-liturghier-grec",
+   "agent": "structura",
+   "kind": "structura",
+   "title": "Λουκᾶς Λουκᾶ",
+   "body": "Secțiune din cartea grecească de cântări, p. 312: Λουκᾶς Λουκᾶ. Începutul textului: Π α σ α π ν οά ρι α",
+   "page": "312"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Cap. I — Notația muzicală. Despre timpul muzical și ritm. Despre intervale",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 29: Cap. I — Notația muzicală. Despre timpul muzical și ritm. Despre intervale. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "29"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "corpus",
+   "kind": "regula",
+   "title": "Despre muzică; componentele melodiei; sunetul muzical; scara muzicală",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 29: Despre muzică; componentele melodiei; sunetul muzical; scara muzicală. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "29"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "martirii",
+   "kind": "regula",
+   "title": "Notația muzicală; mărturiile sunetelor; mersul vocii",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 31: Notația muzicală; mărturiile sunetelor; mersul vocii. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "31"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele din muzica bizantină; semnele vocale — semne de cantitate",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 33: Semnele din muzica bizantină; semnele vocale — semne de cantitate. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "33"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Combinații de semne; caractere care subordonează și se subordonează",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 36: Combinații de semne; caractere care subordonează și se subordonează. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "36"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Mersul treptat sau prin salt al sunetelor în sens ascendent sau descendent",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 38: Mersul treptat sau prin salt al sunetelor în sens ascendent sau descendent. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "38"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Despre timpul muzical și despre ritm; semnele ritmice de accentuare sau barele de măsură",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 38: Despre timpul muzical și despre ritm; semnele ritmice de accentuare sau barele de măsură. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "38"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele temporale; semne care măresc durata — de silabisire; semne care împart durata; semne care împart și măresc durata",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 40: Semnele temporale; semne care măresc durata — de silabisire; semne care împart durata; semne care împart și măresc durata. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "40"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Pauzele",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 48: Pauzele. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "48"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Picioarele ritmice complete, incomplete și lipsite de conținut",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 49: Picioarele ritmice complete, incomplete și lipsite de conținut. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "49"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele de respirație",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 50: Semnele de respirație. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "50"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Tactul",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 51: Tactul. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "51"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Scara muzicală; intervalele; felurile tonurilor",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 52: Scara muzicală; intervalele; felurile tonurilor. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "52"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Tonurile scărilor naturale (ale diatonicului moale) din Ni",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 53: Tonurile scărilor naturale (ale diatonicului moale) din Ni. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "53"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Denumirea numerică a intervalelor muzicale",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 54: Denumirea numerică a intervalelor muzicale. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "54"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Modificarea intervalelor muzicale prin alterații",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 55: Modificarea intervalelor muzicale prin alterații. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "55"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Mersul prin salt ascendent și descendent al sunetelor; difonia, trifonia, tetrafonia, pentafonia, hexafonia",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 57: Mersul prin salt ascendent și descendent al sunetelor; difonia, trifonia, tetrafonia, pentafonia, hexafonia. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "57"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Heptafonia sau dublarea sunetului la octavă (Antifonia)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 59: Heptafonia sau dublarea sunetului la octavă (Antifonia). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "59"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Tabelul semnelor suitoare și coborâtoare",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 60: Tabelul semnelor suitoare și coborâtoare. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "60"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Cap. II — Elemente de expresie muzicală; generalități",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 61: Cap. II — Elemente de expresie muzicală; generalități. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "61"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele hironomice cu valoare vocală; petasti; oxia; psifiston",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 63: Semnele hironomice cu valoare vocală; petasti; oxia; psifiston. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "63"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele hironomice cu funcție temporală; idia (ἴδια)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 69: Semnele hironomice cu funcție temporală; idia (ἴδια). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "69"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Semnele hironomice consonantice fără valoare temporală; psifiston, vareia, omalon, antikenoma, eteron (parakalesma) sau elementul de legătură, isaki, varia dublă sau piesma, lighisma, tromikonul și streptonul",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 70: Semnele hironomice consonantice fără valoare temporală; psifiston, vareia, omalon, antikenoma, eteron (parakalesma) sau elementul de legătură, isaki, varia dublă sau piesma, lighisma, tromikonul și streptonul. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "70"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. III — Generalități despre glasuri; elementele componente și caracteristicile glasurilor",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 81: Cap. III — Generalități despre glasuri; elementele componente și caracteristicile glasurilor. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "81"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "martirii",
+   "kind": "regula",
+   "title": "Cum găsim treapta 1 sau baza fiecărui glas",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 85: Cum găsim treapta 1 sau baza fiecărui glas. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "85"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Genurile compoziționale ale cântărilor bisericești: irmologic, stihiraric, papadic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 91: Genurile compoziționale ale cântărilor bisericești: irmologic, stihiraric, papadic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "91"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Formarea glasurilor derivate; genurile muzicale modale",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 94: Formarea glasurilor derivate; genurile muzicale modale. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "94"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. IV — Glasurile genului diatonic moale (A); plagalul glasului I diatonic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 101: Cap. IV — Glasurile genului diatonic moale (A); plagalul glasului I diatonic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "101"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Glasul I inferior — Eho (ἦχος) I; glasul I tetrafonic sau tetrafonul superior",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 114: Glasul I inferior — Eho (ἦχος) I; glasul I tetrafonic sau tetrafonul superior. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "114"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Plagalul glasului I; plagalul glasului I papadic; plagalul glasului I trifonic; plagalul glasului I tetrafonic; plagalul glasului I pentafonic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 128: Plagalul glasului I; plagalul glasului I papadic; plagalul glasului I trifonic; plagalul glasului I tetrafonic; plagalul glasului I pentafonic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "128"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Plagalul glasului I irmologic din Ke sau plagalul glasului I tetrafonic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 147: Plagalul glasului I irmologic din Ke sau plagalul glasului I tetrafonic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "147"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Glasul al IV-lea; compoziții de genul irmologic: glasul leghetos (plagalul glasului al IV-lea diatonic)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 156: Glasul al IV-lea; compoziții de genul irmologic: glasul leghetos (plagalul glasului al IV-lea diatonic). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "156"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Compoziții de genul stihiraric: glasul al IV-lea stihiraric; compoziții de genul papadic: glasul al IV-lea papadic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 163: Compoziții de genul stihiraric: glasul al IV-lea stihiraric; compoziții de genul papadic: glasul al IV-lea papadic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "163"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. V — Glasurile genului diatonic dur (A); glasul al III-lea inferior; plagalul glasului al III-lea sau glasul Varis",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 175: Cap. V — Glasurile genului diatonic dur (A); glasul al III-lea inferior; plagalul glasului al III-lea sau glasul Varis. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "175"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. VI — Glasurile genului diatonic moale (B); plagalul glasului al IV-lea trifonic (diatonic); glasul Varis de la Zo (glasul al III-lea irmologic)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 197: Cap. VI — Glasurile genului diatonic moale (B); plagalul glasului al IV-lea trifonic (diatonic); glasul Varis de la Zo (glasul al III-lea irmologic). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "197"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Glasul Varis diatonic simplu; glasul Varis tetrafonic; glasul Varis heptafonic",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 206: Glasul Varis diatonic simplu; glasul Varis tetrafonic; glasul Varis heptafonic. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "206"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. VII — Glasurile genului diatonic dur (B); plagalul glasului I diatonic dur; glasul al IV-lea Aghia diatonic dur; plagalul glasului al III-lea sau Varis din Zo fier",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 216: Cap. VII — Glasurile genului diatonic dur (B); plagalul glasului I diatonic dur; glasul al IV-lea Aghia diatonic dur; plagalul glasului al III-lea sau Varis din Zo fier. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "216"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. VIII — Glasurile genului cromatic moale (A); glasul al II-lea cromatic moale de la Di; glasul al II-lea median cromatic moale; glasul al II-lea inferior cromatic moale",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 231: Cap. VIII — Glasurile genului cromatic moale (A); glasul al II-lea cromatic moale de la Di; glasul al II-lea median cromatic moale; glasul al II-lea inferior cromatic moale. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "231"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. IX — Glasurile genului cromatic dur (A); plagalul glasului al II-lea cromatic dur; plagalul glasului al II-lea tetrafonic cromatic dur",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 257: Cap. IX — Glasurile genului cromatic dur (A); plagalul glasului al II-lea cromatic dur; plagalul glasului al II-lea tetrafonic cromatic dur. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "257"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. X — Glasurile genului cromatic moale (B); glasul al II-lea paramedian cu scară diatonică (Deuteroprotos); glasul leghetos cromatic (glasul al IV-lea median cromatic moale); glasul cromatic moale difonic de la Ke",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 273: Cap. X — Glasurile genului cromatic moale (B); glasul al II-lea paramedian cu scară diatonică (Deuteroprotos); glasul leghetos cromatic (glasul al IV-lea median cromatic moale); glasul cromatic moale difonic de la Ke. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "273"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Cap. XI — Glasurile genului cromatic dur (B); glasul al IV-lea cromatic dur (Nenano)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 283: Cap. XI — Glasurile genului cromatic dur (B); glasul al IV-lea cromatic dur (Nenano). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "283"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "text",
+   "kind": "regula",
+   "title": "Anexa I — Exerciții de paralaghie în scara naturală (diatonicului moale)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 289: Anexa I — Exerciții de paralaghie în scara naturală (diatonicului moale). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "289"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Anexa II — Exerciții de paralaghie pentru semnele consonantice",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 331: Anexa II — Exerciții de paralaghie pentru semnele consonantice. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "331"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "sintaxa",
+   "kind": "formula",
+   "title": "Anexa III — Fraze muzicale cu mers treptat și prin salt",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 339: Anexa III — Fraze muzicale cu mers treptat și prin salt. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "339"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Anexa IV — Exemple de execuție a cântărilor psaltice",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 359: Anexa IV — Exemple de execuție a cântărilor psaltice. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "359"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "corpus",
+   "kind": "regula",
+   "title": "Anexa V — Partea teoretică: sistemele muzicale sau consonantele (Συστήματα); însușirile tetracordurilor; ritmul și picioarele metrice în muzica bisericească",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 363: Anexa V — Partea teoretică: sistemele muzicale sau consonantele (Συστήματα); însușirile tetracordurilor; ritmul și picioarele metrice în muzica bisericească. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "363"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "structura",
+   "kind": "regula",
+   "title": "Marcarea prin bare de măsură și măsurarea ritmurilor; despre Zigos, Kliton și Spathi; isonul în muzica bizantină",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 366: Marcarea prin bare de măsură și măsurarea ritmurilor; despre Zigos, Kliton și Spathi; isonul în muzica bizantină. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "366"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Anexa VI — Despre Apihima",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 371: Anexa VI — Despre Apihima. Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "371"
+  },
+  {
+   "sourceSlug": "konstantinou-teoria-practica-1",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Anexa VII — Despre Roata din Muzica Bisericească (Τροχός)",
+   "body": "Capitol din «Teoria și practica muzicii bisericești», vol. I (Georgios N. Konstantinou, trad. Adrian Sîrbu, Iași 2012), pagina tipărită 383: Anexa VII — Despre Roata din Muzica Bisericească (Τροχός). Teoria și stilul neumelor din această carte sunt avizate academic și intră automat în corpusul normativ și în lecțiile subagentului, cu sursa și pagina.",
+   "page": "383"
+  },
+  {
+   "sourceSlug": "ionascu-teoria-muzicii-psaltice",
+   "agent": "text",
+   "kind": "regula",
+   "title": "Introducere — paralaghia (solfegierea) eficientă din Ni",
+   "body": "În «Teoria muzicii psaltice» (Stelian Ionașcu), paralaghia (solfegierea) se face eficient din Ni — scara lui Ni fiind asemănătoare structurii gamei Do major în sistem temperat — față de Pa (glas minor), folosind astfel de cunoștințele anterioare ale elevilor, dobândite în clasele primare.",
+   "page": "9"
+  },
+  {
+   "sourceSlug": "ionascu-teoria-muzicii-psaltice",
+   "agent": "cadente",
+   "kind": "regula",
+   "title": "Introducere — structura glasurilor, diastematica intervalelor",
+   "body": "În «Teoria muzicii psaltice» (Stelian Ionașcu), structura glasurilor, diastematica intervalelor și caracteristicile lor minore, majore sau cromatice sunt specificate cu claritate, după norme didactice și pedagogice moderne, pentru înțelegerea rapidă a notației psaltice.",
+   "page": "9"
+  },
+  {
+   "sourceSlug": "ionascu-teoria-muzicii-psaltice",
+   "agent": "corpus",
+   "kind": "regula",
+   "title": "Din istoricul notației bizantine — cele cinci etape semiografice",
+   "body": "Muzicologii bizantini, români și străini, recunosc cinci etape sau perioade principale ale sistemului semiografic, grupate în scrierea paleo-, medio- și neo-bizantină: muzica paleo-bizantină (notația ecfonetică, sec. V–XII; notația lineară, sec. IX–XIV), muzica medio-bizantină (notația haghiopolită, sec. XII–XV; notația cucuzeliană, sec. XV–XVIII) și muzica modernă (neo-bizantină), sistemul semiografic unic de la începutul sec. XIX prin reforma condusă de Hrisant de Madytos (notația hrisantică).",
+   "page": "12"
+  },
+  {
+   "sourceSlug": "ionascu-teoria-muzicii-psaltice",
+   "agent": "asezare",
+   "kind": "regula",
+   "title": "Din istoricul notației bizantine — neuma ca interval melodic",
+   "body": "Conform principiului semiografiei bizantine, fiecare semn grafic — în speță fiecare neumă — reprezintă un interval melodic oarecare, ascendent sau descendent, iar nu un sunet fix ca în notația occidentală portativată; de aceea notația bizantină nu a avut nevoie de portativ, elementul principal de referință rămânând seria diastematică.",
+   "page": "12"
+  }
+ ]
+}

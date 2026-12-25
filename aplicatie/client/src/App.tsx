@@ -1,29 +1,62 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import {
-  AlignJustify, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight,
-  ChevronUp, Copy, Download, FileUp, FolderDown, GraduationCap,
-  Languages, Library, Loader2, MessageSquare, Music, Play, Plus, Save, Scale,
-  Search, Send, Sparkles, Square, Trash2, TriangleAlert, Upload, X,
+  AlignJustify, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Brain,
+  Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Download, Flag,
+  FileUp, FolderDown, GraduationCap, History, Languages, Library, Loader2,
+  Images, ListMusic, MessageSquare, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
+  Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Type, Upload, Wrench, X,
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { buildWorkspaceZip } from "./localWorkspace";
+import { axionReportIssues, AXION_REPORT_SUMMARY } from "./axionReport";
 import { TheoryPanel } from "./TheoryPanel";
+import { TrainingPanel } from "./TrainingPanel";
+import { syntaxSuggestions, type SyntaxSuggestion } from "./syntaxSuggest";
+import { FigurinesPanel, MartyriaGlyph, ScalePanel } from "./ModesPanel";
+import {
+  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, ROOT_SIGN_LABEL_RO, martyriaRootFor,
+  martyriaScaleFor, modeVariantById, normalizeRootSignName,
+  type ModeVariant,
+} from "./modes";
+import {
+  corpusPlacementReport, placeAccordingToCorpus,
+} from "./corpusPlacement";
+import {
+  applyMartyriaProposals,
+  ANALYSIS_AGENTS,
+  auditMartyriae, buildAnalysisSuggestions, buildVideoSteps,
+  correctScoreAdmin, correctTextAdmin, findScoreIssues, fixForIssue,
+  issueExplanation, loadAdminPermissions, loadModelProfile,
+  modelProfileLabel, modelProfilePromptText, runAnalysis,
+  saveAdminPermissions, saveModelProfile,
+  type AdminPermissions, type AnalysisAgentId, type AnalysisId,
+  type AnalysisSuggestion, type ModelProfile, type MartyriaProposal,
+  type ScoreIssue, type VideoStep,
+} from "./aiAdmin";
+import {
+  CHAT_PROGRESS_STAGES, DIORTOSIS_PROGRESS_STAGES,
+  EVOLUTION_PROGRESS_STAGES, ProgressBubble, TRANSCRIBE_PROGRESS_STAGES,
+  useStagedProgress,
+} from "./progress";
 
 const FIELDS = actionFields<typeof Actions>();
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK,
-  PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
-  accidentalGlyph, accidentalSide, canonicalizeElement, checkMartyriae,
-  cycleGorgon, cycleKlasma, elementsToByzx, fthoraGlyph, gorgonGlyph,
-  modifierBlockReason, neumeName, normalizeNoteModifiers,
-  pageDimensionsMm, parseByzx, parsePageSetup, repositionElement,
+  OFFSET_TARGETS, PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
+  accidentalGlyph, isRestNeume,
+  clampOffset, cycleGorgon, cycleKlasma, elementsToByzx, fthoraGlyph,
+  gorgonGlyph, modifierBlockReason, neumeGapPercent, neumeName,
+  normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
+  offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
+  parsePageSetup, NEUME_SIZE_MAX, NEUME_SIZE_MIN, NEUME_SIZE_PRESETS,
+  presentOffsetTargets, signPlacement,
   stepFrequency, timeGlyph, vocalGlyph, INTERVAL, noteStep,
-  type ModifierItem, type PageSetup, type ScoreElement,
+  type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
 // Fonturile (Neanes pentru neume, GFS Didot pentru textul grecesc) sunt
 // încorporate ca data URI în fonts.css — vezi comentariul de acolo. Nu se
@@ -172,6 +205,312 @@ type Proposal = {
   greekText: string;
 };
 
+// ---- Istoricul de învățare (client) ----
+// Fiecare editare trece prin updateElements, care compară starea de
+// dinainte cu cea de după și transformă diferența în evenimente de
+// învățare: unde a fost mișcată neuma (poziție, rând, vecini, silabă),
+// cum a fost așezată (semn bazic, semne temporale sus/jos, reglaj fin
+// vertical) — plus cererile către AI, înregistrate pe server.
+type LearningEventInput = {
+  clientEventId: string;
+  kind: string;
+  summary: string;
+  detailJson?: string;
+  beforeJson?: string;
+  afterJson?: string;
+  elementId?: string;
+  elementIndex?: number | null;
+  selectionLabel?: string;
+  coalesceKey?: string;
+};
+type PlacementPreset = State["placementPresets"][number];
+
+// Propagarea unei prestabilite confirmate la toate neumele de același
+// tip/categorie: descriptorul combinației, cererea de propagare și
+// schimbarea completă (pentru Undo/Redo: neume + preset).
+type PresetDescriptor = {
+  baseQ: string;
+  signKind: OffsetTarget;
+  signValue: string;
+  side: string;
+};
+type PresetPropagationRequest = {
+  descriptor: PresetDescriptor;
+  offsetSteps: number;
+  label: string;
+  selectedElementId?: string;
+};
+type PresetChange = {
+  presetId: number;
+  descriptor: PresetDescriptor;
+  before: { existed: boolean; offsetSteps: number; status: string };
+  after: { existed: boolean; offsetSteps: number; status: string };
+  documentsBefore: Array<{ id: number; elementsJson: string }>;
+  documentsAfter: Array<{ id: number; elementsJson: string }>;
+};
+type HistoryEntry = {
+  elements: string;
+  presetChange?: PresetChange;
+  // Așezarea conform corpusului poate readuce și spațierea la 2 mm;
+  // Undo/Redo readuc atunci și setările paginii de dinainte/după.
+  pageSetup?: string;
+};
+
+function presetDescriptorFor(
+  el: ScoreElement, target: OffsetTarget,
+): PresetDescriptor {
+  const signValue = offsetSignValue(el, target);
+  const baseQ = el.type === "martyria"
+    ? `Martyria:${el.note ?? "Pa"}` : (el.q ?? el.type);
+  return {
+    baseQ, signKind: target, signValue,
+    side: offsetSide(target, signValue),
+  };
+}
+
+function elementLabel(el: ScoreElement | undefined): string {
+  if (!el) return "—";
+  if (el.type === "note") {
+    return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""}`;
+  }
+  if (el.type === "martyria") return `martirie ${el.note ?? "Pa"}`;
+  if (el.type === "modekey") return `martirie inițială ${el.content ?? ""}`;
+  if (el.type === "text") return `text «${(el.content ?? "").slice(0, 40)}»`;
+  if (el.type === "dropcap") return `inițială ${el.content ?? ""}`;
+  if (el.type === "barline") return "bară";
+  if (el.type === "pagebreak") return "rupere de pagină";
+  if (el.type === "symbol") return SYMBOL_GLYPH[el.content ?? ""]?.label ?? "semn";
+  return el.type;
+}
+
+function positionInfo(elements: ScoreElement[], index: number) {
+  let line = 1;
+  let lineStart = 0;
+  for (let i = 0; i < index && i < elements.length; i += 1) {
+    const el = elements[i];
+    if (el && (el.lineBreak || el.type === "text" || el.type === "modekey" ||
+      el.type === "pagebreak")) {
+      line += 1;
+      lineStart = i + 1;
+    }
+  }
+  const lineLyrics = elements.slice(lineStart, index + 6)
+    .filter((el) => el.type === "note")
+    .map((el) => el.lyrics ?? "")
+    .join("")
+    .slice(0, 60);
+  return {
+    index,
+    position: index + 1,
+    line,
+    positionInLine: index - lineStart + 1,
+    previous: elementLabel(elements[index - 1]),
+    next: elementLabel(elements[index + 1]),
+    lineLyrics,
+  };
+}
+
+function positionText(elements: ScoreElement[], index: number): string {
+  const info = positionInfo(elements, index);
+  return `poziția ${info.position}, rândul ${info.line} (al ${info.positionInLine}-lea semn), între ${info.previous} și ${info.next}`;
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  q: "neuma", lyrics: "silaba", ison: "isonul", gorgon: "gorgonul",
+  time: "timpul", fthora: "fthora", vocal: "expresia vocală",
+  accidental: "diesis/yfesis", vareia: "vareia", stavros: "stavrosul",
+  breath: "respirația", lineBreak: "capătul de rând", melisma: "melisma",
+  hyphen: "cratima", uncertain: "marcajul nesigur", note: "nota",
+  content: "conținutul", rootSign: "semnul de rădăcină",
+};
+const SIGN_FIELDS = new Set([
+  "ison", "gorgon", "time", "fthora", "vocal", "accidental",
+  "vareia", "stavros", "breath",
+]);
+
+function fieldValueText(field: string, value: unknown): string {
+  if (value === undefined || value === null || value === "" || value === false) {
+    return "—";
+  }
+  if (value === true) return "pus";
+  if (field === "q") return neumeName(String(value));
+  return String(value);
+}
+
+function offsetStepsText(steps: number): string {
+  if (steps === 0) return "poziția automată (0 trepte)";
+  return `${Math.abs(steps)} ${Math.abs(steps) === 1 ? "treaptă" : "trepte"} mai ${steps < 0 ? "sus" : "jos"} (${steps > 0 ? "+" : ""}${steps})`;
+}
+
+// Diferența dintre două stări ale partiturii, ca evenimente de învățare.
+function diffElements(
+  before: ScoreElement[], after: ScoreElement[],
+  options: { kindOverride?: string; suppressOffsetLearning?: boolean } = {},
+): LearningEventInput[] {
+  const events: LearningEventInput[] = [];
+  const beforeById = new Map(before.map((el, i) => [el.id, { el, index: i }]));
+  const afterById = new Map(after.map((el, i) => [el.id, { el, index: i }]));
+  const push = (event: Omit<LearningEventInput, "clientEventId">) => {
+    events.push({
+      ...event,
+      kind: options.kindOverride ?? event.kind,
+      clientEventId: uid("learn"),
+    });
+  };
+
+  for (const [id, { el, index }] of afterById) {
+    if (beforeById.has(id)) continue;
+    push({
+      kind: el.type === "note" ? "neuma_inserata" : "element_inserat",
+      summary: `${el.type === "note" ? "Neumă inserată" : "Element inserat"}: ${elementLabel(el)} la ${positionText(after, index)}`,
+      detailJson: JSON.stringify({
+        element: el, ...positionInfo(after, index),
+      }),
+      afterJson: JSON.stringify(el),
+      elementId: id, elementIndex: index,
+    });
+  }
+  for (const [id, { el, index }] of beforeById) {
+    if (afterById.has(id)) continue;
+    push({
+      kind: el.type === "note" ? "neuma_stearsa" : "element_sters",
+      summary: `${el.type === "note" ? "Neumă ștearsă" : "Element șters"}: ${elementLabel(el)} de la ${positionText(before, index)}`,
+      detailJson: JSON.stringify({
+        element: el, ...positionInfo(before, index),
+      }),
+      beforeJson: JSON.stringify(el),
+      elementId: id, elementIndex: index,
+    });
+  }
+
+  // Reordonare: ordinea relativă a elementelor comune s-a schimbat.
+  const commonBefore = before.filter((el) => afterById.has(el.id)).map((el) => el.id);
+  const commonAfter = after.filter((el) => beforeById.has(el.id)).map((el) => el.id);
+  if (commonBefore.join("|") !== commonAfter.join("|")) {
+    const moved = commonAfter.filter(
+      (id, i) => commonBefore[i] !== id).slice(0, 6);
+    const movedLabels = moved.map((id) => {
+      const from = beforeById.get(id);
+      const to = afterById.get(id);
+      return `${elementLabel(to?.el)}: poziția ${(from?.index ?? 0) + 1} → ${(to?.index ?? 0) + 1}`;
+    });
+    push({
+      kind: "mutare",
+      summary: `Neume mutate în partitură: ${movedLabels.join("; ")}`,
+      detailJson: JSON.stringify({ moved: movedLabels }),
+      elementId: moved[0] ?? "",
+      elementIndex: moved[0] ? afterById.get(moved[0])?.index ?? null : null,
+    });
+  }
+
+  const changed: Array<{ before: ScoreElement; after: ScoreElement; index: number }> = [];
+  for (const [id, { el: afterEl, index }] of afterById) {
+    const prev = beforeById.get(id);
+    if (!prev) continue;
+    if (JSON.stringify(prev.el) !== JSON.stringify(afterEl)) {
+      changed.push({ before: prev.el, after: afterEl, index });
+    }
+  }
+  if (changed.length > 14) {
+    push({
+      kind: "editare_bloc",
+      summary: `Editare în bloc: ${changed.length} elemente modificate (ex. ${changed.slice(0, 3).map((c) => elementLabel(c.after)).join(", ")})`,
+      detailJson: JSON.stringify({
+        changedCount: changed.length,
+        sample: changed.slice(0, 12).map((c) => ({
+          before: c.before, after: c.after, index: c.index,
+        })),
+      }),
+    });
+    return events.slice(0, 60);
+  }
+
+  for (const { before: prevEl, after: nextEl, index } of changed) {
+    const fields = Object.keys(FIELD_LABELS).filter(
+      (field) => JSON.stringify(
+        (prevEl as Record<string, unknown>)[field]) !== JSON.stringify(
+        (nextEl as Record<string, unknown>)[field]));
+    for (const field of fields) {
+      const from = (prevEl as Record<string, unknown>)[field];
+      const to = (nextEl as Record<string, unknown>)[field];
+      const kind = field === "q" ? "neuma_inlocuita"
+        : SIGN_FIELDS.has(field) ? "semn_asezat"
+          : field === "lyrics" ? "silaba"
+            : field === "lineBreak" ? "rand" : "editare";
+      push({
+        kind,
+        summary: `${FIELD_LABELS[field]}: ${fieldValueText(field, from)} → ${fieldValueText(field, to)} pe ${elementLabel(nextEl)} la ${positionText(after, index)}`,
+        detailJson: JSON.stringify({
+          field, from: from ?? null, to: to ?? null,
+          baseQ: nextEl.q ?? nextEl.type,
+          element: nextEl, ...positionInfo(after, index),
+        }),
+        beforeJson: JSON.stringify(prevEl),
+        afterJson: JSON.stringify(nextEl),
+        elementId: nextEl.id, elementIndex: index,
+        coalesceKey: field === "lyrics" || field === "content"
+          ? `${nextEl.id}:${field}` : undefined,
+      });
+    }
+    // Reglajul fin vertical, pe fiecare semn în parte, cu combinația
+    // exactă din care se învață preseturile de așezare.
+    if (!options.suppressOffsetLearning) {
+      const targets = new Set<OffsetTarget>([
+        ...presentOffsetTargets(prevEl),
+        ...presentOffsetTargets(nextEl),
+        ...(Object.keys(prevEl.offsets ?? {}) as OffsetTarget[]),
+        ...(Object.keys(nextEl.offsets ?? {}) as OffsetTarget[]),
+      ]);
+      for (const target of targets) {
+        const fromSteps = prevEl.offsets?.[target] ?? 0;
+        const toSteps = nextEl.offsets?.[target] ?? 0;
+        if (fromSteps === toSteps) continue;
+        const signValue = offsetSignValue(nextEl, target) ||
+          offsetSignValue(prevEl, target);
+        const side = offsetSide(target, signValue);
+        const baseQ = nextEl.type === "martyria"
+          ? `Martyria:${nextEl.note ?? "Pa"}` : (nextEl.q ?? nextEl.type);
+        const targetLabel = OFFSET_TARGETS.find((t) => t.key === target)?.label ?? target;
+        push({
+          kind: "reglaj_vertical",
+          summary: `Mutat ${toSteps < fromSteps ? "mai sus" : "mai jos"}: ${targetLabel}${signValue && target !== "base" ? ` ${signValue}` : ""} (${side}) pe ${elementLabel(nextEl)} → ${offsetStepsText(toSteps)}, la ${positionText(after, index)}`,
+          detailJson: JSON.stringify({
+            target, baseQ, signValue, side,
+            comboKey: offsetComboKey(baseQ, target, signValue, side),
+            fromSteps, offsetSteps: toSteps,
+            element: nextEl, ...positionInfo(after, index),
+          }),
+          beforeJson: JSON.stringify(prevEl),
+          afterJson: JSON.stringify(nextEl),
+          elementId: nextEl.id, elementIndex: index,
+          coalesceKey: `offset:${nextEl.id}:${target}`,
+        });
+      }
+    }
+  }
+  return events.slice(0, 60);
+}
+
+function descriptorLabel(descriptor: PresetDescriptor): string {
+  const base = descriptor.baseQ.startsWith("Martyria:")
+    ? `martirie ${descriptor.baseQ.slice("Martyria:".length)}`
+    : neumeName(descriptor.baseQ);
+  const targetLabel = OFFSET_TARGETS.find(
+    (t) => t.key === descriptor.signKind)?.label ?? descriptor.signKind;
+  return descriptor.signKind === "base"
+    ? `${base} (semnul bazic)`
+    : `${base} + ${targetLabel}${descriptor.signValue ? ` ${descriptor.signValue}` : ""} (${descriptor.side})`;
+}
+
+function presetLabel(preset: PlacementPreset): string {
+  return descriptorLabel({
+    baseQ: preset.baseQ,
+    signKind: preset.signKind as OffsetTarget,
+    signValue: preset.signValue,
+    side: preset.side,
+  });
+}
+
 function Editor({ state, docData, onSelectDocument }: {
   state: State;
   docData: DocData;
@@ -187,11 +526,18 @@ function Editor({ state, docData, onSelectDocument }: {
   const [elements, setElements] = useState<ScoreElement[]>(() => {
     try {
       // Valorile vechi ale semnelor ajutătoare sunt aduse la forma
-      // canonică (cu poziția sus/jos păstrată).
-      return (JSON.parse(doc.elementsJson) as ScoreElement[]).map(canonicalizeElement);
+      // canonică, rădăcinile martiriilor la numele Neanes, iar
+      // stavrosul/respirația sunt separate ca neume de sine stătătoare.
+      return normalizeElements(
+        JSON.parse(doc.elementsJson) as ScoreElement[]);
     } catch { return []; }
   });
   const [pageSetup, setPageSetup] = useState<PageSetup>(() => parsePageSetup(doc.pageSetupJson));
+  const [offsetTarget, setOffsetTarget] = useState<OffsetTarget>("base");
+  // Varianta de glas curentă: din martiria inițială a partiturii
+  // (selectorul Theoreticon Mega, panoul Scară).
+  const modeVariant: ModeVariant = modeVariantById(
+    elements.find((el) => el.type === "modekey")?.variant);
   const [paletteSearch, setPaletteSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const scoreScrollRef = useRef<HTMLDivElement>(null);
@@ -199,20 +545,112 @@ function Editor({ state, docData, onSelectDocument }: {
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null);
   const [extendMode, setExtendMode] = useState(false);
   const [paletteMode, setPaletteMode] = useState<"auto" | "insert" | "single">("auto");
-  const [rightTab, setRightTab] = useState<"chat" | "proprietati" | "glosar" | "corpus" | "teorie" | "invatare">("chat");
-  const [showPalette, setShowPalette] = useState(false);
+  const [rightTab, setRightTab] = useState<"neume" | "scara" | "figurine" | "proprietati" | "glosar" | "corpus" | "teorie" | "invatare">("neume");
+  const [figurineId, setFigurineId] = useState("scara-diatonica");
+  const [showSettings, setShowSettings] = useState(false);
+  const [showTools, setShowTools] = useState(false);
+  // Chatul: pe desktop coloană înaltă în dreapta, pe toată înălțimea
+  // ecranului; pe telefon jos, mai înalt și extensibil dintr-o apăsare.
+  const [chatExpanded, setChatExpanded] = useState(false);
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [pendingWorkspaceImport, setPendingWorkspaceImport] =
     useState<{ name: string; text: string } | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [notice, setNotice] = useState("");
+  const [presetDialog, setPresetDialog] =
+    useState<PresetPropagationRequest | null>(null);
   const [dirty, setDirty] = useState(false);
+  const PAGE_SETUP_LABELS: Partial<Record<keyof PageSetup, string>> = {
+    pageSize: "formatul paginii", orientation: "orientarea",
+    marginTop: "marginea sus (mm)", marginBottom: "marginea jos (mm)",
+    marginLeft: "marginea stânga (mm)", marginRight: "marginea dreapta (mm)",
+    columns: "coloanele", columnGap: "spațiul dintre coloane (mm)",
+    neumeGapMm: "spațiul dintre neume (mm)",
+    showElementBoxes: "căsuțele elementelor", justify: "justify",
+    lineHeight: "înălțimea rândului (mm)", neumeSize: "mărimea neumelor",
+    lyricsSize: "mărimea textului", showPageNumbers: "numerele de pagină",
+    cleanSheet: "pagina curată",
+    headerText: "antetul", footerText: "subsolul",
+  };
   const updatePageSetup = (patch: Partial<PageSetup>) => {
+    const events: LearningEventInput[] = [];
+    for (const [key, value] of Object.entries(patch)) {
+      const from = pageSetup[key as keyof PageSetup];
+      if (JSON.stringify(from) === JSON.stringify(value)) continue;
+      events.push({
+        clientEventId: uid("learn"),
+        kind: "asezare_pagina",
+        summary: `Așezare pagină: ${PAGE_SETUP_LABELS[key as keyof PageSetup] ?? key} ${String(from)} → ${String(value)}`,
+        detailJson: JSON.stringify({ field: key, from, to: value }),
+        coalesceKey: `page:${key}`,
+      });
+    }
+    if (events.length > 0) queueLearningEvents(events);
     setPageSetup((prev) => ({ ...prev, ...patch }));
     setDirty(true);
   };
   const [martyriaReport, setMartyriaReport] = useState<string[]>([]);
+  // Profilul de administrator al modelului AI: permisiuni simple,
+  // comutabile în Setări > Modelul AI, păstrate pe acest dispozitiv.
+  // Stefan rămâne stăpân: corecțiile se raportează în chat, se anulează
+  // cu Undo, nesigurul se propune, martiriile se corectează doar cu
+  // confirmarea lui.
+  const [adminPerms, setAdminPerms] = useState<AdminPermissions>(
+    () => loadAdminPermissions());
+  const updateAdminPerms = (patch: Partial<AdminPermissions>) => {
+    setAdminPerms((prev) => {
+      const next = { ...prev, ...patch };
+      saveAdminPermissions(next);
+      return next;
+    });
+  };
+  // Profilul modelului (Administrator / Student), setat din secțiunea
+  // de setări a chatului (rotița din antetul chatului) și păstrat pe
+  // dispozitiv. Studentul nu aplică singur corecții: verifică, explică
+  // și așteaptă confirmarea lui Stefan („Aplică totuși”).
+  const [modelProfile, setModelProfile] = useState<ModelProfile>(
+    () => loadModelProfile());
+  const updateModelProfile = (profile: ModelProfile) => {
+    setModelProfile(profile);
+    saveModelProfile(profile);
+  };
+  const [showChatSettings, setShowChatSettings] = useState(false);
+  const [pendingStudent, setPendingStudent] = useState<{
+    kind: "partitura" | "text" | "corpus" | "justify";
+    label: string;
+  } | null>(null);
+  const [martyriaBadIndices, setMartyriaBadIndices] = useState<number[]>([]);
+  const [martyriaProposals, setMartyriaProposals] =
+    useState<MartyriaProposal[]>([]);
+  // Selector pe neumă: neuma se selectează automat (aurie) și Kratima
+  // întreabă „Capăt de rând?” cu Da/Nu și numărătoare de 3 secunde.
+  // Fără răspuns și fără paragraf nou selectat, rândurile se leagă
+  // automat (curgere continuă), cu mesaj discret și Undo. Orice altă
+  // apăsare oprește numărătoarea.
+  const [lineEndPrompt, setLineEndPrompt] = useState<{
+    index: number; secondsLeft: number | null;
+  } | null>(null);
+  const lineEndTimerRef = useRef<number | null>(null);
+  const hoverTimerRef = useRef<number | null>(null);
+  // Greșelile selectate pe rând: toate încadrate roșu, navigare
+  // Următoarea/Anterioara, explicația în chat.
+  const [issuesActive, setIssuesActive] = useState(false);
+  const [issueCursor, setIssueCursor] = useState(0);
+  // Analiza video: corectura redată animat, pas cu pas, în partitură
+  // (selecția se mișcă element cu element, înainte → după corecție,
+  // Play/Pauză și progres %). Previzualizare: nimic nu se salvează
+  // până nu apeși Aplică pe sugestie.
+  const [video, setVideo] = useState<{
+    steps: VideoStep[]; cursor: number;
+    phase: "before" | "after"; playing: boolean;
+  } | null>(null);
+  // Mesaj de pus în conversația chatului din afara lui (greșeli,
+  // capăt de rând legat automat).
+  const [chatNotice, setChatNotice] = useState<{ seq: number; content: string } | null>(null);
+  const pushChatNotice = (content: string) =>
+    setChatNotice((prev) => ({ seq: (prev?.seq ?? 0) + 1, content }));
+  const [canUndo, setCanUndo] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const audioRef = useRef<{ ctx: AudioContext; timers: number[]; drone?: OscillatorNode } | null>(null);
@@ -242,7 +680,16 @@ function Editor({ state, docData, onSelectDocument }: {
   const downloadWorkspace = useMutation({
     mutationFn: () => api.exportWorkspace({}),
     onSuccess: (data) => {
-      const { filename, blob } = buildWorkspaceZip(data);
+      const { filename, blob } = buildWorkspaceZip({
+        ...data,
+        pipeline: data.pipeline ? {
+          version: data.pipeline.version,
+          updatedAt: data.pipeline.updatedAt,
+          history: data.pipeline.history,
+          lastEvaluation: data.pipeline.lastEvaluation,
+          snapshots: [],
+        } : undefined,
+      });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -270,16 +717,16 @@ function Editor({ state, docData, onSelectDocument }: {
         setMode(fresh.document.mode);
         setLanguage(fresh.document.language);
         setStatus(fresh.document.status);
-        setElements(
-          (JSON.parse(fresh.document.elementsJson) as ScoreElement[])
-            .map(canonicalizeElement));
+        setElements(normalizeElements(
+          JSON.parse(fresh.document.elementsJson) as ScoreElement[]));
         setPageSetup(parsePageSetup(fresh.document.pageSetupJson));
         setDirty(false);
       } catch { /* documentul rămâne cum era pe pagină */ }
       setNotice(
         `Import din workspace-ul local gata: ${result.documentsUpdated} documente actualizate, ` +
         `${result.documentsAdded} adăugate, ${result.glossaryAdded} intrări noi de glosar, ` +
-        `${result.phrasesAdded} fraze noi, ${result.corpusAdded} surse noi în corpus.`);
+        `${result.phrasesAdded} fraze noi, ${result.corpusAdded} surse noi în corpus, ` +
+        `${result.learningAdded} evenimente de învățare și ${result.presetsAdded} preseturi aduse în istoric.`);
     },
     onError: (error) => setNotice(
       error instanceof Error ? error.message
@@ -317,29 +764,220 @@ function Editor({ state, docData, onSelectDocument }: {
     onError: () => {},
   });
 
-  const historyRef = useRef<{ past: string[]; future: string[] }>({ past: [], future: [] });
-  const updateElements = (next: ScoreElement[], recordHistory = true) => {
-    if (recordHistory) {
-      historyRef.current.past.push(JSON.stringify(elements));
+  // Coada de evenimente de învățare: se trimit în lot, la scurt timp
+  // după editare; ajustările repetate pe același semn (reglaj sus/jos,
+  // tastarea silabei, glisoarele de pagină) se contopesc într-un singur
+  // eveniment cu valoarea finală, ca istoricul să rămână citibil.
+  const learningQueueRef = useRef<LearningEventInput[]>([]);
+  const learningTimerRef = useRef<number | null>(null);
+  const flushLearningEvents = () => {
+    if (learningTimerRef.current !== null) {
+      window.clearTimeout(learningTimerRef.current);
+      learningTimerRef.current = null;
+    }
+    const queued = learningQueueRef.current;
+    if (queued.length === 0) return;
+    learningQueueRef.current = [];
+    void api.recordLearningEvents({
+      documentId: doc.id,
+      documentTitle: title,
+      events: queued.map(({ coalesceKey: _coalesceKey, ...event }) => event),
+    }).then(() => {
+      void queryClient.invalidateQueries({ queryKey: ["learning"] });
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
+    }).catch(() => {
+      // Istoricul nu blochează editarea; evenimentele pierdute la o
+      // eroare de rețea nu se mai recuperează.
+    });
+  };
+  const queueLearningEvents = (events: LearningEventInput[]) => {
+    for (const event of events) {
+      if (event.coalesceKey) {
+        const existingIndex = learningQueueRef.current.findIndex(
+          (queued) => queued.coalesceKey === event.coalesceKey);
+        if (existingIndex >= 0) {
+          const existing = learningQueueRef.current[existingIndex];
+          if (existing) {
+            learningQueueRef.current[existingIndex] = {
+              ...event,
+              clientEventId: existing.clientEventId,
+              beforeJson: existing.beforeJson,
+            };
+            continue;
+          }
+        }
+      }
+      learningQueueRef.current.push(event);
+    }
+    if (learningTimerRef.current !== null) {
+      window.clearTimeout(learningTimerRef.current);
+    }
+    learningTimerRef.current = window.setTimeout(flushLearningEvents, 900);
+  };
+  useEffect(() => () => {
+    if (learningTimerRef.current !== null) {
+      window.clearTimeout(learningTimerRef.current);
+    }
+    const queued = learningQueueRef.current;
+    if (queued.length > 0) {
+      void api.recordLearningEvents({
+        documentId: doc.id,
+        documentTitle: title,
+        events: queued.map(({ coalesceKey: _coalesceKey, ...event }) => event),
+      }).catch(() => undefined);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Istoricul undo/redo: fiecare pas ține elementele dinainte; pașii de
+  // propagare a unei prestabilite țin și schimbarea de preset + copiile
+  // documentelor atinse, ca Undo să readucă și neumele, și presetul.
+  const historyRef = useRef<{ past: HistoryEntry[]; future: HistoryEntry[] }>(
+    { past: [], future: [] });
+  const updateElements = (
+    next: ScoreElement[],
+    options: {
+      history?: boolean;
+      explicit?: LearningEventInput[];
+      kindOverride?: string;
+      suppressOffsetLearning?: boolean;
+      presetChange?: PresetChange;
+      nextPageSetup?: PageSetup;
+    } = {},
+  ) => {
+    if (options.history !== false) {
+      historyRef.current.past.push({
+        elements: JSON.stringify(elements),
+        presetChange: options.presetChange,
+        pageSetup: options.nextPageSetup
+          ? JSON.stringify(pageSetup) : undefined,
+      });
       if (historyRef.current.past.length > 60) historyRef.current.past.shift();
       historyRef.current.future = [];
+      setCanUndo(true);
     }
+    const events = options.explicit ?? diffElements(elements, next, {
+      kindOverride: options.kindOverride,
+      suppressOffsetLearning: options.suppressOffsetLearning,
+    });
+    if (events.length > 0) queueLearningEvents(events);
     setElements(next);
+    if (options.nextPageSetup) setPageSetup(options.nextPageSetup);
     setDirty(true);
+  };
+  const restorePresetChange = (
+    change: PresetChange, direction: "anulare" | "refacere",
+  ) => {
+    void api.restorePresetPropagation({
+      presetId: change.presetId,
+      descriptor: change.descriptor,
+      preset: direction === "anulare" ? change.before : change.after,
+      documents: direction === "anulare"
+        ? change.documentsBefore : change.documentsAfter,
+      direction,
+    }).then(() => {
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
+      void queryClient.invalidateQueries({ queryKey: ["learning"] });
+    }).catch(() => {
+      setNotice("Neumele au revenit, dar presetul nu a putut fi restaurat pe server. Verifică-l în fila Învățare.");
+    });
   };
   const undo = () => {
     const previous = historyRef.current.past.pop();
-    if (!previous) return;
-    historyRef.current.future.push(JSON.stringify(elements));
-    setElements(JSON.parse(previous) as ScoreElement[]);
+    if (!previous) { setCanUndo(false); return; }
+    setCanUndo(historyRef.current.past.length > 0);
+    historyRef.current.future.push({
+      elements: JSON.stringify(elements),
+      presetChange: previous.presetChange,
+      pageSetup: previous.pageSetup
+        ? JSON.stringify(pageSetup) : undefined,
+    });
+    const restored = JSON.parse(previous.elements) as ScoreElement[];
+    if (previous.pageSetup) {
+      setPageSetup(parsePageSetup(previous.pageSetup));
+      setNotice("Așezarea conform corpusului a fost anulată: căsuțele și spațierea au revenit la starea dinainte.");
+    }
+    if (previous.presetChange) {
+      restorePresetChange(previous.presetChange, "anulare");
+      setNotice("Propagarea prestabilitei a fost anulată: neumele și presetul au revenit la starea dinainte.");
+    } else {
+      const events = diffElements(elements, restored, { kindOverride: "anulare" });
+      if (events.length > 0) queueLearningEvents(events);
+      if (!previous.pageSetup) {
+        setNotice("Ultima schimbare a fost anulată (Undo): partitura a revenit la starea dinainte.");
+      }
+    }
+    setElements(restored);
     setDirty(true);
+    return "Am anulat ultima schimbare (Undo): partitura a revenit la starea dinainte.";
   };
   const redo = () => {
     const next = historyRef.current.future.pop();
     if (!next) return;
-    historyRef.current.past.push(JSON.stringify(elements));
-    setElements(JSON.parse(next) as ScoreElement[]);
+    setCanUndo(true);
+    historyRef.current.past.push({
+      elements: JSON.stringify(elements),
+      presetChange: next.presetChange,
+      pageSetup: next.pageSetup ? JSON.stringify(pageSetup) : undefined,
+    });
+    const restored = JSON.parse(next.elements) as ScoreElement[];
+    if (next.pageSetup) setPageSetup(parsePageSetup(next.pageSetup));
+    if (next.presetChange) {
+      restorePresetChange(next.presetChange, "refacere");
+      setNotice("Propagarea prestabilitei a fost refăcută: neumele și presetul sunt din nou la regula confirmată.");
+    } else {
+      const events = diffElements(elements, restored, { kindOverride: "refacere" });
+      if (events.length > 0) queueLearningEvents(events);
+    }
+    setElements(restored);
     setDirty(true);
+  };
+
+  // Preseturile de așezare învățate: cele confirmate/corectate de
+  // Stefan se aplică automat la inserări și la punerea semnelor; cele
+  // propuse/în observare se arată în toolbar, spre confirmare.
+  const confirmedPresets = useMemo(
+    () => new Map(state.placementPresets
+      .filter((preset) => preset.status === "confirmat" || preset.status === "corectat")
+      .map((preset) => [preset.comboKey, preset])),
+    [state.placementPresets],
+  );
+  const presetFor = (
+    el: ScoreElement, target: OffsetTarget, onlyConfirmed: boolean,
+  ): PlacementPreset | undefined => {
+    const signValue = offsetSignValue(el, target);
+    if (target !== "base" && !signValue) return undefined;
+    const baseQ = el.type === "martyria"
+      ? `Martyria:${el.note ?? "Pa"}` : (el.q ?? el.type);
+    const comboKey = offsetComboKey(
+      baseQ, target, signValue, offsetSide(target, signValue));
+    if (onlyConfirmed) return confirmedPresets.get(comboKey);
+    return state.placementPresets.find((preset) => preset.comboKey === comboKey);
+  };
+  const withConfirmedPresets = (
+    el: ScoreElement,
+  ): { element: ScoreElement; applied: PlacementPreset[] } => {
+    const offsets = { ...(el.offsets ?? {}) };
+    const applied: PlacementPreset[] = [];
+    for (const target of presentOffsetTargets(el)) {
+      if (offsets[target] !== undefined) continue;
+      const preset = presetFor(el, target, true);
+      if (preset && preset.offsetSteps !== 0) {
+        offsets[target] = preset.offsetSteps;
+        applied.push(preset);
+      }
+    }
+    return {
+      element: applied.length > 0 ? { ...el, offsets } : el,
+      applied,
+    };
+  };
+  const noticePresetsApplied = (applied: PlacementPreset[]) => {
+    if (applied.length === 0) return;
+    setNotice(
+      `Preset de așezare aplicat din istoricul tău: ${applied.map(
+        (preset) => `${presetLabel(preset)} → ${offsetStepsText(preset.offsetSteps)}`,
+      ).join("; ")}. Îl poți corecta cu Mai sus / Mai jos sau din panoul Învățare.`);
   };
 
   const selectedIndices = useMemo(() => {
@@ -361,28 +999,470 @@ function Editor({ state, docData, onSelectDocument }: {
   const uncertainCount = elements.filter((e) => e.uncertain).length;
   const noteCount = elements.filter((e) => e.type === "note").length;
 
-  const handleNoteTap = (index: number, shiftKey: boolean) => {
-    if ((shiftKey || extendMode) && selection) {
-      setSelection({ start: selection.start, end: index });
-      setExtendMode(false);
-    } else {
-      setSelection({ start: index, end: index });
+  // Greșelile partiturii, recalculate la fiecare schimbare: combinații
+  // interzise, martirii neconforme, silabe nealiniate, așezare
+  // neconformă, neume nesigure. Cifra intră în sugestia de analiză;
+  // încadrarea roșie și navigarea pornesc de la butonul „Greșeli”.
+  const scoreIssues = useMemo<ScoreIssue[]>(() => findScoreIssues(elements, {
+    variant: modeVariant,
+    strictMartyriae: adminPerms.strictMartyriae,
+    presets: state.placementPresets,
+    glossary: state.glossary,
+    phrases: state.phrases,
+  }), [elements, modeVariant, adminPerms.strictMartyriae,
+    state.placementPresets, state.glossary, state.phrases]);
+  const issueIndices = useMemo(
+    () => new Set(scoreIssues.map((issue) => issue.index)), [scoreIssues]);
+  // Cele 24 de sugestii din raportul Axion Stanitsas, gata de parcurs
+  // în chat (doar când Axionul e deschis). Nimic aplicat automat:
+  // fiecare așteaptă confirmarea lui Stefan, cu Undo.
+  const reportIssues = useMemo<ScoreIssue[]>(
+    () => axionReportIssues(elements, title), [elements, title]);
+  const correctionSuggestions = useMemo<ScoreIssue[]>(
+    () => [...reportIssues, ...scoreIssues], [reportIssues, scoreIssues]);
+  // Stegulețele roșii din partitură: fiecare element cu o greșeală de
+  // corectat e semnalat mereu, nu doar în modul „Greșeli”. Selectarea
+  // lui deschide opțiunile de corectare în chat.
+  const flaggedIndices = useMemo(
+    () => new Set(correctionSuggestions.map((issue) => issue.index)),
+    [correctionSuggestions]);
+  const currentIssue = issuesActive && correctionSuggestions.length > 0
+    ? correctionSuggestions[Math.min(issueCursor, correctionSuggestions.length - 1)] : undefined;
+
+  // Sugestiile de analiză, generate din partitura deschisă și selecție.
+  const analysisSuggestions = useMemo<AnalysisSuggestion[]>(
+    () => buildAnalysisSuggestions(elements, {
+      variant: modeVariant,
+      selectionCount: selectedNotes.length,
+      selectionLyrics,
+      issueCount: correctionSuggestions.length,
+      corpusCount: state.corpus.length,
+    }),
+    [elements, modeVariant, selectedNotes.length, selectionLyrics,
+      correctionSuggestions.length, state.corpus.length]);
+
+  const runAnalysisById = (id: AnalysisId): string => {
+    if (id === "greseli") {
+      return runAnalysis(id, elements, {
+        variant: modeVariant,
+        strictMartyriae: adminPerms.strictMartyriae,
+        presets: state.placementPresets,
+        corpusTitles: state.corpus.map((source) => source.title),
+        glossary: state.glossary, phrases: state.phrases,
+        gapMm: pageSetup.neumeGapMm, selection, profile: modelProfile,
+      });
     }
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "analiza_sugerata",
+      summary: `Analiză sugerată rulată: ${id} (${title})`,
+      detailJson: JSON.stringify({ analysis: id, variant: modeVariant.id }),
+      selectionLabel,
+    }]);
+    return runAnalysis(id, elements, {
+      variant: modeVariant,
+      strictMartyriae: adminPerms.strictMartyriae,
+      presets: state.placementPresets,
+      corpusTitles: state.corpus.map((source) => source.title),
+      glossary: state.glossary, phrases: state.phrases,
+      gapMm: pageSetup.neumeGapMm, selection, profile: modelProfile,
+    });
   };
 
+  const scrollToElement = (index: number) => {
+    window.requestAnimationFrame(() => {
+      document.querySelector(`[data-score-index="${index}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
+  // „Greșeli”: selectează automat, pe rând, elementele cu probleme.
+  const openIssues = () => {
+    stopLineEndCountdown();
+    setLineEndPrompt(null);
+    if (correctionSuggestions.length === 0) {
+      setIssuesActive(false);
+      setNotice("Am verificat greșelile: niciun element cu probleme — combinațiile, martiriile, silabele și așezarea sunt conforme.");
+      return;
+    }
+    setIssuesActive(true);
+    setIssueCursor(0);
+    const first = correctionSuggestions[0];
+    if (first) {
+      setSelection({ start: first.index, end: first.index });
+      scrollToElement(first.index);
+    }
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "greseli_selectate",
+      summary: `Greșeli selectate pe rând: ${correctionSuggestions.length} elemente cu probleme (${title})`,
+      detailJson: JSON.stringify({
+        issues: correctionSuggestions.map((issue) => ({
+          index: issue.index, label: issue.label, severity: issue.severity,
+        })),
+      }),
+      selectionLabel,
+    }]);
+  };
+  const goToIssue = (cursor: number) => {
+    if (correctionSuggestions.length === 0) return;
+    const next = ((cursor % correctionSuggestions.length) + correctionSuggestions.length)
+      % correctionSuggestions.length;
+    setIssueCursor(next);
+    const issue = correctionSuggestions[next];
+    if (!issue) return;
+    setSelection({ start: issue.index, end: issue.index });
+    scrollToElement(issue.index);
+    pushChatNotice(issueExplanation(issue, next + 1, correctionSuggestions.length, modelProfile));
+  };
+  // Administrator: propune și aplică corecția (cu raport și Undo;
+  // martiriile doar cu confirmarea aceasta). Student: doar arată
+  // propunerea și întreabă, fără să aplice nimic.
+  const correctIssues = (): string => {
+    if (modelProfile === "student") {
+      return correctScoreAsAdmin() + "\n" + correctTextAsAdmin();
+    }
+    const parts = [correctScoreAsAdmin(), correctTextAsAdmin()];
+    if (martyriaProposals.length > 0) parts.push(applyMartyriaCorrections());
+    else {
+      const audit = auditMartyriae(elements, modeVariant, adminPerms.strictMartyriae);
+      setMartyriaBadIndices(audit.badIndices);
+      setMartyriaProposals(audit.proposals);
+      if (audit.proposals.length > 0) {
+        parts.push("Martiriile neconforme rămân propuse, nu aplicate: "
+          + audit.proposals.map((proposal) => proposal.label).join("; ")
+          + ". Apasă „Aplică corecția martiriilor” în chat dacă ești de acord.");
+      }
+    }
+    return parts.join("\n");
+  };
+
+  // Aplicarea unei singure sugestii de corectură din chat.
+  // Administrator: aplică, cu raport și Undo. Student: doar propune și
+  // întreabă, fără să schimbe nimic.
+  const applySuggestion = (issue: ScoreIssue): string => {
+    setSelection({
+      start: issue.rangeStart ?? issue.index,
+      end: issue.rangeEnd ?? issue.index,
+    });
+    scrollToElement(issue.index);
+    const fix = fixForIssue(elements, issue, {
+      variant: modeVariant,
+      strictMartyriae: adminPerms.strictMartyriae,
+      presets: state.placementPresets,
+      glossary: state.glossary, phrases: state.phrases,
+    });
+    if (!fix) {
+      return `**${issue.label}** — ${issue.messages.join(" ")}\n`
+        + "Aici judecata psaltului decide: nu am o corecție sigură de aplicat singur.";
+    }
+    if (modelProfile === "student") {
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "sugestie_student",
+        summary: `Sugestie de corectură propusă de student, neaplicată: ${issue.label}`,
+        detailJson: JSON.stringify({ index: issue.index, agent: issue.agent }),
+        selectionLabel,
+      }]);
+      return `**Propunere de student** — ${issue.label}.\n`
+        + issue.messages.map((message) => `• ${message}`).join("\n")
+        + (issue.proposal ? `\nPropunerea: ${issue.proposal}` : "")
+        + `\nÎnainte: ${fix.beforeLabel}. După: ${fix.afterLabel}. `
+        + "Nu aplic nimic singur: comută pe Administrator sau corectează tu elementul selectat — corecția ta devine lecție pentru mine.";
+    }
+    if (fix.settings) updatePageSetup(fix.settings);
+    const next = fix.elements ?? (fix.insertAfter
+      ? [...elements.slice(0, issue.index + 1),
+          { ...fix.insertAfter, id: uid("mart") },
+          ...elements.slice(issue.index + 1)]
+      : elements.map((el, i) => (i === issue.index && fix.corrected
+          ? fix.corrected : el)));
+    updateElements(next, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "sugestie_aplicata",
+        summary: `Sugestie de corectură aplicată (${issue.agent}): ${issue.label}: ${fix.beforeLabel} → ${fix.afterLabel}`,
+        detailJson: JSON.stringify({ index: issue.index, agent: issue.agent }),
+        elementId: elements[issue.index]?.id ?? "",
+        elementIndex: issue.index, selectionLabel,
+      }],
+    });
+    setNotice(`Aplicat: ${issue.label}. Undo anulează.`);
+    return `**Aplicat** — ${issue.label}.\n`
+      + issue.messages.map((message) => `• ${message}`).join("\n")
+      + (issue.proposal ? `\nPropunerea: ${issue.proposal}` : "")
+      + `\nÎnainte: ${fix.beforeLabel}. După: ${fix.afterLabel}. Undo anulează.`;
+  };
+
+  // Analiza video: pașii corecturilor, redați animat în partitură.
+  const startVideo = (fromIssue?: ScoreIssue) => {
+    // Din raport: cele 24, în ordine numerotată, pornind de la
+    // sugestia apăsată. Din greșeli: corecturile partiturii.
+    const issues = fromIssue?.source === "raport-axion"
+      ? reportIssues
+      : fromIssue ? scoreIssues
+      : reportIssues.length > 0 ? reportIssues : scoreIssues;
+    const steps = buildVideoSteps(elements, issues, {
+      variant: modeVariant,
+      strictMartyriae: adminPerms.strictMartyriae,
+      presets: state.placementPresets,
+      glossary: state.glossary, phrases: state.phrases,
+      startIndex: fromIssue?.index,
+      startId: fromIssue?.id,
+    });
+    if (steps.length === 0) {
+      setNotice("Analiza video: nicio corectură de redat — partitura nu are sugestii corectabile acum.");
+      pushChatNotice("**Analiză video** — nicio corectură de redat: partitura nu are sugestii corectabile acum.");
+      return;
+    }
+    stopLineEndCountdown();
+    setLineEndPrompt(null);
+    setIssuesActive(true);
+    setVideo({ steps, cursor: 0, phase: "before", playing: true });
+    const first = steps[0];
+    if (first) {
+      setSelection({
+        start: first.rangeStart ?? first.index,
+        end: first.rangeEnd ?? first.index,
+      });
+      scrollToElement(first.index);
+    }
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "analiza_video",
+      summary: `Analiză video pornită: ${steps.length} corecturi pas cu pas (${title})`,
+      detailJson: JSON.stringify({ steps: steps.length, startId: fromIssue?.id, startIndex: fromIssue?.index }),
+      selectionLabel,
+    }]);
+  };
+  useEffect(() => {
+    if (!video || !video.playing) return;
+    const timer = window.setTimeout(() => {
+      setVideo((prev) => {
+        if (!prev || !prev.playing) return prev;
+        if (prev.phase === "before") return { ...prev, phase: "after" };
+        if (prev.cursor >= prev.steps.length - 1) {
+          return { ...prev, playing: false };
+        }
+        const cursor = prev.cursor + 1;
+        const step = prev.steps[cursor];
+        if (step) {
+          setSelection({
+            start: step.rangeStart ?? step.index,
+            end: step.rangeEnd ?? step.index,
+          });
+          scrollToElement(step.index);
+        }
+        return { ...prev, cursor, phase: "before" };
+      });
+    }, video.phase === "before" ? 750 : 1150);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video?.playing, video?.cursor, video?.phase]);
+  // Previzualizarea video: la faza „după”, elementul curent se arată
+  // corectat (și martiria de cadență inserată), fără salvare.
+  const renderElements = useMemo<ScoreElement[]>(() => {
+    if (!video || video.phase !== "after") return elements;
+    const step = video.steps[video.cursor];
+    if (!step) return elements;
+    if (step.insertAfter) {
+      return [...elements.slice(0, step.index + 1),
+        { ...step.insertAfter, id: "video-preview" },
+        ...elements.slice(step.index + 1)];
+    }
+    if (step.corrected) {
+      return elements.map((el, i) => (i === step.index ? step.corrected! : el));
+    }
+    return elements;
+  }, [elements, video]);
+
+  // ---- Capăt de rând? ----
+  const stopLineEndCountdown = () => {
+    if (lineEndTimerRef.current !== null) {
+      window.clearInterval(lineEndTimerRef.current);
+      lineEndTimerRef.current = null;
+    }
+  };
+  // Leagă rândurile la neuma dată: scoate capătul de rând, curgerea
+  // continuă. Cu istoric (Undo) și mesaj discret.
+  const linkRowsAt = (index: number, automatic: boolean) => {
+    const el = elements[index];
+    stopLineEndCountdown();
+    setLineEndPrompt(null);
+    if (!el?.lineBreak) {
+      if (!automatic) {
+        setNotice("Nu e capăt de rând aici: rândurile rămân legate, curgerea continuă.");
+      }
+      return;
+    }
+    updateElements(elements.map((item, i) => (i === index
+      ? { ...item, lineBreak: undefined } : item)), {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "rand",
+        summary: automatic
+          ? `Rânduri legate automat după 3 secunde fără paragraf nou, la ${elementLabel(el)} (poziția ${index + 1})`
+          : `Rânduri legate de Stefan la ${elementLabel(el)} (poziția ${index + 1}): nu e capăt de rând`,
+        detailJson: JSON.stringify({ index, automatic, lineBreak: false }),
+        elementId: el.id, elementIndex: index, selectionLabel,
+      }],
+    });
+    const message = automatic
+      ? "Am legat rândurile automat (3 secunde fără paragraf nou): curgerea continuă de aici. Undo le desface."
+      : "Am legat rândurile: curgerea continuă de aici. Undo desface.";
+    setNotice(message);
+    if (automatic) pushChatNotice(message);
+  };
+  const markLineEndAt = (index: number) => {
+    const el = elements[index];
+    stopLineEndCountdown();
+    setLineEndPrompt(null);
+    if (!el) return;
+    if (el.lineBreak) {
+      setNotice("E deja capăt de rând aici: paragraful nou începe pe rândul următor.");
+      return;
+    }
+    updateElements(elements.map((item, i) => (i === index
+      ? { ...item, lineBreak: true } : item)), {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "rand",
+        summary: `Capăt de rând marcat de Stefan la ${elementLabel(el)} (poziția ${index + 1})`,
+        detailJson: JSON.stringify({ index, lineBreak: true }),
+        elementId: el.id, elementIndex: index, selectionLabel,
+      }],
+    });
+    setNotice("Capăt de rând marcat: paragraful nou începe pe rândul următor. Undo anulează.");
+  };
+  // Selector pus pe o neumă: selectează automat (aurie). Întrebarea
+  // „Capăt de rând?” apare doar înaintea unei majuscule decorative —
+  // în rest nu e capăt și nu sunt întreruperi în partitură, deci
+  // întrebarea nu-l mai oprește pe Stefan la fiecare neumă.
+  const startLineEndPrompt = (index: number) => {
+    const el = elements[index];
+    if (!el || el.type !== "note"
+      || elements[index + 1]?.type !== "dropcap") {
+      stopLineEndCountdown();
+      setLineEndPrompt(null);
+      return;
+    }
+    stopLineEndCountdown();
+    setLineEndPrompt({ index, secondsLeft: 3 });
+    let left = 3;
+    lineEndTimerRef.current = window.setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        stopLineEndCountdown();
+        linkRowsAtRef.current(index, true);
+        return;
+      }
+      setLineEndPrompt((prev) => (prev && prev.index === index
+        ? { index, secondsLeft: left } : prev));
+    }, 1000);
+  };
+  const linkRowsAtRef = useRef(linkRowsAt);
+  linkRowsAtRef.current = linkRowsAt;
+  const startLineEndPromptRef = useRef(startLineEndPrompt);
+  startLineEndPromptRef.current = startLineEndPrompt;
+  // Orice altă apăsare oprește numărătoarea (întrebarea rămâne, fără
+  // legare automată). Apăsarea pe o neumă pornește întrebarea ei.
+  useEffect(() => {
+    if (!lineEndPrompt || lineEndPrompt.secondsLeft === null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-line-end-prompt]")) return;
+      if (target?.closest("[data-score-index]")) return;
+      stopLineEndCountdown();
+      setLineEndPrompt((prev) => (prev ? { ...prev, secondsLeft: null } : prev));
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => window.removeEventListener("pointerdown", onPointerDown, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineEndPrompt?.index, lineEndPrompt?.secondsLeft === null]);
+  useEffect(() => () => {
+    stopLineEndCountdown();
+    if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+  const extendModeRef = useRef(extendMode);
+  extendModeRef.current = extendMode;
+  const handleNoteTap = useCallback((index: number, shiftKey: boolean) => {
+    const current = selectionRef.current;
+    if ((shiftKey || extendModeRef.current) && current) {
+      // Paragraf/frază nouă selectată: întrebarea de capăt de rând și
+      // numărătoarea se opresc.
+      setSelection({ start: current.start, end: index });
+      setExtendMode(false);
+      setLineEndPrompt(null);
+      if (lineEndTimerRef.current !== null) {
+        window.clearInterval(lineEndTimerRef.current);
+        lineEndTimerRef.current = null;
+      }
+    } else {
+      // Selector pe neumă: selectează automat și întreabă „Capăt de
+      // rând?” cu numărătoare de 3 secunde.
+      setSelection({ start: index, end: index });
+      startLineEndPromptRef.current(index);
+    }
+  }, []);
+  // Hover cu mouse-ul: selectorul pus pe neumă o selectează automat
+  // (după o clipă de staționare, ca trecerea peste partitură să nu
+  // schimbe selecția) și întreabă „Capăt de rând?”.
+  const elementsRef = useRef(elements);
+  elementsRef.current = elements;
+  const handleNoteHover = useCallback((index: number) => {
+    if (extendModeRef.current) return;
+    if (elementsRef.current[index]?.type !== "note") return;
+    if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = window.setTimeout(() => {
+      const current = selectionRef.current;
+      if (current && current.start === index && current.end === index) return;
+      setSelection({ start: index, end: index });
+      startLineEndPromptRef.current(index);
+    }, 450);
+  }, []);
+  const handleNoteHoverEnd = useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  }, []);
+
   const applyPalette = (q: string) => {
-    const newNote: ScoreElement = { id: uid("note"), type: "note", q, melisma: true };
+    // Stavrosul și respirația: neume separate de pauză (Cross/Breath),
+    // se inserează după selecție, nu înlocuiesc neuma următoare și nu
+    // poartă silabă/melismă.
+    if (q === "Cross" || q === "Breath") {
+      insertElement({ id: uid(q.toLowerCase()), type: "note", q });
+      setNotice(q === "Cross"
+        ? "Stavros + inserat ca neumă separată, cu căsuța lui — închide fraza."
+        : "Respirație inserată ca neumă separată, cu căsuța ei — închide fraza.");
+      return;
+    }
+    const rawNote: ScoreElement = { id: uid("note"), type: "note", q, melisma: true };
+    const { element: newNote, applied } = withConfirmedPresets(rawNote);
     if (!selection) {
-      updateElements([...elements, newNote]);
+      updateElements([...elements, newNote], { suppressOffsetLearning: true });
       setSelection({ start: elements.length, end: elements.length });
+      noticePresetsApplied(applied);
       return;
     }
     const at = Math.max(selection.start, selection.end);
     if (paletteMode === "single") {
       if (elements[selection.start]?.type !== "note") return;
       const before = elements[selection.start];
-      updateElements(elements.map((el, i) => (i === selection.start
-        ? normalizeNoteModifiers({ ...el, q, uncertain: false }) : el)));
+      let appliedHere: PlacementPreset[] = [];
+      updateElements(elements.map((el, i) => {
+        if (i !== selection.start) return el;
+        const replaced = normalizeNoteModifiers({ ...el, q, uncertain: false });
+        const enriched = withConfirmedPresets(replaced);
+        appliedHere = enriched.applied;
+        return enriched.element;
+      }), { suppressOffsetLearning: true });
+      noticePresetsApplied(appliedHere);
       recordCorrection.mutate({
         kind: "neumă înlocuită (Single)",
         beforeText: neumeName(before?.q), afterText: neumeName(q),
@@ -392,15 +1472,94 @@ function Editor({ state, docData, onSelectDocument }: {
     }
     if (paletteMode === "auto" && elements[at + 1]?.type === "note") {
       // Auto (ca în Neanes): avansează la poziția următoare și o înlocuiește.
-      updateElements(elements.map((el, i) => (i === at + 1
-        ? normalizeNoteModifiers({ ...el, q, uncertain: false }) : el)));
+      let appliedHere: PlacementPreset[] = [];
+      updateElements(elements.map((el, i) => {
+        if (i !== at + 1) return el;
+        const replaced = normalizeNoteModifiers({ ...el, q, uncertain: false });
+        const enriched = withConfirmedPresets(replaced);
+        appliedHere = enriched.applied;
+        return enriched.element;
+      }), { suppressOffsetLearning: true });
       setSelection({ start: at + 1, end: at + 1 });
+      noticePresetsApplied(appliedHere);
       return;
     }
     const next = [...elements];
     next.splice(at + 1, 0, newNote);
-    updateElements(next);
+    updateElements(next, { suppressOffsetLearning: true });
     setSelection({ start: at + 1, end: at + 1 });
+    noticePresetsApplied(applied);
+  };
+
+  // Mutarea selecției în partitură (stânga/dreapta), înregistrată în
+  // istoricul de învățare cu pozițiile de plecare și de sosire.
+  const moveSelection = (direction: -1 | 1) => {
+    if (!selection) return;
+    const start = Math.min(selection.start, selection.end);
+    const end = Math.max(selection.start, selection.end);
+    const target = direction < 0 ? start - 1 : end + 1;
+    if (target < 0 || target >= elements.length) return;
+    const block = elements.slice(start, end + 1);
+    const neighbor = elements[target];
+    if (!neighbor) return;
+    const next = [...elements];
+    if (direction < 0) {
+      next.splice(start - 1, block.length + 1, ...block, neighbor);
+    } else {
+      next.splice(start, block.length + 1, neighbor, ...block);
+    }
+    const newStart = start + direction;
+    updateElements(next, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "mutare",
+        summary: `Mutat ${direction < 0 ? "la stânga" : "la dreapta"}: ${block.map(elementLabel).join(", ")} de la poziția ${start + 1} la poziția ${newStart + 1}, ${positionText(next, newStart)}`,
+        detailJson: JSON.stringify({
+          direction, fromIndex: start, toIndex: newStart,
+          block: block.map(elementLabel),
+          ...positionInfo(next, newStart),
+        }),
+        elementId: block[0]?.id ?? "",
+        elementIndex: newStart,
+        selectionLabel,
+      }],
+    });
+    setSelection({ start: newStart, end: newStart + block.length - 1 });
+  };
+
+  // Reglajul fin vertical al semnului selectat: mai sus / mai jos, în
+  // trepte mici, cu resetare la poziția automată. Fiecare mutare intră
+  // în istoric cu combinația exactă; din repetări se învață presetul.
+  const adjustOffset = (delta: number | "reset"): string => {
+    if (!selection || selection.start !== selection.end) {
+      return "Selectează mai întâi o singură neumă din partitură.";
+    }
+    const index = selection.start;
+    const el = elements[index];
+    if (!el) return "Selecția nu mai există în partitură.";
+    const targets = presentOffsetTargets(el);
+    const target = targets.includes(offsetTarget) ? offsetTarget : "base";
+    const current = el.offsets?.[target] ?? 0;
+    const nextSteps = delta === "reset" ? 0 : clampOffset(current + delta);
+    if (nextSteps === current) {
+      const message = delta === "reset"
+        ? "Semnul e deja pe poziția automată."
+        : "Ai ajuns la limita reglajului fin pentru acest semn.";
+      setNotice(message);
+      return message;
+    }
+    const offsets = { ...(el.offsets ?? {}) };
+    if (nextSteps === 0) delete offsets[target];
+    else offsets[target] = nextSteps;
+    updateElements(elements.map((item, i) => (i === index
+      ? { ...item, offsets: Object.keys(offsets).length > 0 ? offsets : undefined }
+      : item)));
+    const targetLabel = OFFSET_TARGETS.find((t) => t.key === target)?.label ?? target;
+    const message =
+      `${targetLabel} pe ${elementLabel(el)}: ${offsetStepsText(nextSteps)}. ` +
+      "Mutarea s-a înregistrat în istoricul de învățare; la repetări pe aceeași combinație, Kratima îți propune presetul de așezare.";
+    setNotice(message);
+    return message;
   };
 
   const patchSelected = (patch: Partial<ScoreElement>) => {
@@ -422,27 +1581,95 @@ function Editor({ state, docData, onSelectDocument }: {
     setProposal(null);
   };
 
-  const insertMartyria = (note: string) => {
+  const insertMartyria = (note: string, rootSign?: string) => {
     const insertAt = selection ? Math.max(selection.start, selection.end) + 1 : elements.length;
     const next = [...elements];
-    next.splice(insertAt, 0, {
+    const { element: martyria, applied } = withConfirmedPresets({
       id: uid("mart"), type: "martyria", note,
-      rootSign: note === "Pa" || note === "Ke" ? "Alpha" : note === "Di" || note === "Zo" ? "DeltaDotted" : "Alpha",
+      rootSign: rootSign ?? martyriaRootFor(modeVariant, note),
+      scale: martyriaScaleFor(modeVariant),
     });
-    updateElements(next);
+    next.splice(insertAt, 0, martyria);
+    updateElements(next, { suppressOffsetLearning: true });
+    noticePresetsApplied(applied);
     setSelection({ start: insertAt, end: insertAt });
+    setNotice(`Martirie ${note} (${NOTE_GREEK[note] ?? note}) inserată, roșie, `
+      + `cu rădăcina genului ${modeVariant.genus}. Verific-o contra sunetului `
+      + "calculat cu butonul „Verifică martiriile”.");
+  };
+
+  // Selector de glasuri: setează scara, martiria inițială, isonul și
+  // verificarea, din corpusul Theoreticon Mega (panoul Scară).
+  const applyModeVariant = (variant: ModeVariant) => {
+    const modekey: ScoreElement = {
+      id: uid("mode"), type: "modekey", note: variant.initialNote,
+      rootSign: variant.rootSign, scale: martyriaScaleFor(variant),
+      variant: variant.id, content: variant.greek, lineBreak: true,
+    };
+    const withoutOld = elements.filter((el) => el.type !== "modekey");
+    let isonSet = false;
+    const next = [modekey, ...withoutOld.map((el) => {
+      if (!isonSet && el.type === "note") {
+        isonSet = true;
+        return { ...el, ison: variant.ison };
+      }
+      return el;
+    })];
+    updateElements(next, { suppressOffsetLearning: true });
+    setMode(variant.label);
+    setDirty(true);
+    setSelection({ start: 0, end: 0 });
+    setFigurineId(variant.figurineId);
+    setNotice(`Glas setat: ${variant.label}. Martiria inițială `
+      + `${variant.initialNote} (${NOTE_GREEK[variant.initialNote]}), ison `
+      + `${variant.ison}, scară ${variant.genus} (${variant.system}). `
+      + (variant.verifyNote ? "Varianta e marcată de verificat psaltic. " : "")
+      + "Figurina scării e în fila Figurine.");
   };
 
   // Semne ajutătoare (gorgon, timp, expresie, fthora, diesis/yfesis):
-  // se aplică neumei selectate, cu poziția din regulile Neanes — klasma
-  // dedesubt pe petasti/compusele înalte/descendente și deasupra pe
-  // ison/oligon/apostrof…; gorgonul pornește dedesubt unde e permis.
-  // Apăsarea repetată comută partea, apoi scoate semnul. Combinațiile
-  // interzise în Neanes sunt refuzate cu explicație, nu puse greșit.
+  // se aplică neumei selectate, cu așezarea din partiturile încărcate —
+  // gorgonul deasupra (la oligonul fără sprijin dedesubt poate sta și
+  // sub), klasma dedesubt pe petasti/compusele înalte/descendente și
+  // deasupra pe ison/oligon/apostrof…. Apăsarea repetată comută partea,
+  // apoi scoate semnul. Combinațiile interzise sunt refuzate cu
+  // explicație, nu puse greșit.
+  // Stavrosul și respirația sunt neume separate (Cross/Breath, ca în
+  // Neanes): apăsarea le inserează după neuma selectată, apăsarea din
+  // nou le scoate. Nu se mai atașează neumei dinainte.
+  const toggleRestNeume = (index: number, q: "Cross" | "Breath"): string => {
+    const next = elements[index + 1];
+    if (next?.type === "note" && next.q === q) {
+      updateElements(elements.filter((_, i) => i !== index + 1));
+      const message = q === "Cross"
+        ? "Stavrosul separat a fost scos." : "Respirația separată a fost scoasă.";
+      setNotice(message);
+      return message;
+    }
+    const rest: ScoreElement = { id: uid(q.toLowerCase()), type: "note", q };
+    const updated = [...elements];
+    updated.splice(index + 1, 0, rest);
+    updateElements(updated, { suppressOffsetLearning: true });
+    setSelection({ start: index + 1, end: index + 1 });
+    const message = q === "Cross"
+      ? "Stavros + pus ca neumă separată după neuma selectată, cu căsuța lui."
+      : "Respirație pusă ca neumă separată după neuma selectată, cu căsuța ei.";
+    setNotice(message);
+    return message;
+  };
+
   const applyModifier = (item: ModifierItem) => {
     const target = selection ? elements[selection.start] : undefined;
     if (!selection || target?.type !== "note") {
       setNotice(`Selectează mai întâi o neumă din partitură, apoi apasă semnul «${item.label}».`);
+      return;
+    }
+    if (item.kind === "flag" && (item.value === "stavros" || item.value === "breath")) {
+      if (isRestNeume(target)) {
+        setNotice("Stavrosul și respirația sunt deja neume separate; selectează neuma dinaintea lor.");
+        return;
+      }
+      toggleRestNeume(selection.start, item.value === "stavros" ? "Cross" : "Breath");
       return;
     }
     const blocked = modifierBlockReason(target.q, item.kind, item.value);
@@ -450,68 +1677,440 @@ function Editor({ state, docData, onSelectDocument }: {
       setNotice(blocked);
       return;
     }
+    let patch: Partial<ScoreElement>;
     if (item.kind === "flag") {
-      const key = item.value as "vareia" | "stavros" | "breath";
-      patchSelected({ [key]: !target[key] } as Partial<ScoreElement>);
-      return;
-    }
-    if (item.kind === "gorgon" && item.value === "Gorgon") {
+      patch = { vareia: !target.vareia };
+    } else if (item.kind === "gorgon" && item.value === "Gorgon") {
       const result = cycleGorgon(target.q, target.gorgon);
       if (result.blocked) { setNotice(result.blocked); return; }
-      patchSelected({ gorgon: result.value });
-      return;
-    }
-    if (item.kind === "time" && item.value === "Klasma") {
+      patch = { gorgon: result.value };
+    } else if (item.kind === "time" && item.value === "Klasma") {
       const result = cycleKlasma(target.q, target.time);
       if (result.blocked) { setNotice(result.blocked); return; }
-      patchSelected({ time: result.value });
-      return;
-    }
-    if (item.kind === "fthora") {
+      patch = { time: result.value };
+    } else if (item.kind === "fthora") {
       // Aceeași fthora: deasupra → dedesubt → scoasă.
       const bottomValue = item.value.replace(/_Top$/, "_Bottom");
-      patchSelected({
+      patch = {
         fthora: target.fthora === item.value ? bottomValue
           : target.fthora === bottomValue ? undefined : item.value,
-      });
-      return;
-    }
-    if (item.kind === "vocal" && item.value === "Yfen") {
-      patchSelected({
+      };
+    } else if (item.kind === "vocal" && item.value === "Yfen") {
+      patch = {
         vocal: target.vocal === "Yfen_Bottom" ? "Yfen_Top"
           : target.vocal === "Yfen_Top" ? undefined : "Yfen_Bottom",
-      });
-      return;
+      };
+    } else {
+      const field = item.kind;
+      patch = {
+        [field]: target[field] === item.value ? undefined : item.value,
+      } as Partial<ScoreElement>;
     }
-    const field = item.kind;
-    patchSelected({
-      [field]: target[field] === item.value ? undefined : item.value,
-    } as Partial<ScoreElement>);
+    // Presetul confirmat al combinației exacte se aplică din prima;
+    // dacă semnul a fost scos, deplasarea lui dispare odată cu el.
+    const offsetKey = (item.kind === "flag" ? item.value : item.kind) as OffsetTarget;
+    const merged: ScoreElement = { ...target, ...patch };
+    const offsets = { ...(merged.offsets ?? {}) };
+    let applied: PlacementPreset[] = [];
+    if (presentOffsetTargets(merged).includes(offsetKey)) {
+      if (offsets[offsetKey] === undefined) {
+        const preset = presetFor(merged, offsetKey, true);
+        if (preset && preset.offsetSteps !== 0) {
+          offsets[offsetKey] = preset.offsetSteps;
+          applied = [preset];
+        }
+      }
+      setOffsetTarget(offsetKey);
+    } else {
+      delete offsets[offsetKey];
+    }
+    const index = selection.start;
+    updateElements(elements.map((el, i) => (i === index
+      ? { ...merged, offsets: Object.keys(offsets).length > 0 ? offsets : undefined }
+      : el)), { suppressOffsetLearning: true });
+    noticePresetsApplied(applied);
   };
 
   const insertElement = (el: ScoreElement) => {
     const insertAt = selection ? Math.max(selection.start, selection.end) + 1 : elements.length;
+    const { element: enriched, applied } = withConfirmedPresets(el);
     const next = [...elements];
-    next.splice(insertAt, 0, el);
-    updateElements(next);
+    next.splice(insertAt, 0, enriched);
+    updateElements(next, { suppressOffsetLearning: true });
+    noticePresetsApplied(applied);
     setSelection({ start: insertAt, end: insertAt });
   };
 
-  const verifyMartyriae = () => {
-    const checks = checkMartyriae(elements);
-    if (checks.length === 0) {
-      setMartyriaReport(["Nu există martirii în partitură de verificat."]);
-      return;
-    }
-    const lines = checks.map((c, i) =>
-      c.ok
-        ? `✓ Martiria ${i + 1} (${c.written}) — intervalele cumulate cad corect${c.phraseLyrics ? ` după «…${c.phraseLyrics}»` : ""}.`
-        : `⚠ Martiria ${i + 1}: scrisă ${c.written}, dar intervalele cumulate dau ${c.computed}${c.phraseLyrics ? ` după «…${c.phraseLyrics}»` : ""} — de verificat cu originalul.`,
-    );
+  // Martiriile, strict: fiecare martirie e verificată față de ihosul ei
+  // din Theoreticon (inițială/mediană/finală, sunetul calculat la
+  // cadență, fthora activă, rădăcina genului, scara). Cele greșite se
+  // semnalează roșu în partitură și în chat, cu martiria corectă
+  // propusă și citarea; corectarea se aplică doar cu confirmarea lui
+  // Stefan (butonul „Aplică corecția martiriilor”), cu Undo.
+  const verifyMartyriae = (fromChat = false): string[] => {
+    const audit = auditMartyriae(elements, modeVariant, adminPerms.strictMartyriae);
+    const lines = audit.report.split("\n");
     setMartyriaReport(lines);
-    const firstBad = checks.find((c) => !c.ok);
-    if (firstBad) setSelection({ start: firstBad.elementIndex, end: firstBad.elementIndex });
-    setRightTab("invatare");
+    setMartyriaBadIndices(audit.badIndices);
+    setMartyriaProposals(audit.proposals);
+    const firstBad = audit.badIndices[0];
+    if (firstBad !== undefined) {
+      setSelection({ start: firstBad, end: firstBad });
+    }
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "verificare_martirii_admin",
+      summary: `Verificare martirii (administrator${adminPerms.strictMartyriae ? ", strict Theoreticon" : ""}): ${audit.okCount} din ${audit.total} conforme, ${audit.badIndices.length} de verificat`,
+      detailJson: JSON.stringify({
+        variant: modeVariant.id, strict: adminPerms.strictMartyriae,
+        badIndices: audit.badIndices,
+        proposals: audit.proposals.map((proposal) => proposal.label),
+      }),
+      selectionLabel,
+    }]);
+    if (!fromChat) setRightTab("invatare");
+    if (modelProfile === "student" && fromChat) {
+      return [
+        "**Verificarea martiriilor** — student. Am verificat fiecare martirie "
+        + "față de ihosul ei din Theoreticon și ți le arăt pe cele de verificat "
+        + "încadrate roșu în partitură; nu corectez nimic singur — corecția "
+        + "propusă se aplică doar cu confirmarea ta.",
+        ...lines,
+      ];
+    }
+    return lines;
+  };
+
+  const applyMartyriaCorrections = (): string => {
+    if (martyriaProposals.length === 0) {
+      return "Nu am o corecție de martirii propusă. Apasă întâi „Verifică martiriile”: "
+        + "îți arăt raportul complet și martiria corectă propusă, cu citarea din Theoreticon.";
+    }
+    const applied = martyriaProposals;
+    const next = applyMartyriaProposals(elements, applied);
+    updateElements(next, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "corectie_martirii_confirmata",
+        summary: `Corecție de martirii confirmată de Stefan: ${applied.map((p) => p.label).join("; ")}`,
+        detailJson: JSON.stringify({ proposals: applied }),
+        selectionLabel,
+      }],
+    });
+    const audit = auditMartyriae(next, modeVariant, adminPerms.strictMartyriae);
+    setMartyriaBadIndices(audit.badIndices);
+    setMartyriaProposals(audit.proposals);
+    setMartyriaReport(audit.report.split("\n"));
+    setNotice("Corecția martiriilor a fost aplicată, cu confirmarea ta. Undo o anulează.");
+    return `Am aplicat corecția martiriilor confirmată de tine: ${applied.map((p) => p.label).join("; ")}.\n`
+      + audit.report
+      + "\nUndo anulează corecția.";
+  };
+
+  // Capacitățile administratorului: corecția partiturii și corecția
+  // textului. Permisiunea oprită în Setări > Modelul AI = doar raport,
+  // fără nicio schimbare. Fiecare corecție aplicată se raportează în
+  // chat (ce, unde, de ce, citare) și intră în istoric, cu Undo.
+  const correctScoreAsAdmin = (confirmed = false): string => {
+    if (modelProfile === "student" && !confirmed) {
+      const result = correctScoreAdmin(elements, {
+        presets: state.placementPresets,
+        variant: modeVariant,
+        gapMm: pageSetup.neumeGapMm,
+        corpusTitles: state.corpus.map((source) => source.title),
+        strictMartyriae: adminPerms.strictMartyriae,
+        dryRun: true,
+      });
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "verificare_partitura_student",
+        summary: `Verificare partitură (student): ${result.changed} căsuțe de corectat propuse, neaplicate`,
+        detailJson: JSON.stringify({
+          variant: modeVariant.id, changed: result.changed,
+        }),
+        selectionLabel,
+      }]);
+      if (result.changed > 0 || result.gapChanged) {
+        setPendingStudent({ kind: "partitura", label: "corecția partiturii" });
+      } else {
+        setPendingStudent(null);
+      }
+      return result.report;
+    }
+    setPendingStudent(null);
+    if (!adminPerms.canCorrectScore) {
+      const audit = auditMartyriae(elements, modeVariant, adminPerms.strictMartyriae);
+      return "Permisiunea „poate corecta partitura” e oprită în setările chatului (rotița din antet), "
+        + "deci nu am schimbat nimic — doar raportez. "
+        + `Martiriile: ${audit.okCount} din ${audit.total} conforme. `
+        + "Pornește permisiunea dacă vrei să corectez așezarea semnelor, combinațiile "
+        + "interzise și spațierea de 2 mm conform corpusului și Theoreticonului.";
+    }
+    const result = correctScoreAdmin(elements, {
+      presets: state.placementPresets,
+      variant: modeVariant,
+      gapMm: pageSetup.neumeGapMm,
+      corpusTitles: state.corpus.map((source) => source.title),
+      strictMartyriae: adminPerms.strictMartyriae,
+    });
+    if (result.changed === 0 && !result.gapChanged) {
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "corectie_partitura_admin",
+        summary: "Corecție partitură (administrator): deja conformă, nimic schimbat",
+        detailJson: JSON.stringify({ variant: modeVariant.id }),
+        selectionLabel,
+      }]);
+      setNotice("Am verificat partitura ca administrator: era deja conformă, nu am schimbat nimic.");
+      return result.report;
+    }
+    updateElements(result.elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "corectie_partitura_admin",
+        summary: `Corecție partitură (administrator): ${result.changed} căsuțe corectate${result.gapChanged ? ", spațiere readusă la 2 mm" : ""}`,
+        detailJson: JSON.stringify({
+          variant: modeVariant.id, changed: result.changed,
+          gapMmBefore: pageSetup.neumeGapMm,
+        }),
+        selectionLabel,
+      }],
+      nextPageSetup: result.gapChanged
+        ? { ...pageSetup, neumeGapMm: 2 } : undefined,
+    });
+    setNotice(
+      `Am corectat ${result.changed} ${result.changed === 1 ? "căsuță" : "căsuțe"} ca administrator`
+      + `${result.gapChanged ? " și am readus spațierea la 2 mm" : ""}. `
+      + "Raportul cu citări e în chat; Undo anulează.");
+    return result.report;
+  };
+
+  const correctTextAsAdmin = (confirmed = false): string => {
+    if (modelProfile === "student" && !confirmed) {
+      const result = correctTextAdmin(elements, {
+        glossary: state.glossary,
+        phrases: state.phrases,
+        dryRun: true,
+      });
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "verificare_text_student",
+        summary: `Verificare text (student): ${result.changes.length} corecții propuse, neaplicate`,
+        detailJson: JSON.stringify({ proposals: result.proposals }),
+        selectionLabel,
+      }]);
+      if (result.changes.length > 0) {
+        setPendingStudent({ kind: "text", label: "corecția textului" });
+      } else {
+        setPendingStudent(null);
+      }
+      return result.report;
+    }
+    setPendingStudent(null);
+    if (!adminPerms.canCorrectText) {
+      return "Permisiunea „poate corecta textul” e oprită în setările chatului (rotița din antet), "
+        + "deci nu am schimbat nimic. Pornește-o dacă vrei să corectez silabele de sub "
+        + "neume, ortografia greacă/română și alinierea silabă–neumă, cu glosarul și "
+        + "memoria de fraze.";
+    }
+    const result = correctTextAdmin(elements, {
+      glossary: state.glossary,
+      phrases: state.phrases,
+    });
+    if (result.changes.length === 0) {
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "corectie_text_admin",
+        summary: "Corecție text (administrator): nimic de corectat sigur",
+        detailJson: JSON.stringify({ proposals: result.proposals }),
+        selectionLabel,
+      }]);
+      setNotice("Am verificat textul ca administrator: nimic de corectat sigur.");
+      return result.report;
+    }
+    updateElements(result.elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "corectie_text_admin",
+        summary: `Corecție text (administrator): ${result.changes.length} corecții aplicate`,
+        detailJson: JSON.stringify({
+          changes: result.changes.slice(0, 40),
+          proposals: result.proposals,
+        }),
+        selectionLabel,
+      }],
+    });
+    recordCorrection.mutate({
+      kind: "corecție text administrator",
+      beforeText: result.changes.slice(0, 6)
+        .map((change) => `${change.label}: ${change.before}`).join("; "),
+      afterText: result.changes.slice(0, 6)
+        .map((change) => `${change.label}: ${change.after}`).join("; "),
+      context: `${title} (${mode})`,
+    });
+    setNotice(
+      `Am aplicat ${result.changes.length} ${result.changes.length === 1 ? "corecție" : "corecții"} de text ca administrator. `
+      + "Raportul e în chat; Undo anulează.");
+    return result.report;
+  };
+
+  // „Așază conform corpusului”: AI-ul compară fiecare căsuță cu
+  // partiturile-model din corpus, cu imaginile de referință, cu
+  // corpusul normativ Theoreticon Mega și cu corecțiile confirmate ale
+  // lui Stefan, apoi reașază toată partitura după acele modele.
+  // Raportul spune câte căsuțe s-au schimbat și de ce, cu citarea
+  // regulii/paginii sau a modelului; schimbarea intră în istoric și
+  // se poate anula cu Undo.
+  const placeCorpus = (confirmed = false): string => {
+    if (modelProfile === "student" && !confirmed) {
+      const dry = placeAccordingToCorpus(elements, {
+        presets: state.placementPresets,
+        variant: modeVariant,
+      });
+      const dryReport = corpusPlacementReport(dry, {
+        corpusTitles: state.corpus.map((source) => source.title),
+        gapMmBefore: pageSetup.neumeGapMm,
+        dryRun: true,
+      });
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "verificare_corpus_student",
+        summary: `Verificare conform corpusului (student): ${dry.changes.length} căsuțe de reașezat propuse, neaplicate`,
+        detailJson: JSON.stringify({
+          checked: dry.checked, changes: dry.changes.length,
+        }),
+        selectionLabel,
+      }]);
+      if (dry.changes.length > 0 || pageSetup.neumeGapMm !== 2) {
+        setPendingStudent({ kind: "corpus", label: "așezarea conform corpusului" });
+      } else {
+        setPendingStudent(null);
+      }
+      return "**Verificarea conform corpusului** — student. Compar fiecare "
+        + "căsuță cu partiturile-model, cu Theoreticon Mega și cu corecțiile "
+        + "tale confirmate și învăț din ele; nu reașez nimic fără confirmarea ta.\n"
+        + dryReport;
+    }
+    setPendingStudent(null);
+    const result = placeAccordingToCorpus(elements, {
+      presets: state.placementPresets,
+      variant: modeVariant,
+    });
+    const gapMmBefore = pageSetup.neumeGapMm;
+    const report = corpusPlacementReport(result, {
+      corpusTitles: state.corpus.map((source) => source.title),
+      gapMmBefore,
+    });
+    const event: LearningEventInput = {
+      clientEventId: uid("learn"),
+      kind: "asezare_conform_corpusului",
+      summary: `Așezare conform corpusului: ${result.checked} căsuțe comparate, ${result.changes.length} reașezate${gapMmBefore !== 2 ? `, spațiere ${gapMmBefore} mm → 2 mm` : ""}`,
+      detailJson: JSON.stringify({
+        checked: result.checked,
+        conform: result.conform,
+        gapMmBefore,
+        corpusTitles: state.corpus.map((source) => source.title),
+        theoryRules: state.theoryRules,
+        confirmedPresets: result.confirmedPresets,
+        changes: result.changes.map((change) => ({
+          index: change.index,
+          elementId: change.elementId,
+          label: change.label,
+          reasons: change.reasons,
+        })),
+        warnings: result.warnings,
+      }),
+      selectionLabel,
+    };
+    if (result.changes.length === 0 && gapMmBefore === 2) {
+      queueLearningEvents([event]);
+      setNotice(
+        `Am comparat toate cele ${result.checked} căsuțe cu corpusul: erau deja așezate conform, nu am schimbat nimic.`);
+      return report;
+    }
+    updateElements(result.elements, {
+      explicit: [event],
+      nextPageSetup: gapMmBefore !== 2
+        ? { ...pageSetup, neumeGapMm: 2 } : undefined,
+    });
+    setNotice(
+      `Am reașezat ${result.changes.length} ${result.changes.length === 1 ? "căsuță" : "căsuțe"} conform corpusului`
+      + `${gapMmBefore !== 2 ? " și am readus spațierea la 2 mm" : ""}. `
+      + "Motivul fiecărei schimbări e în chat; Undo o anulează.");
+    return report;
+  };
+
+  // Confirmarea lui Stefan pentru propunerea studentului: abia acum se
+  // aplică, proaspăt recalculată pe partitura curentă, cu raport și Undo.
+  const applyStudentProposal = (): string => {
+    if (!pendingStudent) {
+      return "Nu am o propunere de student în așteptare. Apasă „Corectează "
+        + "partitura”, „Corectează textul” sau „Așază conform corpusului” și "
+        + "îți arăt întâi ce aș schimba și de ce.";
+    }
+    const kind = pendingStudent.kind;
+    setPendingStudent(null);
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "propunere_student_confirmata",
+      summary: `Propunere de student confirmată de Stefan: ${pendingStudent.label}`,
+      detailJson: JSON.stringify({ kind }),
+      selectionLabel,
+    }]);
+    if (kind === "partitura") return correctScoreAsAdmin(true);
+    if (kind === "text") return correctTextAsAdmin(true);
+    if (kind === "justify") return setJustifyFromChat(true);
+    return placeCorpus(true);
+  };
+
+  // „Pune textul în justify”: acțiune deterministă, executată instant în
+  // cod, fără să treacă prin modelul AI (modelul doar explică).
+  // Administratorul o aplică direct, cu confirmare în conversație și
+  // Undo; studentul o propune și așteaptă confirmarea lui Stefan.
+  const setJustifyFromChat = (confirmed = false): string => {
+    if (pageSetup.justify) {
+      return "Textul e deja în justify: fiecare rând complet se întinde "
+        + "uniform până la marginea dreaptă a coloanei, cu minim "
+        + `${pageSetup.neumeGapMm.toLocaleString("ro-RO")} mm între căsuțe; `
+        + "ultimul rând scurt al frazei rămâne natural, iar silabele stau "
+        + "centrate sub neumă. Îl poți opri din toolbar sau din Setări > Pagină.";
+    }
+    if (modelProfile === "student" && !confirmed) {
+      setPendingStudent({ kind: "justify", label: "punerea textului în justify" });
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "propunere_justify_student",
+        summary: "Studentul a propus justify pe rânduri, neaplicat",
+        detailJson: JSON.stringify({ justify: false }),
+        selectionLabel,
+      }]);
+      return "**Propunere de student** — aș pune textul în justify: fiecare "
+        + "rând complet s-ar întinde uniform până la marginea dreaptă a "
+        + "coloanei (spațiul dintre căsuțe crește egal, minim 2 mm), "
+        + "ultimul rând scurt al frazei ar rămâne natural, iar silabele ar "
+        + "sta centrate sub neumă. Nu aplic nimic singur: apasă „Aplică "
+        + "totuși” dacă ești de acord, sau comută pe Administrator din "
+        + "rotița chatului.";
+    }
+    setPendingStudent(null);
+    updateElements(elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "justify_pornit",
+        summary: "Textul pus în justify pe rânduri (comandă din chat, executată instant în cod)",
+        detailJson: JSON.stringify({ justify: true, profile: modelProfile }),
+        selectionLabel,
+      }],
+      nextPageSetup: { ...pageSetup, justify: true },
+    });
+    setNotice("Textul e în justify: rândurile complete ajung la marginea dreaptă. Undo anulează.");
+    return "Gata, am pus textul în justify — instant, în cod, fără model AI. "
+      + "Fiecare rând complet se întinde uniform până la marginea dreaptă a "
+      + "coloanei (spațiul dintre căsuțe crește egal, minim 2 mm), ultimul "
+      + "rând scurt al frazei/paginii rămâne natural, iar silabele stau "
+      + "centrate sub neumă. Se vede la fel la tipărire și călătorește în "
+      + "fișierul .byzx. Undo anulează; comutatorul Justify e în toolbar și "
+      + "în Setări > Pagină.";
   };
 
   const stopPlayback = () => {
@@ -611,6 +2210,17 @@ function Editor({ state, docData, onSelectDocument }: {
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
         return api.transcribePdf({ dataBase64, filename: file.name, maxPages: 3 });
       }
+      if (file.type === "image/webp") {
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+        const png = canvas.toDataURL("image/png").split(",")[1] ?? "";
+        return api.transcribeImage({
+          dataBase64: png, mimeType: "image/png", filename: file.name,
+        });
+      }
       return api.transcribeImage({ dataBase64, mimeType: file.type, filename: file.name });
     },
     onSuccess: (result) => {
@@ -621,13 +2231,73 @@ function Editor({ state, docData, onSelectDocument }: {
     onError: (error) => setNotice(`Transcrierea a eșuat: ${error instanceof Error ? error.message : "eroare necunoscută"}`),
   });
 
+  // Poarta de încărcare: algoritmul de intrare clasifică fișierul
+  // (partitură / carte de teorie / tabel / text / Neanes) și îl
+  // rutează — nimic nu se respinge fără drum. Teoria și stilul
+  // neumelor intră automat în antrenarea subagenților, cu pagina;
+  // partitura merge la transcriere; Neanes se importă.
+  const intake = useMutation({
+    mutationFn: async (file: File) => {
+      const dataBase64 = await readFileBase64(file);
+      const result = await api.acceptUpload({
+        filename: file.name,
+        mimeType: file.type || "application/octet-stream",
+        sizeBytes: file.size,
+        dataBase64,
+      });
+      return { file, result };
+    },
+    onSuccess: ({ file, result }) => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: ["training"] });
+      if (result.route === "transcriere") {
+        setNotice(`${result.message} Se transcrie cu AI… semnele nesigure vor fi marcate galben.`);
+        transcribe.mutate(file);
+      } else if (result.route === "import") {
+        setNotice(result.message);
+        void importByzxFile(file);
+      } else {
+        setNotice(`${result.message} Subagenții îl citesc pe loturi, în spate (Dezvoltator); articolul documentului e deja creat.`);
+        void api.runTrainingCycle({ trigger: "incarcare_noua", maxPages: 4 })
+          .then((cycle) => {
+            setNotice(cycle.message);
+            void queryClient.invalidateQueries({ queryKey: ["training"] });
+          })
+          .catch(() => undefined);
+      }
+    },
+    onError: (error) => setNotice(
+      `Încărcarea nu a fost acceptată: ${error instanceof Error ? error.message : "eroare necunoscută"}`),
+  });
+
+  const importByzxFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = parseByzx(text);
+      const result = await api.saveDocument({
+        id: null, title: parsed.title, author: parsed.author, mode: "",
+        language: "el", status: "draft",
+        elementsJson: JSON.stringify(parsed.elements),
+        pageSetupJson: JSON.stringify(parsed.pageSetup),
+        sourceLabel: `Importat din ${file.name}`,
+      });
+      invalidate();
+      onSelectDocument(result.id);
+    } catch {
+      setNotice("Fișierul nu a putut fi importat ca .byzx (formatul text Neanes).");
+    }
+  };
+
   const onTranscribeFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (file) {
-      setNotice("Se transcrie pagina cu AI… poate dura un minut. Semnele nesigure vor fi marcate galben.");
-      transcribe.mutate(file);
+    if (!file) return;
+    if (file.size > 45 * 1024 * 1024) {
+      setNotice("Fișierul e prea mare pentru o singură încărcare (maxim ~45 MB). Împarte cartea în părți și încarcă-le pe rând — subagenții le leagă în același articol.");
+      return;
     }
+    setNotice("Algoritmii primesc încărcarea și o clasifică…");
+    intake.mutate(file);
   };
 
   const onImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -658,7 +2328,19 @@ function Editor({ state, docData, onSelectDocument }: {
       const syllable = proposal.syllables[i];
       if (syllable === undefined) return el;
       return { ...el, lyrics: syllable || undefined, melisma: !syllable, uncertain: false };
-    }));
+    }), {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "propunere_confirmata",
+        summary: `Propunere AI confirmată și aplicată sub neume: «${proposal.romanianText.slice(0, 200)}»`,
+        detailJson: JSON.stringify({
+          greekText: proposal.greekText,
+          romanianText: proposal.romanianText,
+          explanation: proposal.explanation,
+        }),
+        selectionLabel,
+      }],
+    });
     setLanguage("ro");
     recordCorrection.mutate({
       kind: "diortosire aplicată",
@@ -676,31 +2358,77 @@ function Editor({ state, docData, onSelectDocument }: {
     setNotice("Diortosirea a fost aplicată sub neume și salvată în memoria de fraze.");
   };
 
-  // Linii de partitură: rupte după lineBreak; textul și martiria inițială au
-  // rând propriu; ruperea de pagină închide linia și pagina.
+  // Curgerea partiturii (regula lui Stefan): unde nu e majusculă
+  // decorativă (inițială), nu e capăt de rând și nu sunt întreruperi —
+  // neumele curg continuu și se înfășoară natural la marginea coloanei.
+  // Capătul de rând / ruperea de pagină se respectă doar înaintea unei
+  // majuscule decorative (început de cântare/secțiune); titlul și
+  // martiria inițială au rând propriu, ca începuturi. Semnele vechi de
+  // capăt de rând rămân în date, dar nu mai rup partitura.
   type ScoreLine = {
     cells: Array<{ el: ScoreElement; index: number }>;
     pageBreakAfter: boolean;
+    // Ultimul rând al paragrafului: rămâne natural, fără justify.
+    paragraphEnd: boolean;
+    header: boolean;
   };
   const lines = useMemo<ScoreLine[]>(() => {
+    // Câte căsuțe încap pe un rând randat, estimat din mărimea neumelor
+    // și spațierea minimă (aceeași estimare ca la justify).
+    const capacity = Math.max(4, Math.floor(
+      80 / ((pageSetup.neumeSize * 1.15 * 1.38 / 7.6) * pageSetup.columns
+        + neumeGapPercent(pageSetup) * 0.84)));
     const result: ScoreLine[] = [];
-    let current: ScoreLine["cells"] = [];
-    elements.forEach((el, index) => {
-      if (el.type === "pagebreak") {
-        current.push({ el, index });
-        result.push({ cells: current, pageBreakAfter: true });
-        current = [];
+    let paragraph: ScoreLine["cells"] = [];
+    const flushParagraph = (pageBreakAfter = false) => {
+      if (paragraph.length === 0) {
+        if (pageBreakAfter && result.length > 0) {
+          const last = result[result.length - 1];
+          if (last) last.pageBreakAfter = true;
+        }
         return;
       }
-      current.push({ el, index });
-      if (el.lineBreak || el.type === "text" || el.type === "modekey") {
-        result.push({ cells: current, pageBreakAfter: false });
-        current = [];
+      for (let start = 0; start < paragraph.length; start += capacity) {
+        const cells = paragraph.slice(start, start + capacity);
+        const isLast = start + capacity >= paragraph.length;
+        result.push({
+          cells,
+          pageBreakAfter: pageBreakAfter && isLast,
+          paragraphEnd: isLast,
+          header: false,
+        });
       }
+      paragraph = [];
+    };
+    renderElements.forEach((el, index) => {
+      const next = renderElements[index + 1];
+      if (el.type === "text" || el.type === "modekey") {
+        flushParagraph();
+        result.push({
+          cells: [{ el, index }], pageBreakAfter: false,
+          paragraphEnd: true, header: true,
+        });
+        return;
+      }
+      if (el.type === "pagebreak") {
+        if (next?.type === "dropcap") {
+          // Rupere de pagină respectată doar înaintea majusculei
+          // decorative; semnul rămâne selectabil pe rândul închis.
+          paragraph.push({ el, index });
+          flushParagraph(true);
+        } else {
+          // Fără majusculă decorativă după ea: nicio întrerupere,
+          // semnul stă ca marcaj mic în curgere, selectabil.
+          paragraph.push({ el, index });
+        }
+        return;
+      }
+      if (el.type === "dropcap") flushParagraph();
+      paragraph.push({ el, index });
     });
-    if (current.length > 0) result.push({ cells: current, pageBreakAfter: false });
+    flushParagraph();
     return result;
-  }, [elements]);
+  }, [renderElements, pageSetup]);
 
   // Paginație: câte rânduri încap pe o coloană, din format, margini și
   // înălțimea rândului; prima pagină pierde locul titlului.
@@ -748,6 +2476,91 @@ function Editor({ state, docData, onSelectDocument }: {
   };
 
   const single = selection && selection.start === selection.end ? elements[selection.start] : undefined;
+  const singleOffsetTargets = single ? presentOffsetTargets(single) : [];
+  const activeOffsetTarget: OffsetTarget = singleOffsetTargets.includes(offsetTarget)
+    ? offsetTarget : "base";
+  const activeOffsetSteps = single?.offsets?.[activeOffsetTarget] ?? 0;
+  // Preseturi învățate dar neconfirmate încă, pentru combinațiile
+  // semnului selectat: se propun aici, spre aplicare/confirmare.
+  const proposedPresets = single
+    ? singleOffsetTargets
+        .map((target) => ({ target, preset: presetFor(single, target, false) }))
+        .filter((entry): entry is { target: OffsetTarget; preset: PlacementPreset } =>
+          !!entry.preset &&
+          (entry.preset.status === "propus" || entry.preset.status === "observare") &&
+          entry.preset.offsetSteps !== (single.offsets?.[entry.target] ?? 0))
+    : [];
+
+  // Confirmarea ca prestabilită: dialogul arată câte neume se schimbă
+  // (doar aceasta / toate de acest tip / toate din categorie, opțional
+  // în toate documentele), apoi propagarea se aplică și creează memorie.
+  const openPresetDialogForSelected = () => {
+    if (!single) return;
+    const descriptor = presetDescriptorFor(single, activeOffsetTarget);
+    setPresetDialog({
+      descriptor,
+      offsetSteps: activeOffsetSteps,
+      label: descriptorLabel(descriptor),
+      selectedElementId: single.id,
+    });
+  };
+  const onPresetApplied = (
+    result: ApiResponse<typeof api, "propagatePreset">,
+    request: PresetPropagationRequest,
+  ) => {
+    let nextElements = elements;
+    try {
+      nextElements = normalizeElements(
+        JSON.parse(result.currentElementsJson) as ScoreElement[]);
+    } catch { /* rămâne starea curentă */ }
+    updateElements(nextElements, {
+      explicit: [],
+      presetChange: {
+        presetId: result.presetId,
+        descriptor: request.descriptor,
+        before: result.presetBefore,
+        after: { existed: true, ...result.presetAfter },
+        documentsBefore: result.documentsBefore,
+        documentsAfter: result.documentsAfter,
+      },
+    });
+    setPresetDialog(null);
+    setNotice(result.changedCount > 0
+      ? `Am modificat ${result.changedCount} ${result.changedCount === 1 ? "neumă" : "neume"} în toată partitura. Regula rămâne și pentru neumele noi. Poți anula cu Undo (Setări > Avansat).`
+      : `Regula e deja aplicată la toate cele ${result.matchedCount} neume de acest fel din partitură. Rămâne valabilă și pentru neumele noi.`);
+    void queryClient.invalidateQueries({ queryKey: ["state"] });
+    void queryClient.invalidateQueries({ queryKey: ["learning"] });
+  };
+
+  // Prestabilita, dintr-o apăsare: se aplică imediat tuturor neumelor
+  // de același tip/categorie din toată partitura, fără dialog.
+  const applyWholeScore = useMutation({
+    mutationFn: (request: PresetPropagationRequest) => api.propagatePreset({
+      descriptor: request.descriptor,
+      offsetSteps: request.offsetSteps,
+      scope: "categorie",
+      allDocuments: false,
+      currentDocumentId: doc.id,
+      currentElementsJson: JSON.stringify(elements),
+      selectedElementId: request.selectedElementId ?? "",
+    }),
+    onSuccess: (result, request) => onPresetApplied(result, request),
+    onError: () => setNotice(
+      "Nu am putut aplica regula acum. Nimic nu s-a schimbat; mai încearcă o dată."),
+  });
+  const applyToWholeScore = (request: PresetPropagationRequest) => {
+    if (!applyWholeScore.isPending) applyWholeScore.mutate(request);
+  };
+  const applySelectedToWholeScore = () => {
+    if (!single) return;
+    const descriptor = presetDescriptorFor(single, activeOffsetTarget);
+    applyToWholeScore({
+      descriptor,
+      offsetSteps: activeOffsetSteps,
+      label: descriptorLabel(descriptor),
+      selectedElementId: single.id,
+    });
+  };
 
   // Tastatura de neume (subset din documentația Neanes) + navigare/undo.
   useEffect(() => {
@@ -770,10 +2583,19 @@ function Editor({ state, docData, onSelectDocument }: {
         setPaletteMode((m) => (m === "auto" ? "insert" : m === "insert" ? "single" : "auto"));
         return;
       }
-      if (event.key === "Escape") { setSelection(null); setExtendMode(false); return; }
+      if (event.key === "Escape") { setSelection(null); setExtendMode(false); setLineEndPrompt(null); stopLineEndCountdown(); return; }
+      if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        adjustOffset(event.key === "ArrowUp" ? -1 : 1);
+        return;
+      }
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
         const dir = event.key === "ArrowRight" ? 1 : -1;
+        if (event.altKey) {
+          moveSelection(dir as -1 | 1);
+          return;
+        }
         if (!selection) {
           setSelection({ start: dir > 0 ? 0 : elements.length - 1, end: dir > 0 ? 0 : elements.length - 1 });
         } else if (event.shiftKey) {
@@ -831,15 +2653,72 @@ function Editor({ state, docData, onSelectDocument }: {
   const computedNoteName = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"][((computedStep + 1) % 7 + 7) % 7] ?? "Pa";
   const pageDims = pageDimensionsMm(pageSetup);
 
+  // Sintaxă neumatică la scriere: modelul învățat din documentele cu
+  // cântări liturgice sugerează următoarele neume/formule, cu sursa
+  // frazei. Acceptarea/ignorarea devine lecție în istoric.
+  const syntaxModelQuery = useQuery({
+    queryKey: ["syntax"],
+    queryFn: () => api.getSyntaxModel({}),
+    staleTime: 5 * 60 * 1000,
+  });
+  const [syntaxDismissedAt, setSyntaxDismissedAt] = useState("");
+  const selectionEnd = selection
+    ? Math.max(selection.start, selection.end) : null;
+  const syntaxKey = `${selectionEnd ?? -1}:${elements.length}:${
+    selectionEnd !== null ? elements[selectionEnd]?.id ?? "" : ""}`;
+  const syntaxList = syntaxDismissedAt === syntaxKey
+    ? []
+    : syntaxSuggestions(syntaxModelQuery.data, elements, selectionEnd);
+  const acceptSyntax = (suggestion: SyntaxSuggestion) => {
+    const insertAt = selectionEnd === null
+      ? elements.length : selectionEnd + 1;
+    const inserted: ScoreElement[] = suggestion.sequence.map((q) => {
+      const raw: ScoreElement = { id: uid("note"), type: "note", q, melisma: true };
+      return withConfirmedPresets(raw).element;
+    });
+    const next = [...elements];
+    next.splice(insertAt, 0, ...inserted);
+    updateElements(next, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "sintaxa_acceptata",
+        summary: `Sintaxă neumatică acceptată: ${suggestion.label} (${suggestion.detail})`,
+        detailJson: JSON.stringify({
+          sequence: suggestion.sequence, source: suggestion.source,
+          count: suggestion.count,
+        }),
+        elementIndex: insertAt,
+        selectionLabel,
+      }],
+    });
+    setSelection({
+      start: insertAt + inserted.length - 1,
+      end: insertAt + inserted.length - 1,
+    });
+    setNotice(`Am pus ${suggestion.label} — ${suggestion.detail}. Alegerea a intrat ca lecție pentru subagentul de sintaxă.`);
+  };
+  const dismissSyntax = () => {
+    setSyntaxDismissedAt(syntaxKey);
+    queueLearningEvents([{
+      clientEventId: uid("learn"),
+      kind: "sintaxa_ignorata",
+      summary: `Sugestii de sintaxă ignorate la poziția ${(selectionEnd ?? 0) + 1}: ${syntaxList.map((x) => x.label).join(" / ")}`,
+      detailJson: JSON.stringify({
+        offered: syntaxList.map((x) => x.sequence),
+      }),
+      elementIndex: selectionEnd ?? undefined,
+      selectionLabel,
+    }]);
+  };
+
   return (
-    <div className="mx-auto max-w-[1800px] px-2 pb-28 pt-2 sm:px-3">
+    <div className="mx-auto max-w-[1800px] px-2 pb-4 pt-2 sm:px-3">
       {/* Bara de instrumente a documentului */}
       <header aria-label="Toolbar principal" className="no-print flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-        <span className="font-greek text-xl font-bold tracking-wide text-[var(--rubric)]" aria-label="Kratima">Kratima</span>
         <label className="sr-only" htmlFor="doc-select">Document deschis</label>
         <select id="doc-select" value={doc.id} aria-label="Document deschis"
           onChange={(e) => onSelectDocument(Number(e.target.value))}
-          className="max-w-[240px] rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 font-ui text-sm">
+          className="min-w-0 flex-[1_1_100%] rounded-lg sm:max-w-[320px] sm:flex-1 border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 font-ui text-sm">
           {state.documents.map((d) => (
             <option key={d.id} value={d.id}>{d.title}</option>
           ))}
@@ -848,71 +2727,200 @@ function Editor({ state, docData, onSelectDocument }: {
           className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">
           <Plus size={16} /> Nou
         </button>
-        <button type="button" onClick={() => transcribeInputRef.current?.click()} disabled={transcribe.isPending}
+        <button type="button" onClick={() => transcribeInputRef.current?.click()}
+          disabled={transcribe.isPending || intake.isPending}
+          title="Încarcă orice: partitură (PDF/poză) → transcriere; carte de teorie, tabel sau text → antrenarea automată a subagenților, cu articol propriu; .byzx → import Neanes"
           className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-ui text-sm font-medium text-[var(--on-accent)]">
-          {transcribe.isPending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-          Transcrie imagine / PDF
+          {transcribe.isPending || intake.isPending
+            ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+          Încarcă
         </button>
-        <input ref={transcribeInputRef} type="file" accept="image/png,image/jpeg,application/pdf"
-          className="hidden" aria-label="Încarcă imagine sau PDF de partitură pentru transcriere"
+        <input ref={transcribeInputRef} type="file"
+          accept="image/png,image/jpeg,image/webp,application/pdf,.byzx,.json,.txt,.md"
+          className="hidden"
+          aria-label="Încarcă partitură, carte de teorie, tabel, text sau fișier Neanes"
           onChange={onTranscribeFile} />
-        <button type="button" onClick={() => importInputRef.current?.click()}
-          className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">
-          <FileUp size={16} /> Importă .byzx
-        </button>
         <input ref={importInputRef} type="file" accept=".byzx,.json" className="hidden"
-          aria-label="Importă fișier Neanes .byzx" onChange={(e) => void onImportFile(e)} />
+          aria-label="Deschide fișier Neanes .byzx" onChange={(e) => void onImportFile(e)} />
         <button type="button"
-          onClick={() => downloadText(`${title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60) || "partitura"}.byzx`, elementsToByzx(title, author, elements, pageSetup))}
-          className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">
-          <Download size={16} /> Exportă .byzx
+          onClick={() => { setRightTab("figurine"); setShowTools(true); }}
+          aria-pressed={showTools && rightTab === "figurine"}
+          title="Figurinele pedagogice din Theoreticon Mega, cu explicații simple"
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${showTools && rightTab === "figurine" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <Images size={16} /> Figurine
         </button>
-        <button type="button" onClick={() => setShowWorkspace((v) => !v)}
-          aria-expanded={showWorkspace}
-          className="flex items-center gap-1 rounded-lg border border-[var(--gold)] px-2.5 py-1.5 font-ui text-sm font-medium">
-          <FolderDown size={16} /> Workspace local
+        <button type="button" onClick={() => setShowTools((v) => !v)} aria-expanded={showTools}
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${showTools ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <Wrench size={16} /> Instrumente
         </button>
-        <button type="button" onClick={undo} aria-label="Anulează ultima editare (Ctrl+Z)"
-          className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">↩ Undo</button>
-        <button type="button" onClick={redo} aria-label="Refă editarea (Ctrl+Shift+Z)"
-          className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">↪ Redo</button>
-        <button type="button" onClick={playSelection}
-          className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">
-          {playing ? <Square size={16} /> : <Play size={16} />}
-          {playing ? "Oprește" : selectedNotes.length > 0 ? "Ascultă selecția" : "Ascultă"}
+        <button type="button" aria-pressed={pageSetup.justify}
+          onClick={() => updatePageSetup({ justify: !pageSetup.justify })}
+          title="Justify: rândurile complete se întind uniform până la marginea dreaptă (minim 2 mm între căsuțe); ultimul rând scurt rămâne natural"
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${pageSetup.justify ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <AlignJustify size={16} /> Justify
         </button>
-        <span className="hidden rounded-full border border-[var(--border)] px-2.5 py-1 font-ui text-[11px] text-[var(--dim)] xl:inline">
-          Kratima · instrument personal — desktop Windows
+        <button type="button" onClick={() => {
+            openIssues();
+            if (correctionSuggestions.length > 0) {
+              const first = correctionSuggestions[0];
+              if (first) pushChatNotice(
+                runAnalysisById("greseli") + "\n\n"
+                + issueExplanation(first, 1, correctionSuggestions.length, modelProfile));
+            }
+          }}
+          aria-pressed={issuesActive}
+          title="Selectează automat, pe rând, toate elementele cu probleme (combinații interzise, martirii neconforme, silabe nealiniate, așezare neconformă), încadrate roșu, cu explicația în chat"
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${issuesActive ? "bg-[var(--rubric)] text-white" : "border border-[var(--rubric)] text-[var(--rubric)]"}`}>
+          <TriangleAlert size={16} /> Greșeli{correctionSuggestions.length > 0 ? ` (${correctionSuggestions.length})` : ""}
+        </button>
+        <span className="flex items-center gap-1" role="group"
+          aria-label="Mărimea neumelor: Foarte mic, Mic, Mediu sau Mare">
+          <span className="font-ui text-xs text-[var(--dim)]">Neume</span>
+          {NEUME_SIZE_PRESETS.map((preset) => (
+            <button key={preset.id} type="button"
+              aria-pressed={pageSetup.neumeSize === preset.size}
+              aria-label={`Neume ${preset.label.toLowerCase()} (${preset.size} pt)`}
+              title={`Neume ${preset.label.toLowerCase()}: ${preset.size} pt, spațiere 2 mm păstrată`}
+              onClick={() => updatePageSetup({
+                neumeSize: preset.size, neumeSizeChosen: true,
+              })}
+              className={`rounded-lg px-2 py-1.5 font-ui text-sm ${pageSetup.neumeSize === preset.size ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+              {preset.label}
+            </button>
+          ))}
         </span>
-        <span className="ml-auto flex items-center gap-2 font-ui text-xs text-[var(--dim)]" role="status">
-          {save.isPending ? "Se salvează…" : dirty ? "Modificări nesalvate" : "Salvat"}
-          <button type="button" onClick={() => save.mutate()} disabled={save.isPending}
-            className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs">
-            <Save size={14} /> Salvează
-          </button>
+        <button type="button" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings}
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${showSettings ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <Settings size={16} /> Setări
+        </button>
+        <span className="font-ui text-xs text-[var(--dim)]" role="status">
+          {save.isPending ? "Se salvează…" : dirty ? "Se salvează automat…" : "Salvat"}
         </span>
       </header>
 
+      {syntaxList.length > 0 && (
+        <div className="no-print mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--gold)] bg-[var(--surface)] px-3 py-2 font-ui text-xs"
+          aria-label="Sintaxă neumatică: sugestii pentru următoarele neume">
+          <span className="font-semibold">Sintaxă neumatică:</span>
+          {syntaxList.map((suggestion) => (
+            <button key={suggestion.id} type="button"
+              onClick={() => acceptSyntax(suggestion)}
+              title={`${suggestion.detail}. Apasă ca să pui în partitură; alegerea devine lecție.`}
+              aria-label={`Pune în partitură: ${suggestion.label}. ${suggestion.detail}`}
+              className="rounded-full border border-[var(--gold)] px-2.5 py-1.5 font-medium">
+              {suggestion.label}
+              <span className="text-[var(--dim)]"> · {suggestion.count}×</span>
+            </button>
+          ))}
+          <button type="button" onClick={dismissSyntax}
+            aria-label="Ignoră sugestiile de sintaxă neumatică"
+            className="rounded-full border border-[var(--border)] px-2 py-1.5 text-[var(--dim)]">
+            Ignoră
+          </button>
+          <span className="w-full text-[11px] text-[var(--dim)]">
+            {syntaxList[0]?.detail}. Sugestia nu scrie singură — tu alegi.
+          </span>
+        </div>
+      )}
+
+      {transcribe.isPending && (
+        <div className="no-print mt-2" aria-label="Progresul transcrierii">
+          <TranscribeProgress />
+        </div>
+      )}
+
       {showWorkspace && (
-        <section aria-label="Workspace local de dezvoltare"
+        <section aria-label="Pipeline local din workspace"
           className="no-print mt-2 rounded-xl border border-[var(--gold)] bg-[var(--surface)] px-4 py-3 font-ui text-sm">
-          <h2 className="text-base font-semibold">Workspace local pe desktopul tău (Windows)</h2>
+          <h2 className="text-base font-semibold">Pipeline local — lucrul principal e pe calculatorul tău</h2>
           <p className="mt-1 max-w-3xl">
-            Pachetul conține editorul psaltic offline cu toate datele tale de acum
-            ({state.documents.length} documente, {state.glossary.length} intrări de glosar,{" "}
-            {state.phrases.length} fraze, {state.corpus.length} surse în corpus),
-            partiturile ca fișiere .byzx, datele ca date.json/CSV și codul sursă
-            pentru dezvoltare. Funcționează fără internet și fără instalare.
+            Lucrăm pe aplicația locală, iar actualizările intră prin pipeline
+            din workspace. Pachetul conține editorul offline cu datele tale de
+            acum ({state.documents.length} documente, {state.glossary.length}{" "}
+            intrări de glosar, {state.phrases.length} fraze, {state.corpus.length}{" "}
+            surse în corpus, istoricul și preseturile), folderele clare ale
+            pipeline-ului și motorul AI inclus (llama.cpp, fără instalări
+            separate; la prima pornire descarcă automat, o singură dată, cu
+            bară de progres, motorul potrivit plăcii video și modelul Qwen3-VL
+            potrivit PC-ului — 8B dacă VRAM ≥ 8 GB și RAM ≥ 16 GB, altfel 4B).
+            După aceea funcționează offline. Nimic nu pleacă automat de pe PC:
+            sincronizarea cu web/GitHub se face doar la cererea ta.
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
-            <li>Descarcă pachetul .zip de mai jos.</li>
-            <li>Pe Desktop, click dreapta pe .zip → „Extract All…” → Extract.</li>
-            <li>Deschide folderul <strong>Kratima-Workspace</strong> și dă
-              dublu-click pe <strong>DESCHIDE-KRATIMA.bat</strong> (sau pe index.html).</li>
-            <li>Lucrezi local, cu salvare automată în browser. Când vrei editările
-              înapoi aici (chat AI, diortosire, transcriere), exportă
-              <strong> date.json</strong> din editorul local și importă-l mai jos.</li>
+            <li>Descarcă pachetul .zip, dezarhivează-l pe Desktop și deschide
+              folderul <strong>Kratima-Workspace</strong>.</li>
+            <li>Pune documentele noi în <strong>documente-noi/</strong> (PDF,
+              poze, partituri) și dă dublu-click pe
+              <strong> ACTUALIZEAZA-KRATIMA.bat</strong>: modelul local le
+              analizează cu administratorul fidel Theoreticon și propune
+              căsuțele spre verificarea ta în editor.</li>
+            <li>Corecțiile confirmate de tine intră automat în
+              <strong> invatare/</strong> ca exemple etichetate (document →
+              căsuțe corecte → corecție). Setul-test din <strong>test/</strong>{" "}
+              rămâne neatins la învățare.</li>
+            <li>Evaluarea obiectivă pe test/ (neume corecte %, martirii
+              corecte %, silabe aliniate %) scrie raportul în
+              <strong> rapoarte/</strong>, cu versiunea. Dacă evaluarea scade,
+              actualizarea <strong>nu se aplică</strong> și raportul spune de ce.</li>
+            <li>Modificările din fișierele editabile din
+              <strong> actualizari/</strong> (glosar, fraze, preseturi, reguli
+              locale) sunt preluate la pornire de DESCHIDE-KRATIMA.bat, fără
+              reinstalare. Versiunea, istoricul și revenirea se văd în editor,
+              tabul „Actualizări” (sau REVENIRE-KRATIMA.bat).</li>
+            <li>Partiturile verificate stau în <strong>partituri/</strong>{" "}
+              (.byzx), materialele-model și Theoreticon în
+              <strong> corpus/</strong>. Când vrei sincronizarea aici sau pe
+              GitHub, exportă <strong>date.json</strong> / pachetul de
+              actualizare din workspace și importă-l mai jos.</li>
           </ol>
+          <div className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2"
+            role="status" aria-label="Starea pipeline-ului local">
+            <p className="font-semibold">Starea pipeline-ului local</p>
+            {state.pipelineState ? (
+              <p className="mt-1">
+                Versiunea <strong>{state.pipelineState.version}</strong>
+                {state.pipelineState.updatedAt
+                  ? <> · actualizată {state.pipelineState.updatedAt.slice(0, 10)}</>
+                  : null}
+                {state.pipelineState.historyCount > 0
+                  ? <> · {state.pipelineState.historyCount}{" "}
+                      {state.pipelineState.historyCount === 1
+                        ? "actualizare în istoric" : "actualizări în istoric"}</>
+                  : null}
+                {state.pipelineState.lastEvaluation ? (
+                  <>
+                    <br />
+                    Ultima evaluare obiectivă ({state.pipelineState.lastEvaluation.testItems}{" "}
+                    documente-test, {state.pipelineState.lastEvaluation.method}):
+                    neume corecte{" "}
+                    {state.pipelineState.lastEvaluation.neumePercent ?? "nemăsurat"}% ·
+                    martirii corecte{" "}
+                    {state.pipelineState.lastEvaluation.martyriaPercent ?? "nemăsurat"}% ·
+                    silabe aliniate{" "}
+                    {state.pipelineState.lastEvaluation.syllablePercent ?? "nemăsurat"}%
+                    <br />
+                    {state.pipelineState.lastEvaluation.blocked
+                      ? <>Ultima actualizare a fost <strong>blocată</strong>:{" "}
+                          {state.pipelineState.lastEvaluation.reason}</>
+                      : <>Ultima actualizare a fost <strong>aplicată</strong>.</>}
+                  </>
+                ) : (
+                  <><br />Încă fără evaluare măsurată (setul-test din test/ o măsoară).</>
+                )}
+                {state.pipelineState.lastSummary ? (
+                  <><br />{state.pipelineState.lastSummary}</>
+                ) : null}
+              </p>
+            ) : (
+              <p className="mt-1">
+                Nicio stare locală importată încă. După prima rulare
+                ACTUALIZEAZA-KRATIMA.bat pe calculator, importă mai jos
+                date.json sau pachetul de actualizare din actualizari/ și
+                aici apar versiunea, evaluarea cu cifre și dacă actualizarea
+                a fost aplicată sau blocată.
+              </p>
+            )}
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => downloadWorkspace.mutate()}
               disabled={downloadWorkspace.isPending}
@@ -924,7 +2932,7 @@ function Editor({ state, docData, onSelectDocument }: {
             </button>
             <button type="button" onClick={() => workspaceImportRef.current?.click()}
               className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2">
-              <Upload size={16} /> Importă date.json din workspace
+              <Upload size={16} /> Importă date.json / pachet de actualizare
             </button>
             <input ref={workspaceImportRef} type="file" accept=".json,application/json"
               className="hidden" aria-label="Importă date.json din workspace-ul local"
@@ -960,9 +2968,15 @@ function Editor({ state, docData, onSelectDocument }: {
             </div>
           )}
           <p className="mt-2 text-xs text-[var(--dim)]">
-            Chatul AI, diortosirea și transcrierea din imagine/PDF rămân în varianta
-            web; local ai editorul complet, glosarul și frazele, offline. Aplicația
-            instalabilă Windows cu model AI mic rămâne etapa următoare.
+            Local ai tot: editorul cu căsuțe la fiecare element, chatul
+            Qwen3-VL cu motorul inclus, administratorul fidel Theoreticon,
+            învățarea din corecțiile tale și evaluarea obiectivă cu blocare la
+            scădere. În web rămân diortosirea pe selecție și transcrierea din
+            PDF. Adaptarea automată se face pe date confirmate de tine
+            (exemple etichetate, preseturi, reguli); codul nu se rescrie
+            singur — modificările rămân propuneri testate, spre aprobarea ta.
+            Starea pipeline-ului (versiune, evaluare, istoric) se vede în
+            editorul local, tabul „Actualizări”.
           </p>
         </section>
       )}
@@ -975,21 +2989,425 @@ function Editor({ state, docData, onSelectDocument }: {
         </p>
       )}
 
-      <div className="mt-2 flex flex-col gap-2 lg:flex-row lg:items-start">
-        {/* Paleta de neume (stânga, ca în Neanes) */}
-        <aside className="no-print order-2 lg:order-1 lg:sticky lg:top-2 lg:w-52 lg:shrink-0">
-          <button type="button" onClick={() => setShowPalette((v) => !v)} aria-expanded={showPalette}
-            className="flex w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-ui text-sm font-medium lg:hidden">
-            <span className="flex items-center gap-2"><Music size={16} /> Neume Selector</span>
-            <ChevronDown size={16} className={showPalette ? "rotate-180" : ""} />
-          </button>
-          <div className={`palette-scroll ${showPalette ? "mt-2 block" : "hidden"} rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 lg:mt-0 lg:block`}>
-            <h2 className="mb-1.5 font-ui text-xs font-bold uppercase tracking-wide">Neume Selector</h2>
+      {showSettings && (
+        <section aria-label="Setări" className="no-print mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 font-ui text-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold">Setări</h2>
+            <button type="button" onClick={() => setShowSettings(false)} aria-label="Închide setările"
+              className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs">Închide</button>
+          </div>
+          <h3 className="mt-3 font-semibold">Pagină</h3>
+          {/* Editare pagină: format, coloane, justify, paginație, scroll sus/jos */}
+          <div aria-label="Toolbar pagină" className="no-print mb-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-ui text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              
+              <label className="flex items-center gap-1">Format
+                <select aria-label="Formatul paginii" value={pageSetup.pageSize}
+                  onChange={(e) => updatePageSetup({ pageSize: e.target.value as PageSetup["pageSize"] })}
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
+                  <option value="A4">A4</option>
+                  <option value="A5">A5</option>
+                  <option value="Letter">Letter</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-1">Orientare
+                <select aria-label="Orientarea paginii" value={pageSetup.orientation}
+                  onChange={(e) => updatePageSetup({ orientation: e.target.value as PageSetup["orientation"] })}
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
+                  <option value="portrait">portret</option>
+                  <option value="landscape">peisaj</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-1">Coloane
+                <select aria-label="Numărul de coloane" value={pageSetup.columns}
+                  onChange={(e) => updatePageSetup({ columns: Number(e.target.value) })}
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
+                  <option value={1}>1 coloană</option>
+                  <option value={2}>2 coloane</option>
+                  <option value={3}>3 coloane</option>
+                </select>
+              </label>
+              <button type="button" aria-pressed={pageSetup.justify}
+                title="Justify real: rândul complet se întinde uniform până la marginea dreaptă a coloanei, spațiul dintre căsuțe crește egal (minim 2 mm); ultimul rând scurt rămâne natural"
+                onClick={() => updatePageSetup({ justify: !pageSetup.justify })}
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1.5 ${pageSetup.justify ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                <AlignJustify size={14} /> Justify
+              </button>
+              <button type="button" aria-pressed={pageSetup.showPageNumbers}
+                onClick={() => updatePageSetup({ showPageNumbers: !pageSetup.showPageNumbers })}
+                className={`rounded-md px-2.5 py-1.5 ${pageSetup.showPageNumbers ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                Numere de pagină
+              </button>
+              <button type="button" aria-pressed={pageSetup.cleanSheet}
+                title="Pagină curată, fără antet/subsol/notă de sursă, număr de pagină discret centrat, rânduri și margini curate, 2 mm între neume"
+                onClick={() => updatePageSetup(pageSetup.cleanSheet
+                  ? { cleanSheet: false }
+                  : { cleanSheet: true, columns: 1, justify: true, neumeGapMm: 2,
+                      marginTop: 18, marginBottom: 16, marginLeft: 16, marginRight: 16,
+                      lineHeight: 21, showPageNumbers: true, neumeSize: 24 })}
+                className={`rounded-md px-2.5 py-1.5 ${pageSetup.cleanSheet ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                Pagină curată
+              </button>
+              <button type="button" aria-pressed={pageSetup.showElementBoxes}
+                title="Fiecare element stă în căsuța lui, vizibilă discret în editor; la tipărire căsuțele nu se văd"
+                onClick={() => updatePageSetup({ showElementBoxes: !pageSetup.showElementBoxes })}
+                className={`rounded-md px-2.5 py-1.5 ${pageSetup.showElementBoxes ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                Căsuțe {pageSetup.showElementBoxes ? "pornite" : "oprite"}
+              </button>
+              <span className="ml-auto flex items-center gap-1" aria-label="Navigare între pagini">
+                <button type="button" aria-label="Pagina anterioară" disabled={currentPage <= 1}
+                  onClick={() => goToPage(currentPage - 1)}
+                  className="rounded-md border border-[var(--border)] px-2 py-1.5 disabled:opacity-40">
+                  <ChevronLeft size={14} />
+                </button>
+                <span className="px-1 font-medium" role="status">
+                  Pagina {Math.min(currentPage, pages.length)} din {pages.length}
+                </span>
+                <button type="button" aria-label="Pagina următoare" disabled={currentPage >= pages.length}
+                  onClick={() => goToPage(currentPage + 1)}
+                  className="rounded-md border border-[var(--border)] px-2 py-1.5 disabled:opacity-40">
+                  <ChevronRight size={14} />
+                </button>
+                <button type="button" aria-label="Scroll sus în partitură" onClick={() => scrollScoreBy(-1)}
+                  className="ml-2 flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1.5">
+                  <ChevronUp size={14} /> Sus
+                </button>
+                <button type="button" aria-label="Scroll jos în partitură" onClick={() => scrollScoreBy(1)}
+                  className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1.5">
+                  <ChevronDown size={14} /> Jos
+                </button>
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <label className="flex min-w-[240px] flex-1 items-center gap-2 font-medium">
+                Spațiere între neume
+                <input type="range" min={0} max={6} step={0.25}
+                  aria-label="Spațierea laterală dintre neume, în milimetri"
+                  value={pageSetup.neumeGapMm}
+                  onChange={(e) => updatePageSetup({ neumeGapMm: Number(e.target.value) })}
+                  className="min-w-[120px] flex-1" />
+                <span role="status" className="min-w-[52px] font-semibold">
+                  {pageSetup.neumeGapMm.toLocaleString("ro-RO")} mm
+                </span>
+              </label>
+              {pageSetup.neumeGapMm !== 2 && (
+                <button type="button" onClick={() => updatePageSetup({ neumeGapMm: 2 })}
+                  className="rounded-md border border-[var(--gold)] px-2.5 py-1.5 font-medium">
+                  Revino la standard: 2 mm
+                </button>
+              )}
+              <span className="text-[var(--dim)]">
+                standard 2 mm între căsuțe, uniform în toată partitura
+              </span>
+            </div>
+            <details className="mt-2">
+              <summary className="cursor-pointer font-semibold">Mai multe: margini, mărimi, antet și subsol</summary>
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+                {([
+                  ["marginTop", "Margine sus (mm)"],
+                  ["marginBottom", "Margine jos (mm)"],
+                  ["marginLeft", "Margine stânga (mm)"],
+                  ["marginRight", "Margine dreapta (mm)"],
+                ] as Array<[keyof PageSetup, string]>).map(([key, label]) => (
+                  <label key={key} className="flex flex-col gap-0.5">{label}
+                    <input type="number" min={5} max={60} step={1} aria-label={label}
+                      value={Number(pageSetup[key])}
+                      onChange={(e) => updatePageSetup({ [key]: Number(e.target.value) } as Partial<PageSetup>)}
+                      className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+                  </label>
+                ))}
+                <label className="flex flex-col gap-0.5">
+                  Mărime neume ({pageSetup.neumeSize} pt)
+                  <span className="flex gap-1" role="group" aria-label="Mărimea neumelor: Foarte mic, Mic, Mediu sau Mare">
+                    {NEUME_SIZE_PRESETS.map((preset) => (
+                      <button key={preset.id} type="button"
+                        aria-pressed={pageSetup.neumeSize === preset.size}
+                        onClick={() => updatePageSetup({
+                          neumeSize: preset.size, neumeSizeChosen: true,
+                        })}
+                        className={`flex-1 rounded-md px-2 py-1.5 ${pageSetup.neumeSize === preset.size ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                        {preset.label}
+                      </button>
+                    ))}
+                  </span>
+                  <input type="range" min={NEUME_SIZE_MIN} max={NEUME_SIZE_MAX} step={1} aria-label="Mărimea neumelor"
+                    value={pageSetup.neumeSize}
+                    onChange={(e) => updatePageSetup({
+                      neumeSize: Number(e.target.value), neumeSizeChosen: true,
+                    })} />
+                </label>
+                <label className="flex flex-col gap-0.5">
+                  Mărime text ({pageSetup.lyricsSize} pt)
+                  <input type="range" min={8} max={24} step={1} aria-label="Mărimea textului de sub neume"
+                    value={pageSetup.lyricsSize}
+                    onChange={(e) => updatePageSetup({ lyricsSize: Number(e.target.value) })} />
+                </label>
+                <label className="flex flex-col gap-0.5">
+                  Înălțime rând ({pageSetup.lineHeight} mm)
+                  <input type="range" min={8} max={30} step={1} aria-label="Înălțimea rândului de partitură"
+                    value={pageSetup.lineHeight}
+                    onChange={(e) => updatePageSetup({ lineHeight: Number(e.target.value) })} />
+                </label>
+                <label className="flex flex-col gap-0.5">
+                  Spațiu între coloane ({pageSetup.columnGap} mm)
+                  <input type="range" min={2} max={30} step={1} aria-label="Spațiul dintre coloane"
+                    value={pageSetup.columnGap}
+                    onChange={(e) => updatePageSetup({ columnGap: Number(e.target.value) })} />
+                </label>
+                <label className="flex flex-col gap-0.5 sm:col-span-2">Antet (fiecare pagină)
+                  <input type="text" maxLength={160} aria-label="Textul antetului de pagină"
+                    value={pageSetup.headerText} placeholder="ex. Ergasterionul Theoskepasti"
+                    onChange={(e) => updatePageSetup({ headerText: e.target.value })}
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+                </label>
+                <label className="flex flex-col gap-0.5 sm:col-span-2">Subsol (fiecare pagină)
+                  <input type="text" maxLength={160} aria-label="Textul subsolului de pagină"
+                    value={pageSetup.footerText} placeholder="ex. diortosire Ștefan Psaltul"
+                    onChange={(e) => updatePageSetup({ footerText: e.target.value })}
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+                </label>
+              </div>
+              <p className="mt-2 leading-snug text-[var(--dim)]">Spațierea laterală standard e 2 mm de la o neumă la alta, pe ecran, la tipărire și în fișierul Neanes (.byzx). O schimbi din cursorul „Spațiere între neume” de mai sus; se salvează în document.</p>
+            </details>
+          </div>
+
+          <h3 className="mt-4 font-semibold">Glas</h3>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">Glasul partiturii
+              <select aria-label="Glasul partiturii" value={modeVariant.id}
+                onChange={(e) => {
+                  const variant = MODE_VARIANTS.find((v) => v.id === e.target.value);
+                  if (variant) applyModeVariant(variant);
+                }}
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                {MODE_VARIANTS.map((variant) => (
+                  <option key={variant.id} value={variant.id}>{variant.label}</option>
+                ))}
+              </select>
+            </label>
+            <span className="text-xs text-[var(--dim)]">
+              Ison {modeVariant.ison} · cadență finală {modeVariant.cadences.final}
+            </span>
+            <button type="button"
+              onClick={() => { setRightTab("scara"); setShowTools(true); setShowSettings(false); }}
+              className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs">
+              Vezi scara glasului
+            </button>
+          </div>
+          <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
+            Alegerea glasului pune martiria inițială și isonul pe prima neumă.
+          </p>
+          <h3 className="mt-4 font-semibold">Modelul AI</h3>
+          <div className="mt-1 rounded-lg border border-[var(--rubric)] bg-[var(--surface-2)] px-3 py-2 text-sm">
+            <p className="flex items-center gap-1.5 font-semibold">
+              {modelProfile === "student"
+                ? <GraduationCap size={16} className="shrink-0 text-[var(--rubric)]" />
+                : <ShieldCheck size={16} className="shrink-0 text-[var(--rubric)]" />}
+              Profilul modelului: {modelProfileLabel(modelProfile)} — fidel Theoreticon Mega
+            </p>
+            <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
+              {modelProfile === "student"
+                ? "Studentul învață de la tine: nu aplică singur nicio corecție, "
+                  + "verifică și explică pedagogic ce ar schimba și de ce, întreabă "
+                  + "și așteaptă confirmarea ta; corecțiile tale intră în istoric "
+                  + "ca lecții pentru evoluția automată."
+                : "Administratorul corectează partitura și textul și verifică "
+                  + "martiriile strict, cu raport și citare în chat și Undo; "
+                  + "nesigurul îl propune, martiriile le corectează doar cu "
+                  + "confirmarea ta."}{" "}
+              Profilul (Administrator / Student), permisiunile și evoluția
+              automată se setează din secțiunea de setări a chatului —
+              rotița din antetul chatului. Butoanele de lucru stau în chat:
+              „Corectează partitura”, „Corectează textul”, „Verifică
+              martiriile”. Același profil îl are și modelul local din copia
+              pentru Windows (motor propriu, fără instalare separată).
+            </p>
+            <button type="button"
+              onClick={() => {
+                setShowChatSettings(true);
+                setChatExpanded(true);
+                setShowSettings(false);
+              }}
+              className="mt-2 flex items-center gap-1 rounded-lg border border-[var(--rubric)] px-2.5 py-1.5 text-xs font-medium">
+              <Settings size={14} /> Deschide setările chatului (profil + evoluție)
+            </button>
+          </div>
+          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
+              <p className="font-semibold">
+                <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-green-600 align-middle" />
+                Aici, în web: Muse — conectat
+              </p>
+              <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
+                Lucrează cu corpusul tău ({state.corpus.length} partituri-model),
+                cu Theoreticon Mega ({state.theoryRules.toLocaleString("ro-RO")} reguli)
+                și cu corecțiile tale, ca administrator al partiturii:
+                corectează partitura și textul, verifică martiriile strict
+                după Theoreticon, raportează fiecare corecție cu citare și
+                o anulează cu Undo.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[var(--gold)] bg-[var(--surface-2)] px-3 py-2">
+              <p className="font-semibold">Pe calculatorul tău: model local Qwen3-VL, motor propriu</p>
+              <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
+                În copia pentru Windows, Kratima își aduce singură motorul AI
+                (llama.cpp) și îl pornește în fundal — nu instalezi nimic
+                separat. La prima pornire își alege singur mărimea modelului
+                după calculator: varianta mare (8B) dacă placa video și memoria
+                ajung, altfel varianta mică (4B); motorul și modelul se
+                descarcă automat o singură dată, împreună. După aceea
+                funcționează offline. Starea lui
+                (conectat / se încarcă / neconectat) se vede în chatul copiei
+                locale.
+              </p>
+              <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-xs leading-snug">
+                <li>Descarcă workspace-ul cu pipeline local.</li>
+                <li>Dezarhivează-l și dă dublu-click pe DESCHIDE-KRATIMA.bat.</li>
+                <li>Prima dată așteaptă descărcarea motorului și a modelului (bară de progres); apoi e offline.</li>
+                <li>Actualizările intră prin pipeline: documente-noi/ →
+                  ACTUALIZEAZA-KRATIMA.bat → verificare în editor →
+                  invatare/ + evaluare pe test/ → raport în rapoarte/.
+                  Versiunea, istoricul și revenirea: tabul „Actualizări”
+                  din editorul local.</li>
+              </ol>
+              <button type="button"
+                onClick={() => {
+                  setShowWorkspace(true);
+                  setShowSettings(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="mt-2 flex items-center gap-1 rounded-lg border border-[var(--gold)] px-2.5 py-1.5 text-xs font-medium">
+                <FolderDown size={14} /> Descarcă workspace-ul cu pipeline local (Windows)
+              </button>
+            </div>
+          </div>
+          <h3 className="mt-4 font-semibold">Avansat</h3>
+          <div className="mt-1 flex flex-wrap gap-2 text-xs">
+            <button type="button" onClick={undo} aria-label="Anulează ultima editare (Ctrl+Z)"
+              className="rounded-lg border border-[var(--border)] px-2.5 py-1.5">↩ Anulează (Undo)</button>
+            <button type="button" onClick={redo} aria-label="Refă editarea (Ctrl+Shift+Z)"
+              className="rounded-lg border border-[var(--border)] px-2.5 py-1.5">↪ Refă (Redo)</button>
+            <button type="button" onClick={playSelection}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              {playing ? <Square size={14} /> : <Play size={14} />}
+              {playing ? "Oprește" : selectedNotes.length > 0 ? "Ascultă selecția" : "Ascultă partitura"}
+            </button>
+            <button type="button" onClick={() => save.mutate()} disabled={save.isPending}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              <Save size={14} /> Salvează acum
+            </button>
+            <button type="button" onClick={() => importInputRef.current?.click()}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              <FileUp size={14} /> Deschide fișier Neanes (.byzx)
+            </button>
+            <button type="button"
+              onClick={() => downloadText(`${title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60) || "partitura"}.byzx`, elementsToByzx(title, author, elements, pageSetup))}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              <Download size={14} /> Salvează ca fișier Neanes (.byzx)
+            </button>
+            <button type="button" onClick={() => setShowWorkspace((v) => !v)} aria-expanded={showWorkspace}
+              className="flex items-center gap-1 rounded-lg border border-[var(--gold)] px-2.5 py-1.5 font-medium">
+              <FolderDown size={14} /> Pipeline local (Windows)
+            </button>
+            <button type="button" onClick={() => duplicateDocument.mutate()}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              <Copy size={14} /> Fă o copie a partiturii
+            </button>
+            <button type="button"
+              onClick={() => { setStatus(status === "verified" ? "draft" : "verified"); setDirty(true); }}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              <Check size={14} /> {status === "verified" ? "Marchează ca versiune de lucru" : "Marchează verificată de psalt"}
+            </button>
+            {doc.sourceImageUrl && (
+              <button type="button" onClick={() => setShowOriginal((v) => !v)} aria-pressed={showOriginal}
+                className="rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+                {showOriginal ? "Ascunde originalul" : "Compară cu originalul"}
+              </button>
+            )}
+            <button type="button" onClick={() => verifyMartyriae()}
+              className="rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+              Verifică martiriile
+            </button>
+            <button type="button"
+              onClick={() => { placeCorpus(); }}
+              title="Compară fiecare căsuță cu regulile extrase din partiturile-model și imaginile tale, cu regulile din Theoreticon Mega și cu corecțiile tale confirmate, apoi reașază toată partitura"
+              className="flex items-center gap-1 rounded-lg border border-[var(--gold)] px-2.5 py-1.5 font-medium">
+              <Brain size={14} /> Așază conform corpusului
+            </button>
+            <button type="button" onClick={() => moveSelection(-1)} disabled={!selection}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-40">
+              <ArrowLeft size={14} /> Mută selecția la stânga
+            </button>
+            <button type="button" onClick={() => moveSelection(1)} disabled={!selection}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-40">
+              Mută selecția la dreapta <ArrowRight size={14} />
+            </button>
+            <button type="button" onClick={openPresetDialogForSelected} disabled={!single}
+              className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-40">
+              <Brain size={14} /> Prestabilită cu opțiuni fine…
+            </button>
+            {confirmDelete ? (
+              <>
+                <span className="flex items-center px-1 py-1.5 font-medium text-[var(--accent)]">
+                  Ștergi definitiv partitura?
+                </span>
+                <button type="button" onClick={() => deleteDocument.mutate()}
+                  className="rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-medium text-[var(--on-accent)]">
+                  Da, șterge
+                </button>
+                <button type="button" onClick={() => setConfirmDelete(false)}
+                  className="rounded-lg border border-[var(--border)] px-2.5 py-1.5">
+                  Anulează
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setConfirmDelete(true)}
+                className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[var(--accent)]">
+                <Trash2 size={14} /> Șterge partitura
+              </button>
+            )}
+          </div>
+          <p className="mt-2 text-xs leading-snug text-[var(--dim)]">
+            „Prestabilită cu opțiuni fine” e doar pentru cazuri speciale. În mod normal,
+            butonul „Aplică la toată partitura” de jos face totul dintr-o apăsare.
+            {uncertainCount > 0 ? ` Atenție: ${uncertainCount} semne sunt marcate nesigure (galben).` : ""}
+          </p>
+        </section>
+      )}
+
+      {showTools && (
+        <aside className="no-print mt-2">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            <nav className="flex flex-wrap border-b border-[var(--border)] font-ui text-xs" aria-label="Instrumente">
+              {([
+                ["neume", "Neume", Music],
+                ["scara", "Scară", ListMusic],
+                ["figurine", "Figurine", Images],
+                ["proprietati", "Semnul selectat", Music],
+                ["glosar", "Glosar", BookOpen],
+                ["corpus", "Corpus", Library],
+                ["teorie", "Teorie", Scale],
+                ["invatare", "Învățare", GraduationCap],
+              ] as const).map(([tab, label, Icon]) => (
+                <button key={tab} type="button" onClick={() => {
+                    if (tab === "invatare") flushLearningEvents();
+                    setRightTab(tab);
+                  }} aria-pressed={rightTab === tab}
+                  className={`flex items-center justify-center gap-1 px-2.5 py-2.5 ${rightTab === tab ? "bg-[var(--surface-2)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
+                  <Icon size={15} /> {label}
+                </button>
+              ))}
+            </nav>
+            <div className="max-h-[70vh] overflow-y-auto p-3">
+              {rightTab === "neume" && (
+        <aside className="no-print">
+          <div className="palette-scroll rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+            <h2 className="mb-1.5 font-ui text-xs font-bold uppercase tracking-wide">Neume — atinge un semn ca să-l pui în partitură</h2>
             <label className="mb-2 flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
               <Search size={14} aria-hidden />
               <span className="sr-only">Caută semn în paletă</span>
               <input value={paletteSearch} onChange={(e) => setPaletteSearch(e.target.value)}
-                placeholder="Caută semn: petasti, hamili, fthora…"
+                placeholder="Caută semn…"
                 aria-label="Caută semn în paletă"
                 className="min-w-0 flex-1 bg-transparent font-ui text-xs outline-none" />
               {paletteSearch && (
@@ -998,20 +3416,15 @@ function Editor({ state, docData, onSelectDocument }: {
                 </button>
               )}
             </label>
-            <div className="mb-1 grid grid-cols-3 gap-1 font-ui text-xs" role="group" aria-label="Mod de introducere (Auto, Insert, Single)">
+            <div className="mb-1 grid grid-cols-3 gap-1 font-ui text-xs" role="group" aria-label="Cum se pune semnul">
               {(["auto", "insert", "single"] as const).map((m) => (
                 <button key={m} type="button" onClick={() => setPaletteMode(m)} aria-pressed={paletteMode === m}
                   className={`rounded-md px-1 py-1.5 capitalize ${paletteMode === m ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                  {m}
+                  {m === "auto" ? "Pe rând" : m === "insert" ? "Adaugă" : "Înlocuiește"}
                 </button>
               ))}
             </div>
-            <p className="mb-2 font-ui text-[11px] leading-snug text-[var(--dim)]">
-              {paletteMode === "auto" && "Auto: avansează la poziția următoare și o scrie (la sfârșit adaugă)."}
-              {paletteMode === "insert" && "Insert: adaugă după selecție, fără să înlocuiască."}
-              {paletteMode === "single" && "Single: schimbă doar neuma selectată, fără avans."}
-              {" "}Toate cele 78 de semne cantitative, simple și compuse.
-            </p>
+            <p className="mb-2 font-ui text-[11px] leading-snug text-[var(--dim)]">„Pe rând” scrie și trece la următoarea neumă. „Adaugă” pune semnul după selecție. „Înlocuiește” schimbă doar neuma selectată.</p>
             {PALETTE.map((group) => {
               const items = group.items.filter((item) =>
                 !paletteSearch || item.label.toLowerCase().includes(paletteSearch.toLowerCase()));
@@ -1045,8 +3458,11 @@ function Editor({ state, docData, onSelectDocument }: {
                   <div className="grid grid-cols-5 gap-1 lg:grid-cols-3">
                     {items.map((item) => {
                       const active = single?.type === "note" && (
-                        item.kind === "flag"
-                          ? !!single[item.value as "vareia" | "stavros" | "breath"]
+                        item.kind === "flag" && item.value !== "vareia"
+                          ? elements[(selection?.start ?? -1) + 1]?.q
+                            === (item.value === "stavros" ? "Cross" : "Breath")
+                          : item.kind === "flag"
+                            ? !!single.vareia
                           : item.value === "Gorgon"
                             ? single.gorgon?.startsWith("Gorgon_")
                             : item.value === "Klasma"
@@ -1077,16 +3493,57 @@ function Editor({ state, docData, onSelectDocument }: {
                 </div>
               );
             })}
-            <h3 className="mb-1 font-ui text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Martirii</h3>
-            <div className="grid grid-cols-5 gap-1 lg:grid-cols-4">
+            <h3 className="mb-1 font-ui text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+              Martirii — {modeVariant.label}
+            </h3>
+            <div className="mb-1 flex flex-wrap gap-1 font-ui text-[11px]">
+              <button type="button"
+                aria-label={`Inserează martiria inițială ${modeVariant.initialNote} a glasului`}
+                title="Martiria inițială a variantei de glas alese (panoul Scară)"
+                onClick={() => insertMartyria(modeVariant.initialNote, modeVariant.rootSign)}
+                className="flex items-center gap-1 rounded-md border border-[var(--rubric)] bg-[var(--paper)] px-2 py-1 font-semibold text-[var(--rubric)]">
+                <MartyriaGlyph note={modeVariant.initialNote} rootSign={modeVariant.rootSign} size={22} />
+                inițială {NOTE_GREEK[modeVariant.initialNote]}
+              </button>
+              <button type="button"
+                aria-label="Inserează martiria finală, pe sunetul de cadență finală"
+                title="La fiecare cadență se pune martiria sunetului de cadență (TM-121-188, PDF 160, §322)"
+                onClick={() => insertMartyria(
+                  modeVariant.cadences.final.split(/[ ,]/)[0] ?? modeVariant.ison)}
+                className="flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 font-semibold text-[var(--rubric)]">
+                <MartyriaGlyph
+                  note={modeVariant.cadences.final.split(/[ ,]/)[0] ?? modeVariant.ison}
+                  rootSign={martyriaRootFor(modeVariant,
+                    modeVariant.cadences.final.split(/[ ,]/)[0] ?? modeVariant.ison)}
+                  size={22} />
+                finală {modeVariant.cadences.final}
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-1 lg:grid-cols-4">
               {["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].map((note) => (
-                <button key={note} type="button" aria-label={`Inserează martirie ${note}`}
+                <button key={note} type="button"
+                  aria-label={`Inserează martirie mediană ${note}`}
+                  title={`Martirie mediană ${note} (${NOTE_GREEK[note]}), rădăcina Neanes ${ROOT_SIGN_LABEL_RO[martyriaRootFor(modeVariant, note)] ?? ""}; verifică sunetul calculat (TM-I-IB-103-1, PDF 62, §103)`}
                   onClick={() => insertMartyria(note)}
-                  className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-1 font-ui text-xs font-semibold text-[var(--rubric)]">
-                  {NOTE_GREEK[note]}
+                  className="flex flex-col items-center rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-1">
+                  <MartyriaGlyph note={note} rootSign={martyriaRootFor(modeVariant, note)} size={24} />
+                  <span className="font-greek text-[11px] font-bold leading-none text-[var(--rubric)]">
+                    {NOTE_GREEK[note]}
+                  </span>
                 </button>
               ))}
             </div>
+            <p className="mt-1 font-ui text-[10px] leading-snug text-[var(--dim)]">
+              Inițială, mediane (Ni–Pa–Vu–Ga–Di–Ke–Zo) și finală, roșii,
+              cu rădăcinile Neanes ale scării (șablonul inițial{" "}
+              {modeVariant.neanesTemplateId}: {modeVariant.neanesDescription}) —
+              din Theoreticon Mega ({modeVariant.citations[0]
+                ? `${modeVariant.citations[0].rule}, PDF ${modeVariant.citations[0].pdf}, ${modeVariant.citations[0].para}`
+                : "TM-I-IB-102-1, PDF 61, §102"}).
+              {modeVariant.confidence !== "mare"
+                ? " Varianta e de verificat psaltic."
+                : ""} Schimbă glasul din Setări.
+            </p>
             <h3 className="mb-1 mt-3 font-ui text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">
               Elemente de pagină
             </h3>
@@ -1100,8 +3557,8 @@ function Editor({ state, docData, onSelectDocument }: {
                 Inițială
               </button>
               <button type="button" className="rounded-md border border-[var(--border)] px-2 py-1.5"
-                onClick={() => insertElement({ id: uid("mode"), type: "modekey", note: "Pa", content: "Ἦχος α΄ — Πα", lineBreak: true })}>
-                Martirie inițială
+                onClick={() => applyModeVariant(modeVariant)}>
+                Martirie inițială a glasului
               </button>
               <button type="button" aria-label="Inserează bară simplă"
                 className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
@@ -1131,70 +3588,77 @@ function Editor({ state, docData, onSelectDocument }: {
                 Rupere de pagină
               </button>
             </div>
-            <p className="mt-2 font-ui text-[11px] leading-snug text-[var(--dim)]">
-              Selecția e punctul de inserare. Atinge o neumă ca s-o selectezi; Shift+click sau
-              „Extinde selecția” pentru o frază. Semnele ajutătoare se pun pe neuma selectată,
-              cu poziția din regulile Neanes: klasma dedesubt pe petasti și pe compusele înalte/
-              descendente, deasupra pe ison, oligon, apostrof, elafron și hamili; gorgonul
-              pornește dedesubt unde e permis (nu pe petasti), digorgonul/trigorgonul deasupra,
-              argonul doar pe kentemata + oligon, apli/dipli dedesubt, diesis în stânga,
-              yfesis în dreapta. Apasă semnul din nou ca să-l muți în cealaltă parte sau să-l scoți;
-              semnele estompate nu au voie pe neuma selectată.
-              Tastatură (ca în Neanes): J ison, K oligon, Shift+K petasti, N apostrof, M elafron,
-              H klasma, G gorgon, Y martirie calculată, săgeți pentru navigare, Ctrl+Z undo.
-            </p>
+            <p className="mt-2 font-ui text-[11px] leading-snug text-[var(--dim)]">Atinge o neumă din partitură ca s-o selectezi. Semnele ajutătoare se pun pe neuma selectată; apasă semnul din nou ca să-l muți sau să-l scoți.</p>
           </div>
         </aside>
 
-        {/* Pagina partiturii */}
-        <main className="order-1 min-w-0 flex-1 lg:order-2">
-          <nav aria-label="Partituri deschise" className="no-print mb-2 flex flex-wrap items-end gap-1 font-ui text-xs">
-            {state.documents.map((d) => (
-              <button key={d.id} type="button" onClick={() => onSelectDocument(d.id)} aria-pressed={d.id === doc.id}
-                className={`max-w-[220px] truncate rounded-t-lg border border-b-0 border-[var(--border)] px-3 py-1.5 ${d.id === doc.id ? "bg-[var(--surface)] font-semibold" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}>
-                {d.id === doc.id && dirty ? "* " : ""}{d.title}
-              </button>
-            ))}
-            <button type="button" onClick={() => newDocument.mutate()} aria-label="Partitură nouă"
-              className="rounded-t-lg border border-b-0 border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5">
-              <Plus size={14} />
-            </button>
-          </nav>
-          <div className="no-print mb-2 flex flex-wrap items-center gap-2 font-ui text-xs">
-            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
-              {noteCount} neume · {uncertainCount > 0 ? `${uncertainCount} nesigure (galben)` : status === "verified" ? "verificată de psalt" : "semnele nesigure nu au fost încă marcate"}
-            </span>
-            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
-              Stare: {status === "ai-draft" ? "transcriere AI, de verificat" : status === "verified" ? "verificată de psalt" : "versiune de lucru"}
-            </span>
-            {doc.sourceImageUrl && (
-              <button type="button" onClick={() => setShowOriginal((v) => !v)} aria-pressed={showOriginal}
-                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
-                {showOriginal ? "Ascunde originalul" : "Compară cu originalul"}
-              </button>
-            )}
-            <button type="button" onClick={verifyMartyriae}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
-              Verifică martiriile
-            </button>
-            <button type="button"
-              title="Mută gorgoanele și klasma existente în partea lor, după regulile Neanes (klasma/gorgon dedesubt unde e permis)"
-              onClick={() => {
-                const next = elements.map(repositionElement);
-                const changed = next.filter((el, i) =>
-                  el.gorgon !== elements[i]?.gorgon || el.time !== elements[i]?.time).length;
-                if (changed === 0) {
-                  setNotice("Semnele sunt deja în partea lor, după regulile Neanes.");
-                  return;
-                }
-                updateElements(next);
-                setNotice(`Am repoziționat ${changed} semne după regulile Neanes (gorgon/klasma dedesubt unde e permis). Ctrl+Z pentru anulare.`);
-              }}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
-              Repoziționează semnele
-            </button>
+              )}
+              {rightTab === "scara" && (
+                <ScalePanel
+                  variant={modeVariant}
+                  onApplyVariant={applyModeVariant}
+                  onOpenFigurine={(id) => { setFigurineId(id); setRightTab("figurine"); }}
+                />
+              )}
+              {rightTab === "figurine" && (
+                <FigurinesPanel
+                  selectedId={figurineId}
+                  onSelect={setFigurineId}
+                  variant={modeVariant}
+                  docId={doc.id}
+                  docTitle={`${title} (${mode})`}
+                  onNotice={setNotice}
+                />
+              )}
+              {rightTab === "proprietati" && (
+                <PropertiesPanel
+                  elements={elements}
+                  selection={selection}
+                  computedNoteName={computedNoteName}
+                  onPatch={(index, patch) => {
+                    let applied: PlacementPreset[] = [];
+                    updateElements(elements.map((el, i) => {
+                      if (i !== index) return el;
+                      const merged = { ...el, ...patch };
+                      if (!patch.q) return merged;
+                      const enriched = withConfirmedPresets(
+                        normalizeNoteModifiers(merged));
+                      applied = enriched.applied;
+                      return enriched.element;
+                    }), { suppressOffsetLearning: true });
+                    noticePresetsApplied(applied);
+                  }}
+                  onSelect={(index) => setSelection({ start: index, end: index })}
+                  onToggleRest={toggleRestNeume}
+                />
+              )}
+              {rightTab === "glosar" && <GlossaryPanel state={state} />}
+              {rightTab === "corpus" && <CorpusPanel state={state} onNotice={setNotice} />}
+              {rightTab === "teorie" && (
+                <TheoryPanel
+                  elements={elements}
+                  onSelect={(index) => setSelection({ start: index, end: index })}
+                  onNotice={setNotice}
+                />
+              )}
+              {rightTab === "invatare" && (
+                <LearningPanel
+                  state={state}
+                  martyriaReport={martyriaReport}
+                  onVerify={() => verifyMartyriae()}
+                  currentDocumentId={doc.id}
+                  onShowElement={(index) => setSelection({ start: index, end: index })}
+                  onOpenPresetDialog={(request) => applyToWholeScore(request)}
+                />
+              )}
+            </div>
           </div>
+        </aside>
+      )}
 
+      <div className="mt-2 flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start xl:grid-cols-[minmax(0,1fr)_460px]">
+        {/* Pagina partiturii */}
+        <main className="min-w-0" aria-label="Partitura">
           {showOriginal && doc.sourceImageUrl && (
             <figure className="no-print mb-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
               <img src={doc.sourceImageUrl} alt="Pagina originală a partiturii, pentru comparație cu transcrierea"
@@ -1203,129 +3667,97 @@ function Editor({ state, docData, onSelectDocument }: {
             </figure>
           )}
 
-          {/* Editare pagină: format, coloane, justify, paginație, scroll sus/jos */}
-          <div aria-label="Toolbar pagină" className="no-print mb-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-ui text-xs">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="font-semibold uppercase tracking-wide">Pagină</span>
-              <label className="flex items-center gap-1">Format
-                <select aria-label="Formatul paginii" value={pageSetup.pageSize}
-                  onChange={(e) => updatePageSetup({ pageSize: e.target.value as PageSetup["pageSize"] })}
-                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                  <option value="A4">A4</option>
-                  <option value="A5">A5</option>
-                  <option value="Letter">Letter</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-1">Orientare
-                <select aria-label="Orientarea paginii" value={pageSetup.orientation}
-                  onChange={(e) => updatePageSetup({ orientation: e.target.value as PageSetup["orientation"] })}
-                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                  <option value="portrait">portret</option>
-                  <option value="landscape">peisaj</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-1">Coloane
-                <select aria-label="Numărul de coloane" value={pageSetup.columns}
-                  onChange={(e) => updatePageSetup({ columns: Number(e.target.value) })}
-                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                  <option value={1}>1 coloană</option>
-                  <option value={2}>2 coloane</option>
-                  <option value={3}>3 coloane</option>
-                </select>
-              </label>
-              <button type="button" aria-pressed={pageSetup.justify}
-                onClick={() => updatePageSetup({ justify: !pageSetup.justify })}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1.5 ${pageSetup.justify ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                <AlignJustify size={14} /> Justify
-              </button>
-              <button type="button" aria-pressed={pageSetup.showPageNumbers}
-                onClick={() => updatePageSetup({ showPageNumbers: !pageSetup.showPageNumbers })}
-                className={`rounded-md px-2.5 py-1.5 ${pageSetup.showPageNumbers ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                Numere de pagină
-              </button>
-              <span className="ml-auto flex items-center gap-1" aria-label="Navigare între pagini">
-                <button type="button" aria-label="Pagina anterioară" disabled={currentPage <= 1}
-                  onClick={() => goToPage(currentPage - 1)}
-                  className="rounded-md border border-[var(--border)] px-2 py-1.5 disabled:opacity-40">
-                  <ChevronLeft size={14} />
-                </button>
-                <span className="px-1 font-medium" role="status">
-                  Pagina {Math.min(currentPage, pages.length)} din {pages.length}
+          {issuesActive && (
+            <div aria-label="Greșelile partiturii, pe rând"
+              className="no-print mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--rubric)] bg-[var(--surface)] px-3 py-2 font-ui text-sm">
+              <TriangleAlert size={16} className="shrink-0 text-[var(--rubric)]" />
+              {currentIssue ? (
+                <>
+                  <span className="min-w-0 flex-1" role="status">
+                    <strong>Greșeala {Math.min(issueCursor, correctionSuggestions.length - 1) + 1} din {correctionSuggestions.length}</strong>
+                    {" — "}{currentIssue.label} ({currentIssue.severity}):{" "}
+                    {currentIssue.messages[0]}
+                  </span>
+                  <button type="button" onClick={() => goToIssue(issueCursor - 1)}
+                    aria-label="Greșeala anterioară"
+                    className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium">
+                    <ChevronLeft size={14} /> Anterioara
+                  </button>
+                  <button type="button" onClick={() => goToIssue(issueCursor + 1)}
+                    aria-label="Greșeala următoare"
+                    className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium">
+                    Următoarea <ChevronRight size={14} />
+                  </button>
+                  <button type="button"
+                    onClick={() => pushChatNotice(correctIssues())}
+                    title={modelProfile === "student"
+                      ? "Student: îți arăt corecția propusă și te întreb, fără să aplic nimic"
+                      : "Administrator: aplic corecția cu raport în chat și Undo; martiriile doar cu confirmarea aceasta"}
+                    className="rounded-lg bg-[var(--rubric)] px-2.5 py-1.5 text-xs font-semibold text-white">
+                    {modelProfile === "student"
+                      ? "Arată-mi corecția propusă" : "Corectează greșelile"}
+                  </button>
+                </>
+              ) : (
+                <span className="min-w-0 flex-1" role="status">
+                  <strong>Nicio greșeală rămasă</strong> — combinațiile, martiriile,
+                  silabele și așezarea sunt conforme.
                 </span>
-                <button type="button" aria-label="Pagina următoare" disabled={currentPage >= pages.length}
-                  onClick={() => goToPage(currentPage + 1)}
-                  className="rounded-md border border-[var(--border)] px-2 py-1.5 disabled:opacity-40">
-                  <ChevronRight size={14} />
-                </button>
-                <button type="button" aria-label="Scroll sus în partitură" onClick={() => scrollScoreBy(-1)}
-                  className="ml-2 flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1.5">
-                  <ChevronUp size={14} /> Sus
-                </button>
-                <button type="button" aria-label="Scroll jos în partitură" onClick={() => scrollScoreBy(1)}
-                  className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1.5">
-                  <ChevronDown size={14} /> Jos
-                </button>
-              </span>
+              )}
+              <button type="button" aria-label="Închide greșelile"
+                onClick={() => setIssuesActive(false)}
+                className="shrink-0 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs">
+                <X size={14} />
+              </button>
             </div>
-            <details className="mt-2">
-              <summary className="cursor-pointer font-semibold">Editare pagină — margini, mărimi, antet/subsol</summary>
-              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-                {([
-                  ["marginTop", "Margine sus (mm)"],
-                  ["marginBottom", "Margine jos (mm)"],
-                  ["marginLeft", "Margine stânga (mm)"],
-                  ["marginRight", "Margine dreapta (mm)"],
-                ] as Array<[keyof PageSetup, string]>).map(([key, label]) => (
-                  <label key={key} className="flex flex-col gap-0.5">{label}
-                    <input type="number" min={5} max={60} step={1} aria-label={label}
-                      value={Number(pageSetup[key])}
-                      onChange={(e) => updatePageSetup({ [key]: Number(e.target.value) } as Partial<PageSetup>)}
-                      className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
-                  </label>
-                ))}
-                <label className="flex flex-col gap-0.5">
-                  Mărime neume ({pageSetup.neumeSize} pt)
-                  <input type="range" min={18} max={48} step={1} aria-label="Mărimea neumelor"
-                    value={pageSetup.neumeSize}
-                    onChange={(e) => updatePageSetup({ neumeSize: Number(e.target.value) })} />
-                </label>
-                <label className="flex flex-col gap-0.5">
-                  Mărime text ({pageSetup.lyricsSize} pt)
-                  <input type="range" min={9} max={24} step={1} aria-label="Mărimea textului de sub neume"
-                    value={pageSetup.lyricsSize}
-                    onChange={(e) => updatePageSetup({ lyricsSize: Number(e.target.value) })} />
-                </label>
-                <label className="flex flex-col gap-0.5">
-                  Înălțime rând ({pageSetup.lineHeight} mm)
-                  <input type="range" min={10} max={30} step={1} aria-label="Înălțimea rândului de partitură"
-                    value={pageSetup.lineHeight}
-                    onChange={(e) => updatePageSetup({ lineHeight: Number(e.target.value) })} />
-                </label>
-                <label className="flex flex-col gap-0.5">
-                  Spațiu între coloane ({pageSetup.columnGap} mm)
-                  <input type="range" min={2} max={30} step={1} aria-label="Spațiul dintre coloane"
-                    value={pageSetup.columnGap}
-                    onChange={(e) => updatePageSetup({ columnGap: Number(e.target.value) })} />
-                </label>
-                <label className="flex flex-col gap-0.5 sm:col-span-2">Antet (fiecare pagină)
-                  <input type="text" maxLength={160} aria-label="Textul antetului de pagină"
-                    value={pageSetup.headerText} placeholder="ex. Ergasterionul Theoskepasti"
-                    onChange={(e) => updatePageSetup({ headerText: e.target.value })}
-                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
-                </label>
-                <label className="flex flex-col gap-0.5 sm:col-span-2">Subsol (fiecare pagină)
-                  <input type="text" maxLength={160} aria-label="Textul subsolului de pagină"
-                    value={pageSetup.footerText} placeholder="ex. diortosire Ștefan Psaltul"
-                    onChange={(e) => updatePageSetup({ footerText: e.target.value })}
-                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
-                </label>
-              </div>
-              <p className="mt-2 leading-snug text-[var(--dim)]">
-                Setările se salvează în document și intră în exportul .byzx. Paginația se recalculează
-                din format, margini și înălțimea rândului; „Rupere de pagină” din paletă forțează o pagină nouă.
-              </p>
-            </details>
-          </div>
+          )}
+
+          {video && video.steps[video.cursor] && (
+            <div aria-label="Analiză video: corectura pas cu pas în partitură"
+              className="no-print mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--gold)] bg-[var(--gold-soft)] px-3 py-2 font-ui text-sm">
+              <button type="button"
+                onClick={() => setVideo((prev) => {
+                  if (!prev) return prev;
+                  if (!prev.playing && prev.cursor >= prev.steps.length - 1
+                    && prev.phase === "after") {
+                    const first = prev.steps[0];
+                    if (first) {
+                      setSelection({
+                        start: first.rangeStart ?? first.index,
+                        end: first.rangeEnd ?? first.index,
+                      });
+                      scrollToElement(first.index);
+                    }
+                    return { ...prev, cursor: 0, phase: "before", playing: true };
+                  }
+                  return { ...prev, playing: !prev.playing };
+                })}
+                aria-label={video.playing ? "Pauză analiza video" : "Redă analiza video"}
+                className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]">
+                {video.playing ? <Square size={14} /> : <Play size={14} />}
+                {video.playing ? "Pauză" : "Play"}
+              </button>
+              <span className="min-w-0 flex-1" role="status">
+                <strong>Analiză video {video.cursor + 1}/{video.steps.length}</strong>
+                {" — "}{video.steps[video.cursor]?.label}:{" "}
+                {video.phase === "before"
+                  ? <>înainte: <strong>{video.steps[video.cursor]?.beforeLabel}</strong></>
+                  : <>după: <strong>{video.steps[video.cursor]?.afterLabel}</strong></>}
+              </span>
+              <span className="flex items-center gap-2 text-xs">
+                <span className="h-2 w-24 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
+                  <span className="block h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                    style={{ width: `${Math.round(((video.cursor + (video.phase === "after" ? 1 : 0.5)) / video.steps.length) * 100)}%` }} />
+                </span>
+                {Math.round(((video.cursor + (video.phase === "after" ? 1 : 0.5)) / video.steps.length) * 100)}%
+              </span>
+              <button type="button" aria-label="Închide analiza video"
+                onClick={() => setVideo(null)}
+                className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs">
+                <X size={14} />
+              </button>
+            </div>
+          )}
 
           <div ref={scoreScrollRef} className="score-scroll" aria-label="Partitura, cu scroll sus/jos"
             onScroll={(e) => {
@@ -1352,15 +3784,25 @@ function Editor({ state, docData, onSelectDocument }: {
                     className="score-page w-full max-w-[880px] rounded-md"
                     aria-label={`Pagina ${pageIndex + 1} din ${pages.length} a partiturii`}
                     style={{
-                      aspectRatio: `${pageDims.width} / ${pageDims.height}`,
+                      // Pagina se scalează după lățimea reală randată
+                      // (cqw = 1% din lățimea zonei de partitură):
+                      // mărimile din setări sunt cele de la o pagină de
+                      // ~760px (desktop); pe telefon scad proporțional,
+                      // ca semnele să rămână în pagină, în aceleași
+                      // proporții. Înălțimea e minim cea a formatului,
+                      // dar pagina crește cu conținutul — niciodată nu
+                      // varsă neumele peste interfața de sub ea.
+                      minHeight: `min(${Math.round(880 * pageDims.height / pageDims.width)}px, ${(100 * pageDims.height / pageDims.width).toFixed(2)}cqw)`,
                       paddingTop: `${(pageSetup.marginTop / pageDims.width) * 100}%`,
                       paddingBottom: `${(pageSetup.marginBottom / pageDims.width) * 100}%`,
                       paddingLeft: `${(pageSetup.marginLeft / pageDims.width) * 100}%`,
                       paddingRight: `${(pageSetup.marginRight / pageDims.width) * 100}%`,
-                      "--neume-size": `${Math.round(pageSetup.neumeSize * 1.15)}px`,
-                      "--lyrics-size": `${Math.round(pageSetup.lyricsSize * 1.25)}px`,
+                      // Pragul de jos e mic (9px), ca „Foarte mic” (14 pt) și cursorul
+                // până la 12 pt să se vadă cu adevărat mai mici pe pagină.
+                "--neume-size": `max(9px, min(${Math.round(pageSetup.neumeSize * 1.15)}px, ${(pageSetup.neumeSize * 1.15 / 7.6).toFixed(3)}cqw))`,
+                      "--lyrics-size": `max(8px, min(${Math.round(pageSetup.lyricsSize * 1.35)}px, ${(pageSetup.lyricsSize * 1.35 / 7.6).toFixed(3)}cqw))`,
                     } as CSSProperties}>
-                    {pageSetup.headerText && (
+                    {!pageSetup.cleanSheet && pageSetup.headerText && (
                       <p className="mb-2 text-center font-ui text-[11px] uppercase tracking-wide text-neutral-500">
                         {pageSetup.headerText}
                       </p>
@@ -1370,17 +3812,22 @@ function Editor({ state, docData, onSelectDocument }: {
                         <label className="sr-only" htmlFor="doc-title">Titlul partiturii</label>
                         <input id="doc-title" {...FIELDS.saveDocument.title} value={title}
                           onChange={(e) => { setTitle(e.target.value); setDirty(true); }}
-                          className="font-greek w-full bg-transparent text-center text-[13px] font-bold uppercase tracking-normal outline-none focus:bg-[rgba(169,126,18,0.08)] sm:text-[24px] sm:tracking-wide lg:text-[26px]" />
+                          style={{ fontSize: "max(12px, min(26px, 3.42cqw))" }}
+                          className="font-greek w-full bg-transparent text-center font-bold uppercase tracking-normal outline-none focus:bg-[rgba(169,126,18,0.08)] sm:tracking-wide" />
+                        {!pageSetup.cleanSheet && (
                         <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                           <label className="sr-only" htmlFor="doc-author">Autor</label>
                           <input id="doc-author" {...FIELDS.saveDocument.author} value={author} placeholder="Autor"
                             onChange={(e) => { setAuthor(e.target.value); setDirty(true); }}
-                            className="font-greek w-56 bg-transparent text-center text-[16px] italic outline-none focus:bg-[rgba(169,126,18,0.08)]" />
+                            style={{ fontSize: "max(11px, min(16px, 2.11cqw))" }}
+                            className="font-greek w-56 max-w-[60%] bg-transparent text-center italic outline-none focus:bg-[rgba(169,126,18,0.08)]" />
                           <label className="sr-only" htmlFor="doc-mode">Glas</label>
                           <input id="doc-mode" {...FIELDS.saveDocument.mode} value={mode} placeholder="glas"
                             onChange={(e) => { setMode(e.target.value); setDirty(true); }}
-                            className="w-32 bg-transparent text-center font-ui text-sm text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)]" />
+                            style={{ fontSize: "max(10px, min(14px, 1.84cqw))" }}
+                            className="w-32 max-w-[40%] bg-transparent text-center font-ui text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)]" />
                         </div>
+                        )}
                       </div>
                     )}
                     <div className="flex items-start" style={{ gap: `${pageSetup.columnGap * 3}px` }}>
@@ -1388,24 +3835,42 @@ function Editor({ state, docData, onSelectDocument }: {
                         <div key={columnIndex} className="min-w-0 flex-1"
                           aria-label={pageSetup.columns > 1 ? `Coloana ${columnIndex + 1}` : undefined}>
                           {columnLines.map((line, lineIndex) => {
+                            // Justify real pe curgerea continuă:
+                            // fiecare rând plin se întinde uniform
+                            // până la marginea dreaptă a coloanei —
+                            // spațiul dintre căsuțe crește egal peste
+                            // minimul neumeGapMm (standard 2 mm).
+                            // Doar ultimul rând al paragrafului (cel
+                            // dinaintea majusculei decorative sau de
+                            // la capătul partiturii) rămâne natural.
+                            // Silabele rămân centrate sub neumă.
                             const justifyLine = pageSetup.justify
-                              && line.cells.length >= 4
-                              && !line.cells.some(({ el }) => el.type === "text" || el.type === "modekey");
+                              && !line.header
+                              && !line.paragraphEnd
+                              && line.cells.length >= 4;
                             return (
                               <div key={lineIndex}
-                                className="flex flex-wrap items-end gap-y-1 py-0.5"
+                                className="flex flex-wrap items-end gap-y-2.5 py-1"
                                 style={{
                                   justifyContent: justifyLine ? "space-between" : "flex-start",
-                                  columnGap: justifyLine ? "6px" : "2px",
-                                  minHeight: `${Math.round(pageSetup.lineHeight * 3.4)}px`,
+                                  columnGap: `${neumeGapPercent(pageSetup)}%`,
+                                  minHeight: `min(${Math.round(Math.max(pageSetup.lineHeight, 21) * 3.4)}px, ${(Math.max(pageSetup.lineHeight, 21) * 3.4 / 7.6).toFixed(3)}cqw)`,
                                 }}>
                                 {line.cells.map(({ el, index }) => (
                                   <ScoreCell
                                     key={el.id}
+                                    index={index}
                                     el={el}
+                                    showBoxes={pageSetup.showElementBoxes}
                                     selected={selectedIndices.includes(index)}
+                                    martyriaBad={martyriaBadIndices.includes(index)}
+                                    flagged={flaggedIndices.has(index)}
+                                    breakHonored={renderElements[index + 1]?.type === "dropcap"}
+                                    issueBad={issuesActive && issueIndices.has(index)}
                                     proposedSyllable={proposal?.syllables[index]}
-                                    onTap={(shift) => handleNoteTap(index, shift)}
+                                    onTap={handleNoteTap}
+                                    onHover={handleNoteHover}
+                                    onHoverEnd={handleNoteHoverEnd}
                                   />
                                 ))}
                               </div>
@@ -1419,12 +3884,19 @@ function Editor({ state, docData, onSelectDocument }: {
                         Pagina e goală. Inserează neume din paletă sau transcrie o imagine.
                       </p>
                     )}
-                    {pageIndex === pages.length - 1 && doc.sourceLabel && (
+                    {!pageSetup.cleanSheet && pageIndex === pages.length - 1 && doc.sourceLabel && (
                       <p className="mt-4 border-t border-neutral-200 pt-2 font-ui text-[11px] leading-snug text-neutral-500">
                         {doc.sourceLabel}
                       </p>
                     )}
-                    {(pageSetup.footerText || pageSetup.showPageNumbers) && (
+                    {pageSetup.cleanSheet ? (
+                      pageSetup.showPageNumbers && (
+                        <footer className="mt-4 text-center font-ui text-[10px] tracking-wide text-neutral-400"
+                          aria-label={`Pagina ${pageIndex + 1}`}>
+                          {pageIndex + 1}
+                        </footer>
+                      )
+                    ) : (pageSetup.footerText || pageSetup.showPageNumbers) && (
                       <footer className="mt-3 flex items-center justify-between font-ui text-[11px] text-neutral-500">
                         <span>{pageSetup.footerText}</span>
                         {pageSetup.showPageNumbers && <span>{pageIndex + 1} / {pages.length}</span>}
@@ -1436,117 +3908,136 @@ function Editor({ state, docData, onSelectDocument }: {
             </div>
           </div>
 
-          <p aria-label="Bară de stare" className="no-print mt-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-ui text-xs text-[var(--dim)]">
-            Mod <strong className="capitalize text-[var(--text)]">{paletteMode}</strong>
-            {" · "}{selection
-              ? `Selecție: elementul ${Math.min(selection.start, selection.end) + 1}–${Math.max(selection.start, selection.end) + 1} din ${elements.length} · punct de inserare după selecție`
-              : "Nicio selecție · inserarea se face la sfârșitul partiturii"}
-            {" · "}Nota calculată: <strong className="text-[var(--rubric)]">{computedNoteName}</strong>
-            {" · "}{noteCount} neume
-            {" · "}{pageSetup.pageSize} {pageSetup.orientation === "landscape" ? "peisaj" : "portret"}
-            {" · "}{pageSetup.columns} {pageSetup.columns === 1 ? "coloană" : "coloane"}
-            {pageSetup.justify ? " · justify" : ""}
-            {" · "}pagina {Math.min(currentPage, pages.length)}/{pages.length}
+          <p aria-label="Bară de stare" className="no-print mt-2 text-center font-ui text-xs text-[var(--dim)]">
+            {noteCount} neume · nota la selecție: <strong className="text-[var(--rubric)]">{computedNoteName}</strong>
+            {" · "}{modeVariant.label} · pagina {Math.min(currentPage, pages.length)} din {pages.length}
+            {selection ? "" : " · atinge o neumă ca s-o selectezi"}
           </p>
-          <div className="no-print mt-2 flex flex-wrap gap-2 font-ui text-xs">
-            <button type="button" onClick={() => duplicateDocument.mutate()}
-              className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-              <Copy size={14} /> Duplică documentul
-            </button>
-            <button type="button"
-              onClick={() => { setStatus(status === "verified" ? "draft" : "verified"); setDirty(true); }}
-              className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-              <Check size={14} /> {status === "verified" ? "Marchează ca versiune de lucru" : "Marchează verificată de psalt"}
-            </button>
-            {confirmDelete ? (
-              <>
-                <span className="flex items-center px-1 py-1.5 font-medium text-[var(--accent)]">
-                  Ștergi definitiv documentul?
-                </span>
-                <button type="button" onClick={() => deleteDocument.mutate()}
-                  className="rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-medium text-[var(--on-accent)]">
-                  Da, șterge
-                </button>
-                <button type="button" onClick={() => setConfirmDelete(false)}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-                  Anulează
-                </button>
-              </>
-            ) : (
-              <button type="button" onClick={() => setConfirmDelete(true)}
-                className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[var(--accent)]">
-                <Trash2 size={14} /> Șterge documentul
-              </button>
-            )}
-          </div>
         </main>
 
-        {/* Panoul din dreapta: chat / glosar / corpus / învățare */}
-        <aside className="no-print order-3 lg:sticky lg:top-2 lg:w-[360px] lg:shrink-0">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-            <nav className="grid grid-cols-3 border-b border-[var(--border)] font-ui text-[11px]" aria-label="Panouri">
-              {([
-                ["chat", "Chat", MessageSquare],
-                ["proprietati", "Proprietăți", Music],
-                ["glosar", "Glosar", BookOpen],
-                ["corpus", "Corpus", Library],
-                ["teorie", "Teorie", Scale],
-                ["invatare", "Învățare", GraduationCap],
-              ] as const).map(([tab, label, Icon]) => (
-                <button key={tab} type="button" onClick={() => setRightTab(tab)} aria-pressed={rightTab === tab}
-                  className={`flex items-center justify-center gap-1 px-1 py-2.5 ${rightTab === tab ? "bg-[var(--surface-2)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
-                  <Icon size={15} /> {label}
-                </button>
-              ))}
-            </nav>
-            <div className="max-h-[78vh] overflow-y-auto p-3">
-              {rightTab === "chat" && (
-                <ChatPanel
-                  docId={doc.id}
-                  docTitle={`${title} (${mode})`}
-                  initialChat={docData.chat}
-                  selectionLabel={selectionLabel}
-                  selectionDetail={selectionDetail}
-                  selectionLyrics={selectionLyrics}
-                  selectedNotes={selectedNotes}
-                  mode={mode}
-                  onProposal={(p) => setProposal(p)}
-                  onNotice={setNotice}
-                />
-              )}
-              {rightTab === "proprietati" && (
-                <PropertiesPanel
-                  elements={elements}
-                  selection={selection}
-                  computedNoteName={computedNoteName}
-                  onPatch={(index, patch) => updateElements(elements.map((el, i) => {
-                    if (i !== index) return el;
-                    const merged = { ...el, ...patch };
-                    return patch.q ? normalizeNoteModifiers(merged) : merged;
-                  }))}
-                  onSelect={(index) => setSelection({ start: index, end: index })}
-                />
-              )}
-              {rightTab === "glosar" && <GlossaryPanel state={state} />}
-              {rightTab === "corpus" && <CorpusPanel state={state} onNotice={setNotice} />}
-              {rightTab === "teorie" && (
-                <TheoryPanel
-                  elements={elements}
-                  onSelect={(index) => setSelection({ start: index, end: index })}
-                  onNotice={setNotice}
-                />
-              )}
-              {rightTab === "invatare" && (
-                <LearningPanel state={state} martyriaReport={martyriaReport} onVerify={verifyMartyriae} />
-              )}
+        {/* Chatul, mereu vizibil: pe desktop coloană înaltă în dreapta,
+            pe toată înălțimea ecranului; pe telefon jos, mai înalt și
+            extensibil. Știe mereu ce e selectat în partitură. */}
+        <aside aria-label="Chat" className="chat-dock no-print pb-safe lg:pb-0"
+          style={{ "--chat-bottom": selection ? `${168 + proposedPresets.length * 46 + (lineEndPrompt ? 56 : 0)}px` : "0px" } as CSSProperties}>
+          <div className={`flex flex-col rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:h-full lg:rounded-xl lg:shadow-none ${chatExpanded ? "h-[92dvh]" : ""}`}>
+            <h2 className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2 font-ui text-sm font-semibold">
+              <MessageSquare size={16} className="shrink-0 text-[var(--accent)]" /> Chat
+              <button type="button"
+                onClick={() => { setShowChatSettings((v) => !v); setChatExpanded(true); }}
+                aria-expanded={showChatSettings}
+                aria-label={`Profilul modelului: ${modelProfileLabel(modelProfile)}. Deschide setările chatului`}
+                title="Profilul modelului (Administrator / Student) și evoluția automată"
+                className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ${modelProfile === "student" ? "bg-[var(--gold-soft)] text-[var(--text)]" : "bg-[var(--rubric)] text-white"}`}>
+                {modelProfile === "student"
+                  ? <GraduationCap size={13} />
+                  : <ShieldCheck size={13} />}
+                {modelProfileLabel(modelProfile)}
+              </button>
+              <span className="min-w-0 flex-1 truncate text-xs font-normal text-[var(--dim)]">
+                {selectionLabel || `${modeVariant.label} · atinge o neumă din partitură`}
+              </span>
+              <button type="button"
+                onClick={() => { setShowChatSettings((v) => !v); setChatExpanded(true); }}
+                aria-expanded={showChatSettings}
+                aria-label="Setările chatului: profilul modelului și evoluția automată"
+                title="Setările chatului: profil Administrator / Student + evoluția automată"
+                className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${showChatSettings ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                <Settings size={14} />
+                <span className="hidden sm:inline">Setări chat</span>
+              </button>
+              <button type="button" onClick={() => setChatExpanded((v) => !v)}
+                aria-expanded={chatExpanded}
+                aria-label={chatExpanded ? "Micșorează chatul" : "Mărește chatul"}
+                className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs font-medium lg:hidden">
+                {chatExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                {chatExpanded ? "Micșorează" : "Mărește"}
+              </button>
+            </h2>
+            <div className="flex min-h-0 flex-1 flex-col p-3">
+              <ChatPanel
+                docId={doc.id}
+                docTitle={`${title} (${mode})`}
+                initialChat={docData.chat}
+                selectionLabel={selectionLabel}
+                selectionDetail={selectionDetail}
+                selectionLyrics={selectionLyrics}
+                selectedNotes={selectedNotes}
+                mode={mode}
+                modeLabel={modeVariant.label}
+                computedNoteName={computedNoteName}
+                expanded={chatExpanded}
+                onExpand={() => setChatExpanded(true)}
+                canNudge={!!single}
+                onNudge={(delta) => adjustOffset(delta)}
+                onApplyWholeScore={applySelectedToWholeScore}
+                onPlaceCorpus={placeCorpus}
+                corpusCount={state.corpus.length}
+                theoryRules={state.theoryRules}
+                confirmedPresets={state.placementPresets.filter(
+                  (preset) => preset.status === "confirmat" || preset.status === "corectat").length}
+                onOpenLocalModel={() => {
+                  setShowWorkspace(true);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onVerifyMartyriae={() => verifyMartyriae(true)}
+                adminPerms={adminPerms}
+                onAdminPermsChange={updateAdminPerms}
+                modelProfile={modelProfile}
+                onModelProfileChange={updateModelProfile}
+                showChatSettings={showChatSettings}
+                onCloseChatSettings={() => setShowChatSettings(false)}
+                learningEventsCount={state.learningEventsCount}
+                pendingStudentLabel={pendingStudent?.label ?? ""}
+                onApplyStudentProposal={applyStudentProposal}
+                onOpenFigurine={() => { setRightTab("figurine"); setShowTools(true); }}
+                onSetJustify={() => setJustifyFromChat()}
+                onCorrectScore={correctScoreAsAdmin}
+                onCorrectText={correctTextAsAdmin}
+                martyriaProposalCount={martyriaProposals.length}
+                onApplyMartyriae={applyMartyriaCorrections}
+                analysisSuggestions={analysisSuggestions}
+                onRunAnalysis={runAnalysisById}
+                onOpenIssues={openIssues}
+                chatNotice={chatNotice}
+                correctionSuggestions={correctionSuggestions}
+                selectedIndex={selection?.start ?? null}
+                onCorrectAll={correctIssues}
+                onOpenChatSettings={() => setShowChatSettings(true)}
+                onApplySuggestion={applySuggestion}
+                onSelectSuggestion={(issue) => {
+                  setIssuesActive(true);
+                  setSelection({
+                    start: issue.rangeStart ?? issue.index,
+                    end: issue.rangeEnd ?? issue.index,
+                  });
+                  scrollToElement(issue.index);
+                }}
+                onStartVideo={startVideo}
+                canUndo={canUndo}
+                onUndo={() => undo() ?? "Nu am nimic de anulat."}
+                onProposal={(p) => setProposal(p)}
+                onNotice={setNotice}
+              />
             </div>
           </div>
         </aside>
       </div>
+      <div aria-hidden className="h-[280px] lg:hidden" />
+
+      {presetDialog && (
+        <PresetPropagationDialog
+          request={presetDialog}
+          documentId={doc.id}
+          elementsJson={JSON.stringify(elements)}
+          onClose={() => setPresetDialog(null)}
+          onApplied={onPresetApplied}
+        />
+      )}
 
       {/* Propunerea AI, evidențiată, de confirmat */}
       {proposal && (
-        <div className="no-print fixed inset-x-2 bottom-24 z-20 mx-auto max-w-2xl rounded-xl border-2 border-[var(--rubric)] bg-[var(--surface)] p-3 shadow-xl sm:inset-x-4" role="dialog" aria-label="Propunere de diortosire">
+        <div className="no-print fixed inset-x-2 bottom-[22rem] z-20 lg:bottom-24 mx-auto max-w-2xl rounded-xl border-2 border-[var(--rubric)] bg-[var(--surface)] p-3 shadow-xl sm:inset-x-4" role="dialog" aria-label="Propunere de diortosire">
           <p className="font-ui text-xs font-semibold uppercase tracking-wide text-[var(--rubric)]">Propunere — verifică în partitură (silabe roșii)</p>
           <p className="mt-1 text-[17px] leading-snug">{proposal.romanianText}</p>
           {proposal.explanation && <p className="mt-1 font-ui text-xs leading-snug text-[var(--dim)]">{proposal.explanation}</p>}
@@ -1555,7 +4046,20 @@ function Editor({ state, docData, onSelectDocument }: {
               className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 font-medium text-[var(--on-accent)]">
               <Check size={16} /> Aplică sub neume
             </button>
-            <button type="button" onClick={() => setProposal(null)}
+            <button type="button" onClick={() => {
+                queueLearningEvents([{
+                  clientEventId: uid("learn"),
+                  kind: "propunere_respinsa",
+                  summary: `Propunere AI respinsă: «${proposal.romanianText.slice(0, 200)}»`,
+                  detailJson: JSON.stringify({
+                    greekText: proposal.greekText,
+                    romanianText: proposal.romanianText,
+                    explanation: proposal.explanation,
+                  }),
+                  selectionLabel,
+                }]);
+                setProposal(null);
+              }}
               className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2">
               <X size={16} /> Respinge
             </button>
@@ -1563,97 +4067,143 @@ function Editor({ state, docData, onSelectDocument }: {
         </div>
       )}
 
-      {/* Inspectorul semnului selectat */}
+      {/* Bara de jos: doar ce trebuie pentru semnul selectat */}
       {selection && (
-        <div aria-label="Toolbar pentru semnul selectat" className="no-print fixed inset-x-0 bottom-0 z-10 border-t border-[var(--border)] bg-[var(--surface)] pb-safe shadow-[0_-6px_24px_rgba(0,0,0,0.25)]">
-          <div className="mx-auto flex max-w-[1800px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 font-ui text-sm">
-            <span className="flex items-center gap-2 font-semibold">
-              <span className="inline-block h-3 w-3 rounded-sm bg-[var(--gold)]" aria-hidden />
-              {selectionLabel}
-            </span>
-            <button type="button" onClick={() => setExtendMode((v) => !v)} aria-pressed={extendMode}
-              className={`rounded-lg px-2.5 py-1.5 text-xs ${extendMode ? "bg-[var(--gold)] font-semibold text-black" : "border border-[var(--border)]"}`}>
-              {extendMode ? "Atinge ultima neumă a frazei…" : "Extinde selecția"}
-            </button>
-            {single?.type === "note" && (
-              <>
-                <label className="flex items-center gap-1 text-xs">Neumă
-                  <select aria-label="Neuma selectată" value={single.q ?? "Ison"}
-                    onChange={(e) => patchSelected({ q: e.target.value, uncertain: false })}
-                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                    {Object.keys(GLYPH).map((q) => <option key={q} value={q}>{neumeName(q)}</option>)}
-                  </select>
-                </label>
-                <label className="flex items-center gap-1 text-xs">Silabă
-                  <input aria-label="Silaba de sub neumă" value={single.lyrics ?? ""}
-                    onChange={(e) => patchSelected({ lyrics: e.target.value || undefined, melisma: !e.target.value })}
-                    className="w-20 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5" />
-                </label>
-                <label className="flex items-center gap-1 text-xs">Ison
-                  <select aria-label="Isonul neumei" value={single.ison ?? ""}
-                    onChange={(e) => patchSelected({ ison: e.target.value || undefined })}
-                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                    <option value="">—</option>
-                    {["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </label>
-                <button type="button" aria-pressed={!!single.gorgon}
-                  aria-label="Gorgon pe neuma selectată (jos, sus, scos)"
-                  title="Gorgon: pornește dedesubt unde Neanes permite; apasă din nou pentru deasupra, apoi pentru scos"
-                  onClick={() => {
-                    const result = cycleGorgon(single.q, single.gorgon);
-                    if (result.blocked) setNotice(result.blocked);
-                    else patchSelected({ gorgon: result.value });
-                  }}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs ${single.gorgon ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                  Gorgon{single.gorgon === "Gorgon_Bottom" ? " jos" : single.gorgon === "Gorgon_Top" ? " sus" : single.gorgon ? ` (${single.gorgon.toLowerCase()})` : ""}
+        <div aria-label="Acțiuni pentru selecție" className="no-print fixed inset-x-0 bottom-0 z-10 border-t border-[var(--border)] bg-[var(--surface)] pb-safe shadow-[0_-6px_24px_rgba(0,0,0,0.25)]">
+          <div className="mx-auto max-w-[1800px] px-3 py-2 font-ui text-sm">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-3 w-3 shrink-0 rounded-sm bg-[var(--gold)]" aria-hidden />
+              <span className="min-w-0 flex-1 truncate font-semibold">{selectionLabel}</span>
+              <button type="button" onClick={() => setExtendMode((v) => !v)} aria-pressed={extendMode}
+                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs ${extendMode ? "bg-[var(--gold)] font-semibold text-black" : "border border-[var(--border)]"}`}>
+                {extendMode ? "Atinge ultima neumă…" : "Extinde selecția"}
+              </button>
+              <button type="button" aria-label="Deselectează"
+                onClick={() => {
+                  setSelection(null); setExtendMode(false);
+                  setLineEndPrompt(null); stopLineEndCountdown();
+                }}
+                className="shrink-0 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs">
+                <X size={14} />
+              </button>
+            </div>
+            {lineEndPrompt && selection.start === lineEndPrompt.index
+              && selection.end === lineEndPrompt.index && (
+              <div data-line-end-prompt
+                aria-label="Întrebare: capăt de rând?"
+                className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--gold)] bg-[var(--gold-soft)] px-2.5 py-2">
+                <span className="font-semibold">
+                  Capăt de rând?
+                  {elements[lineEndPrompt.index]?.lineBreak
+                    ? " (acum e marcat capăt de rând)" : ""}
+                </span>
+                <button type="button" onClick={() => markLineEndAt(lineEndPrompt.index)}
+                  aria-label="Da, capăt de rând aici"
+                  className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]">
+                  Da, capăt de rând
                 </button>
-                <button type="button" aria-pressed={!!single.time?.startsWith("Klasma")}
-                  aria-label="Klasma pe neuma selectată (partea după neumă)"
-                  title="Klasma: dedesubt pe petasti/compuse înalte/descendente, deasupra pe ison/oligon/apostrof…; apasă din nou pentru cealaltă parte sau scos"
-                  onClick={() => {
-                    const result = cycleKlasma(single.q, single.time);
-                    if (result.blocked) setNotice(result.blocked);
-                    else patchSelected({ time: result.value });
-                  }}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs ${single.time?.startsWith("Klasma") ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                  Klasma{single.time === "Klasma_Bottom" ? " jos" : single.time === "Klasma_Top" ? " sus" : ""}
+                <button type="button" onClick={() => linkRowsAt(lineEndPrompt.index, false)}
+                  aria-label="Nu, leagă rândurile"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium">
+                  Nu, leagă rândurile
                 </button>
-                {([
-                  ["vareia", "Vareia", !!single.vareia, { vareia: !single.vareia }],
-                  ["stavros", "Stavros +", !!single.stavros, { stavros: !single.stavros }],
-                  ["lineBreak", "Capăt de rând", !!single.lineBreak, { lineBreak: !single.lineBreak }],
-                  ["uncertain", "Nesigur", !!single.uncertain, { uncertain: !single.uncertain }],
-                ] as Array<[string, string, boolean, Partial<ScoreElement>]>).map(([key, label, active, patch]) => (
-                  <button key={key} type="button" aria-pressed={active} onClick={() => patchSelected(patch)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs ${active ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-                    {label}
-                  </button>
-                ))}
-                {typeof single.confidence === "number" && (
-                  <span className="text-xs text-[var(--dim)]">încredere AI {Math.round(single.confidence * 100)}%</span>
+                {lineEndPrompt.secondsLeft !== null ? (
+                  <span className="flex items-center gap-2 text-xs" role="status"
+                    aria-label={`Leg rândurile automat în ${lineEndPrompt.secondsLeft} secunde`}>
+                    <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
+                      <span className="block h-full rounded-full bg-[var(--gold)] transition-all duration-1000"
+                        style={{ width: `${(lineEndPrompt.secondsLeft / 3) * 100}%` }} />
+                    </span>
+                    leg rândurile în {lineEndPrompt.secondsLeft}s…
+                  </span>
+                ) : (
+                  <span className="text-xs text-[var(--dim)]" role="status">
+                    numărătoarea e oprită — răspunde când vrei
+                  </span>
                 )}
-              </>
+              </div>
             )}
-            {single?.type === "martyria" && (
-              <label className="flex items-center gap-1 text-xs">Martirie
-                <select aria-label="Nota martiriei" value={single.note ?? "Pa"}
-                  onChange={(e) => patchSelected({ note: e.target.value })}
-                  className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
-                  {["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].map((n) => <option key={n} value={n}>{n} ({NOTE_GREEK[n]})</option>)}
-                </select>
-              </label>
-            )}
-            <span className="ml-auto flex gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {single ? (
+                <>
+                  <label className="flex items-center gap-1 text-xs">Semn
+                    <select aria-label="Semnul pe care îl muți" value={activeOffsetTarget}
+                      onChange={(e) => setOffsetTarget(e.target.value as OffsetTarget)}
+                      className="max-w-[150px] rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-1.5">
+                      {singleOffsetTargets.map((target) => (
+                        <option key={target} value={target}>
+                          {OFFSET_TARGETS.find((t) => t.key === target)?.label ?? target}
+                          {single.offsets?.[target]
+                            ? ` (${single.offsets[target] > 0 ? "+" : ""}${single.offsets[target]})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" onClick={() => adjustOffset(-1)}
+                    aria-label="Mută semnul mai sus"
+                    className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">
+                    <ArrowUp size={14} /> Mai sus
+                  </button>
+                  <button type="button" onClick={() => adjustOffset(1)}
+                    aria-label="Mută semnul mai jos"
+                    className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">
+                    <ArrowDown size={14} /> Mai jos
+                  </button>
+                  <span className="text-xs font-semibold" role="status">
+                    {activeOffsetSteps === 0 ? "la locul lui" : `${activeOffsetSteps > 0 ? "+" : ""}${activeOffsetSteps} trepte`}
+                  </span>
+                  {activeOffsetSteps !== 0 && (
+                    <button type="button" onClick={() => adjustOffset("reset")}
+                      aria-label="Pune semnul înapoi la locul lui"
+                      className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-2 text-xs">
+                      <RotateCcw size={14} /> Înapoi
+                    </button>
+                  )}
+                  <button type="button" onClick={applySelectedToWholeScore}
+                    disabled={applyWholeScore.isPending}
+                    aria-label="Aplică așezarea aceasta la toate neumele de același fel din toată partitura"
+                    className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50">
+                    {applyWholeScore.isPending
+                      ? <Loader2 size={14} className="animate-spin" /> : <Brain size={14} />}
+                    Aplică la toată partitura
+                  </button>
+                </>
+              ) : (
+                <span className="text-xs text-[var(--dim)]">
+                  Frază selectată — cere diortosirea în chat, mai jos.
+                </span>
+              )}
               <button type="button" onClick={deleteSelection}
-                className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--accent)]">
+                className="ml-auto flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs text-[var(--accent)]">
                 <Trash2 size={14} /> Șterge
               </button>
-              <button type="button" onClick={() => { setSelection(null); setExtendMode(false); }}
-                className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs">
-                Deselectează
-              </button>
-            </span>
+            </div>
+            {proposedPresets.map(({ target, preset }) => (
+              <p key={preset.id} role="status"
+                className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs">
+                <Brain size={14} aria-hidden />
+                Am învățat o așezare pentru {presetLabel(preset)}: {offsetStepsText(preset.offsetSteps)}.
+                <button type="button" disabled={applyWholeScore.isPending}
+                  aria-label={`Aplică așezarea învățată pentru ${presetLabel(preset)} la toată partitura`}
+                  onClick={() => {
+                    if (!single) return;
+                    applyToWholeScore({
+                      descriptor: {
+                        baseQ: preset.baseQ,
+                        signKind: target,
+                        signValue: preset.signValue,
+                        side: preset.side,
+                      },
+                      offsetSteps: preset.offsetSteps,
+                      label: presetLabel(preset),
+                      selectedElementId: single.id,
+                    });
+                  }}
+                  className="rounded-md bg-[var(--accent)] px-2 py-1 font-semibold text-[var(--on-accent)] disabled:opacity-50">
+                  Aplică la toată partitura
+                </button>
+              </p>
+            ))}
           </div>
         </div>
       )}
@@ -1661,31 +4211,71 @@ function Editor({ state, docData, onSelectDocument }: {
   );
 }
 
-function ScoreCell({ el, selected, proposedSyllable, onTap }: {
+function MartyriaRootOnly({ rootSign }: { rootSign: string }) {
+  const normalized = normalizeRootSignName(rootSign) ?? "Alpha";
+  return <>{MARTYRIA_ROOT_GLYPH[normalized] ?? MARTYRIA_ROOT_GLYPH.Alpha}</>;
+}
+
+const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, martyriaBad, flagged, breakHonored, issueBad, proposedSyllable, onTap, onHover, onHoverEnd }: {
+  index: number;
   el: ScoreElement;
+  showBoxes: boolean;
   selected: boolean;
+  // Martirie semnalată de administrator la verificarea strictă:
+  // încadrată roșu în partitură până la corectare sau verificare.
+  martyriaBad?: boolean;
+  // Steguleț roșu: elementul are o greșeală de corectat; selectarea
+  // lui deschide opțiunile de corectare în chat.
+  flagged?: boolean;
+  // Ruperea de pagină se respectă doar înaintea majusculei decorative.
+  breakHonored?: boolean;
+  // Element cu probleme, selectat prin „Greșeli”: încadrat roșu.
+  issueBad?: boolean;
   proposedSyllable?: string;
-  onTap: (shiftKey: boolean) => void;
+  onTap: (index: number, shiftKey: boolean) => void;
+  onHover?: (index: number) => void;
+  onHoverEnd?: () => void;
 }) {
+  const boxed = showBoxes ? " boxed" : "";
+  const bad = martyriaBad || issueBad ? " martyria-bad" : "";
+  const flagMark = flagged ? (
+    <span aria-hidden
+      className="no-print pointer-events-none absolute -right-1 -top-1 z-[1] flex h-4 w-4 items-center justify-center rounded-full bg-[var(--rubric)] text-white shadow">
+      <Flag size={10} fill="currentColor" />
+    </span>
+  ) : null;
+  const flagLabel = flagged
+    ? ", semnalat cu steguleț roșu: greșeală de corectat, opțiunile apar în chat la selectare"
+    : "";
   if (el.type === "text") {
     return (
-      <div className="w-full py-1 text-center">
-        <span className="font-greek text-[17px] font-semibold">{el.content}</span>
-      </div>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`Text ${el.content ?? ""}${flagLabel}`}
+        className={`element-box${boxed} relative w-full px-2 py-1 text-center ${selected ? "selected" : ""}`}>
+        {flagMark}
+        <span className="font-greek font-semibold" style={{ fontSize: "max(11px, min(17px, 2.24cqw))" }}>{el.content}</span>
+      </button>
     );
   }
   if (el.type === "modekey") {
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)} aria-label={`Martirie inițială ${el.content ?? ""}`}
-        className={`w-full rounded-md py-1 text-center ${selected ? "bg-[var(--gold-soft)] outline-2 outline-[var(--gold)]" : ""}`}>
-        <span className="font-greek text-[19px] font-bold text-[var(--rubric)]">{el.content ?? "Ἦχος — Πα"}</span>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`Martirie inițială ${el.content ?? ""}${martyriaBad ? ", de verificat după Theoreticon" : ""}${flagLabel}`}
+        title={martyriaBad ? "Martirie inițială de verificat după Theoreticon — raportul e în chat (Verifică martiriile)" : undefined}
+        className={`element-box${boxed} relative w-full px-2 py-1 text-center ${selected ? "selected" : ""} ${bad}`}>
+        {flagMark}
+        <span className="inline-flex items-center justify-center gap-2">
+          <MartyriaGlyph note={el.note ?? "Pa"} rootSign={el.rootSign ?? "Alpha"} size="min(30px, 3.95cqw)" />
+          <span className="font-greek font-bold text-[var(--rubric)]" style={{ fontSize: "max(12px, min(19px, 2.5cqw))" }}>{el.content ?? "Ἦχος — Πα"}</span>
+        </span>
       </button>
     );
   }
   if (el.type === "dropcap") {
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)} aria-label={`Inițială ${el.content ?? ""}`}
-        className={`rounded-md px-1 ${selected ? "bg-[var(--gold-soft)] outline-2 outline-[var(--gold)]" : ""}`}>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)} aria-label={`Inițială ${el.content ?? ""}${flagLabel}`}
+        className={`note-cell${boxed} ${selected ? "selected" : ""}`}>
+        {flagMark}
         <span className="font-greek font-bold leading-none text-[var(--rubric)]"
           style={{ fontSize: "calc(var(--neume-size, 34px) * 1.55)" }}>{el.content}</span>
       </button>
@@ -1693,36 +4283,55 @@ function ScoreCell({ el, selected, proposedSyllable, onTap }: {
   }
   if (el.type === "barline") {
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)}
-        aria-label={`Bară ${el.content === "double" ? "dublă" : el.content === "theseos" ? "de teză" : "simplă"}`}
-        className={`note-cell ${selected ? "selected" : ""}`}>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`Bară ${el.content === "double" ? "dublă" : el.content === "theseos" ? "de teză" : "simplă"}${flagLabel}`}
+        className={`note-cell${boxed} ${selected ? "selected" : ""}`}>
+        {flagMark}
         <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
           {BARLINE_GLYPH[el.content ?? "single"] ?? BARLINE_GLYPH.single}
         </span>
-        <span className="min-h-[20px]" />
+        <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
       </button>
     );
   }
   if (el.type === "symbol") {
     const symbol = SYMBOL_GLYPH[el.content ?? ""];
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)}
-        aria-label={symbol?.label ?? "Semn"}
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`${symbol?.label ?? "Semn"}${flagLabel}`}
         title={symbol?.label}
-        className={`note-cell ${selected ? "selected" : ""}`}>
+        className={`note-cell${boxed} ${selected ? "selected" : ""}`}>
+        {flagMark}
         <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
           {symbol?.glyph ?? "?"}
         </span>
-        <span className="min-h-[20px]" />
+        <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
       </button>
     );
   }
   if (el.type === "pagebreak") {
+    if (!breakHonored) {
+      // Fără majusculă decorativă după ea, ruperea nu întrerupe
+      // partitura: rămâne un marcaj mic, selectabil, în curgere.
+      return (
+        <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+          aria-label={`Rupere de pagină fără majusculă decorativă după ea: nu întrerupe partitura${flagLabel}`}
+          title="Rupere de pagină fără majusculă decorativă după ea — partitura curge continuu, fără întrerupere. Selectează semnul ca să-l ștergi sau mută-l înaintea unei inițiale."
+          className={`note-cell${boxed} ${selected ? "selected" : ""}`}>
+          {flagMark}
+          <span aria-hidden className="rounded border border-dashed border-[var(--rubric)] px-1 font-ui text-[10px] font-semibold text-[var(--rubric)]">
+            pagină
+          </span>
+          <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
+        </button>
+      );
+    }
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)}
-        aria-label="Rupere de pagină"
-        title="Rupere de pagină — pagina următoare începe după acest semn"
-        className={`no-print my-1 flex w-full items-center gap-2 rounded-md border border-dashed px-2 py-1 font-ui text-[11px] font-semibold ${selected ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--rubric)] text-[var(--rubric)]"}`}>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`Rupere de pagină înaintea majusculei decorative${flagLabel}`}
+        title="Rupere de pagină — pagina următoare începe cu majuscula decorativă de după acest semn"
+        className={`no-print relative my-1 flex w-full items-center gap-2 rounded-md border border-dashed px-2 py-1 font-ui text-[11px] font-semibold ${selected ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--rubric)] text-[var(--rubric)]"}`}>
+        {flagMark}
         <span aria-hidden className="h-px flex-1 bg-current opacity-50" />
         Rupere de pagină
         <span aria-hidden className="h-px flex-1 bg-current opacity-50" />
@@ -1731,92 +4340,201 @@ function ScoreCell({ el, selected, proposedSyllable, onTap }: {
   }
   if (el.type === "martyria") {
     const glyph = MARTYRIA_GLYPH[el.note ?? "Pa"] ?? MARTYRIA_GLYPH.Pa;
+    const rootGlyph = el.rootSign
+      ? undefined : glyph?.root;
     return (
-      <button type="button" onClick={(e) => onTap(e.shiftKey)}
-        aria-label={`Martirie ${el.note ?? "Pa"}`}
-        title={`Martirie ${el.note ?? "Pa"}`}
-        className={`note-cell ${selected ? "selected" : ""}`}>
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`Martirie ${el.note ?? "Pa"}${martyriaBad ? ", de verificat: nu cade pe sunetul calculat" : ""}${flagLabel}`}
+        title={martyriaBad
+          ? `Martirie ${el.note ?? "Pa"} de verificat: nu cade pe sunetul calculat din intervale — raportul și corecția propusă sunt în chat (Verifică martiriile)`
+          : `Martirie ${el.note ?? "Pa"} (${NOTE_GREEK[el.note ?? "Pa"] ?? ""}) — roșie, din Theoreticon`}
+        className={`note-cell${boxed} ${selected ? "selected" : ""} ${bad}`}>
+        {flagMark}
         <span className="neume-stack font-neanes text-[var(--rubric)]"
-          style={{ fontSize: "calc(var(--neume-size, 34px) * 0.9)" }}>
+          style={{
+            fontSize: "calc(var(--neume-size, 34px) * 0.9)",
+            transform: offsetTransform(el.offsets?.base),
+          }}>
           {glyph?.note}
           {/* Semnul de rădăcină are avans zero: se suprapune sub nota martiriei. */}
-          <span className="neume-overlay" style={{ left: "70%" }} aria-hidden>{glyph?.root}</span>
+          <span className="neume-overlay" style={{ left: "70%" }} aria-hidden>
+            {el.rootSign
+              ? <MartyriaRootOnly rootSign={el.rootSign} />
+              : rootGlyph}
+          </span>
         </span>
-        <span className="font-greek text-[12px] font-bold leading-tight text-[var(--rubric)]">
-          {NOTE_GREEK[el.note ?? "Pa"] ?? el.note}
+        {/* Martirie curată: doar semnul roșu, fără etichetă sub el;
+            numele sunetului e în titlu și în selecția din chat. */}
+        <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
+      </button>
+    );
+  }
+  if (isRestNeume(el)) {
+    const isCross = el.q === "Cross";
+    return (
+      <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+        aria-label={`${isCross
+          ? "Stavros +, neumă separată de pauză"
+          : "Respirație, neumă separată de pauză"}${flagLabel}`}
+        title={isCross
+          ? "Stavros + — neumă separată (Cross), închide fraza"
+          : "Respirație — neumă separată (Breath), închide fraza"}
+        className={`note-cell${boxed} ${selected ? "selected" : ""}${bad}`}>
+        {flagMark}
+        <span className="neume-stack font-neanes"
+          style={{
+            fontSize: "var(--neume-size, 34px)",
+            transform: offsetTransform(el.offsets?.base),
+          }}>
+          {GLYPH[el.q ?? ""] ?? "?"}
         </span>
+        <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
       </button>
     );
   }
   const vocal = vocalGlyph(el.vocal);
+  const place = signPlacement(el);
+  const lift = (steps: number | undefined, extraEm: number) => {
+    const base = offsetTransform(steps);
+    if (!extraEm) return base;
+    const up = `translateY(calc(var(--neume-size, 34px) * ${(-extraEm).toFixed(2)}))`;
+    return base ? `${up} ${base}` : up;
+  };
   return (
-    <button type="button" onClick={(e) => onTap(e.shiftKey)}
-      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.uncertain ? ", nesigură" : ""}`}
-      title={`${neumeName(el.q)}${el.uncertain ? " — nesigur, de verificat" : ""}`}
-      className={`note-cell ${selected ? "selected" : ""} ${el.uncertain ? "uncertain" : ""} ${proposedSyllable !== undefined ? "proposed" : ""}`}>
-      {/* Toate semnele au aceeași mărime: în fontul Neanes, isonul, gorgonul,
-          klasma, fthora și expresia vocală sunt glife cu avans zero, desenate
-          să se suprapună peste neuma cantitativă (vezi .neume-overlay).
-          Partea (sus/jos) vine din varianta glifei, după regulile Neanes:
-          klasma/gorgon dedesubt au glifele lor, apli/antikenoma/omalon/
-          heteron sunt desenate sub linie, isonul/fthora/koronis deasupra,
-          diesis în stânga și yfesis în dreapta neumei. */}
+    <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") onHover?.(index); }}
+      onPointerLeave={() => onHoverEnd?.()}
+      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
+      title={`${neumeName(el.q)}${el.uncertain ? " — nesigur, de verificat" : ""}${flagged ? " — steguleț roșu: selectează și opțiunile de corectare apar în chat" : ""}`}
+      className={`note-cell${boxed} ${selected ? "selected" : ""}${bad} ${el.uncertain ? "uncertain" : ""} ${proposedSyllable !== undefined ? "proposed" : ""}`}>
+      {flagMark}
+      {/* Așezarea ca în fragmentele de referință: semnele temporale roșii
+          (gorgon deasupra, aliniat la componenta purtătoare; klasma/apli/
+          dipli dedesubt unde apar; heteron ondulat sub grup), martiria și
+          fthora roșii lângă/deasupra grupului, vareia deasupra spre
+          stânga — niciun semn temporal nu acoperă neuma de bază și nu
+          iese din rândul lui. Glifele ajutătoare au avans zero în font și
+          se suprapun peste neuma cantitativă (vezi .neume-overlay);
+          partea (sus/jos) vine din varianta glifei. */}
       <span className="neume-stack font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
         {el.vareia && (
-          <span className="neume-before text-black" aria-hidden>{MODIFIER_GLYPH.vareia}</span>
+          <span className="neume-before text-black" aria-hidden
+            style={{ top: "-0.14em", transform: offsetTransform(el.offsets?.vareia) }}>
+            {MODIFIER_GLYPH.vareia}
+          </span>
         )}
-        {GLYPH[el.q ?? ""] ?? "?"}
+        <span className="inline-block"
+          style={{ transform: offsetTransform(el.offsets?.base) }}>
+          {GLYPH[el.q ?? ""] ?? "?"}
+        </span>
         {el.ison && (
-          <span className="neume-overlay text-[var(--rubric)]" aria-hidden>
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={{ transform: lift(el.offsets?.ison, place.isonLiftEm) }}>
             {ISON_GLYPH[el.ison] ?? ""}
           </span>
         )}
         {el.gorgon && (
-          <span className="neume-overlay text-[var(--rubric)]" aria-hidden>
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={{
+              left: `${place.carrierX}%`,
+              transform: offsetTransform(el.offsets?.gorgon),
+            }}>
             {gorgonGlyph(el.gorgon)}
           </span>
         )}
         {el.time && (
-          <span className="neume-overlay text-black" aria-hidden>
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={{
+              left: `${place.carrierX}%`,
+              transform: offsetTransform(el.offsets?.time),
+            }}>
             {timeGlyph(el.time)}
           </span>
         )}
         {el.accidental && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{ left: accidentalSide(el.accidental) === "left" ? "14%" : "86%" }}>
+            style={{
+              left: `${place.accidentalX}%`,
+              transform: offsetTransform(el.offsets?.accidental),
+            }}>
             {accidentalGlyph(el.accidental)}
           </span>
         )}
         {el.breath && (
-          <span className="neume-after text-black" aria-hidden>{MODIFIER_GLYPH.breath}</span>
+          <span className="neume-after text-black" aria-hidden
+            style={{ transform: offsetTransform(el.offsets?.breath) }}>
+            {MODIFIER_GLYPH.breath}
+          </span>
         )}
         {el.fthora && (
-          <span className="neume-overlay text-[var(--rubric)]" aria-hidden>
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={{ left: `${place.fthoraX}%`, transform: offsetTransform(el.offsets?.fthora) }}>
             {fthoraGlyph(el.fthora)}
           </span>
         )}
         {vocal && (
-          <span className="neume-overlay text-black" aria-hidden>{vocal}</span>
+          <span className={`neume-overlay ${el.vocal?.startsWith("Heteron") ? "text-[var(--rubric)]" : "text-black"}`}
+            aria-hidden
+            style={{
+              left: `${place.vocalX}%`,
+              transform: offsetTransform(el.offsets?.vocal),
+            }}>{vocal}</span>
         )}
         {el.stavros && (
-          <span className="neume-after text-black" aria-hidden>{MODIFIER_GLYPH.stavros}</span>
+          <span className="neume-after text-black" aria-hidden
+            style={{ transform: offsetTransform(el.offsets?.stavros) }}>
+            {MODIFIER_GLYPH.stavros}
+          </span>
         )}
       </span>
-      <span className={`font-greek min-h-[20px] leading-tight ${el.lyrics ? "" : "text-neutral-400"}`}
-        style={{ fontSize: "var(--lyrics-size, 16px)" }}>
+      <span className={`font-greek leading-tight ${el.lyrics ? "" : "text-neutral-400"}`}
+        style={{
+          fontSize: "var(--lyrics-size, 16px)",
+          minHeight: "calc(var(--lyrics-size, 16px) * 1.25)",
+          marginTop: "calc(var(--neume-size, 34px) * 0.34)",
+        }}>
         {el.lyrics ?? (el.melisma ? "‾" : "")}
         {el.hyphen && el.lyrics ? "-" : ""}
       </span>
       {proposedSyllable !== undefined && (
-        <span className="min-h-[18px] text-[15px] font-semibold italic leading-tight text-[var(--rubric)]">
+        <span className="min-h-[18px] font-semibold italic leading-tight text-[var(--rubric)]" style={{ fontSize: "max(10px, min(15px, 1.97cqw))" }}>
           {proposedSyllable || "‾"}
         </span>
       )}
     </button>
   );
+});
+
+// Mesajele AI pot conține **îngroșat** în stil Markdown: îl randăm ca
+// text îngroșat, fără marcaje brute în conversație.
+function renderChatText(text: string) {
+  return text.split(/\*\*([^*]+)\*\*/g).map((part, i) =>
+    i % 2 === 1 ? <strong key={i}>{part}</strong> : part);
 }
 
-function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, onProposal, onNotice }: {
+// Progresul transcrierii din toolbar, pe etape reale, sub 100% cât timp
+// modelul încă citește pagina.
+function TranscribeProgress() {
+  const progress = useStagedProgress(true, TRANSCRIBE_PROGRESS_STAGES);
+  return (
+    <ProgressBubble percent={progress.percent}
+      stageLabel={`${progress.stageLabel} (${Math.round(progress.elapsedSec)}s)`} />
+  );
+}
+
+// Chatul e împărțit în două: „Chat” (conversația, stegulețele roșii
+// cu greșelile de corectat și acțiunile de corectare) și
+// „Dezvoltator” (subagenții în spate, analizele, profilul, evoluția).
+// Subagenții lucrează în fundal; ce găsesc apare în Chat ca sheet-uri
+// cu steguleț roșu — selectarea unuia îi deschide opțiunile. Setările
+// aplicației stau în toolbar; chatul are secțiunea lui mică de setări
+// (rotița din antet): profilul modelului (Administrator / Student),
+// permisiunile administratorului și evoluția automată (stare, versiune,
+// evaluare, istoric scurt). Acțiunile deterministe (justify, așezare,
+// martirii, preseturi, corecții de reguli) se execută instant în cod,
+// fără să treacă prin model — modelul doar explică. Răspunsurile lungi
+// arată progresul pe etape, cu procent, până la 100%.
+function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
   docId: number;
   docTitle: string;
   initialChat: DocData["chat"];
@@ -1825,6 +4543,52 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   selectionLyrics: string;
   selectedNotes: Array<{ index: number; el: ScoreElement }>;
   mode: string;
+  modeLabel: string;
+  computedNoteName: string;
+  expanded: boolean;
+  onExpand: () => void;
+  canNudge: boolean;
+  onNudge: (delta: number) => string;
+  onApplyWholeScore: () => void;
+  onPlaceCorpus: () => string;
+  corpusCount: number;
+  theoryRules: number;
+  confirmedPresets: number;
+  onOpenLocalModel: () => void;
+  onVerifyMartyriae: () => string[];
+  adminPerms: AdminPermissions;
+  onAdminPermsChange: (patch: Partial<AdminPermissions>) => void;
+  modelProfile: ModelProfile;
+  onModelProfileChange: (profile: ModelProfile) => void;
+  showChatSettings: boolean;
+  onCloseChatSettings: () => void;
+  learningEventsCount: number;
+  pendingStudentLabel: string;
+  onApplyStudentProposal: () => string;
+  onOpenFigurine: () => void;
+  onSetJustify: () => string;
+  onCorrectScore: () => string;
+  onCorrectText: () => string;
+  martyriaProposalCount: number;
+  onApplyMartyriae: () => string;
+  // Sugestiile de analiză generate din partitură și selecție.
+  analysisSuggestions: AnalysisSuggestion[];
+  onRunAnalysis: (id: AnalysisId) => string;
+  onOpenIssues: () => void;
+  // Mesaj din afara chatului (greșeala curentă, rânduri legate automat).
+  chatNotice: { seq: number; content: string } | null;
+  // Sugestiile de corectură ale subagenților, cu aplicare pe element.
+  correctionSuggestions: ScoreIssue[];
+  // Poziția selectată în partitură: stegulețul ei își deschide opțiunile.
+  selectedIndex: number | null;
+  // Corectarea tuturor greșelilor, dintr-o apăsare (cu raport și Undo).
+  onCorrectAll: () => string;
+  onOpenChatSettings: () => void;
+  onApplySuggestion: (issue: ScoreIssue) => string;
+  onSelectSuggestion: (issue: ScoreIssue) => void;
+  onStartVideo: (fromIssue?: ScoreIssue) => void;
+  canUndo: boolean;
+  onUndo: () => string;
   onProposal: (proposal: Proposal) => void;
   onNotice: (notice: string) => void;
 }) {
@@ -1833,18 +4597,165 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
     initialChat.map((m) => ({ role: m.role, content: m.content, selectionLabel: m.selectionLabel })),
   );
   const [input, setInput] = useState("");
-  const [greekInput, setGreekInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Progresul acțiunilor deterministe (etape reale, executate în cod) și
+  // clipa de 100% când răspunsul a sosit, cu timpul cinstit.
+  const [staged, setStaged] = useState<{ percent: number; stageLabel: string } | null>(null);
+  const [doneFlash, setDoneFlash] = useState<string>("");
+  const doneTimerRef = useRef<number | null>(null);
+  const flashDone = (seconds: number) => {
+    setDoneFlash(`Gata · ${seconds < 1 ? "sub 1s" : `${Math.round(seconds)}s`}`);
+    if (doneTimerRef.current !== null) window.clearTimeout(doneTimerRef.current);
+    doneTimerRef.current = window.setTimeout(() => setDoneFlash(""), 1100);
+  };
 
+  const chatNoticeSeqRef = useRef(0);
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [messages]);
+    if (!chatNotice || chatNotice.seq === chatNoticeSeqRef.current) return;
+    chatNoticeSeqRef.current = chatNotice.seq;
+    onExpand();
+    setMessages((prev) => [...prev,
+      { role: "assistant", content: chatNotice.content }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatNotice]);
 
+  // Subagenții de analiză: împărțirea sarcinilor, vizibilă simplu
+  // deasupra sugestiilor. Fiecare verifică partea lui, în paralel,
+  // determinist în cod; starea lui: în lucru % / gata · câte sugestii.
+  type AgentStatus = { state: "asteptare" | "lucru" | "gata"; percent: number };
+  const [agentStatus, setAgentStatus] = useState<Record<AnalysisAgentId, AgentStatus>>(
+    () => Object.fromEntries(ANALYSIS_AGENTS.map((agent) => [
+      agent.id, { state: "asteptare", percent: 0 },
+    ])) as Record<AnalysisAgentId, AgentStatus>);
+  const [agentsRan, setAgentsRan] = useState(false);
+  const [suggestionState, setSuggestionState] = useState<
+    Record<string, "applied" | "rejected" | "later" | "proposed">>({});
+  const [showLater, setShowLater] = useState(false);
+  const suggestionKey = (issue: ScoreIssue) =>
+    issue.id ?? `${issue.index}-${issue.agent}-${issue.label}`;
+  const agentCount = (agentId: AnalysisAgentId) =>
+    correctionSuggestions.filter((issue) => issue.agent === agentId).length;
+  const runAgents = () => {
+    setAgentsRan(true);
+    ANALYSIS_AGENTS.forEach((agent, agentIndex) => {
+      void (async () => {
+        const paint = (ms: number) => new Promise<void>((resolve) => {
+          window.setTimeout(resolve, ms);
+        });
+        setAgentStatus((prev) => ({
+          ...prev, [agent.id]: { state: "lucru", percent: 20 },
+        }));
+        await paint(140 + agentIndex * 90);
+        setAgentStatus((prev) => ({
+          ...prev, [agent.id]: { state: "lucru", percent: 55 },
+        }));
+        await paint(160 + agentIndex * 70);
+        setAgentStatus((prev) => ({
+          ...prev, [agent.id]: { state: "lucru", percent: 85 },
+        }));
+        await paint(120 + agentIndex * 60);
+        setAgentStatus((prev) => ({
+          ...prev, [agent.id]: { state: "gata", percent: 100 },
+        }));
+      })();
+    });
+  };
+  const agentsAutoRanRef = useRef(false);
+  useEffect(() => {
+    if (agentsAutoRanRef.current) return;
+    agentsAutoRanRef.current = true;
+    runAgents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const pendingSuggestions = correctionSuggestions.filter(
+    (issue) => !suggestionState[suggestionKey(issue)]);
+  const laterSuggestions = correctionSuggestions.filter(
+    (issue) => suggestionState[suggestionKey(issue)] === "later");
+  const reportSuggestions = correctionSuggestions.filter(
+    (issue) => issue.source === "raport-axion");
+  const pendingReport = pendingSuggestions.filter(
+    (issue) => issue.source === "raport-axion");
+  const pendingGeneric = pendingSuggestions.filter(
+    (issue) => issue.source !== "raport-axion");
+
+  // Împărțirea chatului: „Chat” în față (conversație + stegulețe roșii
+  // de corectat), „Dezvoltator” în spate (subagenți, analize, profil,
+  // evoluție). Subagenții rulează singuri în fundal; rezultatele lor
+  // apar în Chat ca sheet-uri cu steguleț roșu.
+  const [chatTab, setChatTab] = useState<"chat" | "dezvoltator">("chat");
+  // Sheet-ul cu steguleț roșu selectat: doar lui i se văd opțiunile.
+  const [expandedSheetKey, setExpandedSheetKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (showChatSettings) setChatTab("dezvoltator");
+  }, [showChatSettings]);
+  // Selectarea unui element semnalat în partitură deschide sheet-ul lui
+  // cu opțiuni, în fila Chat.
+  const pendingKeys = pendingSuggestions.map(suggestionKey).join("|");
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const match = pendingSuggestions.find((issue) =>
+      selectedIndex >= (issue.rangeStart ?? issue.index)
+      && selectedIndex <= (issue.rangeEnd ?? issue.index));
+    if (match) {
+      setExpandedSheetKey(suggestionKey(match));
+      setChatTab("chat");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIndex, pendingKeys]);
+  useEffect(() => {
+    if (!expandedSheetKey) return;
+    try {
+      document.querySelector(
+        `[data-flag-sheet="${CSS.escape(expandedSheetKey)}"]`)
+        ?.scrollIntoView({ block: "nearest" });
+    } catch { /* sheet-ul rămâne unde e */ }
+  }, [expandedSheetKey]);
+  // După aplicare/respingere/amânare, trecem la următorul steguleț:
+  // corectarea greșelilor curge pe rând, fără căutare manuală.
+  const advanceAfterSheet = (issue: ScoreIssue) => {
+    const key = suggestionKey(issue);
+    const pos = pendingSuggestions.findIndex(
+      (item) => suggestionKey(item) === key);
+    const next = pendingSuggestions[pos + 1]
+      ?? pendingSuggestions.find((item) => suggestionKey(item) !== key);
+    if (next) {
+      setExpandedSheetKey(suggestionKey(next));
+      onSelectSuggestion(next);
+    } else {
+      setExpandedSheetKey(null);
+    }
+  };
+
+  const chatSettingsRef = useRef<HTMLElement | null>(null);
+  const prevChatSettingsRef = useRef(false);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const settingsJustOpened = showChatSettings && !prevChatSettingsRef.current;
+    prevChatSettingsRef.current = showChatSettings;
+    if (settingsJustOpened && chatSettingsRef.current && !staged) {
+      // Setările chatului rămân vizibile la deschidere, nu derulate sus.
+      chatSettingsRef.current.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth", block: "start",
+      });
+      return;
+    }
+    if (showChatSettings && !staged && !doneFlash) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  }, [messages, expanded, staged, doneFlash, showChatSettings]);
+
+  const chatStartedRef = useRef(0);
   const chat = useMutation({
-    mutationFn: (message: string) => api.chat({
-      documentId: docId, message, selectionLabel, selectionDetail, documentTitle: docTitle,
-    }),
+    mutationFn: (message: string) => {
+      chatStartedRef.current = Date.now();
+      return api.chat({
+        documentId: docId, message, selectionLabel, selectionDetail, documentTitle: docTitle,
+        adminProfile: modelProfilePromptText(modelProfile, adminPerms),
+      });
+    },
     onSuccess: (result) => {
+      flashDone((Date.now() - chatStartedRef.current) / 1000);
       setMessages((prev) => [...prev, { role: "assistant", content: result.answer }]);
       if (result.suggestedSyllables && selectedNotes.length > 0) {
         const syllables: Record<number, string> = {};
@@ -1859,20 +4770,29 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         });
       }
       void queryClient.invalidateQueries({ queryKey: ["document", docId] });
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
     },
     onError: () => {
       setMessages((prev) => [...prev, { role: "assistant", content: "Nu am putut răspunde acum. Reîncearcă întrebarea." }]);
     },
   });
+  const chatProgress = useStagedProgress(chat.isPending, CHAT_PROGRESS_STAGES);
 
+  const diortosiStartedRef = useRef(0);
   const diortosi = useMutation({
-    mutationFn: () => api.diortosi({
-      greekText: (greekInput.trim() || selectionLyrics).trim(),
-      noteCount: selectedNotes.length,
-      currentSyllables: selectedNotes.map(({ el }) => el.lyrics ?? ""),
-      mode,
-    }),
+    mutationFn: () => {
+      diortosiStartedRef.current = Date.now();
+      return api.diortosi({
+        greekText: selectionLyrics.trim(),
+        noteCount: selectedNotes.length,
+        currentSyllables: selectedNotes.map(({ el }) => el.lyrics ?? ""),
+        mode,
+        documentId: docId,
+        documentTitle: docTitle,
+      });
+    },
     onSuccess: (result) => {
+      flashDone((Date.now() - diortosiStartedRef.current) / 1000);
       const syllables: Record<number, string> = {};
       selectedNotes.forEach(({ index }) => { syllables[index] = ""; });
       for (const entry of result.syllables) {
@@ -1883,7 +4803,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         syllables,
         romanianText: result.romanianText,
         explanation: `${result.explanation} (încredere ${Math.round(result.confidence * 100)}%)`,
-        greekText: (greekInput.trim() || selectionLyrics).trim(),
+        greekText: selectionLyrics.trim(),
       });
       setMessages((prev) => [...prev, {
         role: "assistant",
@@ -1892,96 +4812,1005 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
     },
     onError: () => onNotice("Diortosirea a eșuat. Verifică selecția și reîncearcă."),
   });
+  const diortosiProgress = useStagedProgress(diortosi.isPending, DIORTOSIS_PROGRESS_STAGES);
+
+  // ---- Evoluția automată -------------------------------------------------
+  // Starea se reîncarcă la fiecare lecție nouă; când pragul e atins
+  // (inclusiv la deschidere), ciclul pornește singur, o singură dată per
+  // prag, cu progres pe etape și raport în conversație + secțiunea de
+  // evoluție. Serverul păzește și el pragul și blocarea la scădere.
+  const evolution = useQuery({
+    queryKey: ["evolution", learningEventsCount],
+    queryFn: () => api.getEvolution({}),
+  });
+  const evolutionStartedRef = useRef(0);
+  const runEvolution = useMutation({
+    mutationFn: (force: boolean) => {
+      evolutionStartedRef.current = Date.now();
+      return api.runEvolution({ force });
+    },
+    onSuccess: (result) => {
+      flashDone((Date.now() - evolutionStartedRef.current) / 1000);
+      if (result.ran) {
+        setMessages((prev) => [...prev, {
+          role: "assistant",
+          content: `**Evoluție automată** — ${result.message}`,
+        }]);
+      }
+      void queryClient.invalidateQueries({ queryKey: ["evolution"] });
+      void queryClient.invalidateQueries({ queryKey: ["learning"] });
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
+    },
+    onError: () => {
+      setMessages((prev) => [...prev, {
+        role: "assistant",
+        content: "Evoluția automată nu a putut rula acum; lecțiile rămân înregistrate și ciclul reîncearcă singur la următoarea deschidere.",
+      }]);
+    },
+  });
+  const evolutionProgress = useStagedProgress(
+    runEvolution.isPending, EVOLUTION_PROGRESS_STAGES);
+  const autoEvolutionKeyRef = useRef("");
+  useEffect(() => {
+    const data = evolution.data;
+    if (!data || !data.due || runEvolution.isPending) return;
+    const key = `${data.version}:${data.newEvents}:${data.totalEvents}`;
+    if (autoEvolutionKeyRef.current === key) return;
+    autoEvolutionKeyRef.current = key;
+    runEvolution.mutate(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [evolution.data]);
+
+  // Acțiuni directe din chat, aplicate în partitură cu confirmare
+  // vizibilă chiar aici, în conversație.
+  const confirmInChat = (actionLabel: string, result: string) => {
+    onExpand();
+    setMessages((prev) => [...prev,
+      { role: "user", content: actionLabel, selectionLabel },
+      { role: "assistant", content: result }]);
+  };
+
+  // Acțiune deterministă cu progres pe etape reale: pregătire → execuție
+  // în cod (instant, fără model) → raport. Procentul arată etapa
+  // încheiată, nu o așteptare inventată.
+  const runStaged = async (
+    actionLabel: string,
+    stages: [string, string, string],
+    run: () => string,
+  ) => {
+    onExpand();
+    // Setările se închid la pornirea acțiunii: progresul și raportul
+    // trebuie să se vadă în conversație, nu sub secțiunea de setări.
+    onCloseChatSettings();
+    const started = Date.now();
+    setMessages((prev) => [...prev,
+      { role: "user", content: actionLabel, selectionLabel }]);
+    const paint = () => new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => window.setTimeout(resolve, 30));
+    });
+    setStaged({ percent: 25, stageLabel: stages[0] });
+    await paint();
+    setStaged({ percent: 60, stageLabel: stages[1] });
+    await paint();
+    const result = run();
+    setStaged({ percent: 100, stageLabel: stages[2] });
+    await paint();
+    setStaged(null);
+    flashDone((Date.now() - started) / 1000);
+    setMessages((prev) => [...prev, { role: "assistant", content: result }]);
+  };
 
   const send = (message: string) => {
     const trimmed = message.trim();
-    if (!trimmed || chat.isPending) return;
+    if (!trimmed || chat.isPending || staged) return;
+    const plain = trimmed.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    // Confirmarea propunerii studentului, scrisă simplu.
+    if (pendingStudentLabel
+      && (plain === "aplica" || plain === "aplica totusi"
+        || plain.startsWith("aplica totusi"))) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Citesc propunerea confirmată", "Aplic în cod, instant", "Raportez cu citări"],
+        onApplyStudentProposal);
+      return;
+    }
+    // Justify: determinist, instant, fără model.
+    if (plain.includes("justify")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Citesc rândurile partiturii", "Întind rândurile complete la marginea dreaptă", "Gata"],
+        onSetJustify);
+      return;
+    }
+    if (plain.includes("aseaza conform corpusului")
+      || plain.includes("aseaza dupa corpus")
+      || plain.includes("aseaza conform cu corpusul")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Compar fiecare căsuță cu corpusul", modelProfile === "student" ? "Îți arăt ce aș reașeza" : "Reașez căsuțele în cod", "Raportez cu citări"],
+        onPlaceCorpus);
+      return;
+    }
+    // Greșelile și analizele sugerate, cerute în scris: determinist,
+    // instant în cod, cu progres % și raport cu citări.
+    const analysisCommands: Array<{ match: string[]; id: AnalysisId }> = [
+      { match: ["analizeaza structura", "analiza structurii", "structura partiturii", "analizeaza frazele", "nodurile de analiza"], id: "structura" },
+      { match: ["greseli", "selecteaza greselile", "arata greselile"], id: "greseli" },
+      { match: ["analizeaza cadenta", "analiza cadentei", "cadenta frazei"], id: "cadenta" },
+      { match: ["analizeaza martiriile"], id: "martirii" },
+      { match: ["glasul si fthorele", "analizeaza fthorele"], id: "glas-fthore" },
+      { match: ["semnele temporale", "analizeaza temporalele"], id: "temporale" },
+      { match: ["textul si silabele", "analizeaza textul"], id: "text" },
+      { match: ["comparatie cu corpusul", "compara cu corpusul"], id: "corpus" },
+    ];
+    const analysisCommand = analysisCommands.find((command) =>
+      command.match.some((phrase) => plain.includes(phrase)));
+    if (analysisCommand) {
+      setInput("");
+      const suggestion = analysisSuggestions.find(
+        (item) => item.id === analysisCommand.id);
+      if (analysisCommand.id === "greseli") onOpenIssues();
+      void runStaged(trimmed,
+        suggestion?.stages ?? ["Citesc partitura", "Analizez în cod", "Raportez cu citări"],
+        () => onRunAnalysis(analysisCommand.id));
+      return;
+    }
+    // Capacitățile administratorului/studentului, cerute în scris, se
+    // execută direct în cod și se raportează aici, cu citări și Undo.
+    const adminCommands: Array<{
+      match: string[];
+      stages: [string, string, string];
+      run: () => string;
+    }> = [
+      { match: ["corecteaza partitura", "corecteaza-mi partitura"],
+        stages: ["Verific căsuțele și regulile", modelProfile === "student" ? "Îți arăt ce aș corecta" : "Corectez în cod, instant", "Raportez cu citări"],
+        run: onCorrectScore },
+      { match: ["corecteaza textul", "corecteaza-mi textul"],
+        stages: ["Verific silabele și ortografia", modelProfile === "student" ? "Îți arăt ce aș corecta" : "Corectez în cod, instant", "Raportez cu surse"],
+        run: onCorrectText },
+      { match: ["aplica corectia martiriilor", "corecteaza martiriile"],
+        stages: ["Citesc corecția propusă", "Aplic martiriile confirmate", "Verific din nou martiriile"],
+        run: onApplyMartyriae },
+      { match: ["verifica martiriile", "verifica martiria"],
+        stages: ["Calculez sunetele din intervale", "Compar cu ihosul din Theoreticon", "Raportez fiecare martirie"],
+        run: () => onVerifyMartyriae().join("\n") },
+    ];
+    const adminCommand = adminCommands.find((command) =>
+      command.match.some((phrase) => plain.includes(phrase)));
+    if (adminCommand) {
+      setInput("");
+      void runStaged(trimmed, adminCommand.stages, adminCommand.run);
+      return;
+    }
     setMessages((prev) => [...prev, { role: "user", content: trimmed, selectionLabel }]);
     setInput("");
+    onExpand();
     chat.mutate(trimmed);
   };
 
-  const canDiortosi = selectedNotes.length > 0 && (greekInput.trim() || selectionLyrics.trim());
+  const busy = chat.isPending || diortosi.isPending || !!staged;
+  const hasSelection = selectedNotes.length > 0;
+  const isStudent = modelProfile === "student";
+  const evolutionData = evolution.data;
+  const pipeline = evolutionData?.pipelineState ?? null;
+  const evaluation = pipeline?.lastEvaluation ?? null;
+
+  const switchProfile = (profile: ModelProfile) => {
+    if (profile === modelProfile) return;
+    onModelProfileChange(profile);
+    onExpand();
+    setMessages((prev) => [...prev, {
+      role: "assistant",
+      content: profile === "student"
+        ? "**Profil: Student.** Învăț de la tine, fidel Theoreticon Mega: nu aplic singur nicio corecție — verific, îți explic pedagogic ce aș schimba și de ce (cu citare și cu figurina potrivită din toolbar), te întreb și aștept confirmarea ta. Corecțiile și mutările tale intră în istoric ca lecții pentru evoluția automată."
+        : "**Profil: Administrator.** Corectez partitura și textul și verific martiriile strict, fidel Theoreticon Mega, cu raport și citare în chat și Undo; nesigurul îl propun, martiriile le corectez doar cu confirmarea ta.",
+    }]);
+  };
+
+  // Sheet-ul cu steguleț roșu al unei greșeli: compact în listă;
+  // la selectare se deschide cu explicația și opțiunile de corectare.
+  const renderFlagSheet = (issue: ScoreIssue, later = false) => {
+    const key = suggestionKey(issue);
+    const open = expandedSheetKey === key;
+    return (
+      <div key={key} data-flag-sheet={key}
+        className={`rounded-xl border bg-[var(--surface)] font-ui text-xs ${open ? "border-2 border-[var(--rubric)] shadow" : "border-[var(--border)]"}`}>
+        <button type="button" disabled={busy}
+          aria-expanded={open}
+          aria-label={`Steguleț roșu: ${issue.label}. ${open ? "Închide opțiunile" : "Selectează și arată opțiunile de corectare"}`}
+          onClick={() => {
+            if (open) {
+              setExpandedSheetKey(null);
+            } else {
+              setExpandedSheetKey(key);
+              onSelectSuggestion(issue);
+              onExpand();
+            }
+          }}
+          className="flex w-full items-center gap-2 px-2.5 py-2 text-left disabled:opacity-45">
+          <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--rubric)] text-white">
+            <Flag size={14} fill="currentColor" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <strong className="block leading-snug">{issue.label}</strong>
+            <span className="text-[var(--dim)]">
+              {issue.severity} · poziția {issue.index + 1}
+              {issue.confidence ? ` · încredere ${issue.confidence}` : ""}
+            </span>
+          </span>
+          {open ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
+        </button>
+        {open && (
+          <div className="border-t border-[var(--border)] px-2.5 py-2">
+            {issue.messages.map((message, i) => (
+              <p key={i} className="leading-snug">{message}</p>
+            ))}
+            {issue.proposal && (
+              <p className="mt-1 leading-snug text-[var(--dim)]">
+                Propunerea: {issue.proposal}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-1">
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  const result = onApplySuggestion(issue);
+                  setSuggestionState((prev) => ({
+                    ...prev, [key]: isStudent ? "proposed" : "applied",
+                  }));
+                  confirmInChat(
+                    `${isStudent ? "Propune corecția" : "Aplică corecția"}: ${issue.label}`,
+                    result);
+                  if (!later) advanceAfterSheet(issue);
+                  else setExpandedSheetKey(null);
+                }}
+                className="flex items-center gap-1 rounded-full bg-[var(--rubric)] px-3 py-1.5 font-semibold text-white disabled:opacity-45">
+                <Check size={13} /> {isStudent ? "Propune corecția" : "Aplică corecția"}
+              </button>
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  onSelectSuggestion(issue);
+                  onStartVideo(issue);
+                }}
+                title="Redă animat corectura în partitură, înainte → după"
+                className="flex items-center gap-1 rounded-full bg-[var(--gold)] px-3 py-1.5 font-semibold text-black disabled:opacity-45">
+                <Play size={11} /> Analiză video
+              </button>
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  setSuggestionState((prev) => ({ ...prev, [key]: "rejected" }));
+                  if (!later) advanceAfterSheet(issue);
+                  else setExpandedSheetKey(null);
+                }}
+                className="rounded-full border border-[var(--border)] px-3 py-1.5 disabled:opacity-45">
+                Respinge
+              </button>
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  setSuggestionState((prev) => ({
+                    ...prev, [key]: later ? "rejected" : "later",
+                  }));
+                  if (!later) advanceAfterSheet(issue);
+                  else setExpandedSheetKey(null);
+                }}
+                className="rounded-full border border-[var(--border)] px-3 py-1.5 disabled:opacity-45">
+                {later ? "Respinge definitiv" : "Mai târziu"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div ref={scrollRef} className="flex max-h-[46vh] flex-col gap-2 overflow-y-auto pr-1" aria-label="Conversația cu asistentul psaltic">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {/* Împărțirea chatului: Chat în față, Dezvoltator în spate */}
+      <div role="tablist" aria-label="Împărțirea chatului: Chat și Dezvoltator"
+        className="grid shrink-0 grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1 font-ui text-sm">
+        <button type="button" role="tab" aria-selected={chatTab === "chat"}
+          onClick={() => { setChatTab("chat"); onExpand(); }}
+          className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 font-semibold ${chatTab === "chat" ? "bg-[var(--surface)] shadow" : "text-[var(--dim)]"}`}>
+          <MessageSquare size={15} aria-hidden /> Chat
+          {pendingSuggestions.length > 0 && (
+            <span className="flex items-center gap-0.5 rounded-full bg-[var(--rubric)] px-1.5 py-0.5 text-[11px] font-bold text-white"
+              aria-label={`${pendingSuggestions.length} greșeli de corectat`}>
+              <Flag size={10} fill="currentColor" aria-hidden />
+              {pendingSuggestions.length}
+            </span>
+          )}
+        </button>
+        <button type="button" role="tab" aria-selected={chatTab === "dezvoltator"}
+          onClick={() => { setChatTab("dezvoltator"); onExpand(); }}
+          className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 font-semibold ${chatTab === "dezvoltator" ? "bg-[var(--surface)] shadow" : "text-[var(--dim)]"}`}>
+          <Wrench size={15} aria-hidden /> Dezvoltator
+          <span className="hidden text-[11px] font-normal text-[var(--dim)] sm:inline">
+            subagenți în spate
+          </span>
+        </button>
+      </div>
+
+      {chatTab === "chat" && (
+        <section aria-label="Stegulețe roșii: greșelile de corectat"
+          className="shrink-0 rounded-xl border border-[var(--rubric)] bg-[var(--surface)] px-2.5 py-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="flex items-center gap-1.5 font-ui text-[12px] font-bold uppercase tracking-wide text-[var(--rubric)]">
+              <Flag size={14} fill="currentColor" aria-hidden />
+              Greșeli de corectat ({pendingSuggestions.length})
+            </p>
+            {pendingSuggestions.length > 0 && (
+              <>
+                <button type="button" disabled={busy}
+                  onClick={() => void runStaged(
+                    isStudent ? "Arată corecțiile propuse" : "Corectează toate greșelile",
+                    ["Verific toate stegulețele roșii", isStudent ? "Îți arăt ce aș corecta" : "Corectez în cod, instant", "Raportez cu citări"],
+                    onCorrectAll)}
+                  title={isStudent
+                    ? "Student: îți arăt corecțiile propuse și te întreb, fără să aplic nimic"
+                    : "Administrator: corectez toate greșelile, cu raport în chat și Undo; martiriile doar cu confirmarea aceasta"}
+                  className="rounded-full bg-[var(--rubric)] px-2.5 py-1 font-ui text-[11px] font-semibold text-white disabled:opacity-45">
+                  {isStudent ? "Arată corecțiile propuse" : "Corectează toate"}
+                </button>
+                <button type="button" disabled={busy}
+                  onClick={() => onStartVideo()}
+                  title="Redă animat, pas cu pas în partitură, toate corecturile propuse (înainte → după)"
+                  className="flex items-center gap-1 rounded-full bg-[var(--gold)] px-2.5 py-1 font-ui text-[11px] font-semibold text-black disabled:opacity-45">
+                  <Play size={11} aria-hidden /> Analiză video
+                </button>
+              </>
+            )}
+          </div>
+          <div className={`${expanded ? "flex" : "hidden"} mt-1.5 flex-col gap-1.5 lg:flex`}>
+            {pendingSuggestions.length === 0 && laterSuggestions.length === 0 ? (
+              <p className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-xs">
+                <Check size={14} aria-hidden className="text-green-700" />
+                Nicio greșeală semnalată: subagenții din spate nu au găsit probleme.
+              </p>
+            ) : (
+              <>
+                {pendingSuggestions.length > 0 && (
+                  <div className="flex max-h-52 flex-col gap-1.5 overflow-y-auto pr-1 lg:max-h-64">
+                    {pendingSuggestions.map((issue) => renderFlagSheet(issue))}
+                  </div>
+                )}
+                {laterSuggestions.length > 0 && (
+                  <>
+                    <button type="button" onClick={() => setShowLater((v) => !v)}
+                      aria-expanded={showLater}
+                      className="self-start rounded-full border border-[var(--border)] px-2.5 py-1 font-ui text-[11px] font-medium">
+                      {showLater
+                        ? "Ascunde amânatele"
+                        : `Mai târziu (${laterSuggestions.length})`}
+                    </button>
+                    {showLater && (
+                      <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-1">
+                        {laterSuggestions.map((issue) => renderFlagSheet(issue, true))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {chatTab === "dezvoltator" && (
+        <div aria-label="Dezvoltator: subagenți, analize, profil și evoluție"
+          className={`${expanded ? "flex" : "hidden"} min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:flex`}>
+      {/* Starea modelului, într-o singură linie curată */}
+      <p role="status" aria-label="Starea modelului AI"
+        className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-[11px] leading-snug">
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-green-600" />
+        <span>
+          <strong>Muse</strong> conectat · {modelProfileLabel(modelProfile)}
+          <span className="hidden lg:inline">
+            {" "}· corpus {corpusCount} + Theoreticon Mega (
+            {theoryRules.toLocaleString("ro-RO")} reguli)
+            {confirmedPresets > 0
+              ? ` + ${confirmedPresets} ${confirmedPresets === 1 ? "corecție confirmată" : "corecții confirmate"}`
+              : ""}
+            {evolutionData
+              ? ` · evoluție v${evolutionData.version}`
+              : ""}
+          </span>
+        </span>
+        <button type="button" onClick={onOpenLocalModel}
+          className="font-semibold text-[var(--accent)] underline underline-offset-2">
+          Modelul local<span className="hidden lg:inline">, pe calculatorul tău</span>
+        </button>
+      </p>
+
+      {/* Secțiunea de setări a chatului: profil + evoluție automată */}
+      {showChatSettings && (
+        <section ref={chatSettingsRef} aria-label="Setările chatului: profilul modelului și evoluția automată"
+          className="chat-msg-in rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 font-ui text-sm">
+          <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">
+            Profilul modelului
+          </h3>
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5" role="group"
+            aria-label="Alege profilul modelului">
+            <button type="button" aria-pressed={!isStudent}
+              onClick={() => switchProfile("administrator")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 font-semibold ${!isStudent ? "bg-[var(--rubric)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+              <ShieldCheck size={15} /> Administrator
+            </button>
+            <button type="button" aria-pressed={isStudent}
+              onClick={() => switchProfile("student")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 font-semibold ${isStudent ? "bg-[var(--gold)] text-black" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+              <GraduationCap size={15} /> Student
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs leading-snug text-[var(--dim)]">
+            {isStudent
+              ? "Studentul învață: nu aplică singur corecții, explică pedagogic (cu figurinele din toolbar), întreabă și înregistrează corecțiile tale ca lecții."
+              : "Administratorul corectează partitura/textul, fidel Theoreticon, martirii strict, cu raport și Undo; nesigurul doar propus."}
+          </p>
+          {!isStudent && (
+            <div className="mt-2 grid gap-1.5 text-[13px]">
+              <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <input type="checkbox" checked={adminPerms.canCorrectScore}
+                  aria-label="Administratorul poate corecta partitura"
+                  onChange={(e) => onAdminPermsChange({ canCorrectScore: e.target.checked })} />
+                Poate corecta partitura
+              </label>
+              <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <input type="checkbox" checked={adminPerms.canCorrectText}
+                  aria-label="Administratorul poate corecta textul"
+                  onChange={(e) => onAdminPermsChange({ canCorrectText: e.target.checked })} />
+                Poate corecta textul
+              </label>
+              <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <input type="checkbox" checked={adminPerms.strictMartyriae}
+                  aria-label="Administratorul verifică martiriile strict, după Theoreticon"
+                  onChange={(e) => onAdminPermsChange({ strictMartyriae: e.target.checked })} />
+                Verifică martiriile strict
+              </label>
+              <p className="text-[11px] leading-snug text-[var(--dim)]">
+                Permisiune oprită = doar raport și propuneri. Martiriile se
+                corectează doar cu confirmarea ta.
+              </p>
+            </div>
+          )}
+
+          <h3 className="mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]">
+            Evoluția automată
+          </h3>
+          <div role="status" aria-label="Starea evoluției automate"
+            className="mt-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[13px] leading-snug">
+            {evolution.isPending && <p>Încarc starea evoluției…</p>}
+            {evolutionData && (
+              <>
+                <p>
+                  <strong>Versiunea {evolutionData.version}</strong>
+                  {pipeline ? <> · pipeline local v{pipeline.version}</> : null}
+                  {" "}· {evolutionData.totalEvents} lecții în istoric
+                  {" "}· {evolutionData.confirmedPresets} preseturi confirmate
+                  {evolutionData.proposedPresets > 0
+                    ? ` · ${evolutionData.proposedPresets} propuse spre confirmare`
+                    : ""}
+                </p>
+                <p className="mt-1">
+                  {runEvolution.isPending
+                    ? "Evoluția rulează acum, singură…"
+                    : evolutionData.due
+                      ? `Am ${evolutionData.newEvents} lecții noi — pornesc singur actualizarea.`
+                      : `${evolutionData.newEvents} din ${evolutionData.threshold} lecții noi de la ultimul profil; la ${evolutionData.threshold} mă actualizez singur (sau la deschidere, când pragul e atins). Fiecare corecție, mutare, preset și document nou intră automat în setul de învățare.`}
+                </p>
+                {evaluation ? (
+                  <p className="mt-1">
+                    Ultima evaluare pe setul-test neatins ({evaluation.testItems}{" "}
+                    documente-test): neume{" "}
+                    <strong>{evaluation.neumePercent ?? "nemăsurat"}%</strong> ·
+                    martirii <strong>{evaluation.martyriaPercent ?? "nemăsurat"}%</strong> ·
+                    silabe <strong>{evaluation.syllablePercent ?? "nemăsurat"}%</strong>
+                    {evaluation.blocked
+                      ? <><br /><strong>Ultima actualizare a fost blocată:</strong>{" "}
+                          {evaluation.reason} Profilul vechi rămâne activ.</>
+                      : <><br />Fără scădere — actualizarea s-a aplicat.</>}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[var(--dim)]">
+                    Evaluarea cu cifre (neume/martirii/silabe %) vine din
+                    pipeline-ul local, pe setul-test neatins din test/;
+                    actualizarea se aplică automat doar dacă evaluarea nu
+                    scade, altfel se blochează și îți spun de ce.
+                  </p>
+                )}
+                {evolutionData.history.length > 0 && (
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-[var(--dim)]">
+                    {evolutionData.history.slice(0, 3).map((entry, i) => (
+                      <li key={i}>
+                        {new Date(entry.at).toLocaleDateString("ro-RO")} —{" "}
+                        {entry.blocked ? <strong>blocată: </strong> : null}
+                        {entry.summary}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+            {runEvolution.isPending && (
+              <div className="mt-2">
+                <ProgressBubble percent={evolutionProgress.percent}
+                  stageLabel={`${evolutionProgress.stageLabel} (${Math.round(evolutionProgress.elapsedSec)}s)`} />
+              </div>
+            )}
+            <button type="button" disabled={runEvolution.isPending}
+              onClick={() => runEvolution.mutate(true)}
+              className="mt-2 flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1.5 text-xs font-semibold disabled:opacity-45">
+              <Brain size={13} /> Actualizează evoluția acum
+            </button>
+          </div>
+        </section>
+      )}
+
+          {!showChatSettings && (
+            <button type="button" onClick={onOpenChatSettings}
+              className="flex items-center gap-1.5 self-start rounded-full border border-[var(--border)] px-2.5 py-1.5 font-ui text-xs font-medium">
+              <Settings size={13} aria-hidden />
+              Profilul modelului și evoluția automată
+            </button>
+          )}
+      {/* Subagenții, în spate (fila Dezvoltator): lucrează în fundal,
+          fiecare cu starea lui; greșelile găsite apar în Chat ca
+          sheet-uri cu steguleț roșu. */}
+      <div aria-label="Subagenți de analiză">
+        <div className="mb-1 flex items-center gap-2">
+          <p className="font-ui text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+            Subagenți de analiză — în spate
+          </p>
+          <button type="button" onClick={runAgents}
+            className="rounded-full border border-[var(--border)] px-2 py-0.5 font-ui text-[11px] font-medium">
+            Pornește analiza
+          </button>
+          {correctionSuggestions.length > 0 && (
+            <button type="button" onClick={() => onStartVideo()}
+              title="Redă animat, pas cu pas în partitură, toate corecturile propuse (înainte → după), cu Play/Pauză și progres %"
+              className="flex items-center gap-1 rounded-full bg-[var(--gold)] px-2 py-0.5 font-ui text-[11px] font-semibold text-black">
+              <Play size={11} /> Analiză video
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          {ANALYSIS_AGENTS.map((agent) => {
+            const status = agentStatus[agent.id];
+            const count = agentCount(agent.id);
+            const analysisId: AnalysisId = agent.id === "martirii" ? "martirii"
+              : agent.id === "asezare" ? "temporale"
+              : agent.id === "text" ? "text"
+              : agent.id === "cadente" ? "cadenta" : "corpus";
+            const suggestion = analysisSuggestions.find(
+              (item) => item.id === analysisId);
+            return (
+              <button key={agent.id} type="button" disabled={busy}
+                onClick={() => void runStaged(
+                  `${agent.name}: ${suggestion?.label ?? agent.task}`,
+                  suggestion?.stages ?? ["Citesc partitura", "Analizez în cod", "Raportez cu citări"],
+                  () => onRunAnalysis(analysisId))}
+                aria-label={`Subagent ${agent.name}: ${agent.task}. ${status.state === "gata" ? `Gata, ${count} sugestii` : status.state === "lucru" ? `În lucru, ${status.percent}%` : "În așteptare"}`}
+                className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-left font-ui text-xs disabled:opacity-45">
+                <span className="shrink-0 font-semibold">{agent.name}</span>
+                <span className="hidden min-w-0 flex-1 truncate text-[var(--dim)] sm:block">
+                  {agent.task}
+                </span>
+                <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
+                  <span className="block h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                    style={{ width: `${status.percent}%` }} />
+                </span>
+                <span className="shrink-0 font-medium" role="status">
+                  {status.state === "gata"
+                    ? `gata · ${count} ${count === 1 ? "sugestie" : "sugestii"}`
+                    : status.state === "lucru"
+                      ? `în lucru ${status.percent}%`
+                      : "în așteptare"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <TrainingPanel onNotice={onNotice} />
+
+      {/* Sugestiile de corectură ale subagenților: elementul se
+          selectează automat la apăsare, explicația cu citare,
+          Aplică / Respinge / Mai târziu și analiza video. Raportul
+          Axion (24) stă grupat pe subagent, deasupra verificării
+          curente; nimic nu se aplică fără confirmarea lui Stefan. */}
+      {agentsRan && (
+        <div aria-label="Sugestii de corectură">
+          <div className="mb-1 flex items-center gap-2">
+            <p className="font-ui text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+              Sugestii de corectură ({pendingSuggestions.length})
+            </p>
+            {reportSuggestions.length > 0 && (
+              <button type="button" disabled={busy}
+                onClick={() => onStartVideo(reportSuggestions[0])}
+                title="Redă animat cele 24 de sugestii din raport, pas cu pas în partitură, înainte → după, cu Play/Pauză și progres %"
+                className="flex items-center gap-1 rounded-full bg-[var(--gold)] px-2 py-0.5 font-ui text-[11px] font-semibold text-black disabled:opacity-45">
+                <Play size={11} /> Video raport ({reportSuggestions.length})
+              </button>
+            )}
+          </div>
+          {pendingSuggestions.length === 0 && laterSuggestions.length === 0 ? (
+            <p className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-xs">
+              Nicio sugestie de corectură: subagenții nu au găsit probleme.
+            </p>
+          ) : (
+            <>
+              {(() => {
+                const renderCard = (issue: ScoreIssue) => {
+                  const key = suggestionKey(issue);
+                  const agentName = ANALYSIS_AGENTS.find(
+                    (agent) => agent.id === issue.agent)?.name ?? issue.agent;
+                  return (
+                    <div key={key}
+                      className="rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 font-ui text-xs">
+                      <button type="button" disabled={busy}
+                        onClick={() => onSelectSuggestion(issue)}
+                        aria-label={`Selectează în partitură: ${issue.label}`}
+                        className="block w-full text-left disabled:opacity-45">
+                        <strong>{issue.label}</strong>
+                        <span className="text-[var(--dim)]">
+                          {" "}· {agentName} · {issue.severity}
+                          {issue.confidence ? ` · încredere ${issue.confidence}` : ""}
+                        </span>
+                        <span className="mt-0.5 block leading-snug">
+                          {issue.messages[0]}
+                        </span>
+                        {issue.proposal && (
+                          <span className="mt-0.5 block leading-snug text-[var(--dim)]">
+                            Propunerea: {issue.proposal}
+                          </span>
+                        )}
+                      </button>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        <button type="button" disabled={busy}
+                          onClick={() => {
+                            const result = onApplySuggestion(issue);
+                            setSuggestionState((prev) => ({
+                              ...prev,
+                              [key]: isStudent ? "proposed" : "applied",
+                            }));
+                            confirmInChat(
+                              `${isStudent ? "Propune corecția" : "Aplică sugestia"}: ${issue.label}`,
+                              result);
+                          }}
+                          className="rounded-full bg-[var(--accent)] px-2.5 py-1 font-semibold text-[var(--on-accent)] disabled:opacity-45">
+                          {isStudent ? "Propune" : "Aplică"}
+                        </button>
+                        <button type="button" disabled={busy}
+                          onClick={() => {
+                            onSelectSuggestion(issue);
+                            onStartVideo(issue);
+                          }}
+                          title="Redă animat corectura în partitură, înainte → după, cu Play/Pauză și progres %"
+                          className="flex items-center gap-1 rounded-full bg-[var(--gold)] px-2.5 py-1 font-semibold text-black disabled:opacity-45">
+                          <Play size={11} /> Analiză video
+                        </button>
+                        <button type="button" disabled={busy}
+                          onClick={() => setSuggestionState((prev) => ({
+                            ...prev, [key]: "rejected",
+                          }))}
+                          className="rounded-full border border-[var(--border)] px-2.5 py-1 disabled:opacity-45">
+                          Respinge
+                        </button>
+                        <button type="button" disabled={busy}
+                          onClick={() => setSuggestionState((prev) => ({
+                            ...prev, [key]: showLater ? "rejected" : "later",
+                          }))}
+                          className="rounded-full border border-[var(--border)] px-2.5 py-1 disabled:opacity-45">
+                          {showLater ? "Respinge definitiv" : "Mai târziu"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                };
+                if (showLater) {
+                  return laterSuggestions.length > 0 ? (
+                    <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto pr-1">
+                      {laterSuggestions.map(renderCard)}
+                    </div>
+                  ) : null;
+                }
+                return (
+                  <div className="flex max-h-80 flex-col gap-1.5 overflow-y-auto pr-1">
+                    {reportSuggestions.length > 0 && (
+                      <>
+                        <p className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-[11px] leading-snug">
+                          {AXION_REPORT_SUMMARY}
+                        </p>
+                        {ANALYSIS_AGENTS.map((agent) => {
+                          const group = pendingReport.filter(
+                            (issue) => issue.agent === agent.id);
+                          if (group.length === 0) return null;
+                          return (
+                            <div key={agent.id} className="flex flex-col gap-1.5">
+                              <p className="font-ui text-[11px] font-bold text-[var(--dim)]">
+                                {agent.name} — raport ({group.length})
+                              </p>
+                              {group.map(renderCard)}
+                            </div>
+                          );
+                        })}
+                      </>
+                    )}
+                    {pendingGeneric.length > 0 && (
+                      <>
+                        <p className="font-ui text-[11px] font-bold text-[var(--dim)]">
+                          Din verificarea curentă ({pendingGeneric.length})
+                        </p>
+                        {pendingGeneric.slice(0, 12).map(renderCard)}
+                        {pendingGeneric.length > 12 && (
+                          <p className="font-ui text-[11px] text-[var(--dim)]">
+                            … și încă {pendingGeneric.length - 12} sugestii — butonul
+                            „Greșeli” te duce pe rând la toate.
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
+            </>
+          )}
+          {laterSuggestions.length > 0 && (
+            <button type="button" onClick={() => setShowLater((v) => !v)}
+              aria-expanded={showLater}
+              className="mt-1 self-start rounded-full border border-[var(--border)] px-2.5 py-1 font-ui text-[11px] font-medium">
+              {showLater
+                ? "Arată sugestiile curente"
+                : `Mai târziu (${laterSuggestions.length})`}
+            </button>
+          )}
+        </div>
+      )}
+
+
+      {/* Sugestii de analiză, generate din partitura deschisă și
+          selecție: apăsarea rulează analiza cu progres % și raport
+          scurt cu citări. */}
+      <div aria-label="Sugestii de analiză">
+        <p className="mb-1 font-ui text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+          Sugestii de analiză
+        </p>
+        <div className="flex flex-wrap gap-1 font-ui text-xs">
+          {analysisSuggestions.map((suggestion) => (
+            <button key={suggestion.id} type="button" disabled={busy}
+              title={suggestion.hint}
+              aria-label={`Analiză: ${suggestion.label}. ${suggestion.hint}`}
+              onClick={() => {
+                if (suggestion.id === "greseli") onOpenIssues();
+                void runStaged(suggestion.label, suggestion.stages,
+                  () => onRunAnalysis(suggestion.id));
+              }}
+              className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 disabled:opacity-45 ${suggestion.id === "greseli" ? "border border-[var(--rubric)] font-semibold text-[var(--rubric)]" : "border border-[var(--gold)] font-medium"}`}>
+              {suggestion.id === "greseli"
+                ? <TriangleAlert size={13} /> : <Search size={13} />}
+              {suggestion.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+        </div>
+      )}
+
+      <div ref={scrollRef}
+        className={`chat-scroll min-h-16 flex-col gap-2 overflow-y-auto pr-1 lg:flex ${expanded ? (chatTab === "dezvoltator" ? "flex h-[18dvh] flex-none lg:h-auto lg:max-h-40" : "flex min-h-0 flex-1") : "hidden lg:min-h-0 lg:flex-1"}`}
+        aria-label="Conversația cu asistentul psaltic">
         {messages.length === 0 && (
-          <p className="rounded-lg bg-[var(--surface-2)] px-3 py-2 font-ui text-sm leading-snug">
-            Sunt alături de partitură. Selectează o neumă sau o frază — se evidențiază cu auriu —
-            apoi întreabă-mă despre ea, cere verificarea martiriilor sau diortosirea în română.
+          <p className="chat-msg-in mr-4 rounded-2xl rounded-bl-md bg-[var(--surface-2)] px-3.5 py-2.5 text-[15px] leading-relaxed">
+            {isStudent
+              ? "Sunt studentul tău, fidel Theoreticon Mega: învăț de la tine. "
+                + "Apasă „Verifică partitura” sau „Verifică martiriile” și îți "
+                + "explic pedagogic ce aș schimba și de ce, cu citarea regulii "
+                + "și figurina potrivită din toolbar — fără să aplic nimic "
+                + "singur. Corecțiile tale intră în istoric ca lecții, iar "
+                + "evoluția se actualizează singură."
+              : "Sunt administratorul partiturii tale, fidel Theoreticon Mega. "
+                + "Apasă „Corectează partitura”, „Corectează textul” sau "
+                + "„Verifică martiriile”: lucrez instant în cod, raportez "
+                + "fiecare corecție cu citare și o anulezi cu Undo; nesigurul "
+                + "îți propun, nu aplic singur. Profilul și evoluția automată "
+                + "se setează din rotița chatului."}
           </p>
         )}
         {messages.map((message, i) => (
-          <div key={i} className={`rounded-xl px-3 py-2 text-[15px] leading-snug ${
+          <div key={i} className={`chat-msg-in px-3.5 py-2.5 text-[15px] leading-relaxed ${
             message.role === "user"
-              ? "ml-8 bg-[var(--accent)] text-[var(--on-accent)]"
-              : "mr-4 bg-[var(--surface-2)]"
+              ? "ml-10 rounded-2xl rounded-br-md bg-[var(--accent)] text-[var(--on-accent)]"
+              : "mr-4 rounded-2xl rounded-bl-md bg-[var(--surface-2)]"
           }`}>
             {message.selectionLabel && message.role === "user" && (
               <p className="mb-1 font-ui text-[11px] font-semibold opacity-85">{message.selectionLabel}</p>
             )}
-            <p className="whitespace-pre-wrap">{message.content}</p>
+            <p className="whitespace-pre-wrap">{renderChatText(message.content)}</p>
           </div>
         ))}
-        {(chat.isPending || diortosi.isPending) && (
-          <p className="flex items-center gap-2 font-ui text-sm text-[var(--dim)]">
-            <Loader2 size={16} className="animate-spin" /> {diortosi.isPending ? "Diortosesc fraza pe melodie…" : "Mă gândesc…"}
-          </p>
+        {staged && (
+          <ProgressBubble percent={staged.percent} stageLabel={staged.stageLabel}
+            doneLabel="Gata" />
+        )}
+        {chat.isPending && (
+          <ProgressBubble percent={chatProgress.percent}
+            stageLabel={`${chatProgress.stageLabel} (${Math.round(chatProgress.elapsedSec)}s)`} />
+        )}
+        {diortosi.isPending && (
+          <ProgressBubble percent={diortosiProgress.percent}
+            stageLabel={`${diortosiProgress.stageLabel} (${Math.round(diortosiProgress.elapsedSec)}s)`} />
+        )}
+        {!busy && doneFlash && (
+          <ProgressBubble percent={100} stageLabel="" doneLabel={doneFlash} />
         )}
       </div>
 
-      {selectionLabel ? (
-        <p className="flex items-center gap-2 rounded-lg border border-[var(--gold)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-xs font-medium">
-          <span className="inline-block h-3 w-3 shrink-0 rounded-sm bg-[var(--gold)]" aria-hidden />
-          {selectionLabel}
-        </p>
-      ) : (
-        <p className="rounded-lg bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-xs text-[var(--dim)]">
-          Nicio selecție — atinge o neumă din partitură.
-        </p>
+      {/* Selecția curentă, mereu deasupra câmpului de scriere */}
+      <p role="status" aria-label="Selecția curentă din partitură"
+        className={`${hasSelection ? "flex" : "hidden lg:flex"} items-center gap-2 rounded-lg border border-[var(--gold)] bg-[var(--gold-soft)] px-2.5 py-1.5 font-ui text-xs leading-snug`}>
+        <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${hasSelection ? "bg-[var(--gold)]" : "bg-[var(--dim)]"}`} />
+        <span className="min-w-0">
+          {hasSelection
+            ? <><strong>{selectionLabel}</strong>{selectionDetail ? <> · {selectionDetail}</> : null}
+              {" · "}nota calculată <strong className="text-[var(--rubric)]">{computedNoteName}</strong></>
+            : <>{modeLabel} · nicio selecție — atinge o neumă din partitură și o văd aici.</>}
+        </span>
+      </p>
+
+      {chatTab === "chat" && (
+        <>
+      {/* Acțiuni rapide, ca pastile apăsabile */}
+      <div className="flex shrink-0 flex-wrap gap-1 font-ui text-xs" aria-label="Acțiuni rapide pentru selecție">
+        {pendingStudentLabel && (
+          <button type="button" disabled={busy}
+            onClick={() => void runStaged(
+              `Aplică totuși: ${pendingStudentLabel}`,
+              ["Citesc propunerea confirmată", "Aplic în cod, instant", "Raportez cu citări"],
+              onApplyStudentProposal)}
+            className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-[var(--on-accent)] disabled:opacity-45">
+            <Check size={13} /> Aplică totuși ({pendingStudentLabel})
+          </button>
+        )}
+        <button type="button" disabled={busy}
+          onClick={() => void runStaged(
+            isStudent ? "Verifică partitura" : "Corectează partitura",
+            ["Verific căsuțele și regulile", isStudent ? "Îți arăt ce aș corecta" : "Corectez în cod, instant", "Raportez cu citări"],
+            onCorrectScore)}
+          title={isStudent
+            ? "Student: verific așezarea semnelor, combinațiile interzise, spațierea de 2 mm și căsuțele și îți explic ce aș corecta, fără să aplic nimic"
+            : "Administrator: verifică și corectează așezarea semnelor, combinațiile interzise, spațierea de 2 mm și căsuțele, conform corpusului, corecțiilor tale confirmate și Theoreticonului; raport cu citări în chat, Undo anulează"}
+          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--rubric)] px-2.5 py-1.5 font-semibold text-white disabled:opacity-45">
+          <ShieldCheck size={13} /> {isStudent ? "Verifică partitura" : "Corectează partitura"}
+        </button>
+        <button type="button" disabled={busy}
+          onClick={() => void runStaged(
+            isStudent ? "Verifică textul" : "Corectează textul",
+            ["Verific silabele și ortografia", isStudent ? "Îți arăt ce aș corecta" : "Corectez în cod, instant", "Raportez cu surse"],
+            onCorrectText)}
+          title={isStudent
+            ? "Student: verific silabele, ortografia și alinierea și îți explic ce aș corecta, fără să aplic nimic"
+            : "Administrator: corectează silabele de sub neume, ortografia greacă/română și alinierea silabă–neumă, cu glosarul și memoria de fraze; ce e nesigur rămâne propus"}
+          className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--rubric)] px-2.5 py-1.5 font-semibold text-[var(--rubric)] disabled:opacity-45">
+          <Type size={13} /> {isStudent ? "Verifică textul" : "Corectează textul"}
+        </button>
+        <button type="button" disabled={busy}
+          onClick={() => void runStaged(
+            "Verifică martiriile",
+            ["Calculez sunetele din intervale", "Compar cu ihosul din Theoreticon", "Raportez fiecare martirie"],
+            () => onVerifyMartyriae().join("\n"))}
+          title="Verifică strict fiecare martirie față de ihosul ei din Theoreticon (inițială/mediană/finală, sunetul calculat, fthora activă); cele greșite se semnalează roșu, cu corecția propusă și citarea"
+          className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--rubric)] px-2.5 py-1.5 font-medium text-[var(--rubric)] disabled:opacity-45">
+          <Scale size={13} /> Verifică martiriile
+        </button>
+        {martyriaProposalCount > 0 && (
+          <button type="button" disabled={busy}
+            onClick={() => void runStaged(
+              "Aplică corecția martiriilor",
+              ["Citesc corecția propusă", "Aplic martiriile confirmate", "Verific din nou martiriile"],
+              onApplyMartyriae)}
+            title="Confirmarea ta: aplică martiria corectă propusă la verificarea strictă; Undo anulează"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-[var(--on-accent)] disabled:opacity-45">
+            <Check size={13} /> Aplică corecția martiriilor ({martyriaProposalCount})
+          </button>
+        )}
+        {canUndo && (
+          <button type="button" disabled={busy}
+            onClick={() => confirmInChat("Anulează ultima schimbare (Undo)", onUndo())}
+            aria-label="Anulează ultima schimbare (Undo)"
+            className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1.5 font-medium disabled:opacity-45">
+            <RotateCcw size={13} /> Undo
+          </button>
+        )}
+        <button type="button" disabled={busy}
+          onClick={() => void runStaged(
+            isStudent ? "Verifică conform corpusului" : "Așază conform corpusului",
+            ["Compar fiecare căsuță cu corpusul", isStudent ? "Îți arăt ce aș reașeza" : "Reașez căsuțele în cod", "Raportez cu citări"],
+            onPlaceCorpus)}
+          title="Compară fiecare căsuță cu regulile extrase din partiturile-model și imaginile tale, cu regulile din Theoreticon Mega și cu corecțiile tale confirmate, apoi reașază toată partitura la 2 mm între căsuțe"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--gold)] px-2.5 py-1.5 font-semibold text-black disabled:opacity-45">
+          <Brain size={13} /> {isStudent ? "Verifică conform corpusului" : "Așază conform corpusului"}
+        </button>
+        <button type="button" disabled={busy}
+          onClick={() => void runStaged(
+            "Pune textul în justify",
+            ["Citesc rândurile partiturii", "Întind rândurile complete la marginea dreaptă", "Gata"],
+            onSetJustify)}
+          title="Justify real: rândurile complete se întind uniform până la marginea dreaptă, minim 2 mm între căsuțe; ultimul rând scurt rămâne natural"
+          className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1.5 font-medium disabled:opacity-45">
+          <AlignJustify size={13} /> Justify
+        </button>
+        {isStudent && (
+          <button type="button" disabled={busy} onClick={onOpenFigurine}
+            className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1.5 font-medium disabled:opacity-45">
+            <Images size={13} /> Figurinele din Theoreticon
+          </button>
+        )}
+        {hasSelection ? (
+          <>
+            <button type="button" disabled={busy}
+              onClick={() => send(isStudent
+                ? "Explică-mi pedagogic, ca unui elev, semnul selectat: ce este, cum se cântă, cum se așază corect și ce figurină din Theoreticon îl arată, cu regula și pagina."
+                : "Explică-mi scurt semnul selectat: ce este, cum se cântă și cum se așază corect, cu regula din Theoreticon dacă există.")}
+              className="shrink-0 rounded-full border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-45">
+              Explică semnul
+            </button>
+            {selectionLyrics.trim() && (
+              <button type="button" disabled={busy}
+                onClick={() => { onExpand(); diortosi.mutate(); }}
+                className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1.5 font-medium disabled:opacity-45">
+                <Languages size={13} /> Diortosește fraza
+              </button>
+            )}
+            <button type="button" disabled={busy || !canNudge}
+              aria-label="Mută semnul selectat mai sus"
+              onClick={() => confirmInChat("Mută mai sus", onNudge(-1))}
+              className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-45">
+              <ArrowUp size={13} /> Mai sus
+            </button>
+            <button type="button" disabled={busy || !canNudge}
+              aria-label="Mută semnul selectat mai jos"
+              onClick={() => confirmInChat("Mută mai jos", onNudge(1))}
+              className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-45">
+              <ArrowDown size={13} /> Mai jos
+            </button>
+            <button type="button" disabled={busy || !canNudge}
+              onClick={() => {
+                onApplyWholeScore();
+                confirmInChat("Aplică la toată partitura",
+                  "Aplic așezarea semnului selectat la toate neumele de același fel din partitură. Confirmarea cu numărul de neume modificate apare sus; Undo o anulează.");
+              }}
+              className="shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-[var(--on-accent)] disabled:opacity-45">
+              Aplică la toată partitura
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" disabled={busy}
+              onClick={() => send(`Ce glas e acesta (${modeLabel})? Spune-mi scurt isonul, martiria inițială, dominantele și cadențele, cu pagina din Theoreticon.`)}
+              className="hidden shrink-0 rounded-full border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-45 lg:block">
+              Ce glas e acesta?
+            </button>
+            <button type="button" disabled={busy}
+              onClick={() => send("Cum se așază corect gorgonul, klasma și vareia pe o neumă compusă? Scurt, cu regulile din Theoreticon.")}
+              className="hidden shrink-0 rounded-full border border-[var(--border)] px-2.5 py-1.5 disabled:opacity-45 lg:block">
+              Cum așez semnele?
+            </button>
+          </>
+        )}
+      </div>
+
+        </>
       )}
 
-      <div className="rounded-lg border border-[var(--border)] p-2">
-        <label htmlFor="greek-phrase" className="flex items-center gap-1 font-ui text-xs font-semibold">
-          <Languages size={14} /> Diortosire greacă → română
-        </label>
-        <input id="greek-phrase" {...FIELDS.diortosi.greekText} value={greekInput}
-          onChange={(e) => setGreekInput(e.target.value)}
-          placeholder={selectionLyrics ? `Fraza selectată: ${selectionLyrics}` : "Scrie fraza grecească sau selecteaz-o în partitură"}
-          className="font-greek mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-[15px]" />
-        <button type="button" disabled={!canDiortosi || diortosi.isPending}
-          onClick={() => diortosi.mutate()}
-          className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 font-ui text-sm font-medium text-[var(--on-accent)] disabled:opacity-45">
-          {diortosi.isPending ? <Loader2 size={16} className="animate-spin" /> : <Languages size={16} />}
-          Diortosește selecția ({selectedNotes.length} neume)
-        </button>
-        <p className="mt-1 font-ui text-[11px] leading-snug text-[var(--dim)]">
-          Folosește glosarul și memoria de fraze; propunerea apare evidențiată în pagină și se aplică doar la confirmare.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-1 font-ui text-xs">
-        {[
-          "Ce semn este acesta și cum se cântă?",
-          "Verifică martiriile frazei selectate.",
-          "Cum se potrivește accentul românesc pe melodia aceasta?",
-          "Ce înseamnă textul grecesc selectat?",
-        ].map((prompt) => (
-          <button key={prompt} type="button" onClick={() => send(prompt)} disabled={chat.isPending}
-            className="rounded-full border border-[var(--border)] px-2.5 py-1.5 text-left">
-            {prompt}
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-1">
+      <form onSubmit={(e) => { e.preventDefault(); send(input); }}
+        className="flex shrink-0 items-center gap-1.5">
         <label className="sr-only" htmlFor="chat-input">Întreabă asistentul psaltic</label>
         <input id="chat-input" {...FIELDS.chat.message} value={input} onChange={(e) => setInput(e.target.value)}
-          placeholder="Întreabă despre selecție, martirii, diortosire…"
-          className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 font-ui text-sm" />
-        <button type="submit" disabled={chat.isPending || !input.trim()} aria-label="Trimite mesajul"
-          className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 font-ui text-sm font-medium text-[var(--on-accent)] disabled:opacity-45">
+          placeholder={hasSelection ? "Întreabă despre selecție…" : "Scrie întrebarea aici…"}
+          className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 font-ui text-sm outline-none focus:border-[var(--accent)]" />
+        <button type="submit" disabled={busy || !input.trim()} aria-label="Trimite mesajul"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-4 py-2.5 font-ui text-sm font-semibold text-[var(--on-accent)] disabled:opacity-45">
           <Send size={16} /> Trimite
         </button>
       </form>
@@ -2314,38 +6143,321 @@ function CorpusPanel({ state, onNotice }: { state: State; onNotice: (notice: str
   );
 }
 
-function LearningPanel({ state, martyriaReport, onVerify }: {
+const LEARNING_KIND_LABELS: Record<string, string> = {
+  neuma_inserata: "Neumă inserată",
+  element_inserat: "Element inserat",
+  neuma_stearsa: "Neumă ștearsă",
+  element_sters: "Element șters",
+  neuma_inlocuita: "Neumă înlocuită",
+  semn_asezat: "Semn așezat",
+  reglaj_vertical: "Reglaj sus/jos",
+  mutare: "Mutare în partitură",
+  silaba: "Silabă",
+  rand: "Capăt de rând",
+  editare: "Editare",
+  editare_bloc: "Editare în bloc",
+  asezare_pagina: "Așezare pagină",
+  asezare_conform_corpusului: "Așezare conform corpusului",
+  cerere_chat: "Cerere în chat",
+  cerere_diortosire: "Cerere de diortosire",
+  cerere_transcriere: "Cerere de transcriere",
+  propunere_confirmata: "Propunere confirmată",
+  propunere_respinsa: "Propunere respinsă",
+  corectie: "Corecție",
+  preset_confirmat: "Preset confirmat",
+  preset_corectat: "Preset corectat",
+  preset_aplicat: "Preset aplicat",
+  preset_propagat: "Prestabilită propagată",
+  preset_propagare_anulata: "Propagare anulată (undo)",
+  preset_propagare_refacuta: "Propagare refăcută (redo)",
+  preset_sters: "Preset șters",
+  profil_actualizat: "Profil actualizat",
+  anulare: "Anulare (undo)",
+  refacere: "Refacere (redo)",
+};
+const LEARNING_FILTERS: Array<{ key: string; label: string; kinds: string[] | null }> = [
+  { key: "toate", label: "Tot istoricul", kinds: null },
+  {
+    key: "miscari", label: "Mișcări și așezări",
+    kinds: ["neuma_inserata", "element_inserat", "neuma_stearsa", "element_sters",
+      "neuma_inlocuita", "semn_asezat", "reglaj_vertical", "mutare", "rand",
+      "asezare_pagina", "asezare_conform_corpusului", "editare", "editare_bloc", "silaba", "anulare", "refacere"],
+  },
+  {
+    key: "cereri", label: "Ce i-am cerut AI-ului",
+    kinds: ["cerere_chat", "cerere_diortosire", "cerere_transcriere",
+      "propunere_confirmata", "propunere_respinsa", "corectie"],
+  },
+  {
+    key: "preseturi", label: "Preseturi și profil",
+    kinds: ["preset_confirmat", "preset_corectat", "preset_aplicat", "preset_propagat",
+      "preset_propagare_anulata", "preset_propagare_refacuta",
+      "preset_sters", "profil_actualizat"],
+  },
+];
+
+
+// Dialogul de propagare a prestabilitei: înainte de aplicare arată câte
+// neume vor fi modificate, cu opțiunile doar aceasta / toate de acest
+// tip / toate din categorie și, la alegere, în toate documentele.
+function PresetPropagationDialog({ request, documentId, elementsJson, onClose, onApplied }: {
+  request: PresetPropagationRequest;
+  documentId: number;
+  elementsJson: string;
+  onClose: () => void;
+  onApplied: (
+    result: ApiResponse<typeof api, "propagatePreset">,
+    request: PresetPropagationRequest,
+  ) => void;
+}) {
+  const [scope, setScope] = useState<"single" | "tip" | "categorie">("tip");
+  const [allDocuments, setAllDocuments] = useState(false);
+  const [error, setError] = useState("");
+  const preview = useQuery({
+    queryKey: [
+      "preset-preview", request.descriptor.baseQ, request.descriptor.signKind,
+      request.descriptor.signValue, request.descriptor.side,
+      request.offsetSteps, documentId,
+    ],
+    queryFn: () => api.previewPresetPropagation({
+      descriptor: request.descriptor,
+      offsetSteps: request.offsetSteps,
+      currentDocumentId: documentId,
+      currentElementsJson: elementsJson,
+    }),
+  });
+  const propagate = useMutation({
+    mutationFn: () => api.propagatePreset({
+      descriptor: request.descriptor,
+      offsetSteps: request.offsetSteps,
+      scope,
+      allDocuments: scope !== "single" && allDocuments,
+      currentDocumentId: documentId,
+      currentElementsJson: elementsJson,
+      selectedElementId: request.selectedElementId ?? "",
+    }),
+    onSuccess: (result) => onApplied(result, request),
+    onError: () => setError(
+      "Propagarea nu a putut fi aplicată acum. Nimic nu s-a schimbat; reîncearcă."),
+  });
+  const counts = preview.data;
+  const countText = (
+    entry: { matched: number; changed: number } | undefined,
+  ) => entry
+    ? `${entry.changed} ${entry.changed === 1 ? "neumă va fi modificată" : "neume vor fi modificate"} (din ${entry.matched} potrivite)`
+    : "se numără…";
+  const scopeOptions: Array<{
+    key: "single" | "tip" | "categorie"; title: string; detail: string;
+  }> = [
+    {
+      key: "single",
+      title: "Doar aceasta",
+      detail: request.selectedElementId
+        ? "Confirmă prestabilita; se schimbă doar neuma selectată."
+        : "Confirmă prestabilita fără să schimbe neumele existente.",
+    },
+    {
+      key: "tip",
+      title: "Toate de acest tip",
+      detail: `Combinația exactă (${request.label}): ${
+        countText(allDocuments ? counts?.tip.all : counts?.tip.current)} ${
+        allDocuments ? "în toate documentele" : "în documentul curent"}.`,
+    },
+    {
+      key: "categorie",
+      title: "Toate din categorie",
+      detail: request.descriptor.signKind === "base"
+        ? `Toată familia semnului bazic: ${
+          countText(allDocuments ? counts?.categorie.all : counts?.categorie.current)} ${
+          allDocuments ? "în toate documentele" : "în documentul curent"}.`
+        : `Același semn ajutător pe orice semn bazic: ${
+          countText(allDocuments ? counts?.categorie.all : counts?.categorie.current)} ${
+          allDocuments ? "în toate documentele" : "în documentul curent"}.`,
+    },
+  ];
+  return (
+    <div className="no-print fixed inset-0 z-30 flex items-end justify-center bg-black/45 p-3 sm:items-center"
+      role="dialog" aria-modal="true"
+      aria-label={`Confirmă prestabilita ${request.label}`}>
+      <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 font-ui text-sm shadow-2xl">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Brain size={17} /> Prestabilită: {request.label}
+        </h2>
+        <p className="mt-1 leading-snug text-[var(--dim)]">
+          Așezarea confirmată: <strong className="text-[var(--text)]">
+          {offsetStepsText(request.offsetSteps)}</strong>. Devine regula
+          pentru inserările viitoare și se poate aplica acum neumelor
+          existente. Fiecare actualizare creează memorie în istoricul de
+          învățare, iar Undo readuce și neumele, și presetul.
+        </p>
+        <fieldset className="mt-3 flex flex-col gap-2">
+          <legend className="font-semibold">Unde se aplică acum?</legend>
+          {scopeOptions.map((option) => (
+            <label key={option.key}
+              className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 ${
+                scope === option.key
+                  ? "border-[var(--gold)] bg-[var(--gold-soft)]"
+                  : "border-[var(--border)]"}`}>
+              <input type="radio" name="preset-scope" value={option.key}
+                checked={scope === option.key}
+                onChange={() => setScope(option.key)}
+                aria-label={option.title}
+                className="mt-1" />
+              <span>
+                <span className="block font-semibold">{option.title}</span>
+                <span className="block text-[13px] leading-snug text-[var(--dim)]">
+                  {option.detail}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <label className={`mt-3 flex items-start gap-2 rounded-xl border border-[var(--border)] px-3 py-2 ${
+          scope === "single" ? "opacity-50" : "cursor-pointer"}`}>
+          <input type="checkbox" checked={allDocuments}
+            disabled={scope === "single"}
+            onChange={(e) => setAllDocuments(e.target.checked)}
+            aria-label="Aplică în toate documentele"
+            className="mt-1" />
+          <span>
+            <span className="block font-semibold">În toate documentele</span>
+            <span className="block text-[13px] leading-snug text-[var(--dim)]">
+              {counts
+                ? `Nu doar în documentul curent, ci în toate cele ${counts.documentsTotal} documente. Numărătoarea de mai sus se actualizează.`
+                : "Nu doar în documentul curent, ci în toate documentele."}
+            </span>
+          </span>
+        </label>
+        {preview.isError && (
+          <p role="alert" className="mt-2 rounded-lg border border-[var(--accent)] px-3 py-2 text-[13px]">
+            Numărătoarea neumelor nu a putut fi încărcată. Poți confirma
+            „Doar aceasta” sau închide și reîncerca.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-2 rounded-lg border border-[var(--accent)] px-3 py-2 text-[13px]">
+            {error}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap justify-end gap-2 pb-safe">
+          <button type="button" onClick={onClose} disabled={propagate.isPending}
+            className="rounded-lg border border-[var(--border)] px-3 py-2 disabled:opacity-50">
+            Renunță
+          </button>
+          <button type="button" onClick={() => propagate.mutate()}
+            disabled={propagate.isPending || (scope !== "single" && preview.isPending)}
+            aria-label="Confirmă prestabilita și aplică propagarea"
+            className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 font-semibold text-[var(--on-accent)] disabled:opacity-50">
+            {propagate.isPending
+              ? <Loader2 size={15} className="animate-spin" />
+              : <Check size={15} />}
+            Confirmă prestabilita
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LearningPanel({ state, martyriaReport, onVerify, currentDocumentId, onShowElement, onOpenPresetDialog }: {
   state: State;
   martyriaReport: string[];
   onVerify: () => void;
+  currentDocumentId: number;
+  onShowElement: (index: number) => void;
+  onOpenPresetDialog: (request: PresetPropagationRequest) => void;
 }) {
+  const queryClient = useQueryClient();
   const [exporting, setExporting] = useState(false);
+  const [filter, setFilter] = useState("toate");
+  const [message, setMessage] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const learning = useQuery({
+    queryKey: ["learning"],
+    queryFn: () => api.getLearning({ limit: 300, kind: "" }),
+  });
+  const invalidateLearning = () => {
+    void queryClient.invalidateQueries({ queryKey: ["learning"] });
+    void queryClient.invalidateQueries({ queryKey: ["state"] });
+  };
+  const analyze = useMutation({
+    mutationFn: () => api.analyzeLearning({}),
+    onSuccess: (result) => {
+      setMessage(result.message);
+      invalidateLearning();
+    },
+    onError: () => setMessage("Profilul nu a putut fi actualizat acum. Reîncearcă."),
+  });
+  const updatePreset = useMutation({
+    mutationFn: (args: {
+      id: number; action: "confirm" | "setOffset" | "delete";
+      offsetSteps?: number;
+    }) => api.updatePlacementPreset(args),
+    onSuccess: (_result, args) => {
+      setMessage(args.action === "delete"
+        ? "Presetul a fost șters; combinația revine la poziția automată."
+        : "Presetul e confirmat și se aplică la inserările următoare ale combinației.");
+      invalidateLearning();
+    },
+    onError: () => setMessage("Presetul nu a putut fi actualizat. Reîncearcă."),
+  });
+  const clearHistory = useMutation({
+    mutationFn: (includePresets: boolean) =>
+      api.deleteLearningHistory({ includePresets }),
+    onSuccess: (result) => {
+      setConfirmClear(false);
+      setMessage(
+        `Istoric șters: ${result.eventsDeleted} evenimente, ${result.profilesDeleted} profiluri` +
+        (result.presetsDeleted > 0 ? `, ${result.presetsDeleted} preseturi.` : ". Preseturile au rămas."));
+      invalidateLearning();
+    },
+    onError: () => setMessage("Istoricul nu a putut fi șters. Reîncearcă."),
+  });
   const exportDataset = async () => {
     setExporting(true);
     try {
       const result = await api.exportDataset({});
       downloadText("dataset-psaltic.jsonl", result.jsonl, "application/x-ndjson");
+      setMessage(`Dataset exportat: ${result.lines} linii (istoric, preseturi, profil, corecții, glosar, fraze, corpus normativ).`);
     } finally {
       setExporting(false);
     }
   };
 
+  const data = learning.data;
+  const activeFilter = LEARNING_FILTERS.find((f) => f.key === filter);
+  const visibleEvents = (data?.events ?? []).filter(
+    (event) => !activeFilter?.kinds || activeFilter.kinds.includes(event.kind));
+  const confirmedPresets = (data?.presets ?? []).filter(
+    (preset) => preset.status === "confirmat" || preset.status === "corectat");
+  const proposedPresets = (data?.presets ?? []).filter(
+    (preset) => preset.status === "propus" || preset.status === "observare");
+
   return (
     <div className="flex flex-col gap-3 font-ui text-sm">
       <p className="leading-snug text-[var(--dim)]">
-        Aplicația se dezvoltă constant din munca ta: fiecare corecție, diortosire confirmată și pagină
-        de corpus aprobată intră în glosar și în memoria de fraze, deci traducerile următoare sunt mai bune.
-        Jurnalul de corecții se exportă ca dataset pentru un viitor model de transcriere antrenat pe repertoriul tău.
+        <strong className="text-[var(--text)]">Modelul AI integrat învață din munca ta, în faza de testare.</strong>{" "}
+        Fiecare mișcare a neumelor (inserare, înlocuire, mutare stânga/dreapta), fiecare
+        așezare (semne temporale sus/jos, reglajul fin <em>Mai sus / Mai jos</em>, spațiere,
+        pagină) și fiecare cerere (chat, diortosire, transcriere, propunere confirmată sau
+        respinsă) se înregistrează în istoricul de mai jos, cu poziția și combinația exactă.
+        Din repetări își creează <strong className="text-[var(--text)]">metode prestabilite</strong> —
+        preseturi de așezare pe combinația semn bazic + semn temporal + parte — pe care ți le
+        propune spre confirmare și, după confirmare, le aplică singur la inserările următoare.
+        Profilul învățat intră în chat, diortosire și transcriere. Modelul rămâne Muse;
+        învățarea e memorie structurată și preseturi, nu reantrenarea unui model separat.
       </p>
+
       <dl className="grid grid-cols-2 gap-2">
         {[
-          ["Documente", state.documents.length],
+          ["Evenimente în istoric", data?.total ?? state.learningEventsCount],
+          ["Preseturi confirmate", confirmedPresets.length],
+          ["Preseturi propuse / în observare", proposedPresets.length],
+          ["Corecții înregistrate", state.correctionsCount],
           ["Termeni în glosar", state.glossary.length],
           ["Perechi de fraze", state.phrases.length],
-          ["Surse în corpus", state.corpus.length],
-          ["Corecții înregistrate", state.correctionsCount],
           ["Reguli Theoreticon Mega", state.theoryRules],
-          ["Termeni glosar teoretic", state.theoryTerms],
+          ["Documente", state.documents.length],
         ].map(([label, value]) => (
           <div key={String(label)} className="rounded-lg bg-[var(--surface-2)] px-2.5 py-2">
             <dt className="text-[11px] uppercase tracking-wide text-[var(--dim)]">{label}</dt>
@@ -2353,6 +6465,230 @@ function LearningPanel({ state, martyriaReport, onVerify }: {
           </div>
         ))}
       </dl>
+
+      {message && (
+        <p role="status" className="rounded-lg border border-[var(--gold)] bg-[var(--surface-2)] px-2.5 py-2 text-[13px] leading-snug">
+          {message}
+        </p>
+      )}
+
+      <section className="rounded-lg border border-[var(--border)] p-2" aria-label="Profilul învățat al AI-ului">
+        <h3 className="flex items-center gap-1 font-semibold">
+          <Brain size={15} /> Profilul învățat
+        </h3>
+        {learning.isPending && (
+          <p className="mt-1 flex items-center gap-2 text-[var(--dim)]">
+            <Loader2 size={15} className="animate-spin" /> Se încarcă istoricul…
+          </p>
+        )}
+        {data && !data.profile && (
+          <p className="mt-1 text-[13px] leading-snug text-[var(--dim)]">
+            Niciun profil încă. Lucrează în partitură — mișcă neume, reglează semne
+            sus/jos, cere diortosiri — apoi apasă „Actualizează profilul AI” și modelul
+            își rezumă ce a învățat despre așezările și cererile tale.
+          </p>
+        )}
+        {data?.profile && (
+          <div className="mt-1 flex flex-col gap-2 text-[13px] leading-snug">
+            <p>{data.profile.summary}</p>
+            <p className="text-[11px] text-[var(--dim)]">
+              Din {data.profile.basedOnEvents} evenimente · actualizat{" "}
+              {new Date(data.profile.createdAt).toLocaleString("ro-RO")} ·{" "}
+              {data.profilesCount} {data.profilesCount === 1 ? "versiune" : "versiuni"} în istoric
+            </p>
+            {data.profile.preferences.length > 0 && (
+              <div>
+                <h4 className="font-semibold">Preferințe învățate</h4>
+                <ul className="mt-1 flex flex-col gap-1.5">
+                  {data.profile.preferences.map((preference, i) => (
+                    <li key={i} className="rounded-lg bg-[var(--surface-2)] px-2.5 py-2">
+                      <span className="font-semibold">{preference.titlu}</span>
+                      <span className="ml-1 rounded-full border border-[var(--border)] px-1.5 py-0.5 text-[10px] uppercase">
+                        încredere {preference.incredere}
+                      </span>
+                      <span className="block">{preference.regula}</span>
+                      <span className="block text-[11px] text-[var(--dim)]">
+                        Dovezi: {preference.dovezi}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {data.profile.requests.length > 0 && (
+              <div>
+                <h4 className="font-semibold">Ce îi ceri de obicei</h4>
+                <ul className="mt-1 list-disc pl-5">
+                  {data.profile.requests.map((request, i) => <li key={i}>{request}</li>)}
+                </ul>
+              </div>
+            )}
+            {data.profile.recommendations.length > 0 && (
+              <div>
+                <h4 className="font-semibold">De testat / confirmat în continuare</h4>
+                <ul className="mt-1 list-disc pl-5">
+                  {data.profile.recommendations.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+        <button type="button" onClick={() => analyze.mutate()}
+          disabled={analyze.isPending || (data?.total ?? 0) === 0}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 font-medium text-[var(--on-accent)] disabled:opacity-50">
+          {analyze.isPending
+            ? <Loader2 size={16} className="animate-spin" />
+            : <Brain size={16} />}
+          {analyze.isPending ? "AI-ul își citește istoricul…" : "Actualizează profilul AI din istoric"}
+        </button>
+      </section>
+
+      <section className="rounded-lg border border-[var(--border)] p-2" aria-label="Preseturi de așezare învățate">
+        <h3 className="flex items-center gap-1 font-semibold">
+          <MoveVertical size={15} /> Metode prestabilite de așezare
+        </h3>
+        <p className="mt-0.5 text-xs leading-snug text-[var(--dim)]">
+          Născute din reglajul <em>Mai sus / Mai jos</em>: o probă = în observare,
+          repetări consecvente pe aceeași combinație = propus. Când îl confirmi ca
+          prestabilită (sau îl corectezi cu o treaptă), alegi unde se propagă:
+          doar aceasta, toate neumele de același tip sau toate din categorie,
+          în documentul curent sau în toate documentele — cu numărătoare înainte.
+          Rămâne regula pentru inserările viitoare, fiecare actualizare creează
+          memorie în istoric, iar Undo readuce și neumele, și presetul.
+        </p>
+        {(data?.presets ?? []).length === 0 && (
+          <p className="mt-1 text-[13px] text-[var(--dim)]">
+            Niciun preset încă. Selectează o neumă cu gorgon sau klasma și mută semnul
+            mai sus / mai jos din toolbarul de jos — prima probă apare aici.
+          </p>
+        )}
+        <ul className="mt-2 flex flex-col gap-1.5">
+          {(data?.presets ?? []).map((preset) => (
+            <li key={preset.id} className="rounded-lg bg-[var(--surface-2)] px-2.5 py-2 text-[13px] leading-snug">
+              <span className="font-semibold">{presetLabel(preset)}</span>
+              <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                preset.status === "confirmat" || preset.status === "corectat"
+                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border border-[var(--gold)]"}`}>
+                {preset.status}
+              </span>
+              <span className="block">
+                {offsetStepsText(preset.offsetSteps)} · {preset.samples}{" "}
+                {preset.samples === 1 ? "probă" : "probe"}
+              </span>
+              <span className="mt-1 flex flex-wrap gap-1">
+                <button type="button"
+                  aria-label={`Aplică presetul ${presetLabel(preset)} la toată partitura`}
+                  onClick={() => onOpenPresetDialog({
+                    descriptor: {
+                      baseQ: preset.baseQ,
+                      signKind: preset.signKind as OffsetTarget,
+                      signValue: preset.signValue,
+                      side: preset.side,
+                    },
+                    offsetSteps: preset.offsetSteps,
+                    label: presetLabel(preset),
+                  })}
+                  className="flex items-center gap-1 rounded-md bg-[var(--accent)] px-2 py-1 text-xs font-semibold text-[var(--on-accent)]">
+                  <Check size={13} /> {preset.status === "confirmat" || preset.status === "corectat"
+                    ? "Aplică la toată partitura" : "Confirmă și aplică la toată partitura"}
+                </button>
+                <button type="button"
+                  aria-label={`Corectează presetul ${presetLabel(preset)} cu o treaptă mai sus și propagă`}
+                  onClick={() => onOpenPresetDialog({
+                    descriptor: {
+                      baseQ: preset.baseQ,
+                      signKind: preset.signKind as OffsetTarget,
+                      signValue: preset.signValue,
+                      side: preset.side,
+                    },
+                    offsetSteps: Math.max(-24, preset.offsetSteps - 1),
+                    label: presetLabel(preset),
+                  })}
+                  className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs">
+                  <ArrowUp size={13} /> Mai sus și aplică
+                </button>
+                <button type="button"
+                  aria-label={`Corectează presetul ${presetLabel(preset)} cu o treaptă mai jos și propagă`}
+                  onClick={() => onOpenPresetDialog({
+                    descriptor: {
+                      baseQ: preset.baseQ,
+                      signKind: preset.signKind as OffsetTarget,
+                      signValue: preset.signValue,
+                      side: preset.side,
+                    },
+                    offsetSteps: Math.min(24, preset.offsetSteps + 1),
+                    label: presetLabel(preset),
+                  })}
+                  className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs">
+                  <ArrowDown size={13} /> Mai jos și aplică
+                </button>
+                <button type="button" disabled={updatePreset.isPending}
+                  aria-label={`Șterge presetul ${presetLabel(preset)}`}
+                  onClick={() => updatePreset.mutate({ id: preset.id, action: "delete" })}
+                  className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs text-[var(--accent)] disabled:opacity-50">
+                  <Trash2 size={13} /> Șterge
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rounded-lg border border-[var(--border)] p-2" aria-label="Istoricul de învățare">
+        <h3 className="flex items-center gap-1 font-semibold">
+          <History size={15} /> Istoricul de învățare
+        </h3>
+        <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label="Filtru istoric">
+          {LEARNING_FILTERS.map((item) => (
+            <button key={item.key} type="button" onClick={() => setFilter(item.key)}
+              aria-pressed={filter === item.key}
+              className={`rounded-full px-2.5 py-1.5 text-xs ${
+                filter === item.key
+                  ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                  : "border border-[var(--border)]"}`}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {data && data.byKind.length > 0 && (
+          <p className="mt-1.5 text-[11px] leading-snug text-[var(--dim)]">
+            {data.byKind.slice(0, 8).map(
+              (entry) => `${LEARNING_KIND_LABELS[entry.kind] ?? entry.kind}: ${entry.count}`,
+            ).join(" · ")}
+          </p>
+        )}
+        <ul className="mt-2 flex max-h-[52vh] flex-col gap-1.5 overflow-y-auto pr-1">
+          {visibleEvents.map((event) => (
+            <li key={event.id} className="rounded-lg bg-[var(--surface-2)] px-2.5 py-2 text-[13px] leading-snug">
+              <span className="font-semibold">
+                {LEARNING_KIND_LABELS[event.kind] ?? event.kind}
+              </span>
+              <span className="block">{event.summary}</span>
+              <span className="block text-[11px] text-[var(--dim)]">
+                {new Date(event.createdAt).toLocaleString("ro-RO")}
+                {event.documentTitle ? ` · ${event.documentTitle}` : ""}
+                {event.selectionLabel ? ` · ${event.selectionLabel}` : ""}
+              </span>
+              {event.documentId === currentDocumentId &&
+                event.elementIndex !== null && (
+                <button type="button"
+                  aria-label={`Arată în partitură: ${event.summary}`}
+                  onClick={() => onShowElement(event.elementIndex ?? 0)}
+                  className="mt-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs">
+                  Arată în partitură
+                </button>
+              )}
+            </li>
+          ))}
+          {visibleEvents.length === 0 && !learning.isPending && (
+            <li className="text-[var(--dim)]">
+              Nimic în această categorie încă. Mișcă o neumă, reglează un semn sus/jos
+              sau cere ceva în chat — evenimentul apare aici, cu poziția exactă.
+            </li>
+          )}
+        </ul>
+      </section>
 
       <section className="rounded-lg border border-[var(--border)] p-2">
         <h3 className="flex items-center gap-1 font-semibold">
@@ -2378,6 +6714,37 @@ function LearningPanel({ state, martyriaReport, onVerify }: {
         className="flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 font-medium text-[var(--on-accent)] disabled:opacity-50">
         <Download size={16} /> Exportă datasetul de învățare (JSONL)
       </button>
+
+      <section className="rounded-lg border border-[var(--border)] p-2" aria-label="Ștergerea istoricului">
+        <h3 className="font-semibold">Controlul tău asupra istoricului</h3>
+        <p className="mt-0.5 text-xs leading-snug text-[var(--dim)]">
+          Istoricul, preseturile și profilul stau în baza de date a Kratimei și călătoresc
+          în workspace-ul local. Le poți șterge oricând; partiturile nu sunt atinse.
+        </p>
+        {confirmClear ? (
+          <div className="mt-2 flex flex-col gap-1.5">
+            <button type="button" disabled={clearHistory.isPending}
+              onClick={() => clearHistory.mutate(false)}
+              className="rounded-lg bg-[var(--accent)] px-3 py-2 font-medium text-[var(--on-accent)] disabled:opacity-50">
+              Da, șterge istoricul și profilurile (preseturile rămân)
+            </button>
+            <button type="button" disabled={clearHistory.isPending}
+              onClick={() => clearHistory.mutate(true)}
+              className="rounded-lg border border-[var(--accent)] px-3 py-2 font-medium text-[var(--accent)] disabled:opacity-50">
+              Șterge tot, inclusiv preseturile
+            </button>
+            <button type="button" onClick={() => setConfirmClear(false)}
+              className="rounded-lg border border-[var(--border)] px-3 py-2">
+              Anulează
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setConfirmClear(true)}
+            className="mt-2 flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--accent)]">
+            <Trash2 size={15} /> Șterge istoricul de învățare
+          </button>
+        )}
+      </section>
 
       <section>
         <h3 className="font-semibold">Corecții recente</h3>
@@ -2406,39 +6773,36 @@ function LearningPanel({ state, martyriaReport, onVerify }: {
           </a>
           ): toolbar principal, Neume Selector, pagina partiturii, Properties/Lyrics, toolbar inferior
           pentru semnul selectat, moduri Auto/Insert/Single, selecția ca punct de inserare, tastatura de
-          neume și salvare/export .byzx. Pentru viitoarea aplicație Windows, Neanes desktop oferă și
-          acces pentru agenți prin MCP (Agent access), o cale de integrare cu editorul real. Fontul de neume: Neanes / SBMuFL (pachetul EZ, Mănăstirea
+          neume și salvare/export .byzx. Fontul de neume: Neanes / SBMuFL (pachetul EZ, Mănăstirea
           Sf. Antonie), text grecesc: GFS Didot (OFL). Codul aplicației e scris de la zero.
         </p>
         <p className="mt-1">
-          Acesta e prototipul de previzualizare Kratima pentru viitoarea aplicație desktop Windows personală,
-          instalabilă local pe computerul tău: fără publicare sau partajare, documentele, glosarul și
-          corpusul rămân private.
-        </p>
-        <p className="mt-1">
-          Baza normativă de verificare e corpusul Theoreticon Mega (Hrisant din Madytos, Trieste 1832): 1.664 de reguli și 794 de termeni, cu pagina sursă, în panoul Teorie — verificarea partiturii, chatul, diortosirea și transcrierea se sprijină pe el și citează regula aplicată. AI-ul folosit acum e modelul Muse (vedere + limbaj), nu un model antrenat special pe psaltică.
-          Corecțiile tale verificate sunt exact datele din care un astfel de model se poate antrena ulterior.
+          Baza normativă de verificare e corpusul Theoreticon Mega (Hrisant din Madytos, Trieste 1832):
+          1.664 de reguli și 794 de termeni, cu pagina sursă, în panoul Teorie. Peste ea, istoricul de
+          învățare adaugă preferințele tale concrete: unde miști neumele, cum le așezi și ce ceri.
+          Reglajul fin sus/jos se salvează în document, în exportul .byzx (câmpul kratimaOffsets)
+          și în editorul local din workspace.
         </p>
       </section>
     </div>
   );
 }
 
-function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSelect }: {
+function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSelect, onToggleRest }: {
   elements: ScoreElement[];
   selection: { start: number; end: number } | null;
   computedNoteName: string;
   onPatch: (index: number, patch: Partial<ScoreElement>) => void;
   onSelect: (index: number) => void;
+  onToggleRest: (index: number, q: "Cross" | "Breath") => string;
 }) {
   if (!selection) {
     return (
       <div className="font-ui text-sm leading-snug text-[var(--dim)]">
-        <h3 className="font-semibold text-[var(--text)]">Properties</h3>
+        <h3 className="font-semibold text-[var(--text)]">Semnul selectat</h3>
         <p className="mt-1">
           Niciun element selectat. Atinge o neumă, o martirie sau martiria inițială în pagină —
-          proprietățile ei apar aici, iar toolbarul de jos arată semnele ajutătoare (gorgon, klasma,
-          fthora, ison). Selecția este și punctul de inserare pentru neumele noi.
+          aici îi schimbi semnul, silaba și semnele ajutătoare. Selecția este și locul unde se pun neumele noi.
         </p>
       </div>
     );
@@ -2452,7 +6816,7 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
   return (
     <div className="flex flex-col gap-3 font-ui text-sm">
       <section>
-        <h3 className="font-semibold">Properties</h3>
+        <h3 className="font-semibold">Semnul selectat</h3>
         <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
           <dt className="text-[var(--dim)]">Element</dt>
           <dd>{start + 1}{end > start ? `–${end + 1}` : ""} din {elements.length}</dd>
@@ -2507,8 +6871,6 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
             <div className="grid grid-cols-2 gap-1 text-xs">
               {([
                 ["Vareia", !!el.vareia, { vareia: !el.vareia }],
-                ["Stavros +", !!el.stavros, { stavros: !el.stavros }],
-                ["Respirație", !!el.breath, { breath: !el.breath }],
                 ["Capăt de rând", !!el.lineBreak, { lineBreak: !el.lineBreak }],
                 ["Nesigur", !!el.uncertain, { uncertain: !el.uncertain }],
               ] as Array<[string, boolean, Partial<ScoreElement>]>).map(([label, active, patch]) => (
@@ -2517,6 +6879,21 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                   {label}
                 </button>
               ))}
+              {/* Stavrosul și respirația: neume separate după aceasta. */}
+              {([
+                ["Stavros + (separat)", "Cross"],
+                ["Respirație (separat)", "Breath"],
+              ] as Array<[string, "Cross" | "Breath"]>).map(([label, q]) => {
+                const active = elements[start + 1]?.q === q;
+                return (
+                  <button key={q} type="button" aria-pressed={active}
+                    aria-label={`${label}: ${active ? "scoate" : "pune"} neuma separată după semnul selectat`}
+                    onClick={() => onToggleRest(start, q)}
+                    className={`rounded-md px-2 py-1.5 ${active ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -2531,7 +6908,7 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
       </section>
 
       <section>
-        <h3 className="font-semibold">Lyrics</h3>
+        <h3 className="font-semibold">Silabele de sub neume</h3>
         <p className="text-xs leading-snug text-[var(--dim)]">
           Silabele de sub neumele selectate. Șir gol = melismă. Termină silaba cu „-” când cuvântul continuă.
         </p>

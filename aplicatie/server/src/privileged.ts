@@ -14,6 +14,7 @@ export const pdfContracts = definePrivilegedContracts({
     request: z.object({
       dataBase64: z.string().min(100),
       maxPages: z.number().int().min(1).max(6).default(4),
+      startPage: z.number().int().min(1).max(5000).default(1),
     }),
     response: z.object({
       pages: z.array(z.object({ dataBase64: z.string(), page: z.number() })),
@@ -21,6 +22,21 @@ export const pdfContracts = definePrivilegedContracts({
     }),
     capabilities: ["process", "filesystem-temp"],
     timeoutMs: 120000,
+  },
+  // Poarta de încărcare: câte pagini are PDF-ul și un eșantion de text
+  // de pe primele pagini, ca algoritmul de intrare să clasifice
+  // fișierul (partitură / teorie / tabel) înainte de rutare.
+  pdfInfo: {
+    request: z.object({
+      dataBase64: z.string().min(100),
+    }),
+    response: z.object({
+      pageCount: z.number(),
+      title: z.string(),
+      textSample: z.string(),
+    }),
+    capabilities: ["process", "filesystem-temp"],
+    timeoutMs: 60000,
   },
 });
 
@@ -38,21 +54,58 @@ export const pdfHandlers = definePrivilegedHandlers(pdfContracts, {
       } catch {
         pageCount = 0;
       }
+      const first = args.startPage ?? 1;
       await execFileAsync(
         "pdftoppm",
-        ["-png", "-r", "150", "-f", "1", "-l", String(args.maxPages), pdfPath, join(dir, "page")],
+        ["-png", "-r", "150", "-f", String(first), "-l",
+          String(first + args.maxPages - 1), pdfPath, join(dir, "page")],
         { timeout: 90000 },
       );
       const files = (await readdir(dir)).filter((f) => f.startsWith("page") && f.endsWith(".png")).sort();
       const pages = [];
       for (const [index, file] of files.entries()) {
         const bytes = await readFile(join(dir, file));
-        pages.push({ dataBase64: bytes.toString("base64"), page: index + 1 });
+        pages.push({
+          dataBase64: bytes.toString("base64"),
+          page: (args.startPage ?? 1) + index,
+        });
       }
       if (pages.length === 0) {
         throw new Error("PDF-ul nu a putut fi randat în imagini.");
       }
       return { pages, pageCount: pageCount || pages.length };
+    } finally {
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  },
+
+  async pdfInfo(args) {
+    const dir = await mkdtemp(join(tmpdir(), "psaltic-pdfinfo-"));
+    try {
+      const pdfPath = join(dir, "input.pdf");
+      await writeFile(pdfPath, Buffer.from(args.dataBase64, "base64"));
+      let pageCount = 0;
+      let title = "";
+      try {
+        const { stdout } = await execFileAsync("pdfinfo", [pdfPath], { timeout: 30000 });
+        const pagesMatch = stdout.match(/^Pages:\s+(\d+)/m);
+        pageCount = pagesMatch?.[1] ? Number(pagesMatch[1]) : 0;
+        const titleMatch = stdout.match(/^Title:\s+(.+)$/m);
+        title = titleMatch?.[1]?.trim() ?? "";
+      } catch {
+        pageCount = 0;
+      }
+      let textSample = "";
+      try {
+        const { stdout } = await execFileAsync(
+          "pdftotext", ["-f", "1", "-l", "3", pdfPath, "-"],
+          { timeout: 30000, maxBuffer: 1024 * 1024 },
+        );
+        textSample = stdout.replace(/\s+/g, " ").trim().slice(0, 2000);
+      } catch {
+        textSample = "";
+      }
+      return { pageCount, title, textSample };
     } finally {
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     }
