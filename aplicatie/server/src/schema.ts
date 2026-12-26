@@ -15,6 +15,27 @@ export const documents = sqliteTable("documents", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
 });
 
+// Perechile imagine/PDF → structură pentru scopul final al
+// antrenării: citirea partiturii și generarea copiei editabile
+// randate funcțional. Predicția inițială rămâne înghețată aici;
+// structura verificată de Stefan stă în document. Splitul se alege
+// la intrarea perechii: setul-test rămâne neatins la antrenare și
+// servește doar măsurării (neume/martirii/silabe corecte %).
+export const readingPairs = sqliteTable("reading_pairs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  documentId: integer("document_id").notNull(),
+  sourceKind: text("source_kind").notNull().default("image"),
+  filename: text("filename").notNull().default(""),
+  sourcePagesJson: text("source_pages_json").notNull().default("[]"),
+  pageCount: integer("page_count").notNull().default(1),
+  predictionJson: text("prediction_json").notNull().default(""),
+  predictionHash: text("prediction_hash").notNull().default(""),
+  split: text("split").notNull().default("train"),
+  status: text("status").notNull().default("candidat"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+});
+
 export const glossary = sqliteTable("glossary", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   greek: text("greek").notNull(),
