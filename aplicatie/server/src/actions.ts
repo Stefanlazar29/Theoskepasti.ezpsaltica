@@ -2,7 +2,7 @@
 // AI: ctx.inference (vedere pentru transcriere/extragere corpus, text pentru
 // chat și diortosire greacă→română cu glosar + memorie de fraze).
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, like, or } from "drizzle-orm";
 import * as schema from "./schema";
 import { AXION_ELEMENTS } from "./axion-data";
 import neanesSeed from "./neanes-seed.json";
@@ -2958,6 +2958,31 @@ export const Actions = {
           progressPercent: z.number(), summary: z.string(),
           agents: z.array(z.string()),
         }),
+        positioning: z.object({
+          source: z.string(),
+          groupsTotal: z.number(), notes: z.number(),
+          martyriae: z.number(), partsTotal: z.number(),
+          trainGroups: z.number(), testGroups: z.number(),
+          negativeGroups: z.number(), compoundGroups: z.number(),
+          groupsWithCoordinates: z.number(), testParts: z.number(),
+          baselineTestPercent: z.number(),
+          baselineTestGroupsPercent: z.number(),
+          baselineTrainPercent: z.number(),
+          perRoleTestPercent: z.record(z.string(), z.number()),
+          gorgonAbovePercent: z.number(),
+          gorgonBelowPercent: z.number(),
+          gorgonRuleCoveragePercent: z.number(),
+          kentimataGorgonBelow: z.string(),
+          klasmaAbove: z.number(), klasmaBelow: z.number(),
+          apliBelow: z.number(), dipliBelow: z.number(),
+          heteronConnectingBelow: z.number(),
+          vareiaLeftAbove: z.number(),
+          fthoraAbove: z.number(), fthoraBelow: z.number(),
+          martyriaRootBelow: z.string(),
+          spacingMedianMm: z.number(), spacingMinMm: z.number(),
+          spacingNeverNegative: z.boolean(),
+          spacingNote: z.string(), modelScoreNote: z.string(),
+        }),
       }),
       totals: z.object({
         cadenceMinutes: z.number(), simultaneous: z.boolean(),
@@ -3344,7 +3369,7 @@ export const Actions = {
       testReport: z.string().max(4000).default(""),
       scoreBefore: z.number().min(0).max(100).nullable().default(null),
       scoreAfter: z.number().min(0).max(100).nullable().default(null),
-      origin: z.enum(["stefan", "model-local", "administrator"])
+      origin: z.enum(["stefan", "model-local", "administrator", "diez"])
         .default("stefan"),
       // Contextul cererii din chat: documentul, selecția și glasul,
       // ca ciclul orar să corecteze codul pe cazul concret.
@@ -3464,8 +3489,7 @@ export const Actions = {
         return { ok: false, status: "negasit",
           message: "Propunerea nu a fost găsită în coadă." };
       }
-      if (!["asteapta_acord", "in_coada", "pe_ramura", "testat"]
-        .includes(row.source)) {
+      if (row.source !== "asteapta_acord") {
         return { ok: false, status: row.source,
           message: `Propunerea e deja decisă (${row.source}); nu se mai schimbă de aici.` };
       }
@@ -3526,7 +3550,7 @@ export const Actions = {
     description: "Actualizează starea unei propuneri de cod aprobate de creator după lucrul ciclului orar (pe_ramura, testat, commit cu hash în notă), fără a ocoli acordul creatorului.",
     request: z.object({
       id: z.number().int().positive(),
-      status: z.enum(["in_coada", "pe_ramura", "testat", "commit", "respins"]),
+      status: z.enum(["pe_ramura", "testat", "commit", "respins"]),
       note: z.string().max(1000).default(""),
       sha: z.string().trim().max(64).default(""),
       testReport: z.string().max(4000).default(""),
@@ -3546,7 +3570,8 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const [row] = await db.select().from(schema.agentMemory)
         .where(eq(schema.agentMemory.id, args.id)).limit(1);
-      if (!row || row.agent !== "administrator-cod") {
+      if (!row || row.agent !== "administrator-cod"
+        || row.kind !== "propunere_cod") {
         return { ok: false, status: "negasit" };
       }
       // Poarta acordului, ca mașină de stări: din așteptare nu se
@@ -3554,10 +3579,15 @@ export const Actions = {
       // Stările pe_ramura/testat/commit sunt atinse doar după
       // aprobare, deci nu pot fi folosite ca ocolire.
       const allowed: Record<string, string[]> = {
-        aprobat_creator: ["pe_ramura", "testat", "commit", "respins"],
-        pe_ramura: ["testat", "commit", "respins"],
+        aprobat_creator: ["pe_ramura", "testat", "respins"],
+        pe_ramura: ["testat", "respins"],
         testat: ["commit", "respins"],
       };
+      // Commitul cere dovada testării: hash + raport de teste.
+      // Fără ele, starea rămâne „testat”, nu avansează.
+      if (args.status === "commit" && (!args.sha || !args.testReport)) {
+        return { ok: false, status: "commit_cere_sha_si_teste" };
+      }
       if (!(allowed[row.source] ?? []).includes(args.status)) {
         return { ok: false, status: row.source };
       }
@@ -3719,6 +3749,309 @@ export const Actions = {
               : null,
           };
         }),
+      };
+    },
+  }),
+
+  // Planșa de antrenare manuală a semnelor + modelul structural
+  // prestabilit „Diez”: compunerea aleasă de Stefan pe planșă
+  // (selecție cu mouse-ul/degetul, rânduire liberă prin tragere)
+  // se salvează ca presetare confirmată pe fiecare parte, exemplu
+  // de antrenare în istoric și lecție în memoria activă a lui Diez.
+  saveSignComposition: defineAction({
+    description: "Salvează compunerea prestabilită a unui semn de pe planșă (părți, deplasări, spațiere) ca presetări confirmate, exemplu de antrenare și lecție în memoria activă Diez.",
+    request: z.object({
+      baseQ: z.string().trim().min(1).max(80),
+      baseLabel: z.string().max(120),
+      gapMm: z.number().min(-2).max(4),
+      parts: z.array(z.object({
+        target: z.enum(["base", "gorgon", "time", "fthora", "vocal",
+          "accidental", "ison", "vareia", "stavros", "breath"]),
+        value: z.string().max(80),
+        side: z.string().max(20),
+        offsetSteps: z.number().int().min(-24).max(24),
+      })).max(10),
+      boardJson: z.string().max(20000),
+      documentId: z.number().int().positive().nullable(),
+      documentTitle: z.string().max(300),
+    }),
+    response: z.object({
+      ok: z.boolean(),
+      presets: z.array(z.object({
+        id: z.number(), comboKey: z.string(), baseQ: z.string(),
+        signKind: z.string(), signValue: z.string(), side: z.string(),
+        offsetSteps: z.number(), samples: z.number(), status: z.string(),
+        source: z.string(), updatedAt: z.string(),
+      })),
+      message: z.string(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const now = new Date();
+      const saved: Array<typeof schema.placementPresets.$inferSelect> = [];
+      for (const part of args.parts) {
+        const comboKey = `${args.baseQ}|${part.target}|${part.value}|${part.side}`;
+        const [existing] = await db.select().from(schema.placementPresets)
+          .where(eq(schema.placementPresets.comboKey, comboKey)).limit(1);
+        const status = existing
+          && existing.offsetSteps !== part.offsetSteps
+          ? "corectat" : "confirmat";
+        if (existing) {
+          await db.update(schema.placementPresets).set({
+            offsetSteps: part.offsetSteps, status,
+            samples: existing.samples + 1,
+            source: "planșă Diez, confirmat de Stefan", updatedAt: now,
+          }).where(eq(schema.placementPresets.id, existing.id));
+          const [row] = await db.select().from(schema.placementPresets)
+            .where(eq(schema.placementPresets.id, existing.id)).limit(1);
+          if (row) saved.push(row);
+        } else {
+          const [row] = await db.insert(schema.placementPresets).values({
+            comboKey, baseQ: args.baseQ, signKind: part.target,
+            signValue: part.value, side: part.side,
+            offsetSteps: part.offsetSteps, samples: 1, status,
+            source: "planșă Diez, confirmat de Stefan",
+            createdAt: now, updatedAt: now,
+          }).returning();
+          if (row) saved.push(row);
+        }
+      }
+      const label = args.baseLabel || args.baseQ;
+      const partsText = args.parts.map((p) =>
+        `${p.target}${p.value ? ` ${p.value}` : ""} (${p.side}) ${p.offsetSteps > 0 ? "+" : ""}${p.offsetSteps} trepte`).join(", ");
+      const summary = `Planșă Diez: compunere prestabilită pentru ${label} — ${partsText || "fără părți"}; spațiere ${args.gapMm} mm. Selecția și așezarea alese de Stefan, exemplu de antrenare.`;
+      await recordLearning(ctx, args.documentId, args.documentTitle, [{
+        kind: "plansa_compunere_diez",
+        summary: summary.slice(0, 600),
+        detailJson: JSON.stringify({
+          baseQ: args.baseQ, gapMm: args.gapMm, parts: args.parts,
+          board: parseJsonSafe(args.boardJson, {}),
+        }).slice(0, 6000),
+      }]);
+      await db.insert(schema.trainingLessons).values({
+        sourceId: null, agent: "diez", kind: "compunere_semn",
+        title: `Compunere prestabilită: ${label}`.slice(0, 240),
+        body: summary.slice(0, 1600),
+        sourcePage: "",
+        citation: "planșa Diez — selecție și așezare confirmate de Stefan",
+        status: "confirmat",
+        contradictionWith: "",
+        searchText: `diez plansa compunere ${args.baseQ} ${label} ${partsText}`.toLowerCase().slice(0, 1000),
+        createdAt: now,
+      });
+      await rememberAgent(ctx, "diez", "compunere_semn",
+        `Compunere ${label}`, summary,
+        "planșa Diez, confirmat de Stefan");
+      await rememberAgent(ctx, "asezare", "compunere_semn",
+        `Compunere ${label}`, summary,
+        "planșa Diez, confirmat de Stefan");
+      ctx.invalidateQueries();
+      return {
+        ok: true,
+        presets: saved.map(presetOut),
+        message: `Compunerea pentru ${label} e salvată ca presetare (${saved.length} ${saved.length === 1 ? "parte" : "părți"}), exemplu de antrenare și lecție în memoria activă Diez.`,
+      };
+    },
+  }),
+
+  // Modelul Diez caută în surse: corpusul normativ Theoreticon Mega
+  // (reguli + termeni, cu pagina), lecțiile subagenților
+  // (Ionașcu/Konstantinou/cântări liturgice), sursele de antrenare
+  // și memoria activă. Fiecare rezultat își poartă citarea.
+  searchDiezSources: defineAction({
+    description: "Modelul structural Diez caută în surse (Theoreticon Mega, lecțiile subagenților din Ionașcu/Konstantinou, sursele de antrenare, memoria activă) și întoarce rezultate cu citare.",
+    request: z.object({
+      query: z.string().trim().min(1).max(200),
+      limit: z.number().int().min(1).max(30),
+    }),
+    response: z.object({
+      results: z.array(z.object({
+        kind: z.string(), title: z.string(), body: z.string(),
+        citation: z.string(),
+      })),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const results: Array<{
+        kind: string; title: string; body: string; citation: string;
+      }> = [];
+      const theory = await searchTheory(ctx, {
+        query: args.query, categorie: "", tipVerificare: "",
+        actiuneEditor: "", limit: Math.min(args.limit, 12), offset: 0,
+      });
+      for (const rule of theory.rules) {
+        results.push({
+          kind: "Theoreticon Mega",
+          title: rule.titlu || rule.id,
+          body: rule.regula.slice(0, 500),
+          citation: ruleCitation(rule),
+        });
+      }
+      for (const term of theory.terms.slice(0, 4)) {
+        results.push({
+          kind: "Glosar Theoreticon",
+          title: `${term.termenGrec} (${term.transliterare}) = ${term.echivalentRoman}`,
+          body: term.definitie.slice(0, 400),
+          citation: `Theoreticon Mega, PDF ${term.paginiPdf || "?"}`,
+        });
+      }
+      const tokens = args.query.toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .split(/\s+/).filter((t) => t.length >= 3).slice(0, 4);
+      if (tokens.length > 0) {
+        const lessonWhere = or(...tokens.map((token) =>
+          like(schema.trainingLessons.searchText,
+            `%${token.replace(/[%_]/g, "")}%`)));
+        const lessons = await db.select().from(schema.trainingLessons)
+          .where(lessonWhere)
+          .orderBy(desc(schema.trainingLessons.id)).limit(10);
+        for (const lesson of lessons) {
+          results.push({
+            kind: `Lecție subagent ${lesson.agent}`,
+            title: lesson.title,
+            body: lesson.body.slice(0, 500),
+            citation: lesson.citation
+              || (lesson.sourcePage ? `pagina ${lesson.sourcePage}` : "lecție din corpus"),
+          });
+        }
+        const memoryWhere = or(...tokens.map((token) =>
+          like(schema.agentMemory.body, `%${token.replace(/[%_]/g, "")}%`)));
+        const memories = await db.select().from(schema.agentMemory)
+          .where(memoryWhere)
+          .orderBy(desc(schema.agentMemory.id)).limit(6);
+        for (const memory of memories) {
+          results.push({
+            kind: `Memorie activă ${memory.agent}`,
+            title: memory.title,
+            body: memory.body.slice(0, 500),
+            citation: memory.source || "memorie activă",
+          });
+        }
+        const sourceWhere = or(...tokens.map((token) =>
+          like(schema.trainingSources.title, `%${token.replace(/[%_]/g, "")}%`)));
+        const sources = await db.select().from(schema.trainingSources)
+          .where(sourceWhere).limit(6);
+        for (const source of sources) {
+          results.push({
+            kind: "Sursă de antrenare",
+            title: source.title,
+            body: `${source.author ? `${source.author} · ` : ""}${source.pages} pagini, ${source.pagesProcessed} citite (${source.status}). ${source.note}`.slice(0, 500),
+            citation: source.filename || source.slug,
+          });
+        }
+      }
+      return { results: results.slice(0, args.limit) };
+    },
+  }),
+
+  // Verificarea Diez cerută de Stefan se înregistrează ca exemplu
+  // de antrenare + lecție în memoria activă, cu scorul de îngrijire.
+  recordDiezCheck: defineAction({
+    description: "Înregistrează verificarea Diez a partiturii (scor de îngrijire %, reguli, sugestii galbene) ca exemplu de antrenare și lecție în memoria activă.",
+    request: z.object({
+      scorePercent: z.number().int().min(0).max(100),
+      summary: z.string().trim().min(1).max(600),
+      detailJson: z.string().max(6000),
+      documentId: z.number().int().positive().nullable(),
+      documentTitle: z.string().max(300),
+    }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const now = new Date();
+      await recordLearning(ctx, args.documentId, args.documentTitle, [{
+        kind: "verificare_diez",
+        summary: args.summary,
+        detailJson: args.detailJson,
+      }]);
+      await db.insert(schema.trainingLessons).values({
+        sourceId: null, agent: "diez", kind: "verificare_ingrijire",
+        title: `Îngrijire partitură: ${args.scorePercent}% — ${args.documentTitle || "document"}`.slice(0, 240),
+        body: args.summary.slice(0, 1600),
+        sourcePage: "",
+        citation: "modelul structural Diez, 10 reguli presetate",
+        status: "automat",
+        contradictionWith: "",
+        searchText: `diez ingrijire verificare scor ${args.scorePercent} ${args.summary}`.toLowerCase().slice(0, 1000),
+        createdAt: now,
+      });
+      await rememberAgent(ctx, "diez", "verificare_ingrijire",
+        `Scor de îngrijire ${args.scorePercent}%`, args.summary,
+        "modelul structural Diez");
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  // Starea antrenării autonome Diez, vizibilă în Dezvoltator:
+  // lecții și memorie activă Diez, compuneri presetate confirmate,
+  // ultimul scor de îngrijire, propuneri de cod în coadă și
+  // librăriile din care învață (Neanes, corpus, cod Kratima,
+  // 10 limbaje). Ciclurile autonome de 30 de minute și antrenarea
+  // de noapte merg în spate; aplicarea codului cere acordul
+  // creatorului, nimic netestat în producție.
+  getDiezStatus: defineAction({
+    description: "Starea modelului Diez: antrenare autonomă, lecții, memorie activă, compuneri presetate, ultimul scor de îngrijire, propuneri de cod în coadă și librăriile învățate.",
+    request: z.object({}),
+    response: z.object({
+      lessons: z.number(), memories: z.number(),
+      compositions: z.number(), lastCareScore: z.number().nullable(),
+      codeProposalsQueued: z.number(), trainingAgents: z.number(),
+      trainingSources: z.number(), theoryRules: z.number(),
+      recent: z.array(z.object({
+        title: z.string(), kind: z.string(), createdAt: z.string(),
+      })),
+      libraries: z.array(z.string()),
+      autonomy: z.string(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const lessons = await db.select().from(schema.trainingLessons)
+        .where(eq(schema.trainingLessons.agent, "diez"))
+        .orderBy(desc(schema.trainingLessons.id)).limit(200);
+      const memories = await db.select({ id: schema.agentMemory.id })
+        .from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "diez"));
+      const presets = await db.select().from(schema.placementPresets);
+      const compositions = presets.filter((preset) =>
+        preset.source.includes("Diez")
+        && (preset.status === "confirmat" || preset.status === "corectat")).length;
+      const lastCheck = lessons.find(
+        (lesson) => lesson.kind === "verificare_ingrijire");
+      const scoreMatch = lastCheck?.title.match(/(\d+)%/);
+      const proposals = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "administrator-cod"))
+        .orderBy(desc(schema.agentMemory.updatedAt)).limit(60);
+      const queued = proposals.filter((row) =>
+        row.kind === "propunere_cod"
+        && (row.source === "asteapta_acord" || row.source === "in_coada")).length;
+      const agents = await db.select({ id: schema.trainingAgents.id })
+        .from(schema.trainingAgents);
+      const sources = await db.select({ id: schema.trainingSources.id })
+        .from(schema.trainingSources);
+      const theory = await theoryCounts(ctx);
+      return {
+        lessons: lessons.length,
+        memories: memories.length,
+        compositions,
+        lastCareScore: scoreMatch ? Number(scoreMatch[1]) : null,
+        codeProposalsQueued: queued,
+        trainingAgents: agents.length,
+        trainingSources: sources.length,
+        theoryRules: theory.rules,
+        recent: lessons.slice(0, 5).map((lesson) => ({
+          title: lesson.title, kind: lesson.kind,
+          createdAt: lesson.createdAt.toISOString(),
+        })),
+        libraries: [
+          "Neanes (font, ancore GPOS, paletă, paginație, .byzx)",
+          "Theoreticon Mega (corpus normativ căutabil)",
+          "Ionașcu + Konstantinou (lecțiile subagenților)",
+          "Cântări liturgice (vocabular Neanes)",
+          "Codul Kratima însuși (exemple + patch-uri aprobate)",
+          "10 limbaje: TypeScript, JavaScript, Python, Rust, Go, C++, C#, Java, SQL, Bash/PowerShell",
+        ],
+        autonomy: "Antrenare autonomă în spate: cicluri simultane la 30 de minute + antrenare de noapte a modelului local; Diez învață singur din librării și din corecțiile confirmate. Codul scris de Diez apare vizibil în chat ca model de creare (propunere cu diff, teste și scor), dar aplicarea rămâne cu acordul creatorului Stefan — nimic netestat în producție.",
       };
     },
   }),

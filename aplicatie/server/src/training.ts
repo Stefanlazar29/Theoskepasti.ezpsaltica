@@ -42,6 +42,7 @@ import familySvgData2 from "./family-svg-data-2.json";
 import familySvgData3 from "./family-svg-data-3.json";
 import familySvgData4 from "./family-svg-data-4.json";
 import readingDatasetData from "./reading-dataset-data.json";
+import positioningData from "./positioning-data.json";
 import { pdfContracts } from "@space/privileged";
 import { ensureCodeCurriculum } from "./codeCurriculum";
 
@@ -953,8 +954,8 @@ function readingDatasetSummary(status: string): string {
   const d = READING_DATASET;
   const test = d.test.structureScore;
   return `Set imagine→structură ${status}: ${d.pairsTotal} perechi `
-    + `(${d.originals + d.pairsExcluded > 0 ? 827 : d.originals} originale, `
-    + `${d.augmented + 4} augmentate; ${d.pairsUsable} utilizabile, `
+    + `(${d.originals} originale, `
+    + `${d.augmented} augmentate; ${d.pairsUsable} utilizabile, `
     + `${d.pairsExcluded} excluse fără note), ${d.trainPairs} antrenare / `
     + `${d.testPairs} test utilizabile. Neanes Stefan: 64 pagini, 8.814 note, `
     + `încredere 1,0, split pe lucrări; cântări liturgice: 763 pagini, `
@@ -1744,6 +1745,13 @@ export async function rememberAgent(
   ctx: Ctx, agent: string, kind: string, title: string,
   body: string, source: string,
 ): Promise<boolean> {
+  // Poarta acordului creatorului: propunerile de cod și rapoartele de
+  // aprobare/respingere se creează DOAR prin acțiunile dedicate
+  // (proposeCodePatch / decideCodeProposal, creator verificat), niciodată
+  // prin memoria generică sau importul workspace — altfel o intrare
+  // importată ar putea purta direct starea aprobat_creator/commit.
+  if (kind === "propunere_cod" || kind === "raport_aprobare_cod" ||
+      kind === "lectie_respingere_cod") return false;
   const db = ctx.db<typeof schema>();
   const cleanTitle = title.slice(0, 240);
   const cleanBody = body.slice(0, 1600);
@@ -3784,7 +3792,10 @@ export async function trainingState(ctx: Ctx) {
   ]);
   const readingPairs = summarizeReadingPairs(readingViews);
   const readingDataset = readingDatasetState(memoryRows);
-  const reading = { ...readingPairs, dataset: readingDataset };
+  const reading = {
+    ...readingPairs, dataset: readingDataset,
+    positioning: positioningData,
+  };
   const familyState = familyImportState(lessonRows, articleRowsAll, memoryRows);
   const order = new Map(AGENT_ROSTER.map((a, i) => [a.id, i]));
   agents.sort((a, b) => (order.get(a.id as AgentId) ?? 99)

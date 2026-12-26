@@ -32,10 +32,10 @@
 // separat.
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS, INTERVAL,
-  QUANTITATIVE_NAMES, temporalOffsetPercent,
+  QUANTITATIVE_NAMES,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
   SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS, elementsToByzx, parsePageSetup,
-  MEASURE_NUMBERS, measureNumberGlyph,
+  GLYPH_ADVANCE_EM, MARTYRIA_ADVANCE_EM, MEASURE_NUMBERS, measureNumberGlyph,
   argonAllowed, gorgonAllowed, gorgonBottomAllowed, klasmaPlacement,
   modifierBlockReason,
   type ScoreElement,
@@ -46,6 +46,7 @@ import {
 // ceea ce a lăsat editorul local fără @font-face — neumele apăreau ca
 // pătrățele pe Windows. Vezi antetul acelui fișier pentru regenerare.
 import { MODE_VARIANTS, MARTYRIA_NOTE_GLYPH, MARTYRIA_ROOT_GLYPH } from "./modes";
+import { MARK_ANCHOR_OFFSETS, MARK_INK_BOUNDS } from "./neumeAnchors";
 import { FIGURINES } from "./figurines";
 import { FIGURINE_IMAGES } from "./figurineImages";
 import {
@@ -54,6 +55,7 @@ import {
   NEANES_KEYBOARD_SOURCE, NEUMES_SOURCE, PROGRESS_SOURCE, SCHEMA_SOURCE, THEORY_PANEL_SOURCE, THEORY_SOURCE,
   THEORY_VERIFY_SOURCE, THEME_SOURCE, TRAINING_PANEL_SOURCE,
   SYNTAX_SUGGEST_SOURCE, NEANES_DIFF_SOURCE, TRAINING_SOURCE,
+  NEUME_ANCHORS_SOURCE, PDF_EXPORT_SOURCE,
 } from "./sourceSnapshot";
 
 export type WorkspaceData = {
@@ -556,9 +558,12 @@ function standaloneHtml(data: WorkspaceData): string {
     VOCAL_OPTIONS: VOCAL_OPTIONS.map(({ value, label }) => ({ value, label })),
     FTHORA_OPTIONS: FTHORA_OPTIONS.map(({ value, label }) => ({ value, label })),
     ACCIDENTAL_OPTIONS: ACCIDENTAL_OPTIONS.map(({ value, label }) => ({ value, label })),
-    TEMPORAL_OFFSET: Object.fromEntries(
-      QUANTITATIVE_NAMES.map((q) => [q, temporalOffsetPercent(q)]),
-    ),
+    // Ancorele GPOS ale fontului: fiecare parte a grupului compus
+    // stă pe componenta purtătoare, ca în web.
+    MARK_ANCHORS: MARK_ANCHOR_OFFSETS,
+    MARK_INK: MARK_INK_BOUNDS,
+    ADVANCE: GLYPH_ADVANCE_EM,
+    MARTYRIA_ADVANCE: MARTYRIA_ADVANCE_EM,
     // Regulile de așezare conform corpusului, pentru fiecare semn:
     // partea klasmai/gorgonului și combinațiile interzise, ca butonul
     // „Așază conform corpusului” din chatul local să lucreze la fel
@@ -665,11 +670,11 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
    dreapta; spatiul dintre casute creste egal peste standardul de −0,75 mm.
    Ultimul rand scurt al frazei ramane natural (fara clasa). */
 .line.justify { justify-content:flex-start; }
-.cell { flex:0 0 auto; position:relative; display:inline-flex; flex-direction:column;
+.cell { flex:0 0 auto; min-width:0; min-height:0; position:relative; display:inline-flex; flex-direction:column;
   align-items:center; justify-content:flex-end; background:none;
-  min-width:calc(var(--neume-size) * 1.05); border-radius:6px; cursor:pointer;
-  border:1px solid transparent;
-  padding:calc(var(--neume-size) * .68) calc(var(--neume-size) * .05) 2px;
+  border-radius:6px; cursor:pointer;
+  border:1px solid transparent; box-sizing:border-box;
+  padding:calc(var(--neume-size) * .34) 0 2px;
   min-height:0; }
 /* Casuta proprie a fiecarui element, vizibila discret doar in editor;
    la tiparire nu se vede (pagina curata). */
@@ -1064,6 +1069,7 @@ var videoTimerLocal = null;
 function doc() { return data.documents[docIndex]; }
 function save() {
   data.documents.forEach(function (d) {
+    if (d.elements) recalcAutoLocal(d.elements);
     d.elementsJson = JSON.stringify(d.elements);
   });
   try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {}
@@ -1149,6 +1155,129 @@ function accidentalGlyph(v) {
   return map[key] || "";
 }
 
+
+// Asezarea parte cu parte pe ancorele GPOS ale fontului, ca in web:
+// gorgon sus pe purtatoare (dedesubt doar varianta scrisa), klasma/
+// apli/dipli in partea lor, heteron sub grup, vareia sus-stanga cu
+// loc rezervat, fthora/martirie langa grup fara acoperirea neumei.
+function anchorOffsetLocal(baseKey, glyph) {
+  if (!baseKey || !glyph) return null;
+  var cp = glyph.codePointAt(0);
+  var table = (G.MARK_ANCHORS || {})[baseKey];
+  var value = table && table[cp.toString(16).toUpperCase()];
+  return value ? { x: value[0], y: value[1] } : null;
+}
+function markStyleLocal(baseKey, glyph, el, target, fallback) {
+  var offset = anchorOffsetLocal(baseKey, glyph) || fallback ||
+    { x: 0.6, y: 0 };
+  return "left:calc(var(--neume-size) * " + offset.x.toFixed(3) +
+    ");top:calc(var(--neume-size) * " + offset.y.toFixed(3) + ");" +
+    offsetStyle(el, target);
+}
+function inkReservesLocal(advance, parts) {
+  var left = 0, right = advance;
+  parts.forEach(function (part) {
+    if (!part.glyph || !part.offset) return;
+    var ink = (G.MARK_INK || {})[
+      part.glyph.codePointAt(0).toString(16).toUpperCase()];
+    if (!ink) return;
+    left = Math.min(left, part.offset.x + ink[0]);
+    var partRight = part.offset.x + ink[2];
+    right = Math.max(right, part.capRight !== undefined
+      ? Math.min(partRight, advance + part.capRight) : partRight);
+  });
+  return {
+    left: Math.max(0, -left + 0.02),
+    right: Math.max(0, right - advance + 0.02),
+  };
+}
+function notePartsLocal(el) {
+  var advance = (G.ADVANCE || {})[el.q] || 1.3;
+  var carrier = advance * 0.52;
+  function at(glyph, fallback) {
+    return glyph ? (anchorOffsetLocal(el.q, glyph) || fallback) : null;
+  }
+  var vocal = vocalGlyph(el.vocal);
+  var parts = [
+    { glyph: el.ison ? G.ISON_GLYPH[el.ison] : "",
+      offset: at(el.ison ? G.ISON_GLYPH[el.ison] : "",
+        { x: carrier, y: 0.08 }) },
+    { glyph: gorgonGlyph(el.gorgon),
+      offset: at(gorgonGlyph(el.gorgon),
+        { x: carrier, y: /bottom/i.test(el.gorgon || "") ? 0.14 : 0.3 }) },
+    { glyph: timeGlyph(el.time),
+      offset: at(timeGlyph(el.time), { x: carrier, y: 0.1 }) },
+    { glyph: accidentalGlyph(el.accidental),
+      offset: at(accidentalGlyph(el.accidental),
+        { x: carrier, y: 0 }) },
+    { glyph: fthoraGlyph(el.fthora),
+      offset: at(fthoraGlyph(el.fthora),
+        { x: carrier, y: /_Bottom/.test(el.fthora || "") ? 0.12 : 0.25 }) },
+    { glyph: vocal,
+      offset: at(vocal, { x: carrier, y: -0.05 }),
+      capRight: /connecting/i.test(el.vocal || "") ? 0.18
+        : /yfen/i.test(el.vocal || "") ? 0.3 : undefined },
+  ];
+  if (el.vareia) parts.push({ glyph: G.MODIFIER_GLYPH.vareia,
+    offset: { x: -0.6, y: 0 } });
+  if (el.breath) parts.push({ glyph: G.MODIFIER_GLYPH.breath,
+    offset: { x: advance + 0.03, y: 0 } });
+  if (el.stavros) parts.push({ glyph: G.MODIFIER_GLYPH.stavros,
+    offset: { x: advance + 0.03, y: 0 } });
+  return { advance: advance, reserves: inkReservesLocal(advance, parts) };
+}
+function martyriaPlaceLocal(note, rootGlyph, fthora) {
+  var canonical = canonicalNoteLocal(note) || "Pa";
+  var advance = (G.MARTYRIA_ADVANCE || {})[canonical] || 0.74;
+  var baseKey = "Martyria" + canonical;
+  var root = anchorOffsetLocal(baseKey, rootGlyph) ||
+    { x: 0.52, y: /Low$/.test(canonical) ? -0.1 : 0.43 };
+  var fthoraOffset = fthora
+    ? (anchorOffsetLocal(baseKey, fthoraGlyph(fthora)) ||
+      { x: 0.54, y: 0.15 }) : null;
+  return {
+    advance: advance, root: root, fthora: fthoraOffset,
+    reserves: inkReservesLocal(advance, [
+      { glyph: rootGlyph, offset: root },
+      { glyph: fthoraGlyph(fthora), offset: fthoraOffset },
+    ]),
+  };
+}
+function widthEmLocalGlobal(el) {
+  if (el.type === "note") {
+    var advance = (G.ADVANCE || {})[el.q] || 1.3;
+    if (el.q === "Cross" || el.q === "Breath" ||
+        /^Leimma/.test(el.q || ""))
+      return Math.max(advance + 0.12, 0.5);
+    var place = notePartsLocal(el);
+    return Math.max(
+      advance + place.reserves.left + place.reserves.right + 0.14,
+      0.82, (el.lyrics || "").length * 0.3);
+  }
+  if (el.type === "martyria") {
+    var mg = G.MARTYRIA_GLYPH[canonicalNoteLocal(el.note) || "Pa"] ||
+      G.MARTYRIA_GLYPH.Pa;
+    var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[
+      normalizeRootLocal(el.rootSign)] || mg.root;
+    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora);
+    var attached = el.martyriaNeume
+      ? ((G.ADVANCE || {})[el.martyriaNeume] || 1.3) + 0.1 : 0;
+    var rawLabel = isKnownNoteLocal(el.note)
+      ? 0 : String(el.note || "").length * 0.24 + 0.3;
+    return Math.max(attached + mp.advance + mp.reserves.left +
+      mp.reserves.right + 0.08, rawLabel);
+  }
+  if (el.type === "barline") return 0.44;
+  if (el.type === "symbol") return 0.74;
+  if (el.type === "dropcap") return 1.05;
+  if (el.type === "pagebreak") return 0.9;
+  return 1.05;
+}
+function cellWidthStyleLocal(el) {
+  return "width:calc(var(--neume-size) * " +
+    widthEmLocalGlobal(el).toFixed(3) + ");";
+}
+
 // Reglajul fin vertical (mai sus / mai jos) + istoricul de invatare local:
 // fiecare miscare se inregistreaza cu combinatia exacta, din repetari se
 // nasc preseturile, cele confirmate se aplica la inserarile urmatoare.
@@ -1158,11 +1287,102 @@ var OFFSET_LABELS = { base:"semnul bazic", gorgon:"gorgon / argon",
   stavros:"stavros", breath:"respiratie" };
 var LEGACY_ROOTS = { HardChromaticPa: "Squiggle", HardChromaticDi: "Tilt",
   SoftChromaticDi: "SoftChromaticSquiggle",
-  SoftChromaticKe: "SoftChromaticPaRootSign", Varys: "Zo" };
+  SoftChromaticKe: "SoftChromaticPaRootSign", Varys: "Zo",
+  VarysLow: "ZoLow" };
 function normalizeRootLocal(root) {
   if (!root) return root;
-  var name = String(root).replace(/^ModeSign\./, "").replace(/Low$/, "");
+  // Octava radacinii se pastreaza: AlphaLow != Alpha.
+  var name = String(root).trim().slice(0, 60).replace(/^ModeSign\./, "");
   return LEGACY_ROOTS[name] || name;
+}
+// Nota martiriei cu octava, ca in Neanes/web: ZoLow..KeLow, Zo..Ke,
+// ZoHigh..KeHigh (forma Kratima Vu/Di). Necunoscutul ramane brut.
+var MARTYRIA_NOTES_LOCAL = ["ZoLow","NiLow","PaLow","VuLow","GaLow",
+  "DiLow","KeLow","Zo","Ni","Pa","Vu","Ga","Di","Ke","ZoHigh",
+  "NiHigh","PaHigh","VuHigh","GaHigh","DiHigh","KeHigh"];
+function canonicalNoteLocal(name) {
+  if (!name) return name;
+  var trimmed = String(name).trim().slice(0, 40);
+  if (!trimmed) return undefined;
+  var prime = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo)(′|')$/);
+  if (prime) {
+    var base1 = prime[1] === "Vou" ? "Vu" : prime[1] === "Thi" ? "Di" : prime[1];
+    return base1 + "High";
+  }
+  var comma = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo),$/);
+  if (comma) {
+    var base2 = comma[1] === "Vou" ? "Vu" : comma[1] === "Thi" ? "Di" : comma[1];
+    return base2 === "Zo" ? "Zo" : base2 + "Low";
+  }
+  return trimmed.replace(/^Thi(?=High$|Low$|$)/, "Di")
+    .replace(/^Vou(?=High$|Low$|$)/, "Vu");
+}
+function isKnownNoteLocal(name) {
+  return MARTYRIA_NOTES_LOCAL.indexOf(canonicalNoteLocal(name)) >= 0;
+}
+function baseNoteLocal(name) {
+  return String(canonicalNoteLocal(name) || "Pa").replace(/(High|Low)$/, "");
+}
+function noteLabelLocal(name) {
+  var canonical = canonicalNoteLocal(name);
+  if (!canonical || !isKnownNoteLocal(canonical)) return name || "Pa";
+  if (/High$/.test(canonical)) return baseNoteLocal(canonical) + " inalt";
+  if (/Low$/.test(canonical)) return baseNoteLocal(canonical) + " jos";
+  return canonical;
+}
+function noteToByzxLocal(name) {
+  return String(canonicalNoteLocal(name) || "Pa")
+    .replace(/^Di(?=High$|Low$|$)/, "Thi")
+    .replace(/^Vu(?=High$|Low$|$)/, "Vou");
+}
+function rootSignForScaleLocal(scale, note) {
+  var step = noteStepLocal(note);
+  var low = step < -2;
+  if (scale === "HardChromatic") {
+    var hard = step % 2 === 0 ? "Squiggle" : "Tilt";
+    return low ? hard + "Low" : hard;
+  }
+  if (scale === "SoftChromatic") {
+    var soft = step % 2 === 0
+      ? "SoftChromaticPaRootSign" : "SoftChromaticSquiggle";
+    return low ? soft + "Low" : soft;
+  }
+  if (scale === "EnharmonicGa") {
+    if (step === 2) return "Nana";
+    if (step === 3) return "Delta";
+    if (step === 4) return "Alpha";
+  }
+  if (scale === "EnharmonicZo" && step === -2) return "Nana";
+  return ({ "-9":"NanaLow", "-8":"DeltaLow", "-7":"AlphaLow",
+    "-6":"LegetosLow", "-5":"NanaLow", "-4":"DeltaLow", "-3":"AlphaLow",
+    "-2":"Zo", "-1":"Delta", "0":"Alpha", "1":"Legetos", "2":"Nana",
+    "3":"DeltaDotted", "4":"AlphaDotted", "5":"Legetos", "6":"Nana",
+    "7":"Alpha", "8":"Legetos", "9":"Nana", "10":"DeltaDotted",
+    "11":"AlphaDotted" })[String(step)] || "Alpha";
+}
+// Martiriile auto-calculate urmeaza intervalele, cu octava; cele
+// scrise de mana nu se ating.
+function recalcAutoLocal(elements) {
+  var step = 0;
+  (elements || []).forEach(function (el) {
+    if (!el) return;
+    if (el.type === "note") {
+      step += (G.INTERVAL || {})[el.q] || 0;
+    } else if (el.type === "modekey") {
+      if (isKnownNoteLocal(el.note)) step = noteStepLocal(el.note);
+    } else if (el.type === "martyria") {
+      if (el.auto) {
+        var note = stepNameLocal(Math.max(-9, Math.min(11, step)));
+        if (note !== el.note) {
+          el.note = note;
+          el.rootSign = rootSignForScaleLocal(el.scale, note);
+        }
+      }
+      if (isKnownNoteLocal(el.note)) step = noteStepLocal(el.note);
+      if (el.martyriaNeume) step += (G.INTERVAL || {})[el.martyriaNeume] || 0;
+    }
+  });
+  return elements;
 }
 function normalizeLocalElements(elements) {
   // Stavrosul și respirația sunt neume separate (Cross/Breath, ca în
@@ -1170,12 +1390,20 @@ function normalizeLocalElements(elements) {
   var out = [];
   (elements || []).forEach(function (el) {
     if (el && el.rootSign) el.rootSign = normalizeRootLocal(el.rootSign);
-    // Numele vechi Neanes: Thi = Di, Vou = Vu. Fără canonicalizare,
-    // socoteala martiriilor se deplasează după fiecare Di.
-    if (el && el.note === "Thi") el.note = "Di";
-    if (el && el.note === "Vou") el.note = "Vu";
-    if (el && el.ison === "Thi") el.ison = "Di";
-    if (el && el.ison === "Vou") el.ison = "Vu";
+    // Numele Neanes cu octava: ThiHigh = Di inalt, VouLow = Vu jos.
+    // Fara canonicalizare, socoteala martiriilor se deplaseaza.
+    if (el && el.note) el.note = canonicalNoteLocal(el.note);
+    if (el && el.ison) el.ison = canonicalNoteLocal(el.ison);
+    if (el && el.type === "martyria") {
+      if (el.alignRight !== true) delete el.alignRight;
+      if (typeof el.auto !== "boolean") delete el.auto;
+      if (el.martyriaNeume) {
+        el.martyriaNeume = String(el.martyriaNeume).trim().slice(0, 60);
+        if (!el.martyriaNeume) delete el.martyriaNeume;
+      }
+    } else if (el) {
+      delete el.alignRight; delete el.auto; delete el.martyriaNeume;
+    }
     if (!el || el.type !== "note" || (!el.stavros && !el.breath)) {
       out.push(el); return;
     }
@@ -1193,7 +1421,7 @@ function normalizeLocalElements(elements) {
       out.push(rest);
     });
   });
-  return out;
+  return recalcAutoLocal(out);
 }
 function offsetStyle(el, target) {
   var steps = el.offsets && el.offsets[target];
@@ -1361,12 +1589,27 @@ function cellHtml(el, index) {
   if (el.type === "text" || el.type === "modekey") {
     var mkGlyph = "";
     if (el.type === "modekey") {
-      mkGlyph = '<span class="stack font-neanes rubric" style="font-size:30px">' +
-        ((G.MARTYRIA_NOTE_GLYPH || {})[el.note || "Pa"] || "") +
-        '<span class="overlay" style="left:70%">' +
-        ((G.MARTYRIA_ROOT_GLYPH || {})[normalizeRootLocal(el.rootSign)] || "") + "</span>" +
-        (el.fthora ? '<span class="overlay" style="left:50%">' +
-          fthoraGlyph(el.fthora) + "</span>" : "") + "</span> ";
+      var mkRoot = (G.MARTYRIA_ROOT_GLYPH || {})[
+        normalizeRootLocal(el.rootSign)] || "";
+      var mkPlace = martyriaPlaceLocal(el.note, mkRoot, el.fthora);
+      mkGlyph = '<span class="stack font-neanes rubric" style="font-size:30px;' +
+        "margin-left:calc(30px * " + mkPlace.reserves.left.toFixed(3) +
+        ");margin-right:calc(30px * " + mkPlace.reserves.right.toFixed(3) +
+        ')">' +
+        (isKnownNoteLocal(el.note)
+          ? ((G.MARTYRIA_NOTE_GLYPH || {})[
+              canonicalNoteLocal(el.note)] || "")
+          : '<span style="font-family:system-ui;font-weight:700;' +
+            'font-size:15px;color:var(--rubric)">' +
+            esc(el.note || "?") + "</span>") +
+        '<span class="overlay" style="left:calc(30px * ' +
+        mkPlace.root.x.toFixed(3) + ");top:calc(30px * " +
+        mkPlace.root.y.toFixed(3) + ')">' + mkRoot + "</span>" +
+        (el.fthora && mkPlace.fthora
+          ? '<span class="overlay" style="left:calc(30px * ' +
+            mkPlace.fthora.x.toFixed(3) + ");top:calc(30px * " +
+            mkPlace.fthora.y.toFixed(3) + ')">' +
+            fthoraGlyph(el.fthora) + "</span>" : "") + "</span> ";
     }
     return '<div class="fullrow"><button type="button" class="cell' + sel +
       '" data-index="' + index + '" style="width:100%;padding:6px 8px">' + flagMark + '' + mkGlyph +
@@ -1389,47 +1632,71 @@ function cellHtml(el, index) {
       '<span class="lyrics"></span></button>';
   }
   if (el.type === "dropcap") {
-    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\">' + flagMark + '<span class="font-greek dropcap">' + esc(el.content || "") +
+    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-greek dropcap">' + esc(el.content || "") +
       '</span><span class="lyrics"></span></button>';
   }
   if (el.type === "barline" || el.type === "symbol") {
     var glyph = el.type === "barline"
       ? (G.BARLINE_GLYPH[el.content || "single"] || G.BARLINE_GLYPH.single)
       : ((G.SYMBOL_GLYPH[el.content || ""] || {}).glyph || "?");
-    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size)">' + glyph +
+    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size)">' + glyph +
       '</span><span class="lyrics"></span></button>';
   }
   if (el.type === "martyria") {
-    var mg = G.MARTYRIA_GLYPH[el.note || "Pa"] || G.MARTYRIA_GLYPH.Pa;
-    var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[el.rootSign] || mg.root;
+    var canonical = canonicalNoteLocal(el.note) || "Pa";
+    var known = isKnownNoteLocal(canonical);
+    var mg = G.MARTYRIA_GLYPH[canonical] || G.MARTYRIA_GLYPH.Pa;
+    var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[
+      normalizeRootLocal(el.rootSign)] || mg.root;
     var martyriaBad = (issuesActiveLocal &&
       typeof martyriaBadLocal !== "undefined" &&
       martyriaBadLocal[index]) ? "outline:2px solid #d9a400;background:rgba(250,204,21,.22);" : "";
+    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora);
+    var attachedHtml = el.martyriaNeume
+      ? '<span class="font-neanes" style="font-size:var(--neume-size)">' +
+        ((G.GLYPH || {})[el.martyriaNeume] ||
+          esc(el.martyriaNeume)) + "</span>" : "";
+    var alignStyle = el.alignRight && !el.martyriaNeume
+      ? "align-self:flex-end;margin-right:calc(var(--neume-size) * " +
+        (mp.reserves.right + 0.04).toFixed(3) + ");"
+      : "align-self:flex-start;margin-left:calc(var(--neume-size) * " +
+        (mp.reserves.left + 0.04).toFixed(3) + ");";
+    var noteHtml = known
+      ? '<span class="stack font-neanes rubric" style="font-size:var(--neume-size)">' +
+        mg.note + '<span class="overlay" style="left:calc(var(--neume-size) * ' +
+        mp.root.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
+        mp.root.y.toFixed(3) + ')">' + rootGlyph + "</span>" +
+        (el.fthora && mp.fthora
+          ? '<span class="overlay" style="left:calc(var(--neume-size) * ' +
+            mp.fthora.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
+            mp.fthora.y.toFixed(3) + ')">' +
+            fthoraGlyph(el.fthora) + "</span>" : "") + "</span>"
+      : '<span style="font-family:system-ui;font-weight:700;' +
+        'font-size:calc(var(--neume-size) * 0.42);color:var(--rubric)">' +
+        esc(el.note || "?") + "</span>";
     return '<button type="button" class="cell' + sel + '" data-index="' + index +
-      '" style="' + martyriaBad + '" title="Martirie ' + esc(el.note || "Pa") +
+      '" style="' + cellWidthStyleLocal(el) + martyriaBad +
+      '" title="Martirie ' + esc(noteLabelLocal(el.note)) +
+      (el.alignRight ? " (aliniata la dreapta)" : "") +
+      (el.auto ? " (auto)" : "") +
       (martyriaBad ? " — de verificat: nu cade pe sunetul calculat" : "") + '">' + flagMark +
-      '<span class="stack font-neanes rubric" style="font-size:var(--neume-size);' +
-      offsetStyle(el, "base") + '">' +
-      mg.note + '<span class="overlay" style="left:70%">' + rootGlyph + "</span>" +
-      (el.fthora ? '<span class="overlay" style="left:50%">' +
-        fthoraGlyph(el.fthora) + "</span>" : "") + "</span>" +
+      '<span style="display:flex;align-items:flex-end;' + alignStyle +
+      offsetStyle(el, "base") + '">' + attachedHtml + noteHtml + "</span>" +
       '<span class="lyrics"></span></button>';
   }
   var M = G.MODIFIER_GLYPH;
-  var off = ((G.TEMPORAL_OFFSET || {})[el.q] || 50) + "%";
   var overlays = "";
-  var gorgonTop = !!el.gorgon && !/bottom/i.test(el.gorgon);
-  var timeTop = !!el.time && !/bottom/i.test(el.time);
-  var fthoraTop = !!el.fthora && el.fthora.indexOf("_Bottom") < 0;
-  var yfenTop = !!el.vocal && /yfen/i.test(el.vocal) && !/below|bottom/i.test(el.vocal);
-  var koronis = !!el.time && /koronis/i.test(el.time);
+  var placeLocal = notePartsLocal(el);
+  var carrierLocal = placeLocal.advance * 0.52;
   if (el.measureNumber) {
     var measureGlyph = (G.MEASURE_GLYPH || {})[el.measureNumber] || "";
     var measureText = (G.MEASURE_BEATS || {})[el.measureNumber] ||
       el.measureNumber;
     var mdx = Number(el.measureNumberOffsetX) || 0;
     var mdy = Number(el.measureNumberOffsetY) || 0;
-    overlays += '<span class="overlay" style="left:14%;' +
+    overlays += '<span class="overlay" style="' +
+      markStyleLocal(el.q, measureGlyph, el, "measure",
+        { x: 0.17, y: -0.1 }) +
       ((mdx || mdy) ? "transform:translate(calc(var(--neume-size) * " +
         mdx + "),calc(var(--neume-size) * " + mdy + "));" : "") + '">' +
       (measureGlyph || ('<span style="font-family:system-ui,sans-serif;' +
@@ -1437,47 +1704,52 @@ function cellHtml(el, index) {
         'display:inline-block;transform:translate(-50%,-2.05em)">' +
         esc(String(measureText)) + "</span>")) + "</span>";
   }
-  if (el.vareia) overlays += '<span class="before" style="top:-0.14em;' +
+  if (el.vareia) overlays += '<span class="overlay" style="left:calc(var(--neume-size) * -0.6);top:0;' +
     offsetStyle(el, "vareia") + '">' + M.vareia + "</span>";
-  var isonLift = (gorgonTop || koronis || yfenTop) ? -0.34 : 0;
-  var isonSteps = (el.offsets && el.offsets.ison) || 0;
   if (el.ison) overlays += '<span class="overlay rubric" style="' +
-    ((isonLift || isonSteps)
-      ? "transform:translateY(calc(var(--neume-size) * " +
-        (isonLift + isonSteps * 0.03).toFixed(3) + "));" : "") +
-    '">' + (G.ISON_GLYPH[el.ison] || "") + "</span>";
-  if (el.gorgon) overlays += '<span class="overlay rubric" style="left:' + off + ";" +
-    offsetStyle(el, "gorgon") + '">' + gorgonGlyph(el.gorgon) + "</span>";
-  if (el.time) overlays += '<span class="overlay rubric" style="left:' + off + ";" +
-    offsetStyle(el, "time") + '">' + timeGlyph(el.time) + "</span>";
-  if (el.accidental) {
-    var left = el.accidental.toLowerCase().indexOf("yfesis") >= 0 ||
-      el.accidental.indexOf("Flat") === 0;
-    overlays += '<span class="overlay rubric" style="left:' +
-      (left ? "92%" : "10%") + ";" + offsetStyle(el, "accidental") + '">' +
-      accidentalGlyph(el.accidental) + "</span>";
-  }
-  if (el.fthora) overlays += '<span class="overlay rubric" style="left:' +
-    (fthoraTop && (gorgonTop || timeTop) ? "24%" : "50%") + ";" +
-    offsetStyle(el, "fthora") + '">' + fthoraGlyph(el.fthora) + "</span>";
+    markStyleLocal(el.q, G.ISON_GLYPH[el.ison], el, "ison",
+      { x: carrierLocal, y: 0.08 }) + '">' +
+    (G.ISON_GLYPH[el.ison] || "") + "</span>";
+  if (el.gorgon) overlays += '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, gorgonGlyph(el.gorgon), el, "gorgon",
+      { x: carrierLocal,
+        y: /bottom/i.test(el.gorgon) ? 0.14 : 0.3 }) + '">' +
+    gorgonGlyph(el.gorgon) + "</span>";
+  if (el.time) overlays += '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, timeGlyph(el.time), el, "time",
+      { x: carrierLocal, y: 0.1 }) + '">' + timeGlyph(el.time) + "</span>";
+  if (el.accidental) overlays += '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, accidentalGlyph(el.accidental), el, "accidental",
+      { x: carrierLocal, y: 0 }) + '">' +
+    accidentalGlyph(el.accidental) + "</span>";
+  if (el.fthora) overlays += '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, fthoraGlyph(el.fthora), el, "fthora",
+      { x: carrierLocal,
+        y: el.fthora.indexOf("_Bottom") >= 0 ? 0.12 : 0.25 }) + '">' +
+    fthoraGlyph(el.fthora) + "</span>";
   var vocal = vocalGlyph(el.vocal);
   if (vocal) overlays += '<span class="overlay' +
     (el.vocal && el.vocal.indexOf("Heteron") === 0 ? " rubric" : "") +
-    '" style="left:' + ((el.vocal && (el.vocal.indexOf("Heteron") === 0 ||
-      el.vocal.indexOf("Endofonon") === 0)) ? "50%" : off) + ";" +
-    offsetStyle(el, "vocal") + '">' + vocal + "</span>";
-  if (el.breath) overlays += '<span class="after" style="' +
+    '" style="' +
+    markStyleLocal(el.q, vocal, el, "vocal",
+      { x: carrierLocal, y: -0.05 }) + '">' + vocal + "</span>";
+  if (el.breath) overlays += '<span class="overlay" style="left:calc(var(--neume-size) * ' +
+    (placeLocal.advance + 0.03).toFixed(3) + ');top:0;' +
     offsetStyle(el, "breath") + '">' + M.breath + "</span>";
-  if (el.stavros) overlays += '<span class="after" style="' +
+  if (el.stavros) overlays += '<span class="overlay" style="left:calc(var(--neume-size) * ' +
+    (placeLocal.advance + 0.03).toFixed(3) + ');top:0;' +
     offsetStyle(el, "stavros") + '">' + M.stavros + "</span>";
   var lyrics = el.lyrics ? esc(el.lyrics) + (el.hyphen ? "-" : "")
     : (el.melisma ? "‾" : "");
   return '<button type="button" class="cell' + sel + unc + '" data-index="' +
-    index + '" title="' + esc(el.q || "") +
+    index + '" style="' + cellWidthStyleLocal(el) +
+    '" title="' + esc(el.q || "") +
     (issuesActiveLocal && flaggedLocal[index]
       ? " — steguleț galben: sugestie, opțiunile apar în chat"
       : "") + '">' + flagMark +
-    '<span class="stack font-neanes" style="font-size:var(--neume-size)">' +
+    '<span class="stack font-neanes" style="font-size:var(--neume-size);' +
+    "align-self:flex-start;margin-left:calc(var(--neume-size) * " +
+    (placeLocal.reserves.left + 0.03).toFixed(3) + ')">' +
     '<span style="display:inline-block;' + offsetStyle(el, "base") + '">' +
     (G.GLYPH[el.q || ""] || "?") + "</span>" + overlays + "</span>" +
     '<span class="lyrics font-greek" data-lyrics-for="' + index + '">' +
@@ -1554,17 +1826,7 @@ function renderScore() {
   var gapEmLocal = gapMm / emLocal;
   var shrinkEmLocal = 0.3 / emLocal;
   function widthEmLocal(el) {
-    if (el.type === "note") {
-      var a = ADV_LOCAL[el.q] || 1.3;
-      if (el.q === "Cross" || el.q === "Breath")
-        return Math.max(a + 0.22, 0.6);
-      return Math.max(a + 0.22, 1.05, (el.lyrics || "").length * 0.3);
-    }
-    if (el.type === "martyria" || el.type === "symbol") return 0.85;
-    if (el.type === "barline") return 0.62;
-    if (el.type === "dropcap") return 1.25;
-    if (el.type === "pagebreak") return 0.9;
-    return 1.05;
+    return widthEmLocalGlobal(el);
   }
   var lines = [];
   var paragraph = [];
@@ -1628,7 +1890,7 @@ function renderScore() {
     var stretchLocal = justify
       ? ((lineEmLocal - cellsEmLocal) * emLocal) / gapsLocal - gapMm : 0;
     var effGapLocal = justify
-      ? gapMm + Math.max(-0.3, Math.min(1.1, stretchLocal)) : gapMm;
+      ? gapMm + Math.max(-0.3, Math.min(1.4, stretchLocal)) : gapMm;
     html += '<div class="line' + (justify ? " justify" : "") +
       '" style="--neume-gap:' + effGapLocal.toFixed(3) + 'mm">' +
       line.cells.map(function (cell) {
@@ -1933,14 +2195,22 @@ function renderPalette() {
   });
   var row = document.getElementById("martyriaRow");
   if (row && !row.children.length) {
-    ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].forEach(function (note) {
+    // Martiriile cu octava, ca in Neanes/web (C+tasta): de baza,
+    // inalte si joase, in acelasi rand existent.
+    ["Ni","Pa","Vu","Ga","Di","Ke","Zo",
+     "NiHigh","PaHigh","VuHigh","GaHigh","DiHigh","KeHigh","ZoHigh",
+     "VuLow","GaLow","DiLow","KeLow","NiLow","PaLow","ZoLow"]
+    .forEach(function (note) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = G.NOTE_GREEK[note] || note;
-      btn.setAttribute("aria-label", "Inserează martirie mediană " + note);
+      btn.title = "Martirie " + noteLabelLocal(note);
+      btn.setAttribute("aria-label",
+        "Inserează martirie mediană " + noteLabelLocal(note));
       btn.addEventListener("click", function () {
         var variant = currentVariant();
         insertElementLocal({ id: uid("mart"), type: "martyria", note: note,
+          auto: false,
           rootSign: rootForVariant(variant, note), scale: variant.scaleName });
       });
       row.appendChild(btn);
@@ -2013,8 +2283,14 @@ function renderSelected() {
     html += '<label><input type="checkbox" id="selUncertain"' +
       (el.uncertain ? " checked" : "") + "> nesigur, de verificat</label>";
     html += '<label>Ison</label><select id="selIson">' +
-      optionsHtml(["Ni","Pa","Vu","Ga","Di","Ke","Zo"].map(function (n) {
-        return { value: n, label: n }; }), el.ison) + "</select>";
+      optionsHtml(["DiLow","KeLow","GaLow","Zo","Ni","Pa","Vu","Ga",
+        "Di","Ke","ZoHigh"].map(function (n) {
+        return { value: n, label: noteLabelLocal(n) }; }), el.ison) +
+      (el.ison && ["DiLow","KeLow","GaLow","Zo","Ni","Pa","Vu","Ga",
+        "Di","Ke","ZoHigh"].indexOf(el.ison) < 0
+        ? '<option value="' + esc(el.ison) + '" selected>' +
+          esc(el.ison) + " (valoare din fisier, pastrata brut)</option>"
+        : "") + "</select>";
     html += '<label>Gorgon / argon</label><select id="selGorgon">' +
       optionsHtml(G.GORGON_OPTIONS, el.gorgon) + "</select>";
     html += '<label>Timp (klasma, apli…)</label><select id="selTime">' +
@@ -2034,11 +2310,63 @@ function renderSelected() {
     html += '<label><input type="checkbox" id="selBreath"' +
       (nextEl && nextEl.q === "Breath" ? " checked" : "") +
       "> respirație (neumă separată)</label>";
-  } else if (el.type === "martyria") {
-    html += '<label>Nota martiriei</label><select id="selNote">' +
-      ["Ni","Pa","Vu","Ga","Di","Ke","Zo"].map(function (n) {
-        return '<option value="' + n + '"' + (el.note === n ? " selected" : "") +
-          ">" + n + "</option>"; }).join("") + "</select>";
+  } else if (el.type === "martyria" || el.type === "modekey") {
+    html += '<label>Nota martiriei, cu octava</label><select id="selNote">' +
+      MARTYRIA_NOTES_LOCAL.map(function (n) {
+        return '<option value="' + n + '"' +
+          (canonicalNoteLocal(el.note) === n ? " selected" : "") +
+          ">" + noteLabelLocal(n) + " (" + (G.NOTE_GREEK[n] || "") +
+          ")</option>"; }).join("") +
+      (el.note && !isKnownNoteLocal(el.note)
+        ? '<option value="' + esc(canonicalNoteLocal(el.note)) +
+          '" selected>' + esc(el.note) +
+          " (valoare din fisier, pastrata brut)</option>" : "") +
+      "</select>";
+    html += '<label>Semnul de radacina</label><select id="selRoot">' +
+      Object.keys(G.MARTYRIA_ROOT_GLYPH || {}).map(function (root) {
+        return '<option value="' + root + '"' +
+          (normalizeRootLocal(el.rootSign) === root ? " selected" : "") +
+          ">" + root + "</option>"; }).join("") +
+      (el.rootSign && !(G.MARTYRIA_ROOT_GLYPH || {})[
+          normalizeRootLocal(el.rootSign)]
+        ? '<option value="' + esc(normalizeRootLocal(el.rootSign)) +
+          '" selected>' + esc(el.rootSign) +
+          " (valoare din fisier, pastrata brut)</option>" : "") +
+      "</select>";
+    html += '<label>Scara martiriei</label><select id="selScale">' +
+      ["Diatonic","SoftChromatic","HardChromatic","EnharmonicGa",
+       "EnharmonicZo","Zygos","Spathi","Kliton"].map(function (scale) {
+        return '<option value="' + scale + '"' +
+          ((el.scale || "Diatonic") === scale ? " selected" : "") +
+          ">" + scale + "</option>"; }).join("") +
+      (el.scale && ["Diatonic","SoftChromatic","HardChromatic",
+        "EnharmonicGa","EnharmonicZo","Zygos","Spathi","Kliton"]
+        .indexOf(el.scale) < 0
+        ? '<option value="' + esc(el.scale) + '" selected>' +
+          esc(el.scale) + " (valoare din fisier, pastrata brut)</option>"
+        : "") + "</select>";
+    if (el.type === "modekey") {
+      html += '<label>Textul martiriei initiale</label>' +
+        '<input type="text" id="selContent" value="' +
+        esc(el.content || "") + '">';
+    }
+    if (el.type === "martyria") {
+      html += '<label><input type="checkbox" id="selAlignRight"' +
+        (el.alignRight ? " checked" : "") +
+        "> aliniata la dreapta (C+Y)</label>";
+      html += '<label><input type="checkbox" id="selAuto"' +
+        (el.auto ? " checked" : "") +
+        "> auto-calculata (C+H)</label>";
+      html += '<label>Neuma atasata (aliniata la dreapta)</label>' +
+        '<select id="selMartyriaNeume">' +
+        optionsHtml(Object.keys(G.GLYPH || {}).map(function (q) {
+          return { value: q, label: q }; }), el.martyriaNeume) +
+        (el.martyriaNeume && !(G.GLYPH || {})[el.martyriaNeume]
+          ? '<option value="' + esc(el.martyriaNeume) + '" selected>' +
+            esc(el.martyriaNeume) +
+            " (valoare din fisier, pastrata brut)</option>" : "") +
+        "</select>";
+    }
   } else if (el.content != null) {
     html += '<label>Conținut</label><input type="text" id="selContent" value="' +
       esc(el.content || "") + '">';
@@ -2147,7 +2475,49 @@ function renderSelected() {
   });
   var note = document.getElementById("selNote");
   if (note) note.addEventListener("change", function () {
-    el.note = note.value; save(); renderScore();
+    pushHistoryLocal();
+    el.note = note.value;
+    el.rootSign = rootSignForScaleLocal(el.scale, note.value);
+    if (el.type === "martyria") el.auto = false;
+    save(); renderScore(); renderSelected();
+  });
+  var rootSelect = document.getElementById("selRoot");
+  if (rootSelect) rootSelect.addEventListener("change", function () {
+    pushHistoryLocal();
+    el.rootSign = rootSelect.value;
+    save(); renderScore(); renderSelected();
+  });
+  var scaleSelect = document.getElementById("selScale");
+  if (scaleSelect) scaleSelect.addEventListener("change", function () {
+    pushHistoryLocal();
+    el.scale = scaleSelect.value;
+    el.rootSign = rootSignForScaleLocal(
+      scaleSelect.value, canonicalNoteLocal(el.note) || "Pa");
+    save(); renderScore(); renderSelected();
+  });
+  [["selAlignRight", "alignRight"], ["selAuto", "auto"]]
+  .forEach(function (pair) {
+    var input = document.getElementById(pair[0]);
+    if (input) input.addEventListener("change", function () {
+      pushHistoryLocal();
+      if (pair[1] === "alignRight") {
+        if (input.checked) el.alignRight = true; else delete el.alignRight;
+      } else {
+        el.auto = input.checked;
+      }
+      save(); renderScore(); renderSelected();
+    });
+  });
+  var attachedSelect = document.getElementById("selMartyriaNeume");
+  if (attachedSelect) attachedSelect.addEventListener("change", function () {
+    pushHistoryLocal();
+    if (attachedSelect.value) {
+      el.martyriaNeume = attachedSelect.value;
+      el.alignRight = true;
+    } else {
+      delete el.martyriaNeume;
+    }
+    save(); renderScore(); renderSelected();
   });
   var content = document.getElementById("selContent");
   if (content) content.addEventListener("input", function () {
@@ -2159,9 +2529,10 @@ function renderSelected() {
 }
 function insertToolsHtml() {
   return "<h2>Inserează după selecție</h2>" +
-    '<label>Martirie</label><select id="insMartyria">' +
-    ["Ni","Pa","Vu","Ga","Di","Ke","Zo"].map(function (n) {
-      return '<option value="' + n + '">' + n + "</option>"; }).join("") +
+    '<label>Martirie, cu octava</label><select id="insMartyria">' +
+    MARTYRIA_NOTES_LOCAL.map(function (n) {
+      return '<option value="' + n + '">' + noteLabelLocal(n) +
+        "</option>"; }).join("") +
     '</select><div class="row">' +
     '<button type="button" id="insMartyriaBtn">Inserează martirie</button>' +
     '<button type="button" id="insBarline">Bară</button>' +
@@ -2178,7 +2549,7 @@ function bindInsertTools() {
   if (m) m.addEventListener("click", function () {
     var note = document.getElementById("insMartyria").value;
     var variant = currentVariant();
-    insert({ id: uid("mart"), type: "martyria", note: note,
+    insert({ id: uid("mart"), type: "martyria", note: note, auto: false,
       rootSign: rootForVariant(variant, note), scale: variant.scaleName });
   });
   var b = document.getElementById("insBarline");
@@ -2415,12 +2786,18 @@ function adminPermsLocal() {
 var martyriaProposalsLocal = [];
 var martyriaBadLocal = {};
 function noteStepLocal(note) {
-  var map = { Ni: -1, Pa: 0, Vu: 1, Vou: 1, Ga: 2, Di: 3, Thi: 3, Ke: 4, Zo: 5 };
-  return map[note] != null ? map[note] : 0;
+  var canonical = canonicalNoteLocal(note);
+  var index = MARTYRIA_NOTES_LOCAL.indexOf(canonical);
+  return index >= 0 ? index - 9 : 0;
 }
 function stepNameLocal(step) {
-  var names = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"];
-  return names[((step + 1) % 7 + 7) % 7];
+  var exact = MARTYRIA_NOTES_LOCAL[step + 9];
+  if (exact) return exact;
+  var names = ["Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke"];
+  var idx = ((step + 2) % 7 + 7) % 7;
+  var octave = Math.floor((step + 2) / 7);
+  return names[idx] + (octave > 0 ? "′".repeat(octave)
+    : octave < 0 ? ",".repeat(-octave) : "");
 }
 function cadenceNotesLocal(text) {
   return String(text || "").split(/[ ,(\\/]/).filter(function (part) {
@@ -2467,22 +2844,31 @@ function verifyMartyriaeLocal() {
       if (el.fthora) activeFthora = el.fthora;
       if (el.q !== "Cross" && el.q !== "Breath") notesSinceMartyria += 1;
     } else if (el.type === "martyria" && el.note) {
-      var writtenStep = noteStepLocal(el.note);
+      var written = canonicalNoteLocal(el.note);
+      if (!isKnownNoteLocal(written)) {
+        phraseLyrics = ""; activeFthora = ""; notesSinceMartyria = 0;
+        return;
+      }
+      var writtenStep = noteStepLocal(written);
       // Martirie de început (fără neume de la ultima): nu se verifică.
+      // Octava conteaza; martiria de baza se compara pe clasa.
       if (notesSinceMartyria > 0) {
-        checks.push({ index: index, written: el.note,
+        checks.push({ index: index, written: written,
           computed: stepNameLocal(step),
-          ok: ((step - writtenStep) % 7 + 7) % 7 === 0,
+          ok: step === writtenStep ||
+            (!/(High|Low)$/.test(written) &&
+              ((step - writtenStep) % 7 + 7) % 7 === 0),
           phraseLyrics: phraseLyrics.slice(-42), fthora: activeFthora,
           rootSign: el.rootSign || "", scale: el.scale || "" });
       }
       step = writtenStep;
+      if (el.martyriaNeume) step += (G.INTERVAL || {})[el.martyriaNeume] || 0;
       phraseLyrics = "";
       activeFthora = "";
       notesSinceMartyria = 0;
     } else if (el.type === "modekey") {
       modeKey = el; modeKeyIndex = index;
-      step = noteStepLocal(el.note || "Pa");
+      if (isKnownNoteLocal(el.note)) step = noteStepLocal(el.note);
       phraseLyrics = "";
       activeFthora = "";
       notesSinceMartyria = 0;
@@ -2519,10 +2905,11 @@ function verifyMartyriaeLocal() {
       return el.type === "note";
     }).length;
     var kind = (i === checks.length - 1 && notesAfter <= 2) ? "finala" : "mediana";
-    var role = finalNotes.indexOf(check.written) >= 0 ? "cadenta finala a glasului"
-      : complete.indexOf(check.written) >= 0 ? "cadenta completa a glasului"
-      : incomplete.indexOf(check.written) >= 0 ? "cadenta incompleta a glasului"
-      : variant && variant.dominants.indexOf(check.written) >= 0
+    var writtenBase = baseNoteLocal(check.written);
+    var role = finalNotes.indexOf(writtenBase) >= 0 ? "cadenta finala a glasului"
+      : complete.indexOf(writtenBase) >= 0 ? "cadenta completa a glasului"
+      : incomplete.indexOf(writtenBase) >= 0 ? "cadenta incompleta a glasului"
+      : variant && variant.dominants.indexOf(writtenBase) >= 0
         ? "sunet dominant al glasului" : "";
     var issues = [];
     if (!check.ok) {
@@ -3535,7 +3922,7 @@ function findIssuesLocal() {
         label: (el.type === "note"
           ? el.q + (el.lyrics ? " «" + el.lyrics + "»" : "")
           : el.type === "martyria"
-            ? "Fraza dinaintea martiriei " + (el.note || "Pa")
+            ? "Fraza dinaintea martiriei " + noteLabelLocal(el.note)
           : el.type === "modekey" ? "martiria inițială" : el.type) +
           " (poziția " + (index + 1) + ")",
         messages: [] };
@@ -3552,21 +3939,29 @@ function findIssuesLocal() {
   var uncertainIndices = [];
   d.elements.forEach(function (el, index) {
     if (el.type === "modekey") {
-      step = noteStepLocal(el.note || "Pa");
+      if (isKnownNoteLocal(el.note)) step = noteStepLocal(el.note);
       notesSinceMartyria = 0;
       return;
     }
     if (el.type === "martyria" && el.note) {
-      var writtenStep = noteStepLocal(el.note);
-      if (notesSinceMartyria > 0 &&
-          ((step - writtenStep) % 7 + 7) % 7 !== 0) {
+      var written = canonicalNoteLocal(el.note);
+      if (!isKnownNoteLocal(written)) {
+        notesSinceMartyria = 0;
+        return;
+      }
+      var writtenStep = noteStepLocal(written);
+      var martyriaOk = step === writtenStep ||
+        (!/(High|Low)$/.test(written) &&
+          ((step - writtenStep) % 7 + 7) % 7 === 0);
+      if (notesSinceMartyria > 0 && !martyriaOk) {
         add(index, "martirii", "avertisment",
-          "Fraza cade calculat pe " + stepNameLocal(step) +
-          ", martiria scrisă e " + el.note +
+          "Fraza cade calculat pe " + noteLabelLocal(stepNameLocal(step)) +
+          ", martiria scrisă e " + noteLabelLocal(written) +
           ". Martiria e citită din original — recitește fraza pe " +
           "original [TM-I-IB-103-1 · PDF 62 · §103].");
       }
       step = writtenStep;
+      if (el.martyriaNeume) step += (G.INTERVAL || {})[el.martyriaNeume] || 0;
       notesSinceMartyria = 0;
       return;
     }
@@ -3915,7 +4310,7 @@ function phraseCadencesLocal() {
   }
   d.elements.forEach(function (el, index) {
     if (el.type === "modekey") {
-      step = noteStepLocal(el.note || "Pa");
+      if (isKnownNoteLocal(el.note)) step = noteStepLocal(el.note);
       start = index + 1; lyrics = "";
     } else if (el.type === "note") {
       step += (G.INTERVAL || {})[el.q] || 0;
@@ -3923,7 +4318,10 @@ function phraseCadencesLocal() {
       lastNote = index;
     } else if (el.type === "martyria") {
       close(index, el.note || "Pa");
-      step = noteStepLocal(el.note || "Pa");
+      if (isKnownNoteLocal(el.note)) {
+        step = noteStepLocal(el.note);
+        if (el.martyriaNeume) step += (G.INTERVAL || {})[el.martyriaNeume] || 0;
+      }
     } else if (el.type === "barline") {
       close(index, "");
     }
@@ -3933,13 +4331,14 @@ function phraseCadencesLocal() {
 }
 function cadenceRoleLocal(variant, note) {
   if (!variant) return "";
-  if (cadenceNotesLocal(variant.cadences.final).indexOf(note) >= 0)
+  var base = baseNoteLocal(note);
+  if (cadenceNotesLocal(variant.cadences.final).indexOf(base) >= 0)
     return "cadență finală";
-  if (cadenceNotesLocal(variant.cadences.complete).indexOf(note) >= 0)
+  if (cadenceNotesLocal(variant.cadences.complete).indexOf(base) >= 0)
     return "cadență completă";
-  if (cadenceNotesLocal(variant.cadences.incomplete).indexOf(note) >= 0)
+  if (cadenceNotesLocal(variant.cadences.incomplete).indexOf(base) >= 0)
     return "cadență incompletă";
-  if (variant.dominants.indexOf(note) >= 0) return "sunet dominant";
+  if (variant.dominants.indexOf(base) >= 0) return "sunet dominant";
   return "în afara cadențelor glasului — de verificat psaltic";
 }
 function dryRunLocal(run) {
@@ -6468,8 +6867,7 @@ function exportByzx() {
         base.measureNumberOffsetX = el.measureNumberOffsetX;
       if (el.measureNumberOffsetY != null)
         base.measureNumberOffsetY = el.measureNumberOffsetY;
-      if (el.ison) base.ison = "Ison." +
-        (el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison);
+      if (el.ison) base.ison = "Ison." + noteToByzxLocal(el.ison);
       if (el.gorgon) base.gorgonNeume = gorgonMap[el.gorgon] || el.gorgon;
       if (el.time) base.timeNeume = timeMap[el.time] || el.time;
       if (el.fthora) base.fthora = el.fthora.replace(/^Fthora/, "")
@@ -6490,19 +6888,35 @@ function exportByzx() {
       // Stavrosul e element Cross separat; pleacă drept cantitativă.
       if (el.breath) base.breath = true;
     } else if (el.type === "martyria") {
-      base.elementType = "Martyria"; base.note = el.note || "Pa";
-      base.rootSign = el.rootSign || "Alpha";
+      base.elementType = "Martyria";
+      base.note = noteToByzxLocal(el.note);
+      var mRoot = normalizeRootLocal(el.rootSign) || "Alpha";
+      base.rootSign = mRoot === "Zo" ? "Varys"
+        : mRoot === "ZoLow" ? "VarysLow" : mRoot;
       base.scale = el.scale || "Diatonic";
+      if (el.alignRight) base.alignRight = true;
+      if (typeof el.auto === "boolean") base.auto = el.auto;
+      if (el.martyriaNeume) base.quantitativeNeume = el.martyriaNeume;
+      if (el.fthora) base.fthora = el.fthora.replace(/^Fthora/, "")
+        .replace("DiatonicVu", "DiatonicVou").replace("DiatonicDi", "DiatonicThi")
+        .replace("HardChromaticDi", "HardChromaticThi")
+        .replace("SoftChromaticDi", "SoftChromaticThi")
+        .replace("SoftChromaticKe", "SoftChromaticPa")
+        .replace(/^Chroa/, "");
     } else if (el.type === "dropcap") {
       base.elementType = "DropCap"; base.content = el.content || "";
       base.fontSize = 42;
     } else if (el.type === "modekey") {
       base.elementType = "ModeKey"; base.alignment = "center";
       base.mode = el.variant ? variantModeNumber(el.variant) : 1;
-      base.scale = el.scale || "Diatonic"; base.scaleNote = el.note || "Pa";
-      base.rootSign = el.rootSign || "Alpha";
-      base.martyria = "ModeSign." + (el.rootSign || "Alpha");
-      base.note = "ModeSign." + (el.note || "Pa");
+      base.scale = el.scale || "Diatonic";
+      base.scaleNote = noteToByzxLocal(el.note);
+      var mkRoot = normalizeRootLocal(el.rootSign) || "Alpha";
+      base.rootSign = mkRoot === "Zo" ? "Varys"
+        : mkRoot === "ZoLow" ? "VarysLow" : mkRoot;
+      base.martyria = "ModeSign." +
+        (el.martyriaSign || el.rootSign || "Alpha");
+      base.note = "ModeSign." + noteToByzxLocal(el.note);
       base.content = el.content || "";
       if (el.variant) base.kratimaModeVariant = el.variant;
     } else if (el.type === "barline") {
@@ -6552,26 +6966,16 @@ function currentVariant() {
 }
 function rootForVariant(variant, note) {
   // Regula Neanes (LayoutService.getRootSign): rădăcina după scară și
-  // treapta notei față de Pa. Inițiala rămâne a șablonului glasului.
+  // treapta notei față de Pa, cu octavă. Inițiala rămâne a șablonului.
   if (!variant) return "Alpha";
-  if (note === variant.initialNote) return variant.rootSign;
-  var step = { Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4, Zo: 5 }[note];
-  if (step == null) return "Alpha";
-  if (variant.modeNumber === 7 && note === "Zo") step = -2;
-  if (variant.genus === "cromatic tare")
-    return step % 2 === 0 ? "Squiggle" : "Tilt";
-  if (variant.genus === "cromatic moale")
-    return step % 2 === 0 ? "SoftChromaticPaRootSign" : "SoftChromaticSquiggle";
-  if (variant.genus === "enarmonic" && variant.modeNumber === 7 && note === "Zo")
-    return "Nana";
-  if (variant.genus === "enarmonic") {
-    if (note === "Ga") return "Nana";
-    if (note === "Di") return "Delta";
-    if (note === "Ke") return "Alpha";
-  }
-  return ({ "-2": "Zo", "-1": "Delta", "0": "Alpha", "1": "Legetos",
-    "2": "Nana", "3": "DeltaDotted", "4": "AlphaDotted",
-    "5": "Legetos" })[String(step)] || "Alpha";
+  var canonical = canonicalNoteLocal(note);
+  if (canonical === variant.initialNote) return variant.rootSign;
+  var scale = variant.genus === "cromatic tare" ? "HardChromatic"
+    : variant.genus === "cromatic moale" ? "SoftChromatic"
+    : variant.genus === "enarmonic"
+      ? (variant.modeNumber === 7 ? "EnharmonicZo" : "EnharmonicGa")
+      : "Diatonic";
+  return rootSignForScaleLocal(scale, canonical);
 }
 function variantModeNumber(id) {
   var map = { "glas1-argos":1, "glas1-gorgon":1, "glas2-soft":2,
@@ -6581,10 +6985,19 @@ function variantModeNumber(id) {
   return map[id] || 1;
 }
 function martyriaGlyphHtml(note, rootSign, size) {
-  return '<span class="stack font-neanes rubric" style="font-size:' + size + 'px">' +
-    ((G.MARTYRIA_NOTE_GLYPH || {})[note] || "") +
-    '<span class="overlay" style="left:70%">' +
-    ((G.MARTYRIA_ROOT_GLYPH || {})[normalizeRootLocal(rootSign)] || "") + "</span></span>";
+  var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[
+    normalizeRootLocal(rootSign)] || "";
+  var mp = martyriaPlaceLocal(note, rootGlyph, "");
+  return '<span class="stack font-neanes rubric" style="font-size:' + size +
+    "px;margin-left:calc(" + size + "px * " + mp.reserves.left.toFixed(3) +
+    ");margin-right:calc(" + size + "px * " +
+    mp.reserves.right.toFixed(3) + ')">' +
+    (isKnownNoteLocal(note)
+      ? ((G.MARTYRIA_NOTE_GLYPH || {})[canonicalNoteLocal(note)] || "")
+      : esc(note || "?")) +
+    '<span class="overlay" style="left:calc(' + size + "px * " +
+    mp.root.x.toFixed(3) + ");top:calc(" + size + "px * " +
+    mp.root.y.toFixed(3) + ')">' + rootGlyph + "</span></span>";
 }
 var scaleVariantId = "";
 function renderScale() {
@@ -6688,7 +7101,8 @@ function renderScale() {
   function insertMartyria(note, rootSign) {
     var at = selection != null ? selection + 1 : doc().elements.length;
     doc().elements.splice(at, 0, { id: uid("mart"), type: "martyria",
-      note: note, rootSign: rootSign, scale: variant.scaleName });
+      note: note, auto: false, rootSign: rootSign,
+      scale: variant.scaleName });
     selection = at; save(); renderScore(); renderSelected();
   }
   document.getElementById("insInitialMartyria").addEventListener("click", function () {
@@ -6868,20 +7282,23 @@ function computedNoteLocal() {
   var els = doc().elements;
   var until = selection != null ? selection : els.length - 1;
   var step = 0;
-  var noteStepLocal = { Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4, Zo: 5 };
   for (var i = 0; i <= until && i < els.length; i++) {
     var el = els[i];
     if (el.type === "note") step += (G.INTERVAL || {})[el.q] || 0;
-    if ((el.type === "martyria" || el.type === "modekey") && el.note)
-      step = noteStepLocal[el.note] || 0;
+    if ((el.type === "martyria" || el.type === "modekey") &&
+        isKnownNoteLocal(el.note)) {
+      step = noteStepLocal(el.note);
+      if (el.martyriaNeume) step += (G.INTERVAL || {})[el.martyriaNeume] || 0;
+    }
   }
-  return ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"][((step + 1) % 7 + 7) % 7] || "Pa";
+  return stepNameLocal(Math.max(-9, Math.min(11, step)));
 }
 var writeMartyriaBtn = document.getElementById("writeMartyria");
 if (writeMartyriaBtn) writeMartyriaBtn.addEventListener("click", function () {
   var note = computedNoteLocal();
   var variant = currentVariant();
   insertElementLocal({ id: uid("mart"), type: "martyria", note: note,
+    auto: true,
     rootSign: rootForVariant(variant, note), scale: variant.scaleName });
 });
 document.getElementById("writeDelete").addEventListener("click", deleteSelectionLocal);
@@ -6944,14 +7361,18 @@ var KEY_CAT_LOCAL = {
       "[":["gorgon","Trigorgon"], n:["gorgon","Argon"],
       m:["gorgon","DiArgon"], ",":["gorgon","TriArgon"] },
   a:{ j:["ison","Ni"], k:["ison","Pa"], l:["ison","Vu"], ";":["ison","Ga"],
-      "'":["ison","Di"], u:["ison","Ke"], i:["ison","Zo"], n:["ison","Zo"],
-      m:["ison","Ke"], ",":["ison","Di"], ".":["ison","Ga"] },
+      "'":["ison","Di"], u:["ison","Ke"], i:["ison","ZoHigh"],
+      n:["ison","Zo"], m:["ison","KeLow"], ",":["ison","DiLow"],
+      ".":["ison","GaLow"] },
   c:{ j:["martyria","Ni"], k:["martyria","Pa"], l:["martyria","Vu"],
       ";":["martyria","Ga"], "'":["martyria","Di"], u:["martyria","Ke"],
-      i:["martyria","Zo"], o:["martyria","Ni"], p:["martyria","Pa"],
-      "[":["martyria","Vu"], "]":["martyria","Ga"], "7":["martyria","Di"],
-      "8":["martyria","Ke"], n:["martyria","Zo"], m:["martyria","Ke"],
-      ",":["martyria","Di"], ".":["martyria","Ga"], "/":["martyria","Vu"] },
+      i:["martyria","ZoHigh"], o:["martyria","NiHigh"],
+      p:["martyria","PaHigh"], "[":["martyria","VuHigh"],
+      "]":["martyria","GaHigh"], "7":["martyria","DiHigh"],
+      "8":["martyria","KeHigh"], n:["martyria","Zo"],
+      m:["martyria","KeLow"], ",":["martyria","DiLow"],
+      ".":["martyria","GaLow"], "/":["martyria","VuLow"],
+      y:["martyriaAlignRight"], h:["martyriaAutoToggle"] },
   x:{ j:["symbol","agogiMesi"], k:["symbol","agogiGorgi"],
       l:["symbol","agogiGorgoteri"], ";":["symbol","agogiPoliGorgi"],
       n:["symbol","agogiMetria"], m:["symbol","agogiArgi"],
@@ -6960,14 +7381,30 @@ var KEY_CAT_LOCAL = {
   z:{ j:["scale","Diatonic"], k:["scale","SoftChromatic"],
       l:["scale","HardChromatic"], ";":["scale","Enharmonic"] }
 };
-function runKeyActionLocal(action) {
+function runKeyActionLocal(action, shift) {
   if (!action) return;
   var kind = action[0], value = action[1];
   if (kind === "neume") applyPalette(value);
   else if (kind === "martyria") {
     var variant = currentVariant();
-    insertElementLocal({ id: uid("mart"), type: "martyria", note: value,
-      rootSign: rootForVariant(variant, value), scale: variant.scaleName });
+    var martyria = { id: uid("mart"), type: "martyria", note: value,
+      auto: false,
+      rootSign: rootForVariant(variant, value), scale: variant.scaleName };
+    if (shift) martyria.alignRight = true;
+    insertElementLocal(martyria);
+  } else if (kind === "martyriaAlignRight" ||
+             kind === "martyriaAutoToggle") {
+    var mel3 = selection != null ? doc().elements[selection] : null;
+    if (mel3 && mel3.type === "martyria") {
+      pushHistoryLocal();
+      if (kind === "martyriaAlignRight") {
+        if (mel3.alignRight) delete mel3.alignRight;
+        else mel3.alignRight = true;
+      } else {
+        mel3.auto = !mel3.auto;
+      }
+      save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    }
   } else if (kind === "symbol") {
     insertElementLocal({ id: uid("sym"), type: "symbol", content: value });
   } else if (kind === "barline") {
@@ -7023,7 +7460,10 @@ document.addEventListener("keydown", function (ev) {
   }
   if (heldCategoryLocal && key !== heldCategoryLocal) {
     var action = (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
-    if (action) { ev.preventDefault(); heldUsedLocal = true; runKeyActionLocal(action); }
+    if (action) {
+      ev.preventDefault(); heldUsedLocal = true;
+      runKeyActionLocal(action, ev.shiftKey);
+    }
     return;
   }
   // Numărul de măsură, ca în Neanes/web: cifra simplă 2-9 pe neuma
@@ -7050,9 +7490,10 @@ document.addEventListener("keydown", function (ev) {
   if (key === "y" && !ev.shiftKey) {
     ev.preventDefault();
     var variant = currentVariant();
+    var computed = computedNoteLocal();
     insertElementLocal({ id: uid("mart"), type: "martyria",
-      note: variant.initialNote,
-      rootSign: rootForVariant(variant, variant.initialNote),
+      note: computed, auto: true,
+      rootSign: rootForVariant(variant, computed),
       scale: variant.scaleName });
     return;
   }
@@ -8389,6 +8830,11 @@ function Convert-ByzxElements($byzx) {
           note = if ($el.note) { $el.note } else { "Pa" }
           rootSign = if ($el.rootSign) { $el.rootSign } else { "Alpha" }
           scale = if ($el.scale) { $el.scale } else { "Diatonic" }
+          alignRight = if ($el.alignRight -eq $true) { $true } else { $null }
+          auto = if ($null -ne $el.auto) { [bool]$el.auto } else { $null }
+          martyriaNeume = if ($el.quantitativeNeume) {
+            $el.quantitativeNeume } else { $null }
+          fthora = if ($el.fthora) { $el.fthora } else { $null }
         }
       }
       "ModeKey" {
@@ -9317,6 +9763,8 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/dezvoltare/CITESTE-MA-dezvoltare.txt`, content: DEV_README },
     { path: `${root}/dezvoltare/client/src/App.tsx`, content: APP_SOURCE },
     { path: `${root}/dezvoltare/client/src/neumes.ts`, content: NEUMES_SOURCE },
+    { path: `${root}/dezvoltare/client/src/neumeAnchors.ts`, content: NEUME_ANCHORS_SOURCE },
+    { path: `${root}/dezvoltare/client/src/pdfExport.ts`, content: PDF_EXPORT_SOURCE },
     { path: `${root}/dezvoltare/client/src/neanesKeyboard.ts`, content: NEANES_KEYBOARD_SOURCE },
     {
       path: `${root}/dezvoltare/client/src/localWorkspace.ts`,

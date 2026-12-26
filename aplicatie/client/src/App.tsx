@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import {
@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste,
   ClipboardType, Copy, Download, Flag,
   FileUp, FolderDown, GraduationCap, History, Library, Loader2,
-  Images, ListMusic, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
+  Images, LayoutGrid, ListMusic, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
   Redo2, Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Undo2, Upload, Wrench, X
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -18,10 +18,16 @@ import { canonNeumeQ, measuredNext } from "./syntaxSuggest";
 import { axionReportIssues, AXION_REPORT_SUMMARY } from "./axionReport";
 import { TheoryPanel } from "./TheoryPanel";
 import { TrainingPanel } from "./TrainingPanel";
+import { DiezPanel, SignBoard } from "./SignBoard";
+import {
+  applyCompositionToElements, applyDiezFixes, checkDiez,
+  compositionLabel, type SignComposition,
+} from "./diez";
 import { FigurinesPanel, MartyriaGlyph, ScalePanel } from "./ModesPanel";
 import {
   MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, ROOT_SIGN_LABEL_RO, martyriaRootFor,
   martyriaScaleFor, modeVariantById, normalizeRootSignName,
+  rootSignForScaleNote,
   type ModeVariant,
 } from "./modes";
 import {
@@ -57,8 +63,10 @@ import {
   parsePageSetup, NEUME_SIZE_MAX, NEUME_SIZE_MIN, NEUME_SIZE_PRESETS,
   NEUME_GAP_STANDARD_MM, NEUME_GAP_MIN_MM, NEUME_GAP_MAX_MM,
   deriveModeVariantId, formatGapMm, modekeyFthoraForVariant,
-  presentOffsetTargets, signPlacement,
+  presentOffsetTargets, signPlacement, martyriaPlacement,
   stepFrequency, timeGlyph, vocalGlyph, INTERVAL, noteStep,
+  MARTYRIA_NOTES, canonicalNoteName, isKnownNoteName,
+  noteLabelRo, recalcAutoMartyriae, stepName,
   ACCEPTS_LYRICS_LABEL, effectiveAcceptsLyrics, nextSyllableIndex,
   MEASURE_NUMBERS, measureNumberGlyph, measureNumberLabel,
   measureNumberText, nextMeasureNumber,
@@ -284,7 +292,9 @@ function elementLabel(el: ScoreElement | undefined): string {
   if (el.type === "note") {
     return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""}${el.measureNumber ? ` (${measureNumberLabel(el.measureNumber)})` : ""}`;
   }
-  if (el.type === "martyria") return `martirie ${el.note ?? "Pa"}`;
+  if (el.type === "martyria") {
+    return `martirie ${noteLabelRo(el.note)}${el.alignRight ? " (aliniată la dreapta)" : ""}${el.auto ? " (auto)" : ""}`;
+  }
   if (el.type === "modekey") return `martirie inițială ${el.content ?? ""}`;
   if (el.type === "text") return `text «${(el.content ?? "").slice(0, 40)}»`;
   if (el.type === "dropcap") return `inițială ${el.content ?? ""}`;
@@ -335,6 +345,9 @@ const FIELD_LABELS: Record<string, string> = {
   acceptsLyrics: "acceptarea silabei",
   measureNumber: "numărul de măsură",
   content: "conținutul", rootSign: "semnul de rădăcină",
+  alignRight: "alinierea la dreapta a martiriei",
+  auto: "martiria auto-calculată",
+  martyriaNeume: "neuma atașată martiriei",
 };
 const SIGN_FIELDS = new Set([
   "ison", "gorgon", "time", "fthora", "vocal", "accidental",
@@ -355,6 +368,10 @@ function fieldValueText(field: string, value: unknown): string {
   if (field === "measureNumber") {
     return measureNumberText(String(value));
   }
+  if (field === "note" || field === "ison") {
+    return noteLabelRo(String(value));
+  }
+  if (field === "martyriaNeume") return neumeName(String(value));
   return String(value);
 }
 
@@ -593,6 +610,9 @@ function Editor({ state, docData, onSelectDocument }: {
   const [rightTab, setRightTab] = useState<"scara" | "figurine" | "proprietati" | "glosar" | "corpus" | "teorie" | "invatare">("scara");
   const [figurineId, setFigurineId] = useState("scara-diatonica");
   const [showSettings, setShowSettings] = useState(false);
+  // Planșa Diez: un singur buton vizibil deschide rânduirea liberă
+  // a semnelor cu mouse-ul/degetul; fața rămâne minimalistă.
+  const [showBoard, setShowBoard] = useState(false);
   const [showTools, setShowTools] = useState(false);
   // Chatul: pe desktop coloană înaltă în dreapta, pe toată înălțimea
   // ecranului; pe telefon jos, mai înalt și extensibil dintr-o apăsare.
@@ -904,7 +924,7 @@ function Editor({ state, docData, onSelectDocument }: {
   const historyRef = useRef<{ past: HistoryEntry[]; future: HistoryEntry[] }>(
     { past: [], future: [] });
   const updateElements = (
-    next: ScoreElement[],
+    rawNext: ScoreElement[],
     options: {
       history?: boolean;
       explicit?: LearningEventInput[];
@@ -914,6 +934,9 @@ function Editor({ state, docData, onSelectDocument }: {
       nextPageSetup?: PageSetup;
     } = {},
   ) => {
+    // Martiriile auto-calculate urmează intervalele la fiecare
+    // editare, cu octavă; cele scrise de mână nu se ating.
+    const next = recalcAutoMartyriae(rawNext);
     if (options.history !== false) {
       historyRef.current.past.push({
         elements: JSON.stringify(elements),
@@ -2060,7 +2083,11 @@ function Editor({ state, docData, onSelectDocument }: {
     }
   };
 
-  const insertMartyria = (note: string, rootSign?: string) => {
+  const insertMartyria = (
+    note: string,
+    rootSign?: string,
+    options: { alignRight?: boolean; auto?: boolean } = {},
+  ) => {
     const insertAt = selection
       ? Math.max(selection.start, selection.end) + 1
       : entryPoint === "start" ? 0 : elements.length;
@@ -2069,15 +2096,45 @@ function Editor({ state, docData, onSelectDocument }: {
       id: uid("mart"), type: "martyria", note,
       rootSign: rootSign ?? martyriaRootFor(modeVariant, note),
       scale: martyriaScaleFor(modeVariant),
+      // Nota scrisă de mână (C+tastă, paletă) e auto:false, ca în
+      // Neanes; Y/butonul Martirie inserează auto-calculată.
+      auto: options.auto ?? false,
+      ...(options.alignRight ? { alignRight: true } : {}),
     });
     next.splice(insertAt, 0, martyria);
     updateElements(next, { suppressOffsetLearning: true });
     noticePresetsApplied(applied);
     setSelection({ start: insertAt, end: insertAt });
-    setNotice(`Martirie ${note} (${NOTE_GREEK[note] ?? note}) inserată, roșie, `
-      + `cu rădăcina genului ${modeVariant.genus}. Verific-o contra sunetului `
-      + "calculat cu butonul „Verifică martiriile”.");
+    setNotice(`Martirie ${noteLabelRo(note)} (${NOTE_GREEK[note] ?? note}) inserată, roșie, `
+      + `cu rădăcina genului ${modeVariant.genus}`
+      + `${options.alignRight ? ", aliniată la dreapta" : ""}`
+      + `${options.auto ? ", auto-calculată (C+H o oprește)" : ""}. `
+      + "Verific-o contra sunetului calculat cu butonul „Verifică martiriile”.");
     scrollToElement(insertAt);
+  };
+
+  // C+Y / C+H pe martiria selectată, ca în Neanes.
+  const toggleMartyriaOption = (option: "alignRight" | "auto") => {
+    const index = selection ? Math.max(selection.start, selection.end) : -1;
+    const el = elements[index];
+    if (!el || el.type !== "martyria") {
+      setNotice(option === "alignRight"
+        ? "C+Y: selectează mai întâi o martirie, ca să-i comut alinierea la dreapta."
+        : "C+H: selectează mai întâi o martirie, ca să-i comut auto-calculatul.");
+      return;
+    }
+    const next = elements.map((item, i) => i === index
+      ? {
+        ...item,
+        [option]: option === "alignRight"
+          ? (item.alignRight ? undefined : true)
+          : !item.auto,
+      }
+      : item);
+    updateElements(next, { suppressOffsetLearning: true });
+    setNotice(option === "alignRight"
+      ? `Martiria ${noteLabelRo(el.note)} ${el.alignRight ? "nu mai e aliniată la dreapta" : "e acum aliniată la dreapta"} (C+Y).`
+      : `Martiria ${noteLabelRo(el.note)} ${el.auto ? "nu mai e auto-calculată; nota rămâne cum e scrisă" : "e acum auto-calculată din intervale, cu octavă"} (C+H).`);
   };
 
   // Selector de glasuri: setează scara, martiria inițială, isonul și
@@ -2676,6 +2733,165 @@ function Editor({ state, docData, onSelectDocument }: {
       + "Undo anulează; exportul PDF/.byzx păstrează așezarea.";
   };
 
+
+  // Planșa Diez + modelul structural prestabilit: compunerea
+  // antrenată manual se aplică întregii partituri dintr-o apăsare
+  // (cu Undo), corecțiile Diez doar confirmate de Stefan, iar în
+  // chat Diez își scrie codul vizibil ca model de creare — în
+  // coada Administratorului, cu acordul creatorului la aplicare.
+  const applyBoardComposition = (composition: SignComposition): string => {
+    const result = applyCompositionToElements(elements, composition);
+    const gapChanged = pageSetup.neumeGapMm !== composition.gapMm;
+    if (result.changed === 0 && !gapChanged) {
+      return `Compunerea e deja aplicată pe cele ${result.matched} neume de acest tip; nimic de schimbat.`;
+    }
+    updateElements(result.elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "plansa_aplicata_diez",
+        summary: `Compunere de pe planșa Diez aplicată întregii partituri: ${compositionLabel(composition)} — ${result.changed} din ${result.matched} neume reașezate`,
+        detailJson: JSON.stringify({ composition, changed: result.changed, matched: result.matched }),
+        selectionLabel,
+      }],
+      nextPageSetup: gapChanged
+        ? { ...pageSetup, neumeGapMm: composition.gapMm, gapChosen: true }
+        : undefined,
+    });
+    return `Aplicat întregii partituri: ${result.changed} din ${result.matched} neume reașezate după compunerea ta${gapChanged ? `, spațierea la ${formatGapMm(composition.gapMm)} mm` : ""}. Undo anulează.`;
+  };
+  const applyDiezFixesConfirmed = (ruleIds: string[]): string => {
+    const result = applyDiezFixes(elements, pageSetup, ruleIds);
+    if (result.changes.length === 0) {
+      return "Corecțiile confirmate erau deja aplicate; partitura nu s-a schimbat.";
+    }
+    updateElements(result.elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "corectie_diez_confirmata",
+        summary: `Corecții Diez confirmate de Stefan: ${result.changes.join("; ")}`,
+        detailJson: JSON.stringify({ ruleIds, changes: result.changes }),
+        selectionLabel,
+      }],
+      nextPageSetup: JSON.stringify(result.pageSetup) !== JSON.stringify(pageSetup)
+        ? result.pageSetup : undefined,
+    });
+    const after = checkDiez(result.elements, result.pageSetup, {
+      modeLabel: modeVariant.label, suggestionsOpen: issuesActive,
+    });
+    return `**Diez a aplicat corecțiile confirmate de tine**: ${result.changes.join("; ")}. Scor de îngrijire acum **${after.scorePercent}%**. Undo anulează.`;
+  };
+  const diezChat = async (request: string): Promise<string> => {
+    const plain = request.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const check = checkDiez(elements, pageSetup, {
+      modeLabel: modeVariant.label, suggestionsOpen: issuesActive,
+    });
+    if (plain.includes("cod")) {
+      const ask = request.replace(/^[^:]*:\s*/, "").trim() || request;
+      // Diez își scrie codul vizibil, aici în chat, ca model de
+      // creare: diff concret generat din verificarea reală a
+      // partiturii, test rulat determinist pe o copie (simulare),
+      // scor de îngrijire înainte/după. Aplicarea în producție
+      // rămâne cu acordul creatorului; nimic netestat nu intră.
+      const fixableIds = check.results.filter((r) => r.fixable)
+        .map((r) => r.rule.id);
+      const simulated = applyDiezFixes(elements, pageSetup, fixableIds);
+      const afterCheck = checkDiez(simulated.elements, simulated.pageSetup, {
+        modeLabel: modeVariant.label, suggestionsOpen: issuesActive,
+      });
+      const weakRules = check.results.filter((r) => r.points < 9.5);
+      const diff = [
+        "--- a/client/src/diez.ts",
+        "+++ b/client/src/diez.ts",
+        "@@ model de creare Diez, generat din verificarea partiturii @@",
+        `+// Cererea lui Stefan: ${ask.slice(0, 160)}`,
+        `+// Document: ${title} · glas din conținut: ${modeVariant.label}`,
+        `+// Scor de îngrijire înainte: ${check.scorePercent}% (${check.notes} neume)`,
+        "+export const DIEZ_CREATION_MODEL = {",
+        `+  request: ${JSON.stringify(ask.slice(0, 160))},`,
+        `+  careScoreBefore: ${check.scorePercent},`,
+        `+  careScoreAfterSimulated: ${afterCheck.scorePercent},`,
+        `+  confirmedFixes: ${JSON.stringify(fixableIds)},`,
+        `+  weakRules: ${JSON.stringify(weakRules.map((r) => `${r.rule.id}:${r.points}/10`))},`,
+        "+  applyOnlyWithCreatorApproval: true,",
+        "+} as const;",
+        "+",
+        "+// Corecțiile propuse, aplicate doar confirmate de Stefan:",
+        ...(simulated.changes.length > 0
+          ? simulated.changes.map((change) => `+// - ${change}`)
+          : ["+// - nicio corecție automată necesară; partitura e îngrijită"]),
+      ].join("\n");
+      const testReport = `Test determinist pe copie (simulare, partitura neatinsă): `
+        + `${fixableIds.length} reguli cu corecție propusă, `
+        + `${simulated.changes.length} schimbări simulate, `
+        + `scor de îngrijire ${check.scorePercent}% -> ${afterCheck.scorePercent}%. `
+        + "Testele complete (build + audit) rulează la ciclul orar, înainte de commit.";
+      try {
+        const result = await api.proposeCodePatch({
+          title: `Diez: ${ask.slice(0, 200)}`,
+          body: `Modelul Diez își scrie codul vizibil în chat, ca model de creare, la cererea lui Stefan: ${ask}. Context: document „${title}”, glas ${modeVariant.label}, scor de îngrijire Diez ${check.scorePercent}% -> ${afterCheck.scorePercent}% (simulat). Aplicarea cere acordul creatorului Stefan, nimic netestat în producție.`,
+          diff,
+          language: "TypeScript",
+          files: ["client/src/diez.ts", "client/src/SignBoard.tsx"],
+          testReport,
+          scoreBefore: check.scorePercent,
+          scoreAfter: afterCheck.scorePercent,
+          origin: "diez",
+          context: `Document: ${title}; glas: ${modeVariant.label}; ${selectionLabel || "fără selecție"}`,
+        });
+        void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
+        void queryClient.invalidateQueries({ queryKey: ["diez-status"] });
+        return `**Diez — model de creare, cod scris vizibil în chat** (#${result.id})\n`
+          + `Cererea: „${ask.slice(0, 220)}”\n`
+          + `Diff propus:\n${diff}\n`
+          + `Test: ${testReport}\n`
+          + `Scor de îngrijire: **${check.scorePercent}% -> ${afterCheck.scorePercent}%** (după, simulat pe copie).\n`
+          + "Propunerea e în coada Administratorului (Dezvoltator), cu diff/test/scor. "
+          + "Aplicarea rămâne cu acordul tău de creator (Aprobă/Respinge) — nimic netestat în producție. "
+          + "Diez se antrenează autonom în spate (cicluri de 30 de minute + noapte) din librării: Neanes, Theoreticon, Ionașcu, Konstantinou, codul Kratima și cele 10 limbaje.";
+      } catch {
+        return `**Diez — cod propus (coada nu a răspuns, codul rămâne vizibil aici)**\n${diff}\nTest: ${testReport}`;
+      }
+    }
+    if (plain.includes("antreneaza") || plain.includes("invata singur")
+      || plain.includes("autonom")) {
+      try {
+        const result = await api.runTrainingCycle({
+          trigger: "diez_autonom", maxPages: 4,
+        });
+        void queryClient.invalidateQueries({ queryKey: ["training"] });
+        void queryClient.invalidateQueries({ queryKey: ["diez-status"] });
+        return `**Diez se antrenează autonom** — ciclu pornit acum, pe lângă ciclurile de 30 de minute și antrenarea de noapte. ${result.message} `
+          + "Învață singur din librării: Neanes, Theoreticon Mega, Ionașcu, Konstantinou, cântări liturgice, codul Kratima și cele 10 limbaje de programare. "
+          + "Starea, lecțiile și scorul sunt în Dezvoltator, la modelul Diez.";
+      } catch {
+        return "Ciclul autonom Diez nu a pornit acum; ciclurile de 30 de minute și antrenarea de noapte rămân programate. Starea e în Dezvoltator.";
+      }
+    }
+    if (plain.includes("cauta") || plain.includes("sursa")
+      || plain.includes("surse")) {
+      const query = request.replace(/^.*?(caută|cauta|în surse|in surse)[:\s]*/i, "").trim()
+        || "gorgon klasma martirie glas";
+      try {
+        const result = await api.searchDiezSources({ query, limit: 6 });
+        if (result.results.length === 0) {
+          return `**Diez a căutat în surse** „${query}”: nimic găsit în corpusul instalat (Theoreticon, lecții Ionașcu/Konstantinou, memorie activă).`;
+        }
+        return `**Diez a căutat în surse** „${query}”:\n`
+          + result.results.map((item) =>
+            `• [${item.kind}] ${item.title}: ${item.body.slice(0, 220)} [${item.citation}]`).join("\n");
+      } catch {
+        return "Căutarea Diez în surse a eșuat acum; corpusul rămâne căutabil în Dezvoltator.";
+      }
+    }
+    const lines = check.results.map((result) =>
+      `• ${result.rule.title}: ${result.points}/10 — ${result.detail} [Sursă: ${result.rule.source}]`);
+    return `**Modelul structural Diez** — scor de îngrijire **${check.scorePercent}%** (${check.notes} neume, 10 reguli presetate):\n`
+      + `${lines.join("\n")}\n`
+      + "Corecțiile sunt sugestii galbene: se aplică doar cu confirmarea ta, din planșă (butonul Planșă) sau din Dezvoltator. "
+      + "Comenzi: „diez caută în surse: gorgon”, „diez scrie cod: …”, „antrenează diez”.";
+  };
+
   const stopPlayback = () => {
     const audio = audioRef.current;
     if (audio) {
@@ -2709,8 +2925,13 @@ function Editor({ state, docData, onSelectDocument }: {
     for (let i = 0; i < startIndex; i += 1) {
       const el = elements[i];
       if (el?.type === "note") step += INTERVAL[el.q ?? ""] ?? 0;
-      if (el?.type === "martyria" && el.note) step = noteStep(el.note);
-      if (el?.type === "modekey") step = noteStep(el.note ?? "Pa");
+      if (el?.type === "martyria" && isKnownNoteName(el.note)) {
+        step = noteStep(el.note);
+        if (el.martyriaNeume) step += INTERVAL[el.martyriaNeume] ?? 0;
+      }
+      if (el?.type === "modekey" && isKnownNoteName(el.note)) {
+        step = noteStep(el.note);
+      }
     }
     notes.slice(0, 160).forEach((el) => {
       step += INTERVAL[el.q ?? ""] ?? 0;
@@ -3029,40 +3250,75 @@ function Editor({ state, docData, onSelectDocument }: {
         }
         return;
       }
-      const packed: Array<ScoreLine["cells"]> = [];
-      let current: ScoreLine["cells"] = [];
-      let width = 0;
-      for (const cell of paragraph) {
-        const w = elementWidthEm(cell.el);
-        const needed = current.length === 0 ? w : width + gapEm + w;
-        // Respirația/stavrosul închid fraza: rămân pe rândul ei chiar
-        // dacă trec puțin peste margine, nu deschid rândul următor.
-        const rest = cell.el.type === "note"
-          && (cell.el.q === "Cross" || cell.el.q === "Breath");
-        if (current.length > 0
-          && needed > lineEm + current.length * shrinkEmPerGap
-          && !(rest && needed <= lineEm + 0.7)) {
-          packed.push(current);
-          current = [cell];
-          width = w;
-        } else {
-          current.push(cell);
-          width = needed;
+      // Capetele de rând se aleg împreună (programare dinamică, ca
+      // lipiciul TeX din Neanes), nu lacom rând cu rând: fiecare
+      // rând plin își întinde spațiile egal spre marginea dreaptă
+      // (plafon +1,4 mm), ultimul rămâne natural. Așa niciun rând
+      // nu se împrăștie și niciunul nu se înghesuie peste vecini.
+      const widths = paragraph.map((cell) => elementWidthEm(cell.el));
+      const prefix = [0];
+      widths.forEach((w) => prefix.push((prefix[prefix.length - 1] ?? 0) + w));
+      const lineCost = (from: number, to: number): number => {
+        const n = to - from;
+        const natural = (prefix[to] ?? 0) - (prefix[from] ?? 0)
+          + gapEm * (n - 1);
+        const slack = lineEm - natural;
+        const lastCell = paragraph[to - 1]?.el;
+        const restEnd = lastCell?.type === "note"
+          && (lastCell.q === "Cross" || lastCell.q === "Breath");
+        if (n > 1 && slack < -n * shrinkEmPerGap
+          && !(restEnd && slack >= -0.7)) return Infinity;
+        const isLast = to === paragraph.length;
+        if (isLast) {
+          if (paragraph.length > 4 && n === 1) return 1000; // orfan
+          const ratio = natural / lineEm;
+          return paragraph.length > n && ratio < 0.35
+            ? (0.35 - ratio) * 40 : 0;
+        }
+        const stretchMm = (slack * emMm) / Math.max(1, n - 1);
+        if (n >= 4 && stretchMm > 1.4) return Infinity;
+        let cost = stretchMm * stretchMm * n;
+        if (n < 4) cost += 30; // rând scurt în mijlocul paragrafului
+        const nextCell = paragraph[to]?.el;
+        if (nextCell?.type === "note"
+          && (nextCell.q === "Cross" || nextCell.q === "Breath")) {
+          cost += 60; // respirația închide rândul dinainte
+        }
+        if (lastCell?.type === "martyria") cost += 8;
+        if (lastCell?.type === "barline" || restEnd) cost -= 1;
+        return cost;
+      };
+      const best = new Array<number>(paragraph.length + 1).fill(Infinity);
+      const nextBreak = new Array<number>(paragraph.length + 1).fill(-1);
+      best[paragraph.length] = 0;
+      for (let from = paragraph.length - 1; from >= 0; from -= 1) {
+        for (let to = from + 1; to <= paragraph.length; to += 1) {
+          const cost = lineCost(from, to);
+          if (!Number.isFinite(cost)) {
+            // Rândul prea lung nu se mai scurtează adăugând celule,
+            // dar un rând scurt nejustify poate deveni fezabil.
+            const natural = (prefix[to] ?? 0) - (prefix[from] ?? 0)
+              + gapEm * (to - from - 1);
+            if (natural > lineEm + (to - from) * shrinkEmPerGap + 0.7) break;
+            continue;
+          }
+          const total = cost + (best[to] ?? Infinity);
+          if (total < (best[from] ?? Infinity)) {
+            best[from] = total;
+            nextBreak[from] = to;
+          }
         }
       }
-      if (current.length > 0) packed.push(current);
-      // Fără orfan: o singură neumă pe ultimul rând trage una din
-      // rândul dinainte (rândul rămâne natural, nejustify).
-      const lastLine = packed[packed.length - 1];
-      const prevLine = packed[packed.length - 2];
-      if (lastLine && prevLine && lastLine.length === 1
-        && prevLine.length >= 5) {
-        const moved = prevLine[prevLine.length - 1];
-        if (moved && moved.el.type === "note"
-          && moved.el.q !== "Cross" && moved.el.q !== "Breath") {
-          prevLine.pop();
-          lastLine.unshift(moved);
+      const packed: Array<ScoreLine["cells"]> = [];
+      if (Number.isFinite(best[0] ?? Infinity)) {
+        let from = 0;
+        while (from < paragraph.length) {
+          const to = nextBreak[from] ?? paragraph.length;
+          packed.push(paragraph.slice(from, to));
+          from = to;
         }
+      } else {
+        packed.push(paragraph);
       }
       packed.forEach((cells, i) => {
         const isLast = i === packed.length - 1;
@@ -3389,8 +3645,20 @@ function Editor({ state, docData, onSelectDocument }: {
         case "neume": applyPalette(action.q); return;
         case "repeat": insertRepeat(); return;
         case "modifier": applyModifier(action.item); return;
-        case "martyria": insertMartyria(action.note); return;
-        case "martyriaAuto": insertMartyria(computedNoteName); return;
+        case "martyria":
+          insertMartyria(action.note, undefined, {
+            alignRight: action.alignRight,
+          });
+          return;
+        case "martyriaAuto":
+          insertMartyria(computedNoteName, undefined, { auto: true });
+          return;
+        case "martyriaAlignRight":
+          toggleMartyriaOption("alignRight");
+          return;
+        case "martyriaAutoToggle":
+          toggleMartyriaOption("auto");
+          return;
         case "klasma": {
           if (single?.type === "note") {
             const result = cycleKlasma(single.q, single.time);
@@ -3414,7 +3682,7 @@ function Editor({ state, docData, onSelectDocument }: {
           if (single?.type === "note") {
             patchSelected({ ison: action.note ?? undefined });
             setNotice(action.note
-              ? `Indicator de ison ${action.note} pe neuma selectată.`
+              ? `Indicator de ison ${noteLabelRo(action.note)} pe neuma selectată.`
               : "Indicatorul de ison a fost scos.");
           } else setNotice("Selectează mai întâi o neumă pentru indicatorul de ison.");
           return;
@@ -3484,8 +3752,11 @@ function Editor({ state, docData, onSelectDocument }: {
       if (mod) return;
       // Acceptarea silabei (Neanes): Shift+7/8/9/0 pe pozițiile fizice
       // ale tastelor (Digit7…Digit0), ca să meargă și pe tastatura
-      // românească, unde Shift+7 nu e „&” ca pe cea engleză.
-      if (event.shiftKey && !event.altKey && !event.isComposing) {
+      // românească, unde Shift+7 nu e „&” ca pe cea engleză. Cu o
+      // categorie ținută (C+Shift+7 = Di înalt aliniat la dreapta)
+      // combinația e a categoriei, nu acceptarea silabei.
+      if (event.shiftKey && !event.altKey && !event.isComposing
+        && heldCategoryRef.current === null) {
         const acceptsByCode: Record<string, AcceptsLyrics | undefined> = {
           Digit7: "Yes", Digit8: "MelismaOnly",
           Digit9: undefined, Digit0: "No",
@@ -3587,12 +3858,19 @@ function Editor({ state, docData, onSelectDocument }: {
       const el = elements[i];
       if (!el) continue;
       if (el.type === "note") step += INTERVAL[el.q ?? ""] ?? 0;
-      if (el.type === "martyria" && el.note) step = noteStep(el.note);
-      if (el.type === "modekey") step = noteStep(el.note ?? "Pa");
+      if (el.type === "martyria" && isKnownNoteName(el.note)) {
+        step = noteStep(el.note);
+        if (el.martyriaNeume) step += INTERVAL[el.martyriaNeume] ?? 0;
+      }
+      if (el.type === "modekey" && isKnownNoteName(el.note)) {
+        step = noteStep(el.note);
+      }
     }
     return step;
   })();
-  const computedNoteName = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"][((computedStep + 1) % 7 + 7) % 7] ?? "Pa";
+  // Cu octavă: Ni înalt ≠ Ni, Vu jos ≠ Vu.
+  const computedNoteName = stepName(
+    Math.max(-9, Math.min(11, computedStep)));
   const pageDims = pageDimensionsMm(pageSetup);
 
   // Neumele în prim-plan la scriere: paleta e mereu vizibilă lângă
@@ -4100,9 +4378,10 @@ function Editor({ state, docData, onSelectDocument }: {
                 echivalentul tastei Y — inserează martiria pe sunetul
                 calculat la cursor, cu rădăcina glasului curent. */}
             <button type="button"
-              onClick={() => insertMartyria(computedNoteName)}
-              title={`Inserează martirie pe sunetul calculat (${computedNoteName} ${NOTE_GREEK[computedNoteName] ?? ""}), ca tasta Y`}
-              aria-label={`Martirie pe sunetul calculat ${computedNoteName} (tasta Y)`}
+              onClick={() => insertMartyria(
+                computedNoteName, undefined, { auto: true })}
+              title={`Inserează martirie auto-calculată pe sunetul calculat (${noteLabelRo(computedNoteName)} ${NOTE_GREEK[computedNoteName] ?? ""}), ca tasta Y`}
+              aria-label={`Martirie auto-calculată pe sunetul calculat ${noteLabelRo(computedNoteName)} (tasta Y)`}
               className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--rubric)] bg-[var(--paper)] px-1.5 py-0.5 font-ui text-[11px] font-semibold text-[var(--rubric)]">
               <MartyriaGlyph note={computedNoteName}
                 rootSign={martyriaRootFor(modeVariant, computedNoteName)} size={20} />
@@ -4443,22 +4722,43 @@ function Editor({ state, docData, onSelectDocument }: {
                 finală {modeVariant.cadences.final}
               </button>
             </div>
-            <div className="grid grid-cols-4 gap-1 lg:grid-cols-4">
-              {["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].map((note) => (
-                <button key={note} type="button"
-                  aria-label={`Inserează martirie mediană ${note}`}
-                  title={`Martirie mediană ${note} (${NOTE_GREEK[note]}), rădăcina Neanes ${ROOT_SIGN_LABEL_RO[martyriaRootFor(modeVariant, note)] ?? ""}; verifică sunetul calculat (TM-I-IB-103-1, PDF 62, §103)`}
-                  onClick={() => insertMartyria(note)}
-                  className="flex flex-col items-center rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-1">
-                  <MartyriaGlyph note={note} rootSign={martyriaRootFor(modeVariant, note)} size={24} />
-                  <span className="font-greek text-[11px] font-bold leading-none text-[var(--rubric)]">
-                    {NOTE_GREEK[note]}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {/* Martiriile cu octavă, ca în Neanes (C+tastă): de bază,
+                înalte (Ni înalt…Zo înalt) și joase (Vu jos…Zo jos),
+                în același grup existent — niciun buton nou în față. */}
+            {([
+              ["", ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"]],
+              ["înalte", ["NiHigh", "PaHigh", "VuHigh", "GaHigh", "DiHigh", "KeHigh", "ZoHigh"]],
+              ["joase", ["VuLow", "GaLow", "DiLow", "KeLow", "Zo", "NiLow", "PaLow", "ZoLow"]],
+            ] as const).map(([groupLabel, notes]) => (
+              <div key={groupLabel || "baza"}>
+                {groupLabel && (
+                  <p className="mb-0.5 mt-1 font-ui text-[10px] font-semibold text-[var(--dim)]">
+                    Martirii {groupLabel}
+                  </p>
+                )}
+                <div className="grid grid-cols-4 gap-1 lg:grid-cols-4">
+                  {notes.map((note) => (
+                    <button key={`${groupLabel}-${note}`} type="button"
+                      aria-label={`Inserează martirie mediană ${noteLabelRo(note)}`}
+                      title={`Martirie mediană ${noteLabelRo(note)} (${NOTE_GREEK[note]}), rădăcina Neanes ${ROOT_SIGN_LABEL_RO[martyriaRootFor(modeVariant, note)] ?? ""}; verifică sunetul calculat (TM-I-IB-103-1, PDF 62, §103)`}
+                      onClick={() => insertMartyria(note)}
+                      className="flex flex-col items-center rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-1">
+                      <MartyriaGlyph note={note} rootSign={martyriaRootFor(modeVariant, note)} size={24} />
+                      <span className="font-greek text-[11px] font-bold leading-none text-[var(--rubric)]">
+                        {NOTE_GREEK[note]}
+                      </span>
+                      <span className="font-ui text-[9px] leading-none text-[var(--dim)]">
+                        {noteLabelRo(note)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
             <p className="mt-1 font-ui text-[10px] leading-snug text-[var(--dim)]">
-              Inițială, mediane (Ni–Pa–Vu–Ga–Di–Ke–Zo) și finală, roșii,
+              Inițială, mediane cu octavă (Ni–Pa–Vu–Ga–Di–Ke–Zo, înalte
+              și joase, ca tastele C+J…C+/; C+Y aliniere la dreapta,
+              C+H auto-calculat) și finală, roșii,
               cu rădăcinile Neanes ale scării (șablonul inițial{" "}
               {modeVariant.neanesTemplateId}: {modeVariant.neanesDescription}) —
               din Theoreticon Mega ({modeVariant.citations[0]
@@ -4587,6 +4887,12 @@ function Editor({ state, docData, onSelectDocument }: {
           aria-label="Instrumente" title="Instrumente"
           className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${showTools ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
           <Wrench size={16} /> <span className="hidden lg:inline">Instrumente</span>
+        </button>
+        <button type="button" onClick={() => setShowBoard(true)}
+          aria-label="Planșă: rânduiește liber neumele cu mouse-ul și antrenează fiecare semn"
+          title="Planșă Diez: selectează forma cu mouse-ul/degetul, trage-o liber, salvează compunerea ca presetare pentru toată partitura"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--gold)] px-2 py-1 font-ui text-sm font-semibold lg:h-auto lg:px-2.5 lg:py-1.5">
+          <LayoutGrid size={16} aria-hidden /> Planșă
         </button>
         <button type="button" onClick={() => {
             if (issuesActive) { setIssuesActive(false); return; }
@@ -5458,7 +5764,7 @@ function Editor({ state, docData, onSelectDocument }: {
                             // spațierea strânsă (standard −0,75 mm),
                             // crescută egal pe rândurile pline spre
                             // marginea dreaptă, dar cu plafon de
-                            // +2,4 mm pe spațiu; rândul intrat cu
+                            // +1,4 mm pe spațiu; rândul intrat cu
                             // shrink își strânge spațiile egal.
                             // Ultimul rând al paragrafului rămâne
                             // natural. Spațiul negativ se aplică ca
@@ -5472,7 +5778,7 @@ function Editor({ state, docData, onSelectDocument }: {
                             const { lineEm, emMm } = lineWidthEm(pageSetup);
                             const cellsEm = line.cells.reduce(
                               (sum, cell) => sum
-                                + Math.max(0.5, elementWidthEm(cell.el) - 0.05),
+                                + elementWidthEm(cell.el),
                               0);
                             const gaps = Math.max(1, line.cells.length - 1);
                             const naturalGapMm = pageSetup.neumeGapMm;
@@ -5482,7 +5788,7 @@ function Editor({ state, docData, onSelectDocument }: {
                               : 0;
                             const effectiveGapMm = justifyLine
                               ? naturalGapMm
-                                + Math.max(-0.3, Math.min(2.4, stretchMm))
+                                + Math.max(-0.3, Math.min(1.4, stretchMm))
                               : naturalGapMm;
                             return (
                               <div key={lineIndex}
@@ -5549,7 +5855,7 @@ function Editor({ state, docData, onSelectDocument }: {
           </div>
 
           <p aria-label="Bară de stare" className="no-print mt-2 text-center font-ui text-xs text-[var(--dim)]">
-            {noteCount} neume · nota la selecție: <strong className="text-[var(--rubric)]">{computedNoteName}</strong>
+            {noteCount} neume · nota la selecție: <strong className="text-[var(--rubric)]">{noteLabelRo(computedNoteName)}</strong>
             {" · "}{modeVariant.label} · pagina {Math.min(currentPage, pages.length)} din {pages.length}
             {selection ? "" : " · atinge o neumă ca s-o selectezi"}
           </p>
@@ -5658,12 +5964,52 @@ function Editor({ state, docData, onSelectDocument }: {
                 onUndo={() => undo() ?? "Nu am nimic de anulat."}
                 onProposal={(p) => setProposal(p)}
                 onNotice={setNotice}
+                onDiezChat={diezChat}
+                signBoardPanel={(
+                  <DiezPanel
+                    elements={elements}
+                    pageSetup={pageSetup}
+                    presets={state.placementPresets}
+                    documentId={doc.id}
+                    documentTitle={title}
+                    modeLabel={modeVariant.label}
+                    suggestionsOpen={issuesActive}
+                    onApplyComposition={applyBoardComposition}
+                    onApplyDiezFixes={applyDiezFixesConfirmed}
+                    onSelectElement={(index) => {
+                      setSelection({ start: index, end: index });
+                      scrollToElement(index);
+                    }}
+                    onNotice={setNotice}
+                    onOpenBoard={() => setShowBoard(true)}
+                  />
+                )}
               />
             </div>
           </div>
         </aside>
       </div>
       <div aria-hidden className="lg:hidden" style={{ height: Math.max(280, dockHeights.writing + dockHeights.chat + 16) }} />
+
+      {showBoard && (
+        <SignBoard
+          elements={elements}
+          pageSetup={pageSetup}
+          presets={state.placementPresets}
+          documentId={doc.id}
+          documentTitle={title}
+          modeLabel={modeVariant.label}
+          suggestionsOpen={issuesActive}
+          onApplyComposition={applyBoardComposition}
+          onApplyDiezFixes={applyDiezFixesConfirmed}
+          onSelectElement={(index) => {
+            setSelection({ start: index, end: index });
+            scrollToElement(index);
+          }}
+          onNotice={setNotice}
+          onClose={() => setShowBoard(false)}
+        />
+      )}
 
       {presetDialog && (
         <PresetPropagationDialog
@@ -5711,16 +6057,34 @@ function Editor({ state, docData, onSelectDocument }: {
   );
 }
 
-function MartyriaRootOnly({ rootSign }: { rootSign: string }) {
-  const normalized = normalizeRootSignName(rootSign) ?? "Alpha";
-  return <>{MARTYRIA_ROOT_GLYPH[normalized] ?? MARTYRIA_ROOT_GLYPH.Alpha}</>;
-}
-
 // Numărul de măsură deasupra neumei, ca în Neanes: glifa fontului
 // pentru 2–8 (avans zero, cerneală 0,65–0,96em), text pentru 9–12
 // și pentru valorile brute din fișier. Stă sus-stânga, lângă bară,
 // ca să nu acopere gorgonul/fthora de pe componenta purtătoare;
 // deplasarea manuală Neanes (em) se respectă.
+// Poziția unei părți a grupului pe ancora fontului: originea
+// semnului la (xEm, yEm) față de originea bazei, în em de neumă.
+// Reglajul fin al lui Stefan (trepte) se adaugă peste ancoră.
+function markStyle(
+  offset: { xEm: number; yEm: number } | undefined,
+  steps?: number,
+): CSSProperties {
+  return {
+    left: `calc(var(--neume-size, 34px) * ${(offset?.xEm ?? 0).toFixed(3)})`,
+    top: `calc(var(--neume-size, 34px) * ${(offset?.yEm ?? 0).toFixed(3)})`,
+    transform: offsetTransform(steps),
+  };
+}
+
+// Lățimea explicită a celulei = elementWidthEm, aceeași în
+// paginație, justify și randare: rândul nu se mai suprapune sau
+// împrăștie din estimări diferite între CSS și socoteală.
+function cellWidthStyle(el: ScoreElement): CSSProperties {
+  return {
+    width: `calc(var(--neume-size, 34px) * ${elementWidthEm(el).toFixed(3)})`,
+  };
+}
+
 function MeasureNumberMark({ el }: { el: ScoreElement }) {
   if (!el.measureNumber) return null;
   const glyph = measureNumberGlyph(el.measureNumber);
@@ -5729,9 +6093,10 @@ function MeasureNumberMark({ el }: { el: ScoreElement }) {
   const transform = dx || dy
     ? `translate(calc(var(--neume-size, 34px) * ${dx}), calc(var(--neume-size, 34px) * ${dy}))`
     : undefined;
+  const anchor = signPlacement(el).measure ?? { xEm: 0.17, yEm: -0.1 };
   return (
     <span className="neume-overlay text-black" aria-hidden
-      style={{ left: "14%", transform }}>
+      style={{ ...markStyle(anchor), transform }}>
       {glyph ?? (
         <span className="font-ui font-bold"
           style={{
@@ -5791,20 +6156,14 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
   if (el.type === "modekey") {
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
-        aria-label={`Martirie inițială ${el.content ?? ""}${martyriaBad ? ", de verificat după Theoreticon" : ""}${flagLabel}`}
+        aria-label={`Martirie inițială ${el.content ?? ""}, nota ${noteLabelRo(el.note)}${martyriaBad ? ", de verificat după Theoreticon" : ""}${flagLabel}`}
         title={martyriaBad ? "Martirie inițială de verificat după Theoreticon — raportul e în chat (Verifică martiriile)" : undefined}
         className={`element-box${boxed} relative w-full px-2 py-0.5 text-center lg:py-1 ${selected ? "selected" : ""} ${bad}`}>
         {flagMark}
         <span className="inline-flex items-center justify-center gap-2">
-          <span className="neume-stack font-neanes text-[var(--rubric)]"
-            style={{ fontSize: "var(--neume-size, 34px)" }} aria-hidden>
-            <MartyriaGlyph note={el.note ?? "Pa"} rootSign={el.rootSign ?? "Alpha"} size="var(--neume-size, 34px)" />
-            {el.fthora && (
-              <span className="neume-overlay" style={{ left: "50%" }}>
-                {fthoraGlyph(el.fthora)}
-              </span>
-            )}
-          </span>
+          <MartyriaGlyph note={el.note ?? "Pa"}
+            rootSign={el.rootSign ?? "Alpha"}
+            size="var(--neume-size, 34px)" fthora={el.fthora} />
           <span className="font-greek font-bold text-[var(--rubric)]" style={{ fontSize: "max(12px, min(19px, 2.5cqw))" }}>{el.content ?? "Ἦχος — Πα"}</span>
         </span>
       </button>
@@ -5813,6 +6172,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
   if (el.type === "dropcap") {
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)} aria-label={`Inițială ${el.content ?? ""}${flagLabel}`}
+        style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
         <span className="font-greek font-bold leading-none text-[var(--rubric)]"
@@ -5824,6 +6184,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`Bară ${el.content === "double" ? "dublă" : el.content === "theseos" ? "de teză" : "simplă"}${flagLabel}`}
+        style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
         <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
@@ -5839,6 +6200,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`${symbol?.label ?? "Semn"}${flagLabel}`}
         title={symbol?.label}
+        style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
         <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
@@ -5856,6 +6218,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`Rupere de pagină${flagLabel}`}
         title="Rupere de pagină — pagina următoare începe aici. Selectează semnul ca să-l ștergi."
+        style={cellWidthStyle(el)}
         className={`note-cell no-print${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
         <span aria-hidden className="rounded border border-dashed border-[var(--rubric)] px-1 font-ui text-[10px] font-semibold text-[var(--rubric)]">
@@ -5866,34 +6229,63 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     );
   }
   if (el.type === "martyria") {
-    const glyph = MARTYRIA_GLYPH[el.note ?? "Pa"] ?? MARTYRIA_GLYPH.Pa;
+    const canonicalNote = canonicalNoteName(el.note) ?? "Pa";
+    const knownNote = isKnownNoteName(canonicalNote);
+    const glyph = MARTYRIA_GLYPH[canonicalNote];
     const rootGlyph = el.rootSign
-      ? undefined : glyph?.root;
+      ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
+        ?? MARTYRIA_ROOT_GLYPH.Alpha
+      : glyph?.root;
+    // Nota e baza; rădăcina stă pe ancora fontului (dedesubt, iar la
+    // nota joasă deasupra ei), fthora lângă grup, fără acoperire.
+    const place = martyriaPlacement(el.note, rootGlyph, el.fthora);
+    const attachedGlyph = el.martyriaNeume
+      ? GLYPH[el.martyriaNeume] : undefined;
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
-        aria-label={`Martirie ${el.note ?? "Pa"}${martyriaBad ? ", de verificat: nu cade pe sunetul calculat" : ""}${flagLabel}`}
+        aria-label={`Martirie ${noteLabelRo(el.note)}${el.alignRight ? ", aliniată la dreapta" : ""}${el.auto ? ", auto-calculată" : ""}${martyriaBad ? ", de verificat: nu cade pe sunetul calculat" : ""}${flagLabel}`}
         title={martyriaBad
-          ? `Martirie ${el.note ?? "Pa"} de verificat: nu cade pe sunetul calculat din intervale — raportul și corecția propusă sunt în chat (Verifică martiriile)`
-          : `Martirie ${el.note ?? "Pa"} (${NOTE_GREEK[el.note ?? "Pa"] ?? ""}) — roșie, din Theoreticon`}
+          ? `Martirie ${noteLabelRo(el.note)} de verificat: nu cade pe sunetul calculat din intervale — raportul și corecția propusă sunt în chat (Verifică martiriile)`
+          : knownNote
+            ? `Martirie ${noteLabelRo(el.note)} (${NOTE_GREEK[canonicalNote] ?? ""}) — roșie, din Theoreticon${el.alignRight ? "; aliniată la dreapta (C+Y)" : ""}${el.auto ? "; auto-calculată (C+H)" : ""}`
+            : `Martirie cu valoare necunoscută „${el.note ?? ""}” din fișier — păstrată brut, o poți corecta în Setări > Properties`}
+        style={cellWidthStyle(el)}
         className={`note-cell${boxed} ${selected ? "selected" : ""} ${bad}`}>
         {flagMark}
-        <span className="neume-stack font-neanes text-[var(--rubric)]"
+        <span className="flex items-end"
           style={{
-            fontSize: "var(--neume-size, 34px)",
+            alignSelf: el.alignRight && !attachedGlyph
+              ? "flex-end" : "flex-start",
+            marginLeft: el.alignRight && !attachedGlyph ? undefined
+              : `calc(var(--neume-size, 34px) * ${(place.leftReserveEm + 0.04).toFixed(3)})`,
+            marginRight: el.alignRight && !attachedGlyph
+              ? `calc(var(--neume-size, 34px) * ${(place.rightReserveEm + 0.04).toFixed(3)})`
+              : undefined,
             transform: offsetTransform(el.offsets?.base),
           }}>
-          {glyph?.note}
-          {/* Semnul de rădăcină are avans zero: se suprapune sub nota martiriei. */}
-          <span className="neume-overlay" style={{ left: "70%" }} aria-hidden>
-            {el.rootSign
-              ? <MartyriaRootOnly rootSign={el.rootSign} />
-              : rootGlyph}
-          </span>
-          {/* Fthora martiriei (modulația scrisă pe martirie în
-              Neanes, ex. tare Pa / moale Di la Heruvicul glas 2). */}
-          {el.fthora && (
-            <span className="neume-overlay" style={{ left: "50%" }} aria-hidden>
-              {fthoraGlyph(el.fthora)}
+          {el.martyriaNeume && (
+            <span className="font-neanes text-black" aria-hidden
+              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              {attachedGlyph ?? el.martyriaNeume}
+            </span>
+          )}
+          {knownNote ? (
+            <span className="neume-stack font-neanes text-[var(--rubric)]"
+              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              {glyph?.note}
+              <span className="neume-overlay" style={markStyle(place.root)} aria-hidden>
+                {rootGlyph}
+              </span>
+              {el.fthora && place.fthora && (
+                <span className="neume-overlay" style={markStyle(place.fthora)} aria-hidden>
+                  {fthoraGlyph(el.fthora)}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="font-ui font-bold text-[var(--rubric)]"
+              style={{ fontSize: "calc(var(--neume-size, 34px) * 0.42)" }}>
+              {el.note ?? "?"}
             </span>
           )}
         </span>
@@ -5918,6 +6310,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           : isBreath
             ? "Respirație — neumă separată (Breath), închide fraza"
             : `${neumeName(el.q)} — pauză, închide fraza`}
+        style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}${bad}`}>
         {flagMark}
         <span className="neume-stack font-neanes"
@@ -5933,33 +6326,32 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     );
   }
   const vocal = vocalGlyph(el.vocal);
+  // Fiecare parte a grupului pe ancora ei din font: gorgon sus pe
+  // purtătoare (dedesubt doar varianta scrisă, ex. kentimata
+  // singură), klasma/apli/dipli în partea lor, heteron sub grup,
+  // vareia sus-stânga cu locul rezervat, fthora lângă grup fără să
+  // acopere neuma, diesis stânga / yfesis dreapta, indicatorul de
+  // ison deasupra fără ridicare arbitrară.
   const place = signPlacement(el);
-  const lift = (steps: number | undefined, extraEm: number) => {
-    const base = offsetTransform(steps);
-    if (!extraEm) return base;
-    const up = `translateY(calc(var(--neume-size, 34px) * ${(-extraEm).toFixed(2)}))`;
-    return base ? `${up} ${base}` : up;
-  };
   return (
     <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") onHover?.(index); }}
       onPointerLeave={() => onHoverEnd?.()}
       aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.measureNumber ? `, ${measureNumberLabel(el.measureNumber)}` : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
       title={`${neumeName(el.q)}${el.uncertain ? " — nesigur, de verificat" : ""}${flagged ? " — steguleț galben: sugestie, selectează și opțiunile apar în chat" : ""}`}
+      style={cellWidthStyle(el)}
       className={`note-cell${boxed} ${selected ? "selected" : ""}${bad} ${showSuggestions && el.uncertain ? "uncertain" : ""} ${proposedSyllable !== undefined ? "proposed" : ""}`}>
       {flagMark}
-      {/* Așezarea ca în fragmentele de referință: semnele temporale roșii
-          (gorgon deasupra, aliniat la componenta purtătoare; klasma/apli/
-          dipli dedesubt unde apar; heteron ondulat sub grup), martiria și
-          fthora roșii lângă/deasupra grupului, vareia deasupra spre
-          stânga — niciun semn temporal nu acoperă neuma de bază și nu
-          iese din rândul lui. Glifele ajutătoare au avans zero în font și
-          se suprapun peste neuma cantitativă (vezi .neume-overlay);
-          partea (sus/jos) vine din varianta glifei. */}
-      <span className="neume-stack font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
+      <span className="neume-stack font-neanes"
+        style={{
+          fontSize: "var(--neume-size, 34px)",
+          alignSelf: "flex-start",
+          marginLeft: `calc(var(--neume-size, 34px) * ${(place.leftReserveEm + 0.03).toFixed(3)})`,
+        }}>
         {el.vareia && (
-          <span className="neume-before text-black" aria-hidden
-            style={{ top: "-0.14em", transform: offsetTransform(el.offsets?.vareia) }}>
+          <span className="neume-overlay text-black" aria-hidden
+            style={markStyle(
+              { xEm: place.vareiaXEm, yEm: 0 }, el.offsets?.vareia)}>
             {MODIFIER_GLYPH.vareia}
           </span>
         )}
@@ -5968,62 +6360,52 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           {GLYPH[el.q ?? ""] ?? "?"}
         </span>
         <MeasureNumberMark el={el} />
-        {el.ison && (
+        {el.ison && place.ison && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{ transform: lift(el.offsets?.ison, place.isonLiftEm) }}>
+            style={markStyle(place.ison, el.offsets?.ison)}>
             {ISON_GLYPH[el.ison] ?? ""}
           </span>
         )}
-        {el.gorgon && (
+        {el.gorgon && place.gorgon && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{
-              left: `${place.carrierX}%`,
-              transform: offsetTransform(el.offsets?.gorgon),
-            }}>
+            style={markStyle(place.gorgon, el.offsets?.gorgon)}>
             {gorgonGlyph(el.gorgon)}
           </span>
         )}
-        {el.time && (
+        {el.time && place.time && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{
-              left: `${place.carrierX}%`,
-              transform: offsetTransform(el.offsets?.time),
-            }}>
+            style={markStyle(place.time, el.offsets?.time)}>
             {timeGlyph(el.time)}
           </span>
         )}
-        {el.accidental && (
+        {el.accidental && place.accidental && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{
-              left: `${place.accidentalX}%`,
-              transform: offsetTransform(el.offsets?.accidental),
-            }}>
+            style={markStyle(place.accidental, el.offsets?.accidental)}>
             {accidentalGlyph(el.accidental)}
           </span>
         )}
         {el.breath && (
-          <span className="neume-after text-black" aria-hidden
-            style={{ transform: offsetTransform(el.offsets?.breath) }}>
+          <span className="neume-overlay text-black" aria-hidden
+            style={markStyle(
+              { xEm: place.breathXEm, yEm: 0 }, el.offsets?.breath)}>
             {MODIFIER_GLYPH.breath}
           </span>
         )}
-        {el.fthora && (
+        {el.fthora && place.fthora && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
-            style={{ left: `${place.fthoraX}%`, transform: offsetTransform(el.offsets?.fthora) }}>
+            style={markStyle(place.fthora, el.offsets?.fthora)}>
             {fthoraGlyph(el.fthora)}
           </span>
         )}
-        {vocal && (
+        {vocal && place.vocal && (
           <span className={`neume-overlay ${el.vocal?.startsWith("Heteron") ? "text-[var(--rubric)]" : "text-black"}`}
             aria-hidden
-            style={{
-              left: `${place.vocalX}%`,
-              transform: offsetTransform(el.offsets?.vocal),
-            }}>{vocal}</span>
+            style={markStyle(place.vocal, el.offsets?.vocal)}>{vocal}</span>
         )}
         {el.stavros && (
-          <span className="neume-after text-black" aria-hidden
-            style={{ transform: offsetTransform(el.offsets?.stavros) }}>
+          <span className="neume-overlay text-black" aria-hidden
+            style={markStyle(
+              { xEm: place.stavrosXEm, yEm: 0 }, el.offsets?.stavros)}>
             {MODIFIER_GLYPH.stavros}
           </span>
         )}
@@ -6032,7 +6414,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
         style={{
           fontSize: "var(--lyrics-size, 16px)",
           minHeight: "calc(var(--lyrics-size, 16px) * 1.25)",
-          marginTop: "calc(var(--neume-size, 34px) * 0.34)",
+          marginTop: "calc(var(--neume-size, 34px) * 0.3)",
         }}>
         {el.lyrics ?? (el.melisma ? "‾" : "")}
         {el.hyphen && el.lyrics ? "-" : ""}
@@ -6075,7 +6457,7 @@ function TranscribeProgress() {
 // martirii, preseturi, corecții de reguli) se execută instant în cod,
 // fără să treacă prin model — modelul doar explică. Răspunsurile lungi
 // arată progresul pe etape, cu procent, până la 100%.
-function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onFormatScore, onExportPdf, onTrainNow, onLocalModelStatus, onProposeCode, onPatchLibrary, onAdminAgentStatus, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
+function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, computedNoteName, expanded, onExpand, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onSetJustify, onFormatScore, onExportPdf, onTrainNow, onLocalModelStatus, onProposeCode, onPatchLibrary, onAdminAgentStatus, onCorrectScore, onCorrectText, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice, onDiezChat, signBoardPanel }: {
   docId: number;
   docTitle: string;
   initialChat: DocData["chat"];
@@ -6142,6 +6524,11 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   onUndo: () => string;
   onProposal: (proposal: Proposal) => void;
   onNotice: (notice: string) => void;
+  // Modelul Diez în chat: reguli cu surse, căutare în corpus,
+  // cod vizibil ca model de creare, antrenare autonomă.
+  onDiezChat: (request: string) => Promise<string>;
+  // Planșa + modelul Diez, în spate (Dezvoltator).
+  signBoardPanel: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const [messages, setMessages] = useState<Array<{ role: string; content: string; selectionLabel?: string }>>(
@@ -6528,6 +6915,20 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
             "Selectează întâi fraza din partitură (atinge neumele ei), "
             + "apoi scrie „diortosește”." }]);
       }
+      return;
+    }
+    // Modelul Diez: reguli presetate cu surse, scor de îngrijire,
+    // căutare în corpus, cod vizibil în chat ca model de creare
+    // (aplicare doar cu acordul creatorului), antrenare autonomă.
+    if (plain.includes("diez") || plain.includes("plansa")
+      || plain.includes("scor de ingrijire")
+      || plain.includes("reguli de ingrijire")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Diez verifică cele 10 reguli presetate",
+         "Caut în surse: Theoreticon, Ionașcu, Konstantinou, Neanes",
+         "Raportez scorul de îngrijire, cu citări"],
+        () => onDiezChat(trimmed));
       return;
     }
     // Formatare/randare ca în Neanes: o comandă, determinist, cu
@@ -7133,6 +7534,11 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         </div>
       </div>
 
+      {/* Planșa de antrenare a semnelor + modelul structural
+          prestabilit Diez, în spate; fața rămâne minimalistă,
+          cu un singur buton „Planșă” în toolbar. */}
+      {signBoardPanel}
+
       <TrainingPanel onNotice={onNotice} />
 
       {/* Sugestiile de corectură ale subagenților: elementul se
@@ -7373,7 +7779,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
           <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--gold)]" />
           <span className="min-w-0">
             <strong>{selectionLabel}</strong>
-            {" · "}nota calculată <strong className="text-[var(--rubric)]">{computedNoteName}</strong>
+            {" · "}nota calculată <strong className="text-[var(--rubric)]">{noteLabelRo(computedNoteName)}</strong>
           </span>
         </p>
       )}
@@ -8419,10 +8825,10 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
           <dt className="text-[var(--dim)]">Element</dt>
           <dd>{start + 1}{end > start ? `–${end + 1}` : ""} din {elements.length}</dd>
           <dt className="text-[var(--dim)]">Tip</dt>
-          <dd>{el?.type === "note" ? `neumă (${neumeName(el.q)})` : el?.type === "martyria" ? `martirie ${el.note}` : el?.type}</dd>
+          <dd>{el?.type === "note" ? `neumă (${neumeName(el.q)})` : el?.type === "martyria" ? `martirie ${noteLabelRo(el.note)}` : el?.type === "modekey" ? `martirie inițială ${noteLabelRo(el.note)}` : el?.type}</dd>
           <dt className="text-[var(--dim)]">Nota calculată</dt>
-          <dd className="font-semibold text-[var(--rubric)]">{computedNoteName}</dd>
-          {el?.ison && (<><dt className="text-[var(--dim)]">Ison</dt><dd>{el.ison}</dd></>)}
+          <dd className="font-semibold text-[var(--rubric)]">{noteLabelRo(computedNoteName)}</dd>
+          {el?.ison && (<><dt className="text-[var(--dim)]">Ison</dt><dd>{noteLabelRo(el.ison)}</dd></>)}
           {typeof el?.confidence === "number" && (
             <><dt className="text-[var(--dim)]">Încredere AI</dt><dd>{Math.round(el.confidence * 100)}%</dd></>
           )}
@@ -8441,7 +8847,10 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                 onChange={(e) => onPatch(start, { ison: e.target.value || undefined })}
                 className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
                 <option value="">— niciunul —</option>
-                {["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"].map((n) => <option key={n} value={n}>{n} ({NOTE_GREEK[n]})</option>)}
+                {["DiLow", "KeLow", "GaLow", "Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke", "ZoHigh"].map((n) => <option key={n} value={n}>{noteLabelRo(n)} ({NOTE_GREEK[n]})</option>)}
+                {el.ison && !["DiLow", "KeLow", "GaLow", "Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke", "ZoHigh"].includes(el.ison) && (
+                  <option value={el.ison}>{el.ison} (valoare din fișier, păstrată brut)</option>
+                )}
               </select>
             </label>
             {([
@@ -8525,6 +8934,119 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                 );
               })}
             </div>
+          </div>
+        )}
+        {el && (el.type === "martyria" || el.type === "modekey") && (
+          <div className="mt-2 flex flex-col gap-1.5">
+            <label className="text-xs">Nota {el.type === "modekey" ? "martiriei inițiale" : "martiriei"}, cu octavă (Ni înalt ≠ Ni, Vu jos ≠ Vu)
+              <select aria-label="Nota martiriei, cu octavă (Properties)"
+                value={canonicalNoteName(el.note) ?? "Pa"}
+                onChange={(e) => onPatch(start, {
+                  note: e.target.value,
+                  rootSign: rootSignForScaleNote(el.scale, e.target.value),
+                  ...(el.type === "martyria" ? { auto: false } : {}),
+                })}
+                className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                {MARTYRIA_NOTES.map((n) => (
+                  <option key={n} value={n}>
+                    {noteLabelRo(n)} ({NOTE_GREEK[n]})
+                  </option>
+                ))}
+                {el.note && !isKnownNoteName(el.note) && (
+                  <option value={canonicalNoteName(el.note) ?? el.note}>
+                    {el.note} (valoare din fișier, păstrată brut)
+                  </option>
+                )}
+              </select>
+            </label>
+            <label className="text-xs">Semnul de rădăcină
+              <select aria-label="Semnul de rădăcină al martiriei (Properties)"
+                value={normalizeRootSignName(el.rootSign) ?? "Alpha"}
+                onChange={(e) => onPatch(start, { rootSign: e.target.value })}
+                className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                {Object.keys(MARTYRIA_ROOT_GLYPH).map((root) => (
+                  <option key={root} value={root}>
+                    {ROOT_SIGN_LABEL_RO[root] ?? root}
+                  </option>
+                ))}
+                {el.rootSign
+                  && !(normalizeRootSignName(el.rootSign) ?? "")
+                    .match(/^(Zo|Delta|Alpha|Legetos|Nana|DeltaDotted|AlphaDotted|Squiggle|Tilt|SoftChromaticSquiggle|SoftChromaticPaRootSign|Zygos)(Low)?$/) && (
+                  <option value={normalizeRootSignName(el.rootSign)}>
+                    {el.rootSign} (valoare din fișier, păstrată brut)
+                  </option>
+                )}
+              </select>
+            </label>
+            <label className="text-xs">Scara martiriei
+              <select aria-label="Scara martiriei (Properties)"
+                value={el.scale ?? "Diatonic"}
+                onChange={(e) => onPatch(start, {
+                  scale: e.target.value,
+                  rootSign: rootSignForScaleNote(
+                    e.target.value, canonicalNoteName(el.note) ?? "Pa"),
+                })}
+                className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                {["Diatonic", "SoftChromatic", "HardChromatic", "EnharmonicGa", "EnharmonicZo", "Zygos", "Spathi", "Kliton"].map((scale) => (
+                  <option key={scale} value={scale}>{scale}</option>
+                ))}
+                {el.scale && !["Diatonic", "SoftChromatic", "HardChromatic", "EnharmonicGa", "EnharmonicZo", "Zygos", "Spathi", "Kliton"].includes(el.scale) && (
+                  <option value={el.scale}>{el.scale} (valoare din fișier, păstrată brut)</option>
+                )}
+              </select>
+            </label>
+            <label className="text-xs">Fthora pe martirie (modulație)
+              <select aria-label="Fthora martiriei (Properties)" value={el.fthora ?? ""}
+                onChange={(e) => onPatch(start, { fthora: e.target.value || undefined })}
+                className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                <option value="">— niciuna —</option>
+                {FTHORA_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+                {el.fthora && !FTHORA_OPTIONS.some((option) => option.value === el.fthora) && (
+                  <option value={el.fthora}>{el.fthora}</option>
+                )}
+              </select>
+            </label>
+            {el.type === "martyria" && (
+              <>
+                <div className="grid grid-cols-2 gap-1 text-xs">
+                  <button type="button" aria-pressed={!!el.alignRight}
+                    aria-label="Aliniere la dreapta a martiriei (C+Y)"
+                    onClick={() => onPatch(start, {
+                      alignRight: el.alignRight ? undefined : true,
+                    })}
+                    className={`rounded-md px-2 py-1.5 ${el.alignRight ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                    Aliniată la dreapta (C+Y)
+                  </button>
+                  <button type="button" aria-pressed={!!el.auto}
+                    aria-label="Martirie auto-calculată (C+H)"
+                    onClick={() => onPatch(start, { auto: !el.auto })}
+                    className={`rounded-md px-2 py-1.5 ${el.auto ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                    Auto-calculată (C+H)
+                  </button>
+                </div>
+                <label className="text-xs">Neuma atașată (martirie aliniată la dreapta)
+                  <select aria-label="Neuma atașată martiriei (Properties)"
+                    value={el.martyriaNeume ?? ""}
+                    onChange={(e) => onPatch(start, {
+                      martyriaNeume: e.target.value || undefined,
+                      ...(e.target.value ? { alignRight: true } : {}),
+                    })}
+                    className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                    <option value="">— niciuna —</option>
+                    {Object.keys(GLYPH).map((q) => (
+                      <option key={q} value={q}>{neumeName(q)}</option>
+                    ))}
+                    {el.martyriaNeume && !GLYPH[el.martyriaNeume] && (
+                      <option value={el.martyriaNeume}>
+                        {el.martyriaNeume} (valoare din fișier, păstrată brut)
+                      </option>
+                    )}
+                  </select>
+                </label>
+              </>
+            )}
           </div>
         )}
         {el && (el.type === "text" || el.type === "dropcap" || el.type === "modekey") && (
