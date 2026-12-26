@@ -141,12 +141,12 @@
      parte cu parte, fără să iasă din ea. Spațiul orizontal dintre căsuțe
      e exact spațierea din setările paginii (standard 2 mm), măsurată
      între chenare, nu padding-ul celulei. */
-  min-width: calc(var(--neume-size, 34px) * 1.3);
+  min-width: calc(var(--neume-size, 34px) * 1.05);
   /* Loc deasupra pentru gorgon, fthora și indicatorul de ison, care stau
      peste neuma de bază fără să iasă din căsuță sau din rând (ca în
      partiturile de referință). */
   padding: calc(var(--neume-size, 34px) * 0.68)
-    calc(var(--neume-size, 34px) * 0.18) 0.15rem;
+    calc(var(--neume-size, 34px) * 0.05) 0.15rem;
   overflow: visible;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -157,6 +157,11 @@
 }
 /* Chenarul discret al căsuței, doar în editor (comutatorul „Căsuțe” din
    Setări > Pagină, implicit pornit). La tipărire/PDF nu se vede. */
+.note-cell.narrow {
+  /* Respirație/stavros, martirie, bară, semn: căsuță pe măsura
+     glifei înguste, ca rândul să nu se împrăștie. */
+  min-width: calc(var(--neume-size, 34px) * 0.6);
+}
 .note-cell.boxed, .element-box.boxed {
   border-color: rgba(169, 126, 18, 0.42);
   background: rgba(169, 126, 18, 0.045);
@@ -203,24 +208,28 @@
 .score-scroll {
   container-type: inline-size;
 }
-.score-scroll, .palette-scroll {
+.score-scroll, .palette-scroll, .palette-body, .palette-head {
   scrollbar-width: auto;
   scrollbar-color: var(--gold) var(--surface-2);
 }
-.score-scroll::-webkit-scrollbar, .palette-scroll::-webkit-scrollbar {
+.score-scroll::-webkit-scrollbar, .palette-scroll::-webkit-scrollbar,
+.palette-body::-webkit-scrollbar, .palette-head::-webkit-scrollbar {
   width: 14px;
   height: 14px;
 }
-.score-scroll::-webkit-scrollbar-track, .palette-scroll::-webkit-scrollbar-track {
+.score-scroll::-webkit-scrollbar-track, .palette-scroll::-webkit-scrollbar-track,
+.palette-body::-webkit-scrollbar-track, .palette-head::-webkit-scrollbar-track {
   background: var(--surface-2);
   border-radius: 7px;
 }
-.score-scroll::-webkit-scrollbar-thumb, .palette-scroll::-webkit-scrollbar-thumb {
+.score-scroll::-webkit-scrollbar-thumb, .palette-scroll::-webkit-scrollbar-thumb,
+.palette-body::-webkit-scrollbar-thumb, .palette-head::-webkit-scrollbar-thumb {
   background: var(--gold);
   border-radius: 7px;
   border: 2px solid var(--surface-2);
 }
-.score-scroll::-webkit-scrollbar-thumb:hover, .palette-scroll::-webkit-scrollbar-thumb:hover {
+.score-scroll::-webkit-scrollbar-thumb:hover, .palette-scroll::-webkit-scrollbar-thumb:hover,
+.palette-body::-webkit-scrollbar-thumb:hover, .palette-head::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
 @media (min-width: 1024px) {
@@ -381,11 +390,81 @@
   }
 }
 
-/* Telefon: banda de scriere compactă — controale mai joase, ca primul
-   rând de neume să se vadă fără derulare, iar partitura să rămână
-   vizibilă deasupra benzii + chatului. */
+/* Telefon: scrierea e o bandă compactă fixată jos, deasupra chatului,
+   cu înălțime limitată și derulare internă în două zone: antetul
+   (moduri, acțiuni, selecție) plafonat, cu scroll propriu când crește,
+   și corpul cu neumele, care derulează separat. Așa partitura cu
+   cursorul, neumele paletei și câmpul de chat se văd simultan, iar
+   chatul închis rămâne o bară joasă (antet + câmp) sub paletă. */
 @media (max-width: 1023px) {
-  .writing-dock-inner { max-height: 24dvh; }
+  .writing-dock-inner {
+    height: min(32dvh, 300px);
+    max-height: min(32dvh, 300px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+  .palette-head {
+    position: static;
+    /* Antetul nu se strânge sub conținutul lui (moduri + acțiuni +
+       selecție rămân vizibile); dacă crește peste plafon, derulează
+       el însuși, iar corpul cu neumele păstrează restul benzii. */
+    flex: 0 0 auto;
+    max-height: 62%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 6px 8px;
+  }
+  .palette-head button { padding-top: 4px; padding-bottom: 4px; }
+  /* Acțiunile (cursor, Șterge, Undo/Redo, Copiază/Lipește) stau pe un
+     singur rând derulabil lateral, nu pe două rânduri care mănâncă
+     din înălțimea benzii și ascund neumele. */
+  .palette-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .palette-actions::-webkit-scrollbar { display: none; }
+  .palette-actions > * { flex-shrink: 0; }
+  .palette-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px 8px 8px;
+  }
+  /* Silaba și reglajul fin pe același rând compact, ca semnele de sub
+     ele să rămână vizibile în bandă când o neumă e selectată. */
+  .palette-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+  }
+  .palette-tools form { flex: 1 1 190px; }
+  .palette-tools .offset-row { flex: 1 1 140px; }
+  .palette-tools p { flex-basis: 100%; }
+  /* Reglajul fin (Semn, Mai sus/Mai jos, Aplică la toată partitura)
+     pe un rând derulabil, ca neumele de sub el să rămână vizibile. */
+  .palette-tools .offset-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .palette-tools .offset-row::-webkit-scrollbar { display: none; }
+  .palette-tools .offset-row > * { flex-shrink: 0; }
+  .palette-tools button { padding-top: 4px; padding-bottom: 4px; }
+  /* Cutia contextuală: titlul și explicația lungă nu mai consumă din
+     bandă pe telefon; rămân titlurile grupurilor și semnele. */
+  .contextual-box { padding: 6px; margin-bottom: 6px; }
+  .contextual-box h3, .contextual-box > p { display: none; }
+  .palette-search input { min-height: 1.75rem; }
   .chat-dock input { min-height: 1.95rem; }
   .chat-dock button { min-height: 1.95rem; }
   .writing-dock button { min-height: 1.95rem; }

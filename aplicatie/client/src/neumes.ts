@@ -33,7 +33,14 @@ export type ScoreElement = {
   breath?: boolean;
   melisma?: boolean;
   hyphen?: boolean;
+  // Capătul rândului din sursă (transcriere) sau al frazei: marcaj de
+  // structură, NU rupe rândul în paginație — ca în Neanes, rândurile se
+  // calculează din setările de pagină și curg continuu.
   lineBreak?: boolean;
+  // Capăt manual de rând/paragraf, ca lineBreak-ul din Neanes sau
+  // paragraphEnd din .byztex, ori marcat de Stefan: acesta rupe rândul,
+  // ultimul rând al paragrafului rămâne natural, fără justify.
+  manualBreak?: boolean;
   note?: string;
   rootSign?: string;
   // Scara martiriei (Diatonic/SoftChromatic/HardChromatic/Enharmonic)
@@ -254,6 +261,11 @@ export const GLYPH: Record<string, string> = Object.fromEntries(
   QUANTITATIVE_TABLE.map(([name, hex]) => [name, cp(hex)]),
 );
 // Aliasuri pentru nume întâlnite în fișiere .byzx / versiuni mai vechi.
+GLYPH.RunningElafron = cp("E025");
+// Varianta below a oligonului cu kentemata (oligonKentimataBelow în
+// fișierele lui Stefan): aceeași glifă ca forma frecventă, identitate
+// distinctă pentru predicția măsurată și dus-întors fără pierdere.
+GLYPH.OligonPlusKentemataBelow = cp("E082");
 GLYPH.PetastiPlusIson = cp("E040");
 GLYPH.PetastiPlusHamili = cp("E065");
 GLYPH.PetastiPlusKentima = cp("E043");
@@ -279,6 +291,7 @@ export const QUANTITATIVE_NAMES = QUANTITATIVE_TABLE.map(([name]) => name);
 export const INTERVAL: Record<string, number> = Object.fromEntries(
   QUANTITATIVE_TABLE.map(([name, , interval]) => [name, interval]),
 );
+INTERVAL.OligonPlusKentemataBelow = 1;
 INTERVAL.PetastiPlusIson = 1;
 INTERVAL.PetastiPlusHamili = -3;
 INTERVAL.PetastiPlusKentima = 3;
@@ -306,6 +319,7 @@ const NAME_OVERRIDE_RO: Record<string, string> = {
   OligonPlusKentima: "oligon + kentima (mijloc)",
   KentemataPlusOligon: "kentemata + oligon (sus)",
   OligonPlusKentemata: "oligon + kentemata (jos)",
+  OligonPlusKentemataBelow: "oligon + kentemata jos (variantă below)",
   PetastiHamili: "petasti + hamili",
 };
 
@@ -456,6 +470,10 @@ export function accidentalSide(accidental: string | undefined): "left" | "right"
 // comută partea, apoi scoate semnul.
 
 const Q_ALIAS: Record<string, string> = {
+  // Regulile de așezare ale variantei below sunt ale formei de bază;
+  // identitatea distinctă rămâne în q, pentru predicție.
+  OligonPlusKentemataBelow: "OligonPlusKentemata",
+  RunningElafron: "RunningElaphron",
   PetastiPlusIson: "PetastiWithIson",
   PetastiPlusHamili: "PetastiHamili",
   PetastiPlusKentima: "PetastiPlusKentimaAbove",
@@ -1070,7 +1088,8 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "PetastiPlusDoubleHamili", "PetastiPlusDoubleHamiliPlusApostrophos",
   ]),
   paletteGroup("Compuse — kentemata", [
-    "OligonPlusKentemata", "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
+    "OligonPlusKentemata", "OligonPlusKentemataBelow",
+    "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
     "OligonPlusKentimaPlusKentemata",
     "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
     "OligonPlusApostrophosPlusKentemata", "OligonPlusHyporoePlusKentemata",
@@ -1233,6 +1252,10 @@ export type PageSetup = {
   cleanSheet: boolean;
   headerText: string;
   footerText: string;
+  // Marcaj că valorile sunt deja în mm/pt (import corect sau reparat):
+  // fără el, valorile fracționare din documentele importate cu unitatea
+  // greșită (px citiți ca pt) se readuc o singură dată la scara Neanes.
+  unitsMm?: boolean;
 };
 
 export const DEFAULT_PAGE_SETUP: PageSetup = {
@@ -1294,7 +1317,90 @@ export function neumeGapPercent(setup: PageSetup): number {
   const dims = pageDimensionsMm(setup);
   const contentMm = dims.width - setup.marginLeft - setup.marginRight;
   const columnMm = (contentMm - (setup.columns - 1) * setup.columnGap) / setup.columns;
-  return columnMm > 0 ? (setup.neumeGapMm / columnMm) * 100 : 0;
+  return columnMm > 0 ? (Math.max(2, setup.neumeGapMm) / columnMm) * 100 : 0;
+}
+
+// Câte căsuțe încap pe un rând, din geometria paginii Neanes: lățimea
+// utilă a coloanei (format − margini − spațiul dintre coloane) împărțită
+// la lățimea unei căsuțe + spațierea minimă de 2 mm. Căsuța randată are
+// min-width 1,3em (vezi .note-cell), iar glifa cu silaba o lărgește în
+// medie spre ~1,5em (măsurat pe pagina randată); em-ul pe pagină vine din formula de randare
+// (--neume-size = neumeSize × 1,15 / 7,6 cqw, pagina de referință
+// 760 px). Estimarea veche nu se potrivea cu randarea: rândul se rupea
+// vizual în două, iar justify împrăștia restul pe lățimea paginii.
+// Avansurile reale ale glifelor din fontul Neanes încorporat (em),
+// măsurate din tabelul hmtx al Neanes.otf. Paginația împachetează
+// rândurile după lățimea reală a fiecărei neume, ca Neanes (glue pe
+// lățimi), nu după un număr fix de căsuțe: isonul/oligonul au avans
+// ~1,52em, apostroful 0,70em, respirația 0,21em — un număr fix rupe
+// rândurile pe dinăuntru și împrăștie restul justify.
+export const GLYPH_ADVANCE_EM: Record<string, number> = {
+  Ison: 1.524, Oligon: 1.515, OligonPlusKentima: 1.794, OligonPlusKentimaBelow: 1.515,
+  OligonPlusKentimaAbove: 1.515, OligonPlusHypsiliRight: 1.515, OligonPlusHypsiliLeft: 1.515, OligonPlusKentimaPlusHypsiliRight: 1.515,
+  OligonPlusKentimaPlusHypsiliMiddle: 1.515, OligonPlusDoubleHypsili: 1.515, OligonPlusKentemataPlusDoubleHypsili: 1.596, OligonPlusKentimaPlusDoubleHypsiliRight: 1.577,
+  OligonPlusKentimaPlusDoubleHypsiliLeft: 1.517, OligonPlusTripleHypsili: 1.58, OligonPlusKentemataPlusTripleHypsili: 1.58, OligonPlusKentimaPlusTripleHypsili: 1.58,
+  OligonPlusIson: 1.515, OligonPlusApostrophos: 1.515, OligonPlusHyporoe: 1.515, OligonPlusElaphron: 1.519,
+  OligonPlusElaphronPlusApostrophos: 1.515, OligonPlusHamili: 1.515, IsonPlusApostrophos: 1.277, Apostrophos: 0.703,
+  DoubleApostrophos: 1.177, Hyporoe: 0.4, Elaphron: 1.243, RunningElaphron: 1.752,
+  ElaphronPlusApostrophos: 1.243, Hamili: 1.113, HamiliPlusApostrophos: 1.113, HamiliPlusElaphron: 1.24,
+  HamiliPlusElaphronPlusApostrophos: 1.243, DoubleHamili: 1.107, DoubleHamiliPlusApostrophos: 1.107, DoubleHamiliPlusElaphron: 1.174,
+  DoubleHamiliPlusElaphronPlusApostrophos: 1.174, TripleHamili: 1.006, PetastiWithIson: 1.318, Petasti: 1.243,
+  PetastiPlusOligon: 1.367, PetastiPlusKentimaAbove: 1.236, PetastiPlusHypsiliRight: 1.236, PetastiPlusHypsiliLeft: 1.236,
+  PetastiPlusKentimaPlusHypsiliRight: 1.234, PetastiPlusKentimaPlusHypsiliMiddle: 1.236, PetastiPlusDoubleHypsili: 1.232, PetastiPlusKentemataPlusDoubleHypsili: 1.439,
+  PetastiPlusKentimaPlusDoubleHypsiliRight: 1.313, PetastiPlusKentimaPlusDoubleHypsiliLeft: 1.236, PetastiPlusTripleHypsili: 1.36, PetastiPlusKentemataPlusTripleHypsili: 1.439,
+  PetastiPlusKentimaPlusTripleHypsili: 1.439, PetastiPlusApostrophos: 1.236, PetastiPlusHyporoe: 1.164, PetastiPlusElaphron: 1.242,
+  PetastiPlusRunningElaphron: 1.514, PetastiPlusElaphronPlusApostrophos: 1.243, PetastiHamili: 1.236, PetastiPlusHamiliPlusApostrophos: 1.236,
+  PetastiPlusHamiliPlusElaphron: 1.236, PetastiPlusHamiliPlusElaphronPlusApostrophos: 1.236, PetastiPlusDoubleHamili: 1.236, PetastiPlusDoubleHamiliPlusApostrophos: 1.236,
+  Kentima: 0.279, Kentemata: 0.738, OligonPlusKentemata: 1.515, OligonPlusKentemataBelow: 1.515, KentemataPlusOligon: 1.465,
+  OligonPlusIsonPlusKentemata: 1.964, OligonPlusKentimaPlusKentemata: 1.744, OligonPlusHypsiliRightPlusKentemata: 1.532, OligonPlusHypsiliLeftPlusKentemata: 1.515,
+  OligonPlusApostrophosPlusKentemata: 1.627, OligonPlusHyporoePlusKentemata: 1.627, OligonPlusElaphronPlusKentemata: 2.077, OligonPlusRunningElaphronPlusKentemata: 2.201,
+  OligonPlusElaphronPlusApostrophosPlusKentemata: 2.077, OligonPlusHamiliPlusKentemata: 1.995, Cross: 0.457, Breath: 0.214,
+  PetastiPlusIson: 1.318, PetastiPlusHamili: 1.236, PetastiPlusKentima: 1.236, OligonPlusHypsiliPlusKentimaHorizontal: 1.515,
+  ApostrophosPlusSyndesmos: 1.177,
+};
+
+// Lățimea estimată a căsuței unui element, în em de neumă: avansul
+// glifei + padding-ul și chenarul căsuței (0,22em), cu minimul din CSS (.note-cell /
+// .note-cell.narrow) și lățimea silabei de sub neumă.
+export function elementWidthEm(el: ScoreElement): number {
+  if (el.type === "note") {
+    const advance = GLYPH_ADVANCE_EM[el.q ?? ""] ?? 1.3;
+    if (el.q === "Cross" || el.q === "Breath") {
+      return Math.max(advance + 0.22, 0.6);
+    }
+    const syllable = (el.lyrics ?? "").length * 0.3;
+    return Math.max(advance + 0.22, 1.05, syllable);
+  }
+  if (el.type === "martyria") return 0.85;
+  if (el.type === "barline") return 0.62;
+  if (el.type === "symbol") return 0.85;
+  if (el.type === "dropcap") return 1.25;
+  if (el.type === "pagebreak") return 0.9;
+  return 1.05;
+}
+
+// Lățimea utilă a rândului și spațiul minim dintre căsuțe, în em de
+// neumă, din setările paginii fișierului (format, margini, coloane,
+// mărimea neumelor, minim 2 mm între căsuțe).
+export function lineWidthEm(setup: PageSetup): { lineEm: number; gapEm: number } {
+  const dims = pageDimensionsMm(setup);
+  const contentMm = (dims.width - setup.marginLeft - setup.marginRight
+    - (setup.columns - 1) * setup.columnGap) / setup.columns;
+  const emMm = setup.neumeSize * 1.15 / 760 * dims.width;
+  return {
+    lineEm: (contentMm / emMm) * 0.99,
+    gapEm: Math.max(2, setup.neumeGapMm) / emMm,
+  };
+}
+
+export function lineCapacityCells(setup: PageSetup): number {
+  const dims = pageDimensionsMm(setup);
+  const contentMm = (dims.width - setup.marginLeft - setup.marginRight
+    - (setup.columns - 1) * setup.columnGap) / setup.columns;
+  const emMm = setup.neumeSize * 1.15 / 760 * dims.width;
+  const cellMm = emMm * 1.5;
+  const gapMm = Math.max(2, setup.neumeGapMm);
+  return Math.max(4, Math.floor((contentMm + gapMm) / (cellMm + gapMm)));
 }
 
 const clampNum = (value: unknown, min: number, max: number, fallback: number) => {
@@ -1309,16 +1415,36 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     if (parsed && typeof parsed === "object") raw = parsed as Record<string, unknown>;
   } catch { raw = {}; }
   const d = DEFAULT_PAGE_SETUP;
+  // Repararea documentelor importate înainte de corecția de unități:
+  // Neanes scrie setările de pagină în pixeli la 96 dpi (Unit.fromInch =
+  // inch × 96), dar importul vechi le citea ca puncte (72 dpi), deci
+  // marginile, înălțimea rândului și mărimea neumelor au ieșit cu 4/3
+  // mai mari — neume împrăștiate, pagini în plus. Valorile din Setări
+  // sunt întregi (pas 1); cele fracționare vin din conversia greșită și
+  // se readuc la scara Neanes (× 72/96). Mărimea neumelor întreagă se
+  // repară doar dacă documentul e din importul vechi și Stefan n-a
+  // ales-o explicit din reglajul Mic/Mediu/Mare.
+  const repairUnits = raw.unitsMm !== true;
+  const fractional = (value: unknown) => repairUnits && typeof value === "number"
+    && Number.isFinite(value) && Math.abs(value - Math.round(value)) > 0.02;
+  const pxDocument = fractional(raw.marginTop) || fractional(raw.marginBottom)
+    || fractional(raw.marginLeft) || fractional(raw.marginRight)
+    || fractional(raw.lineHeight);
+  const repaired = (value: unknown, force = false) =>
+    typeof value === "number" && (force || fractional(value))
+      ? value * 72 / 96 : value;
   return {
     pageSize: raw.pageSize === "A5" || raw.pageSize === "Letter" ? raw.pageSize : "A4",
     orientation: raw.orientation === "landscape" ? "landscape" : "portrait",
-    marginTop: clampNum(raw.marginTop, 5, 60, d.marginTop),
-    marginBottom: clampNum(raw.marginBottom, 5, 60, d.marginBottom),
-    marginLeft: clampNum(raw.marginLeft, 5, 60, d.marginLeft),
-    marginRight: clampNum(raw.marginRight, 5, 60, d.marginRight),
+    marginTop: clampNum(repaired(raw.marginTop), 5, 60, d.marginTop),
+    marginBottom: clampNum(repaired(raw.marginBottom), 5, 60, d.marginBottom),
+    marginLeft: clampNum(repaired(raw.marginLeft), 5, 60, d.marginLeft),
+    marginRight: clampNum(repaired(raw.marginRight), 5, 60, d.marginRight),
     columns: Math.round(clampNum(raw.columns, 1, 3, d.columns)),
-    columnGap: clampNum(raw.columnGap, 2, 30, d.columnGap),
-    neumeGapMm: clampNum(raw.neumeGapMm, 0, 6, d.neumeGapMm),
+    columnGap: clampNum(repaired(raw.columnGap), 2, 30, d.columnGap),
+    // Regula lui Stefan: minim 2 mm de la o neumă la alta, și pe
+    // rândurile justify (spațiul crește egal peste minim).
+    neumeGapMm: clampNum(raw.neumeGapMm, 2, 6, d.neumeGapMm),
     // Randare curată ca în Neanes: căsuțele vechi, pornite implicit,
     // se sting; rămân doar dacă Stefan le pornește explicit din Setări.
     showElementBoxes: raw.boxesChosen === true
@@ -1326,19 +1452,24 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
       ? raw.showElementBoxes : false,
     boxesChosen: raw.boxesChosen === true,
     justify: typeof raw.justify === "boolean" ? raw.justify : d.justify,
-    lineHeight: clampNum(raw.lineHeight, 8, 30, d.lineHeight),
+    lineHeight: clampNum(repaired(raw.lineHeight), 8, 30, d.lineHeight),
     // Vechea prestabilită (30 pt) trece la noua mărime, mai mică
     // (24 pt, Mediu): partiturile deschise arată din prima ca cele
     // reale, mai multe neume pe rând. „Mare” din toolbar readuce 30.
-    neumeSize: raw.neumeSize === 30 && raw.neumeSizeChosen !== true
+    // Mărimea din fișierul Neanes (px citiți ca pt, ex. 29,33 pentru
+    // 22 pt) se repară la scara din fișier, nu la prestabilită.
+    neumeSize: raw.neumeSize === 30 && raw.neumeSizeChosen !== true && !pxDocument
       ? d.neumeSize
-      : clampNum(raw.neumeSize, NEUME_SIZE_MIN, NEUME_SIZE_MAX, d.neumeSize),
+      : clampNum(
+        repaired(raw.neumeSize, pxDocument && raw.neumeSizeChosen !== true),
+        NEUME_SIZE_MIN, NEUME_SIZE_MAX, d.neumeSize),
     neumeSizeChosen: raw.neumeSizeChosen === true,
-    lyricsSize: clampNum(raw.lyricsSize, 8, 24, d.lyricsSize),
+    lyricsSize: clampNum(repaired(raw.lyricsSize), 8, 24, d.lyricsSize),
     showPageNumbers: typeof raw.showPageNumbers === "boolean" ? raw.showPageNumbers : d.showPageNumbers,
     cleanSheet: typeof raw.cleanSheet === "boolean" ? raw.cleanSheet : d.cleanSheet,
     headerText: typeof raw.headerText === "string" ? raw.headerText.slice(0, 160) : "",
     footerText: typeof raw.footerText === "string" ? raw.footerText.slice(0, 160) : "",
+    unitsMm: true,
   };
 }
 
@@ -1439,29 +1570,23 @@ export function elementsToByzx(
   // Stavrosul/respirația călătoresc ca neume separate (Cross/Breath),
   // ca în Neanes; rădăcinile martiriilor cu numele Neanes.
   const normalized = normalizeElements(elements);
-  normalized.forEach((el, index) => {
-    // Regula lui Stefan: unde nu e majusculă decorativă, nu e capăt
-    // de rând și nu sunt întreruperi — nici în fișierul exportat.
-    // Capătul/ruperea se scriu doar înaintea unei inițiale (DropCap);
-    // titlurile și martiria inițială își păstrează rândul propriu.
-    const beforeDropcap = normalized[index + 1]?.type === "dropcap";
+  normalized.forEach((el) => {
+    // Capetele manuale de rând/pagină se scriu ca în Neanes: lineBreak
+    // pe elementul după care rândul se închide, pageBreak pe ultimul
+    // element al paginii. Fără ele, Neanes își calculează singur
+    // rândurile din setările de pagină (justify, ultimul rând natural).
     if (el.type === "pagebreak") {
-      if (beforeDropcap) {
+      const last = staffElements[staffElements.length - 1];
+      if (last) {
+        last.pageBreak = true;
+        last.lineBreak = true;
+      } else {
         pendingPageBreak = true;
-        const last = staffElements[staffElements.length - 1];
-        if (last) {
-          last.pageBreak = true;
-          last.lineBreak = true;
-          pendingPageBreak = false;
-        }
       }
       return;
     }
     const base: Record<string, unknown> = {};
-    if (el.lineBreak && (beforeDropcap
-      || el.type === "text" || el.type === "modekey")) {
-      base.lineBreak = true;
-    }
+    if (el.manualBreak) base.lineBreak = true;
     // Reglajul fin vertical (sus/jos) călătorește în .byzx ca extensie
     // Kratima: Neanes ignoră câmpul necunoscut, Kratima îl recitește la
     // import, deci așezarea învățată nu se pierde la dus-întors.
@@ -1473,7 +1598,11 @@ export function elementsToByzx(
     }
     if (el.type === "note") {
       base.elementType = "Note";
-      base.quantitativeNeume = el.q ?? "Ison";
+      // Varianta below călătorește ca forma de bază Neanes, cu
+      // identitatea Kratima în câmp separat (Neanes îl ignoră).
+      base.quantitativeNeume = el.q === "OligonPlusKentemataBelow"
+        ? "OligonPlusKentemata" : el.q ?? "Ison";
+      if (el.q === "OligonPlusKentemataBelow") base.kratimaQ = el.q;
       if (el.lyrics) base.lyrics = el.lyrics;
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
@@ -1541,28 +1670,32 @@ export function elementsToByzx(
     staffElements.push(base);
   });
   const dims = pageDimensionsMm(pageSetup);
-  const mmToPt = 72 / 25.4;
+  // Neanes scrie setările de pagină în pixeli la 96 dpi (Unit.fromInch
+  // = inch × 96, Unit.fromPt = pt × 96/72): dimensiune, margini,
+  // înălțime de rând și mărimi de font sunt toate px în fișier.
+  const mmToPx = 96 / 25.4;
+  const ptToPx = 96 / 72;
   return JSON.stringify({
     version: "1.1",
     appVersion: "0.5.61",
     documentProperties: { title, author },
     pageSetup: {
       pageSize: pageSetup.pageSize,
-      orientation: pageSetup.orientation,
-      pageWidth: Math.round(dims.width * mmToPt * 10) / 10,
-      pageHeight: Math.round(dims.height * mmToPt * 10) / 10,
-      topMargin: Math.round(pageSetup.marginTop * mmToPt),
-      bottomMargin: Math.round(pageSetup.marginBottom * mmToPt),
-      leftMargin: Math.round(pageSetup.marginLeft * mmToPt),
-      rightMargin: Math.round(pageSetup.marginRight * mmToPt),
+      landscape: pageSetup.orientation === "landscape",
+      pageWidth: Math.round(dims.width * mmToPx * 10) / 10,
+      pageHeight: Math.round(dims.height * mmToPx * 10) / 10,
+      topMargin: Math.round(pageSetup.marginTop * mmToPx * 10) / 10,
+      bottomMargin: Math.round(pageSetup.marginBottom * mmToPx * 10) / 10,
+      leftMargin: Math.round(pageSetup.marginLeft * mmToPx * 10) / 10,
+      rightMargin: Math.round(pageSetup.marginRight * mmToPx * 10) / 10,
       columns: pageSetup.columns,
-      columnGap: Math.round(pageSetup.columnGap * mmToPt),
+      columnGap: Math.round(pageSetup.columnGap * mmToPx * 10) / 10,
       justify: pageSetup.justify,
-      lineHeight: Math.round(pageSetup.lineHeight * mmToPt),
+      lineHeight: Math.round(pageSetup.lineHeight * mmToPx * 10) / 10,
       neumeDefaultFontFamily: "Neanes",
-      neumeDefaultFontSize: pageSetup.neumeSize,
-      neumeDefaultSpacing: Math.round(pageSetup.neumeGapMm * (96 / 25.4) * 10) / 10,
-      lyricsDefaultFontSize: pageSetup.lyricsSize,
+      neumeDefaultFontSize: Math.round(pageSetup.neumeSize * ptToPx * 100) / 100,
+      neumeDefaultSpacing: Math.round(pageSetup.neumeGapMm * mmToPx * 10) / 10,
+      lyricsDefaultFontSize: Math.round(pageSetup.lyricsSize * ptToPx * 100) / 100,
       showPageNumbers: pageSetup.showPageNumbers,
       kratimaCleanSheet: pageSetup.cleanSheet,
       kratimaElementBoxes: pageSetup.showElementBoxes,
@@ -1588,7 +1721,7 @@ function byztexToStaff(data: Record<string, unknown>): {
     kentimata: "Kentemata", kentima: "Kentima",
     oligonKentimaBelow: "OligonPlusKentimaBelow",
     oligonKentimaAbove: "OligonPlusKentimaAbove",
-    oligonKentimataBelow: "OligonPlusKentemata",
+    oligonKentimataBelow: "OligonPlusKentemataBelow",
     oligonKentimataAbove: "OligonPlusKentemata",
     oligonApostrofosKentimata: "OligonPlusApostrophosPlusKentemata",
     oligonIsonKentimata: "OligonPlusIsonPlusKentemata",
@@ -1707,32 +1840,60 @@ export function parseByzx(text: string): {
     pageSetup?: Record<string, unknown>;
     staff?: { elements?: Array<Record<string, unknown>> };
   };
-  const ptToMm = 25.4 / 72;
+  // Neanes scrie setările de pagină în pixeli la 96 dpi (sursa Neanes,
+  // utils/Unit.ts: fromInch = inch × 96, fromPt = pt × 96/72), nu în
+  // puncte: marginea de 96 e 1 inch = 25,4 mm, lineHeight 72,96 e
+  // 19,3 mm, neumeDefaultFontSize 29,33 e 22 pt. Citite ca puncte,
+  // toate ieșeau cu 4/3 mai mari și neumele se împrăștiau pe pagină.
+  const pxToMm = 25.4 / 96;
+  const pxToPt = 72 / 96;
   const ps = data.pageSetup ?? {};
   const num = (value: unknown) => (typeof value === "number" ? value : undefined);
+  const byztex = Array.isArray((data as Record<string, unknown>).sections)
+    ? byztexToStaff(data as Record<string, unknown>) : null;
+  // .byztex nu poartă format/margini: se folosesc prestabilitele Neanes
+  // (Letter, margini 1 inch), iar fontSizes.neume e în pt și
+  // lineHeight în px, ca în exportul de layout Neanes.
+  const fontSizes = (ps.fontSizes && typeof ps.fontSizes === "object"
+    ? ps.fontSizes : {}) as Record<string, unknown>;
+  const pageWidthPx = num(ps.pageWidth);
+  const pageSizeFromWidth = pageWidthPx === undefined ? undefined
+    : Math.abs(pageWidthPx - 816) < 4 || Math.abs(pageWidthPx - 1056) < 4
+      ? "Letter"
+      : Math.abs(pageWidthPx - 559) < 4 || Math.abs(pageWidthPx - 794) < 4
+        ? "A5" : "A4";
   const pageSetup = parsePageSetup(JSON.stringify({
-    pageSize: typeof ps.pageSize === "string" ? ps.pageSize : undefined,
-    orientation: typeof ps.orientation === "string" ? ps.orientation : undefined,
-    marginTop: num(ps.topMargin) !== undefined ? (num(ps.topMargin) ?? 0) * ptToMm : undefined,
-    marginBottom: num(ps.bottomMargin) !== undefined ? (num(ps.bottomMargin) ?? 0) * ptToMm : undefined,
-    marginLeft: num(ps.leftMargin) !== undefined ? (num(ps.leftMargin) ?? 0) * ptToMm : undefined,
-    marginRight: num(ps.rightMargin) !== undefined ? (num(ps.rightMargin) ?? 0) * ptToMm : undefined,
+    pageSize: typeof ps.pageSize === "string" ? ps.pageSize
+      : pageSizeFromWidth ?? (byztex ? "Letter" : undefined),
+    orientation: typeof ps.orientation === "string" ? ps.orientation
+      : ps.landscape === true ? "landscape" : undefined,
+    marginTop: num(ps.topMargin) !== undefined ? (num(ps.topMargin) ?? 0) * pxToMm
+      : byztex ? 25.4 : undefined,
+    marginBottom: num(ps.bottomMargin) !== undefined ? (num(ps.bottomMargin) ?? 0) * pxToMm
+      : byztex ? 25.4 : undefined,
+    marginLeft: num(ps.leftMargin) !== undefined ? (num(ps.leftMargin) ?? 0) * pxToMm
+      : byztex ? 25.4 : undefined,
+    marginRight: num(ps.rightMargin) !== undefined ? (num(ps.rightMargin) ?? 0) * pxToMm
+      : byztex ? 25.4 : undefined,
     columns: num(ps.columns),
-    columnGap: num(ps.columnGap) !== undefined ? (num(ps.columnGap) ?? 0) * ptToMm : undefined,
+    columnGap: num(ps.columnGap) !== undefined ? (num(ps.columnGap) ?? 0) * pxToMm : undefined,
     justify: typeof ps.justify === "boolean" ? ps.justify : undefined,
-    lineHeight: num(ps.lineHeight) !== undefined ? (num(ps.lineHeight) ?? 0) * ptToMm : undefined,
-    neumeSize: num(ps.neumeDefaultFontSize),
+    lineHeight: num(ps.lineHeight) !== undefined ? (num(ps.lineHeight) ?? 0) * pxToMm : undefined,
+    neumeSize: num(ps.neumeDefaultFontSize) !== undefined
+      ? (num(ps.neumeDefaultFontSize) ?? 0) * pxToPt
+      : num(fontSizes.neume),
+    neumeSizeChosen: true,
     neumeGapMm: num(ps.neumeDefaultSpacing) !== undefined && (num(ps.neumeDefaultSpacing) ?? 0) > 0
-      ? (num(ps.neumeDefaultSpacing) ?? 0) * (25.4 / 96) : undefined,
-    lyricsSize: num(ps.lyricsDefaultFontSize),
+      ? (num(ps.neumeDefaultSpacing) ?? 0) * pxToMm : undefined,
+    lyricsSize: num(ps.lyricsDefaultFontSize) !== undefined
+      ? (num(ps.lyricsDefaultFontSize) ?? 0) * pxToPt : undefined,
     showPageNumbers: typeof ps.showPageNumbers === "boolean" ? ps.showPageNumbers : undefined,
     cleanSheet: typeof ps.kratimaCleanSheet === "boolean" ? ps.kratimaCleanSheet : undefined,
     showElementBoxes: typeof ps.kratimaElementBoxes === "boolean" ? ps.kratimaElementBoxes : undefined,
     headerText: typeof ps.headerText === "string" ? ps.headerText : undefined,
     footerText: typeof ps.footerText === "string" ? ps.footerText : undefined,
+    unitsMm: true,
   }));
-  const byztex = Array.isArray((data as Record<string, unknown>).sections)
-    ? byztexToStaff(data as Record<string, unknown>) : null;
   const raw = byztex ? byztex.elements : (data.staff?.elements ?? []);
   const elements: ScoreElement[] = [];
   raw.forEach((e, i) => {
@@ -1741,7 +1902,10 @@ export function parseByzx(text: string): {
       elements.push({ id: `imp-pb-${i}`, type: "pagebreak" });
     }
     const el: ScoreElement = { id: `imp-${i}`, type: "note" };
-    if (e.lineBreak) el.lineBreak = true;
+    if (e.lineBreak) {
+      el.lineBreak = true;
+      el.manualBreak = true;
+    }
     if (e.kratimaOffsets && typeof e.kratimaOffsets === "object") {
       el.offsets = cleanOffsets(
         e.kratimaOffsets as ScoreElement["offsets"]);
@@ -1779,7 +1943,8 @@ export function parseByzx(text: string): {
         OligonPlusKentemataPlusHypsiliRight: "OligonPlusHypsiliRightPlusKentemata",
       };
       const rawQ = String(e.quantitativeNeume ?? "Ison");
-      el.q = Q_FROM_BYZX[rawQ] ?? rawQ;
+      el.q = typeof e.kratimaQ === "string" && e.kratimaQ
+        ? e.kratimaQ : Q_FROM_BYZX[rawQ] ?? rawQ;
       if (typeof e.lyrics === "string" && e.lyrics) el.lyrics = e.lyrics;
       if (typeof e.ison === "string") {
         const isonName = e.ison.replace("Ison.", "");

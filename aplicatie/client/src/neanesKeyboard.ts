@@ -19,7 +19,8 @@ export type KeyboardAction =
   | { kind: "barline"; content: string }
   | { kind: "martyriaScale"; scale: string }
   | { kind: "klasma" }
-  | { kind: "gorgon" };
+  | { kind: "gorgon" }
+  | { kind: "repeat" };
 
 const neume = (q: string): KeyboardAction => ({ kind: "neume", q });
 const mod = (
@@ -102,6 +103,9 @@ export function keyboardAction(
     if (k === "y" && !shift) return { kind: "martyriaAuto" };
     if (k === "h" && !shift) return { kind: "klasma" };
     if (k === "g" && !shift) return { kind: "gorgon" };
+    // Q = Repetă aceeași neumă ca precedenta (17,1% din tranziții
+    // în cele 8.814 note Neanes ale lui Stefan).
+    if (k === "q" && !shift) return { kind: "repeat" };
     if (k === "b" && !shift) return mod("time", "Apli", "apli (dedesubt)");
     const q = shift ? BASE_SHIFT[k] : BASE[k];
     return q ? neume(q) : null;

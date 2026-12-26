@@ -98,6 +98,14 @@ export function TrainingPanel({ onNotice }: {
     queryKey: ["training"],
     queryFn: () => api.getTraining({}),
   });
+  // Modelul de predicție a neumei următoare, învățat din documentele
+  // lui Stefan și măsurat leave-one-document-out: metricile stau aici,
+  // în spate; în față rămân doar sugestiile discrete din paletă.
+  const syntax = useQuery({
+    queryKey: ["syntax"],
+    queryFn: () => api.getSyntaxModel({}),
+    staleTime: 60_000,
+  });
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["training"] });
     void queryClient.invalidateQueries({ queryKey: ["state"] });
@@ -108,6 +116,12 @@ export function TrainingPanel({ onNotice }: {
     onSuccess: (result) => { onNotice(result.message); invalidate(); },
     onError: (error) => onNotice(
       `Antrenarea nu a pornit: ${error instanceof Error ? error.message : "eroare"}`),
+  });
+  const importBatch = useMutation({
+    mutationFn: () => api.importLiturgyBatch({}),
+    onSuccess: (result) => { onNotice(result.message); invalidate(); },
+    onError: (error) => onNotice(
+      `Lotul din cântările liturgice nu a intrat: ${error instanceof Error ? error.message : "eroare"}`),
   });
   const refreshArticle = useMutation({
     mutationFn: (article: Article) => api.refreshArticle({
@@ -202,7 +216,89 @@ export function TrainingPanel({ onNotice }: {
             <br />
             Pipeline Neanes: <strong>{data.totals.neanesNotes}</strong> note reale
             analizate din <strong>{data.totals.neanesDocuments}</strong> lucrări importate
+            {syntax.data && (
+              <>
+                <br />
+                Predicția neumei următoare (model învățat din{" "}
+                <strong>{syntax.data.notes.toLocaleString("ro-RO")}</strong> note,{" "}
+                {syntax.data.documents} documente): top-1{" "}
+                <strong>{syntax.data.evaluation.top1Percent.toLocaleString("ro-RO")}%</strong>,
+                top-3{" "}
+                <strong>{syntax.data.evaluation.top3Percent.toLocaleString("ro-RO")}%</strong>{" "}
+                — măsurat leave-one-document-out pe{" "}
+                {syntax.data.evaluation.samples.toLocaleString("ro-RO")} poziții din{" "}
+                {syntax.data.evaluation.documents} documente nevăzute la antrenare
+              </>
+            )}
           </p>
+
+          <div className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 text-xs"
+            aria-label="Antrenare prioritară pe antologia cântărilor liturgice">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-semibold">
+                Antologia cântărilor liturgice — antrenare prioritară, pe loturi
+              </p>
+              <button type="button" disabled={importBatch.isPending
+                  || data.liturgy.batchesImported >= data.liturgy.batchesTotal}
+                onClick={() => importBatch.mutate()}
+                aria-label="Importă lotul următor din cântările liturgice în memoria activă a subagenților"
+                className="ml-auto flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
+                {importBatch.isPending
+                  ? <Loader2 size={11} className="animate-spin" aria-hidden />
+                  : <BookOpen size={11} aria-hidden />}
+                {data.liturgy.batchesImported >= data.liturgy.batchesTotal
+                  ? "Import integral"
+                  : `Importă lotul ${data.liturgy.batchesImported + 1}/${data.liturgy.batchesTotal}`}
+              </button>
+            </div>
+            <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">
+              Pagini procesate:{" "}
+              <strong>{data.liturgy.pagesProcessed}/{data.liturgy.pages}</strong>
+              {" "}(loturi de {data.liturgy.batchPages} pagini, câte unul la
+              fiecare ciclu de 30 de minute;{" "}
+              {data.liturgy.scorePagesImported}/{data.liturgy.scorePagesTotal}{" "}
+              pagini cu partitură) · exemple în memoria activă:{" "}
+              <strong>{data.liturgy.examplesImported.toLocaleString("ro-RO")}</strong>
+              /{data.liturgy.examplesTotal.toLocaleString("ro-RO")} de antrenare
+              {" "}· set-test neatins:{" "}
+              {data.liturgy.testExcluded.toLocaleString("ro-RO")}/
+              {data.liturgy.testTotal.toLocaleString("ro-RO")} exemple excluse
+              (paginile %10==0, {data.liturgy.testPages} pagini, doar pentru
+              măsurare) · mapare fonturi BZ/MK: sigur{" "}
+              {data.liturgy.confidenceSigurPct.toLocaleString("ro-RO")}%, probabil{" "}
+              {data.liturgy.confidenceProbabilPct.toLocaleString("ro-RO")}% —
+              încrederea e pondere (sigur=1, probabil=
+              {data.liturgy.weightProbabil.toLocaleString("ro-RO")}), nu filtru.
+            </p>
+            <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
+              <span className="progress-fill block h-full rounded-full bg-[var(--gold)]"
+                style={{ width: `${data.liturgy.pages > 0
+                  ? Math.min(100, (data.liturgy.pagesProcessed / data.liturgy.pages) * 100)
+                  : 0}%` }} />
+            </span>
+            <ul className="mt-1.5 space-y-1">
+              {data.liturgy.domains.map((d) => (
+                <li key={d.domain} className="text-[11px] leading-snug">
+                  <strong>{d.label}</strong>{" "}
+                  <span className="text-[var(--dim)]">({d.agents})</span>:{" "}
+                  {d.examplesImported.toLocaleString("ro-RO")}/
+                  {d.examplesTotal.toLocaleString("ro-RO")} exemple · scor
+                  măsurat pe test înainte → după:{" "}
+                  <strong>
+                    {d.scoreBefore === null ? "—" : `${d.scoreBefore.toLocaleString("ro-RO")}%`}
+                    {" → "}
+                    {d.scoreAfter === null ? "—" : `${d.scoreAfter.toLocaleString("ro-RO")}%`}
+                  </strong>{" "}
+                  <span className="text-[var(--dim)]">
+                    ({d.scoreLabel}
+                    {d.testSamples > 0
+                      ? `, ${d.testSamples.toLocaleString("ro-RO")} poziții de test`
+                      : ""})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <div className="mt-2 flex flex-col gap-1.5" aria-label="Subagenții: progres, nivel de inteligență și evoluție">
             {[...new Set(data.agents.map((a) => a.family))].map((family) => (
