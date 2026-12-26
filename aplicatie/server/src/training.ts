@@ -1750,7 +1750,8 @@ export async function rememberAgent(
   // (proposeCodePatch / decideCodeProposal, creator verificat), niciodată
   // prin memoria generică sau importul workspace — altfel o intrare
   // importată ar putea purta direct starea aprobat_creator/commit.
-  if (kind === "propunere_cod" || kind === "raport_aprobare_cod" ||
+  if (agent === "administrator-cod" || kind === "propunere_cod" ||
+      kind === "raport_aprobare_cod" ||
       kind === "lectie_respingere_cod") return false;
   const db = ctx.db<typeof schema>();
   const cleanTitle = title.slice(0, 240);
@@ -4216,7 +4217,7 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
   const fthoras = notesEls.filter((e) => e.fthora);
   const accidentals = notesEls.filter((e) => e.accidental);
   const isonNotes = notesEls.filter((e) => e.ison);
-  const rhythmNotes = notesEls.filter((e) => e.time || /argon/i.test(e.gorgon ?? ""));
+  const rhythmNotes = notesEls.filter((e) => e.time || /(argon|hemiolion)/i.test(e.gorgon ?? ""));
   const greekSyllables = syllablesInDocs.filter((x) => /[α-ω]/.test(x)).length;
   const romanianTerms = glossary.map((g) => g.romanian).filter(Boolean);
   const romanianClean = romanianTerms.filter((x) =>

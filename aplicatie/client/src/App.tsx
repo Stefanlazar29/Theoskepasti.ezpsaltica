@@ -57,7 +57,7 @@ import {
   accidentalGlyph, isRestNeume,
   clampOffset, cycleGorgon, cycleKlasma, defaultGorgon, elementsToByzx, fthoraGlyph,
   klasmaPlacement,
-  elementWidthEm, gorgonGlyph, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
+  elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
   offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
   parsePageSetup, NEUME_SIZE_MAX, NEUME_SIZE_MIN, NEUME_SIZE_PRESETS,
@@ -1095,7 +1095,7 @@ function Editor({ state, docData, onSelectDocument }: {
     ? `Selecție: ${selectedNotes.length} neume${selectionLyrics ? ` — «${selectionLyrics}»` : ""}${singleAccepts ? ` · silabă: ${ACCEPTS_LYRICS_LABEL[singleAccepts]}` : ""}${singleMeasure ? ` · ${measureNumberLabel(singleMeasure)}` : ""}`
     : "";
   const selectionDetail = selectedNotes
-    .map(({ el }) => `${neumeName(el.q)}${el.lyrics ? `:${el.lyrics}` : ""}${el.ison ? ` (ison ${el.ison})` : ""}${el.gorgon ? " +gorgon" : ""}${el.time ? " +klasma" : ""}${el.uncertain ? " [nesigur]" : ""}`)
+    .map(({ el }) => `${neumeName(el.q)}${el.lyrics ? `:${el.lyrics}` : ""}${el.ison ? ` (ison ${el.ison})` : ""}${el.gorgon ? ` +${gorgonLabel(el.gorgon)}` : ""}${el.time ? " +klasma" : ""}${el.uncertain ? " [nesigur]" : ""}`)
     .join(" | ");
 
   const uncertainCount = elements.filter((e) => e.uncertain).length;
@@ -3917,8 +3917,7 @@ function Editor({ state, docData, onSelectDocument }: {
     const q = single.q ?? "";
     const klasmaSide = klasmaPlacement(q);
     const isActive = (item: ModifierItem): boolean => {
-      if (item.kind === "gorgon") return single.gorgon === item.value
-        || (item.value.startsWith("Gorgon") && !!single.gorgon?.startsWith("Gorgon"));
+      if (item.kind === "gorgon") return single.gorgon === item.value;
       if (item.kind === "time") return single.time === item.value
         || (item.value.startsWith("Klasma") && !!single.time?.startsWith("Klasma"));
       if (item.kind === "vocal") return single.vocal === item.value;
@@ -8870,7 +8869,9 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                     {value && !options.some((option) => option.value === value) && (
-                      <option value={value}>{value}</option>
+                      <option value={value}>{field === "gorgon" && gorgonLabel(value) !== value
+                        ? `${gorgonLabel(value)} (${value}, valoare păstrată ca atare)`
+                        : value}</option>
                     )}
                   </select>
                 </label>

@@ -5,7 +5,7 @@
 // acțiune «refuza»/«avertizeaza» care se pot verifica determinist pe
 // elementele partiturii; unde practica Neanes/modernă diferă de carte,
 // constatarea e avertisment, nu eroare, și diferența e spusă explicit.
-import { checkMartyriae, gorgonBottomAllowed, neumeName, type ScoreElement } from "./neumes";
+import { checkMartyriae, gorgonBottomAllowed, gorgonLabel, isArgonGorgon, neumeName, type ScoreElement } from "./neumes";
 
 export type TheoryFinding = {
   severity: "eroare" | "avertisment" | "sugestie";
@@ -178,10 +178,10 @@ export function verifyScoreTheory(elements: ScoreElement[]): TheoryFinding[] {
       gorgonBelowCount += 1;
       if (firstGorgonBelow === null) firstGorgonBelow = index;
     }
-    if (/argon/i.test(gorgon) && q !== "OligonPlusKentemata" && q !== "KentemataPlusOligon") {
+    if (isArgonGorgon(gorgon) && q !== "OligonPlusKentemata" && q !== "KentemataPlusOligon") {
       findings.push({
         severity: "eroare", elementIndex: index,
-        message: `${gorgon} pe ${name}${at}: argonul se pune numai pe oligon, sub care stau kentemata.`,
+        message: `${gorgonLabel(gorgon)} pe ${name}${at}: argonul se pune numai pe oligon, sub care stau kentemata.`,
         ruleId: "TM-II-B-126-2", citation: RULES.argonOnly,
       });
     }

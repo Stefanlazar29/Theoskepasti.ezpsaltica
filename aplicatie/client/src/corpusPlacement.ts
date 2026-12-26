@@ -79,7 +79,7 @@ function forbiddenCitation(field: string, value: string): string {
   if (field === "time" && /^(apli|hapli|dipli|tripli|tetrapli)/.test(v)) {
     return "Theoreticon Mega TM-II-B-119-9 · PDF 70 · §119";
   }
-  if (field === "gorgon" && v.includes("argon")) {
+  if (field === "gorgon" && /(argon|hemiolion)/.test(v)) {
     return "Theoreticon Mega TM-II-B-126-2 · PDF 72 · §126";
   }
   if (field === "vareia") return "Theoreticon Mega TM-II-C-130-2 · PDF 74 · §130";

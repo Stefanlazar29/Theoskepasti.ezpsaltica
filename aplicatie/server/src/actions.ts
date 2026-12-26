@@ -1,6 +1,17 @@
 // Kratima — aplicație de transcriere psaltică: editor tip Neanes + chat + diortosire.
 // AI: ctx.inference (vedere pentru transcriere/extragere corpus, text pentru
 // chat și diortosire greacă→română cu glosar + memorie de fraze).
+//
+// Invariant de securitate — propuneri de cod (Administrator):
+// proposeCodePatch creează doar starea asteapta_acord.
+// decideCodeProposal și updateCodeProposal cer amândouă creatorul
+// verificat (ctx.viewer?.isOwner === true); updateCodeProposal mai
+// cere decision="aprobat" înregistrată de decideCodeProposal și
+// permite commit doar din starea testat (atinsă exclusiv din
+// aprobat_creator/pe_ramura, după aprobare), cu sha + raport de
+// teste. Importul workspace și rememberAgent nu pot crea intrări
+// administrator-cod/propunere_cod. Nicio altă acțiune nu scrie
+// starea unei propuneri de cod.
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { asc, desc, eq, like, or } from "drizzle-orm";
 import * as schema from "./schema";
@@ -1866,44 +1877,44 @@ export const Actions = {
       let glossaryAdded = 0;
       if (Array.isArray(data.glossary)) {
         const current = await db.select().from(schema.glossary);
-        const known = new Set(current.map((r) => `${r.greek} ${r.romanian}`));
+        const known = new Set(current.map((r) => `${r.greek}\u0000${r.romanian}`));
         for (const entry of data.glossary.slice(0, 2000)) {
           const greek = str(entry.greek, 220).trim();
           const romanian = str(entry.romanian, 320).trim();
-          if (!greek || !romanian || known.has(`${greek} ${romanian}`)) continue;
+          if (!greek || !romanian || known.has(`${greek}\u0000${romanian}`)) continue;
           await db.insert(schema.glossary).values({
             greek, romanian,
             category: str(entry.category, 90),
             source: str(entry.source, 220) || "workspace local",
             notes: str(entry.notes, 500),
           });
-          known.add(`${greek} ${romanian}`);
+          known.add(`${greek}\u0000${romanian}`);
           glossaryAdded += 1;
         }
       }
       let phrasesAdded = 0;
       if (Array.isArray(data.phrases)) {
         const current = await db.select().from(schema.phrases);
-        const known = new Set(current.map((r) => `${r.greek} ${r.romanian}`));
+        const known = new Set(current.map((r) => `${r.greek}\u0000${r.romanian}`));
         for (const entry of data.phrases.slice(0, 2000)) {
           const greek = str(entry.greek, 900).trim();
           const romanian = str(entry.romanian, 900).trim();
-          if (!greek || !romanian || known.has(`${greek} ${romanian}`)) continue;
+          if (!greek || !romanian || known.has(`${greek}\u0000${romanian}`)) continue;
           await db.insert(schema.phrases).values({
             greek, romanian, source: str(entry.source, 300) || "workspace local",
           });
-          known.add(`${greek} ${romanian}`);
+          known.add(`${greek}\u0000${romanian}`);
           phrasesAdded += 1;
         }
       }
       let corpusAdded = 0;
       if (Array.isArray(data.corpus)) {
         const current = await db.select().from(schema.corpusSources);
-        const known = new Set(current.map((r) => `${r.title} ${r.filename}`));
+        const known = new Set(current.map((r) => `${r.title}\u0000${r.filename}`));
         for (const entry of data.corpus.slice(0, 500)) {
           const title = str(entry.title, 220).trim();
           const filename = str(entry.filename, 300);
-          if (!title || known.has(`${title} ${filename}`)) continue;
+          if (!title || known.has(`${title}\u0000${filename}`)) continue;
           await db.insert(schema.corpusSources).values({
             title,
             composer: str(entry.composer, 160),
@@ -1913,7 +1924,7 @@ export const Actions = {
             filename,
             note: str(entry.note, 500),
           });
-          known.add(`${title} ${filename}`);
+          known.add(`${title}\u0000${filename}`);
           corpusAdded += 1;
         }
       }
@@ -1984,6 +1995,12 @@ export const Actions = {
         }
       }
       for (const entry of (data.agentMemory ?? []).slice(0, 2000)) {
+        // Propunerile de cod nu intră prin import: coada
+        // Administratorului se alimentează doar prin
+        // proposeCodePatch (asteapta_acord) și decideCodeProposal
+        // (creator verificat), ca un fișier importat să nu poată
+        // purta o aprobare sau o stare de commit prefabricată.
+        if (str(entry.agent, 60) === "administrator-cod") continue;
         await rememberAgent(ctx, str(entry.agent, 60) || "corpus",
           str(entry.kind, 40) || "lectie", str(entry.title, 240),
           str(entry.body, 1600), str(entry.source, 240) || "workspace local");
@@ -2301,7 +2318,19 @@ export const Actions = {
           evolution: await evolutionState(ctx),
         };
       }
-      const result = await analyzeLearningProfile(ctx);
+      // Modelul poate fi indisponibil (credite/eroare de inferență):
+      // ciclul se amână cu mesaj cinstit, fără 500 la deschidere și
+      // fără a atinge profilul activ; lecțiile rămân înregistrate.
+      let result: Awaited<ReturnType<typeof analyzeLearningProfile>>;
+      try {
+        result = await analyzeLearningProfile(ctx);
+      } catch {
+        return {
+          ran: true, applied: false, blocked: false,
+          message: "Evoluția automată nu a putut rula acum (modelul nu a răspuns); lecțiile rămân înregistrate și ciclul reîncearcă singur la următoarea deschidere. Profilul activ nu s-a schimbat.",
+          evolution: await evolutionState(ctx),
+        };
+      }
       if (!result.profile) {
         return {
           ran: true, applied: false, blocked: false,
@@ -3071,7 +3100,7 @@ export const Actions = {
         const analysis = [
           `${notes.length} note`,
           `gorgon sus ${count((e) => e.gorgon === "Gorgon_Top")}, jos ${count((e) => e.gorgon === "Gorgon_Bottom")}`,
-          `digorgon ${count((e) => e.gorgon === "Digorgon")}, trigorgon ${count((e) => e.gorgon === "Trigorgon")}`,
+          `digorgon ${count((e) => String(e.gorgon ?? "").startsWith("Digorgon"))}, trigorgon ${count((e) => String(e.gorgon ?? "").startsWith("Trigorgon"))}, gorgon punctat ${count((e) => /Dotted/.test(String(e.gorgon ?? "")))}, argon/hemiolion/diargon ${count((e) => /^(Argon|Hemiolion|Diargon|DiArgon|TriArgon)$/.test(String(e.gorgon ?? "")))}`,
           `klasma ${count((e) => String(e.time ?? "").startsWith("Klasma"))}`,
           `silabe ${count((e) => !!e.lyrics)}, melisme ${count((e) => !!e.melisma)}`,
           `martirii ${doc.elements.filter((e) => e.type === "martyria").length}`,
@@ -3547,7 +3576,7 @@ export const Actions = {
   }),
 
   updateCodeProposal: defineAction({
-    description: "Actualizează starea unei propuneri de cod aprobate de creator după lucrul ciclului orar (pe_ramura, testat, commit cu hash în notă), fără a ocoli acordul creatorului.",
+    description: "Doar creatorul verificat (ctx.viewer.isOwner): actualizează starea unei propuneri de cod cu decision=aprobat înregistrată de decideCodeProposal (pe_ramura/testat, commit doar din testat, cu sha și raport de teste). Apelanții neverificați ca proprietar sunt refuzați.",
     request: z.object({
       id: z.number().int().positive(),
       status: z.enum(["pe_ramura", "testat", "commit", "respins"]),
@@ -3573,6 +3602,20 @@ export const Actions = {
       if (!row || row.agent !== "administrator-cod"
         || row.kind !== "propunere_cod") {
         return { ok: false, status: "negasit" };
+      }
+      // Dovada acordului, înregistrată doar de decideCodeProposal
+      // (creator verificat, ctx.viewer.isOwner) în corpul propunerii:
+      // fără decision="aprobat" nicio tranziție nu e permisă, nici
+      // dacă rândul ar purta cumva o stare avansată. Astfel commit
+      // e atins exclusiv după aprobarea verificată a creatorului.
+      let recordedDecision = "";
+      try {
+        const parsed = JSON.parse(row.body) as Record<string, unknown>;
+        recordedDecision = typeof parsed.decision === "string"
+          ? parsed.decision : "";
+      } catch { recordedDecision = ""; }
+      if (recordedDecision !== "aprobat") {
+        return { ok: false, status: "fara_acord_creator" };
       }
       // Poarta acordului, ca mașină de stări: din așteptare nu se
       // poate ieși decât prin decideCodeProposal (creator verificat).

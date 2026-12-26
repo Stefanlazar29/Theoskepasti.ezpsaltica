@@ -577,3 +577,15 @@ verificate de Stefan, și e etichetată distinct (`scoreKind`).
   Properties, ca numerele de măsură. Dus-întors .byzx testat
   determinist (Ni înalt, Vu jos aliniat cu neumă atașată, auto,
   necunoscut, Di înalt) + import .byztex cu octavă.
+- Familia gorgon punctat (27 decembrie 2026): tastatura G+ și numele
+  stocate urmează documentația Neanes (docs/guide/keyboard.md) și
+  enumul GorgonNeume (src/models/Neumes.ts) din copia locală Neanes:
+  G+J/K gorgon punct stânga/dreapta, G+L/;/ '/U digorgon + punctate,
+  G+I/O/P/[ trigorgon + punctate, G+N Argon, G+M Hemiolion, G+,
+  Diargon. Glifele E0F2–E0FE verificate în cmap-ul fontului
+  încorporat Neanes.otf (toate prezente, avans 0, ancore GPOS deja în
+  neumeAnchors.ts). Valorile vechi DiArgon/TriArgon se randează ca
+  Hemiolion/Diargon fără rescrierea documentelor; la export .byzx ies
+  numele Neanes; punctatele, Secondary și necunoscutele trec identice
+  la dus-întors .byzx și la import .byztex (camelCase). Niciun cod
+  Neanes copiat.

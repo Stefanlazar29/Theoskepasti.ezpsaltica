@@ -217,20 +217,25 @@ export function keyboardAction(
         ";": mod("time", "Koronis", "koronis (deasupra)"),
       }[k] ?? null;
     case "g":
+      // Familia gorgon punctat exact ca în Neanes (keyboard.md):
+      // valorile stocate sunt numele enumului GorgonNeume, ca
+      // dus-întorsul .byzx să fie identic. G singur rămâne gorgonul
+      // simplu cu regula lui Stefan (sus; sub oligon doar fără
+      // sprijin dedesubt), prin cycleGorgon.
       return {
-        j: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
-        k: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        j: mod("gorgon", "GorgonDottedLeft", "gorgon punct stânga"),
+        k: mod("gorgon", "GorgonDottedRight", "gorgon punct dreapta"),
         l: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
-        ";": mod("gorgon", "Digorgon", "digorgon (deasupra)"),
-        "'": mod("gorgon", "Digorgon", "digorgon (deasupra)"),
-        u: mod("gorgon", "Digorgon", "digorgon (deasupra)"),
+        ";": mod("gorgon", "DigorgonDottedLeft1", "digorgon punct stânga 1"),
+        "'": mod("gorgon", "DigorgonDottedLeft2", "digorgon punct stânga 2"),
+        u: mod("gorgon", "DigorgonDottedRight", "digorgon punct dreapta"),
         i: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
-        o: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
-        p: mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
-        "[": mod("gorgon", "Trigorgon", "trigorgon (deasupra)"),
+        o: mod("gorgon", "TrigorgonDottedLeft1", "trigorgon punct stânga 1"),
+        p: mod("gorgon", "TrigorgonDottedLeft2", "trigorgon punct stânga 2"),
+        "[": mod("gorgon", "TrigorgonDottedRight", "trigorgon punct dreapta"),
         n: mod("gorgon", "Argon", "argon (oligon cu kentemata dedesubt)"),
-        m: mod("gorgon", "DiArgon", "diargon (oligon cu kentemata dedesubt)"),
-        ",": mod("gorgon", "TriArgon", "triargon (oligon cu kentemata dedesubt)"),
+        m: mod("gorgon", "Hemiolion", "hemiolion (oligon cu kentemata dedesubt)"),
+        ",": mod("gorgon", "Diargon", "diargon (oligon cu kentemata dedesubt)"),
       }[k] ?? null;
     case "a":
       if (k === "o") return { kind: "ison", note: null };

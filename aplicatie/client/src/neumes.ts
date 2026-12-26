@@ -557,8 +557,21 @@ export function neumeName(q: string | undefined): string {
 
 export const MODIFIER_GLYPH = {
   gorgon: cp("E0F0"), gorgonBelow: cp("E0F1"),
-  digorgon: cp("E0F4"), trigorgon: cp("E0F8"),
-  argon: cp("E0FC"), diargon: cp("E0FD"), triargon: cp("E0FE"),
+  // Familia gorgon punctat, glifele reale din fontul încorporat
+  // (verificate în cmap-ul Neanes.otf, 27 dec 2026): punctul e parte
+  // din glifă, deci se vede nestrivit, pe ancora GPOS a bazei.
+  gorgonDottedLeft: cp("E0F2"), gorgonDottedRight: cp("E0F3"),
+  digorgon: cp("E0F4"),
+  digorgonDottedLeft1: cp("E0F5"), digorgonDottedLeft2: cp("E0F6"),
+  digorgonDottedRight: cp("E0F7"),
+  trigorgon: cp("E0F8"),
+  trigorgonDottedLeft1: cp("E0F9"), trigorgonDottedLeft2: cp("E0FA"),
+  trigorgonDottedRight: cp("E0FB"),
+  // Numele Neanes: Argon E0FC, Hemiolion E0FD, Diargon E0FE (fontul
+  // își numește intern ultimele două diargon/triargon; enumul Neanes
+  // GorgonNeume e cel care călătorește în .byzx).
+  argon: cp("E0FC"), hemiolion: cp("E0FD"), diargon: cp("E0FE"),
+  triargon: cp("E0FE"),
   klasma: cp("E0D0"), klasmaBelow: cp("E0D1"),
   apli: cp("E0D2"), dipli: cp("E0D3"),
   tripli: cp("E0D4"), tetrapli: cp("E0D5"), koronis: cp("E0D6"),
@@ -573,16 +586,97 @@ export const MODIFIER_GLYPH = {
 // Poziția e parte din valoare (ca în Neanes): Gorgon_Top/Gorgon_Bottom,
 // Klasma_Top/Klasma_Bottom, fthora _Top/_Bottom, YfenAbove/YfenBelow.
 // Randarea respectă sufixul — klasma de sub petasti nu mai apare deasupra.
+//
+// Familia gorgon completă, cu numele exacte din enumul Neanes
+// GorgonNeume (docs/guide/keyboard.md + src/models/Neumes.ts din copia
+// locală Neanes): gorgon/digorgon/trigorgon punctate stânga/dreapta,
+// variantele Secondary (aceeași glifă, identitate separată în fișier)
+// și Argon/Hemiolion/Diargon. Valorile vechi Kratima DiArgon/TriArgon
+// se randează ca Hemiolion/Diargon fără a rescrie documentul; la
+// export ies numele Neanes. O valoare necunoscută nu se prăbușește în
+// gorgon simplu: rămâne păstrată ca atare (Properties o arată brută),
+// fără glifă inventată.
+const GORGON_GLYPH_BY_VALUE: Record<string, string> = {
+  Gorgon: MODIFIER_GLYPH.gorgon,
+  Gorgon_Top: MODIFIER_GLYPH.gorgon,
+  Gorgon_Bottom: MODIFIER_GLYPH.gorgonBelow,
+  GorgonDottedLeft: MODIFIER_GLYPH.gorgonDottedLeft,
+  GorgonDottedRight: MODIFIER_GLYPH.gorgonDottedRight,
+  Digorgon: MODIFIER_GLYPH.digorgon,
+  DigorgonDottedLeft1: MODIFIER_GLYPH.digorgonDottedLeft1,
+  DigorgonDottedLeft2: MODIFIER_GLYPH.digorgonDottedLeft2,
+  DigorgonDottedRight: MODIFIER_GLYPH.digorgonDottedRight,
+  Trigorgon: MODIFIER_GLYPH.trigorgon,
+  TrigorgonDottedLeft1: MODIFIER_GLYPH.trigorgonDottedLeft1,
+  TrigorgonDottedLeft2: MODIFIER_GLYPH.trigorgonDottedLeft2,
+  TrigorgonDottedRight: MODIFIER_GLYPH.trigorgonDottedRight,
+  GorgonSecondary: MODIFIER_GLYPH.gorgon,
+  GorgonDottedLeftSecondary: MODIFIER_GLYPH.gorgonDottedLeft,
+  GorgonDottedRightSecondary: MODIFIER_GLYPH.gorgonDottedRight,
+  DigorgonSecondary: MODIFIER_GLYPH.digorgon,
+  DigorgonDottedLeft1Secondary: MODIFIER_GLYPH.digorgonDottedLeft1,
+  DigorgonDottedLeft2Secondary: MODIFIER_GLYPH.digorgonDottedLeft2,
+  DigorgonDottedRightSecondary: MODIFIER_GLYPH.digorgonDottedRight,
+  TrigorgonSecondary: MODIFIER_GLYPH.trigorgon,
+  TrigorgonDottedLeft1Secondary: MODIFIER_GLYPH.trigorgonDottedLeft1,
+  TrigorgonDottedLeft2Secondary: MODIFIER_GLYPH.trigorgonDottedLeft2,
+  TrigorgonDottedRightSecondary: MODIFIER_GLYPH.trigorgonDottedRight,
+  Argon: MODIFIER_GLYPH.argon,
+  Hemiolion: MODIFIER_GLYPH.hemiolion,
+  Diargon: MODIFIER_GLYPH.diargon,
+  // Valori vechi Kratima (înainte de numele Neanes exacte).
+  DiArgon: MODIFIER_GLYPH.hemiolion,
+  TriArgon: MODIFIER_GLYPH.diargon,
+};
+
 export function gorgonGlyph(gorgon: string | undefined): string {
   if (!gorgon) return "";
-  const g = gorgon.toLowerCase();
-  if (g.includes("triargon")) return MODIFIER_GLYPH.triargon;
-  if (g.includes("hemiolion")) return MODIFIER_GLYPH.diargon;
-  if (g.includes("diargon")) return MODIFIER_GLYPH.diargon;
-  if (g.includes("argon")) return MODIFIER_GLYPH.argon;
-  if (g.includes("trigorgon")) return MODIFIER_GLYPH.trigorgon;
-  if (g.includes("digorgon")) return MODIFIER_GLYPH.digorgon;
-  return g.includes("bottom") ? MODIFIER_GLYPH.gorgonBelow : MODIFIER_GLYPH.gorgon;
+  return GORGON_GLYPH_BY_VALUE[gorgon] ?? "";
+}
+
+// Eticheta românească scurtă a valorii stocate (paletă, Properties,
+// selecție). Necunoscutul se arată brut, ca să nu pară alt semn.
+const GORGON_LABEL_RO: Record<string, string> = {
+  Gorgon: "gorgon",
+  Gorgon_Top: "gorgon deasupra",
+  Gorgon_Bottom: "gorgon dedesubt",
+  GorgonDottedLeft: "gorgon punct stânga",
+  GorgonDottedRight: "gorgon punct dreapta",
+  Digorgon: "digorgon",
+  DigorgonDottedLeft1: "digorgon punct stânga 1",
+  DigorgonDottedLeft2: "digorgon punct stânga 2",
+  DigorgonDottedRight: "digorgon punct dreapta",
+  Trigorgon: "trigorgon",
+  TrigorgonDottedLeft1: "trigorgon punct stânga 1",
+  TrigorgonDottedLeft2: "trigorgon punct stânga 2",
+  TrigorgonDottedRight: "trigorgon punct dreapta",
+  Argon: "argon",
+  Hemiolion: "hemiolion",
+  Diargon: "diargon",
+  DiArgon: "hemiolion",
+  TriArgon: "diargon",
+};
+
+export function gorgonLabel(gorgon: string | undefined): string {
+  if (!gorgon) return "";
+  const direct = GORGON_LABEL_RO[gorgon];
+  if (direct) return direct;
+  if (gorgon.endsWith("Secondary")) {
+    const base = GORGON_LABEL_RO[gorgon.slice(0, -"Secondary".length)];
+    if (base) return `${base} (secundar)`;
+  }
+  return gorgon;
+}
+
+// Familia argon (Argon/Hemiolion/Diargon + valorile vechi
+// DiArgon/TriArgon): stă doar pe oligonul cu kentemata dedesubt.
+// Hemiolion nu conține „argon” în nume, deci testul e pe valori
+// exacte, nu pe subșir.
+export function isArgonGorgon(gorgon: string | undefined): boolean {
+  if (!gorgon) return false;
+  const base = gorgon.replace(/_Top$/, "");
+  return base === "Argon" || base === "Hemiolion" || base === "Diargon"
+    || base === "DiArgon" || base === "TriArgon";
 }
 
 export function timeGlyph(time: string | undefined): string {
@@ -1101,13 +1195,10 @@ export function modifierBlockReason(
     return "Stavrosul și respirația sunt neume separate, fără semne ajutătoare pe ele.";
   }
   if (kind === "gorgon") {
-    if (v.includes("argon")) {
-      return argonAllowed(name) ? null : "Argonul stă doar pe oligonul cu kentemata dedesubt (sau kentemata + oligon).";
+    if (isArgonGorgon(value)) {
+      return argonAllowed(name) ? null : `${gorgonLabel(value)} stă doar pe oligonul cu kentemata dedesubt (sau kentemata + oligon).`;
     }
-    if (v === "gorgon" || v.startsWith("gorgon_")) {
-      return gorgonAllowed(name) ? null : `Pe ${neumeName(q)} nu se pune gorgon (ca în Neanes).`;
-    }
-    return gorgonAllowed(name) ? null : `Pe ${neumeName(q)} nu se pune ${v.includes("tri") ? "trigorgon" : "digorgon"} (ca în Neanes).`;
+    return gorgonAllowed(name) ? null : `Pe ${neumeName(q)} nu se pune ${gorgonLabel(value)} (ca în Neanes).`;
   }
   if (kind === "time") {
     if (v === "klasma" || v.startsWith("klasma_")) {
@@ -1186,7 +1277,7 @@ export function normalizeNoteModifiers<T extends ScoreElement>(el: T): T {
   }
   if (next.gorgon) {
     const g = next.gorgon.toLowerCase();
-    if (g.includes("argon")) {
+    if (isArgonGorgon(next.gorgon)) {
       if (!argonAllowed(next.q)) next.gorgon = undefined;
     } else if (!gorgonAllowed(next.q)) {
       next.gorgon = undefined;
@@ -1206,13 +1297,17 @@ export function normalizeNoteModifiers<T extends ScoreElement>(el: T): T {
 // e adus la forma canonică; la export se scrie forma Neanes.
 export function canonicalGorgon(value: string | undefined): string | undefined {
   if (!value) return undefined;
-  const v = value.replace(/_Top$/, "");
-  if (v === "Hemiolion") return "DiArgon";
-  if (v === "Diargon") return "TriArgon"; // numele Neanes pentru triargon
-  if (v === "Argon" || v === "DiArgon" || v === "TriArgon") return v;
-  if (v === "Digorgon" || v === "Trigorgon") return v;
-  if (value === "Gorgon_Bottom") return "Gorgon_Bottom";
-  if (value.startsWith("Gorgon")) return "Gorgon_Top";
+  if (value === "Gorgon") return "Gorgon_Top";
+  // Numele exacte Neanes (inclusiv punctate și Secondary) și
+  // valorile vechi DiArgon/TriArgon trec identice: documentul lui
+  // Stefan nu se rescrie fără confirmare, iar dus-întorsul .byzx
+  // păstrează varianta scrisă. Doar sufixul vechi _Top de pe un nume
+  // cunoscut se curăță (Argon_Top → Argon); Gorgon_Top își păstrează
+  // poziția. Necunoscutul rămâne brut, neprăbușit.
+  if (value in GORGON_GLYPH_BY_VALUE) return value;
+  const base = value.replace(/_Top$/, "");
+  if (base !== value && base in GORGON_GLYPH_BY_VALUE
+    && base !== "Gorgon") return base;
   return value;
 }
 
@@ -1575,7 +1670,10 @@ export function normalizeElements(elements: ScoreElement[]): ScoreElement[] {
 
 // Forma scrisă în .byzx (numele din Neanes).
 const GORGON_TO_BYZX: Record<string, string> = {
-  Argon: "Argon", DiArgon: "Hemiolion", TriArgon: "Diargon",
+  // Doar valorile vechi Kratima se traduc la export; numele Neanes
+  // (punctate, Secondary, Hemiolion, Diargon) și necunoscutele ies
+  // identice, ca dus-întorsul să nu piardă varianta scrisă.
+  Gorgon: "Gorgon_Top", DiArgon: "Hemiolion", TriArgon: "Diargon",
 };
 const TIME_TO_BYZX: Record<string, string> = {
   Apli: "Hapli", Dipli: "Dipli", Tripli: "Tripli",
@@ -1802,11 +1900,19 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     category: "Temporale — gorgon / argon",
     items: [
       { kind: "gorgon", value: "Gorgon", label: "gorgon deasupra (la oligon fără sprijin dedesubt poate sta și sub; apasă din nou)", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
+      { kind: "gorgon", value: "GorgonDottedLeft", label: "gorgon punct stânga", glyph: MODIFIER_GLYPH.gorgonDottedLeft, rubric: true },
+      { kind: "gorgon", value: "GorgonDottedRight", label: "gorgon punct dreapta", glyph: MODIFIER_GLYPH.gorgonDottedRight, rubric: true },
       { kind: "gorgon", value: "Digorgon", label: "digorgon (deasupra)", glyph: MODIFIER_GLYPH.digorgon, rubric: true },
+      { kind: "gorgon", value: "DigorgonDottedLeft1", label: "digorgon punct stânga 1", glyph: MODIFIER_GLYPH.digorgonDottedLeft1, rubric: true },
+      { kind: "gorgon", value: "DigorgonDottedLeft2", label: "digorgon punct stânga 2", glyph: MODIFIER_GLYPH.digorgonDottedLeft2, rubric: true },
+      { kind: "gorgon", value: "DigorgonDottedRight", label: "digorgon punct dreapta", glyph: MODIFIER_GLYPH.digorgonDottedRight, rubric: true },
       { kind: "gorgon", value: "Trigorgon", label: "trigorgon (deasupra)", glyph: MODIFIER_GLYPH.trigorgon, rubric: true },
+      { kind: "gorgon", value: "TrigorgonDottedLeft1", label: "trigorgon punct stânga 1", glyph: MODIFIER_GLYPH.trigorgonDottedLeft1, rubric: true },
+      { kind: "gorgon", value: "TrigorgonDottedLeft2", label: "trigorgon punct stânga 2", glyph: MODIFIER_GLYPH.trigorgonDottedLeft2, rubric: true },
+      { kind: "gorgon", value: "TrigorgonDottedRight", label: "trigorgon punct dreapta", glyph: MODIFIER_GLYPH.trigorgonDottedRight, rubric: true },
       { kind: "gorgon", value: "Argon", label: "argon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.argon, rubric: true },
-      { kind: "gorgon", value: "DiArgon", label: "diargon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.diargon, rubric: true },
-      { kind: "gorgon", value: "TriArgon", label: "triargon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.triargon, rubric: true },
+      { kind: "gorgon", value: "Hemiolion", label: "hemiolion (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.hemiolion, rubric: true },
+      { kind: "gorgon", value: "Diargon", label: "diargon (oligon cu kentemata dedesubt)", glyph: MODIFIER_GLYPH.diargon, rubric: true },
     ],
   },
   {
@@ -1877,6 +1983,20 @@ export const GORGON_OPTIONS: ModifierItem[] = [
   { kind: "gorgon", value: "Gorgon_Top", label: "gorgon deasupra", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
   { kind: "gorgon", value: "Gorgon_Bottom", label: "gorgon dedesubt (oligon fără sprijin dedesubt / kentemata)", glyph: MODIFIER_GLYPH.gorgonBelow, rubric: true },
   ...(MODIFIER_PALETTE[0]?.items ?? []).slice(1),
+  // Variantele Secondary din Neanes: aceleași glife, identitate
+  // separată în fișier — alegibile din Properties (în spate), fără
+  // butoane noi în paleta din față.
+  ...[
+    "GorgonSecondary", "GorgonDottedLeftSecondary",
+    "GorgonDottedRightSecondary", "DigorgonSecondary",
+    "DigorgonDottedLeft1Secondary", "DigorgonDottedLeft2Secondary",
+    "DigorgonDottedRightSecondary", "TrigorgonSecondary",
+    "TrigorgonDottedLeft1Secondary", "TrigorgonDottedLeft2Secondary",
+    "TrigorgonDottedRightSecondary",
+  ].map((value): ModifierItem => ({
+    kind: "gorgon", value, label: gorgonLabel(value),
+    glyph: gorgonGlyph(value), rubric: true,
+  })),
 ];
 export const TIME_OPTIONS: ModifierItem[] = [
   { kind: "time", value: "Klasma_Bottom", label: "klasma dedesubt", glyph: MODIFIER_GLYPH.klasmaBelow },
@@ -2648,12 +2768,38 @@ function byztexToStaff(data: Record<string, unknown>): {
           if (measure) el.measureNumber = measure;
           const gorgon = String(raw.gorgon ?? "");
           if (gorgon) {
-            el.gorgonNeume = /^gorgonBelow/.test(gorgon) ? "Gorgon_Bottom"
-              : /^gorgon/.test(gorgon) ? "Gorgon_Top"
-              : /^digorgon/.test(gorgon) ? "Digorgon"
-              : /^trigorgon/.test(gorgon) ? "Trigorgon"
-              : gorgon === "argon" ? "Argon"
-              : gorgon === "diargon" ? "DiArgon" : pascal(gorgon);
+            // Numele camelCase .byztex → numele exacte Neanes,
+            // inclusiv punctatele și Secondary; argonul vechi
+            // diargon/triargon e Hemiolion/Diargon. Necunoscutul
+            // trece PascalCase, neprăbușit în varianta simplă.
+            const GORGON_BYZTEX: Record<string, string> = {
+              gorgon: "Gorgon_Top", gorgonAbove: "Gorgon_Top",
+              gorgonBelow: "Gorgon_Bottom",
+              gorgonDottedLeft: "GorgonDottedLeft",
+              gorgonDottedRight: "GorgonDottedRight",
+              digorgon: "Digorgon",
+              digorgonDottedLeft1: "DigorgonDottedLeft1",
+              digorgonDottedLeft2: "DigorgonDottedLeft2",
+              digorgonDottedRight: "DigorgonDottedRight",
+              trigorgon: "Trigorgon",
+              trigorgonDottedLeft1: "TrigorgonDottedLeft1",
+              trigorgonDottedLeft2: "TrigorgonDottedLeft2",
+              trigorgonDottedRight: "TrigorgonDottedRight",
+              gorgonSecondary: "GorgonSecondary",
+              gorgonDottedLeftSecondary: "GorgonDottedLeftSecondary",
+              gorgonDottedRightSecondary: "GorgonDottedRightSecondary",
+              digorgonSecondary: "DigorgonSecondary",
+              digorgonDottedLeft1Secondary: "DigorgonDottedLeft1Secondary",
+              digorgonDottedLeft2Secondary: "DigorgonDottedLeft2Secondary",
+              digorgonDottedRightSecondary: "DigorgonDottedRightSecondary",
+              trigorgonSecondary: "TrigorgonSecondary",
+              trigorgonDottedLeft1Secondary: "TrigorgonDottedLeft1Secondary",
+              trigorgonDottedLeft2Secondary: "TrigorgonDottedLeft2Secondary",
+              trigorgonDottedRightSecondary: "TrigorgonDottedRightSecondary",
+              argon: "Argon", hemiolion: "Hemiolion",
+              diargon: "Hemiolion", triargon: "Diargon",
+            };
+            el.gorgonNeume = GORGON_BYZTEX[gorgon] ?? pascal(gorgon);
           }
           const time = String(raw.time ?? "");
           if (time) {

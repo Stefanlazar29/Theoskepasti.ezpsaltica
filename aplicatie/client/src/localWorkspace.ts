@@ -1086,13 +1086,38 @@ function download(filename, text, mime) {
 // Glifele semnelor ajutătoare (aceeași logică precum în neumes.ts).
 function gorgonGlyph(v) {
   if (!v) return "";
-  var g = v.toLowerCase(), M = G.MODIFIER_GLYPH;
-  if (g.indexOf("triargon") >= 0) return M.triargon;
-  if (g.indexOf("hemiolion") >= 0 || g.indexOf("diargon") >= 0) return M.diargon;
-  if (g.indexOf("argon") >= 0) return M.argon;
-  if (g.indexOf("trigorgon") >= 0) return M.trigorgon;
-  if (g.indexOf("digorgon") >= 0) return M.digorgon;
-  return g.indexOf("bottom") >= 0 ? M.gorgonBelow : M.gorgon;
+  var M = G.MODIFIER_GLYPH;
+  // Familia gorgon punctat completă, numele exacte Neanes (aceeași
+  // hartă ca în neumes.ts): punctul se vede, Secondary are aceeași
+  // glifă, valorile vechi DiArgon/TriArgon sunt Hemiolion/Diargon,
+  // necunoscutul rămâne fără glifă inventată.
+  var map = {
+    Gorgon: M.gorgon, Gorgon_Top: M.gorgon, Gorgon_Bottom: M.gorgonBelow,
+    GorgonDottedLeft: M.gorgonDottedLeft,
+    GorgonDottedRight: M.gorgonDottedRight,
+    Digorgon: M.digorgon,
+    DigorgonDottedLeft1: M.digorgonDottedLeft1,
+    DigorgonDottedLeft2: M.digorgonDottedLeft2,
+    DigorgonDottedRight: M.digorgonDottedRight,
+    Trigorgon: M.trigorgon,
+    TrigorgonDottedLeft1: M.trigorgonDottedLeft1,
+    TrigorgonDottedLeft2: M.trigorgonDottedLeft2,
+    TrigorgonDottedRight: M.trigorgonDottedRight,
+    GorgonSecondary: M.gorgon,
+    GorgonDottedLeftSecondary: M.gorgonDottedLeft,
+    GorgonDottedRightSecondary: M.gorgonDottedRight,
+    DigorgonSecondary: M.digorgon,
+    DigorgonDottedLeft1Secondary: M.digorgonDottedLeft1,
+    DigorgonDottedLeft2Secondary: M.digorgonDottedLeft2,
+    DigorgonDottedRightSecondary: M.digorgonDottedRight,
+    TrigorgonSecondary: M.trigorgon,
+    TrigorgonDottedLeft1Secondary: M.trigorgonDottedLeft1,
+    TrigorgonDottedLeft2Secondary: M.trigorgonDottedLeft2,
+    TrigorgonDottedRightSecondary: M.trigorgonDottedRight,
+    Argon: M.argon, Hemiolion: M.hemiolion, Diargon: M.diargon,
+    DiArgon: M.hemiolion, TriArgon: M.diargon
+  };
+  return map[v] || "";
 }
 function timeGlyph(v) {
   if (!v) return "";
@@ -2626,7 +2651,7 @@ function placeCorpusLocal() {
           }
         }
       }
-      if (el.gorgon && /argon/i.test(el.gorgon) && !place.argon) {
+      if (el.gorgon && /(argon|hemiolion)/i.test(el.gorgon) && !place.argon) {
         reason("argonul (" + el.gorgon + ") a fost scos de pe " + el.q + ": argonul stă doar pe oligonul cu kentemata dedesubt",
           "Theoreticon Mega TM-II-B-126-2 · PDF 72 · §126");
         delete el.gorgon;
@@ -3973,7 +3998,7 @@ function findIssuesLocal() {
       add(index, "asezare", "avertisment",
         "Așezare neconformă: gorgonul stă dedesubt; deasupra stă, afară de oligonul fără sprijin dedesubt [regula din partiturile încărcate].");
     }
-    if (el.gorgon && /argon/i.test(el.gorgon) && !place.argon) {
+    if (el.gorgon && /(argon|hemiolion)/i.test(el.gorgon) && !place.argon) {
       add(index, "asezare", "eroare",
         "Combinație interzisă: argonul stă doar pe oligonul cu kentemata dedesubt [TM-II-B-126-2 · PDF 72 · §126].");
     } else if (el.gorgon && !place.gorgon) {
@@ -4618,7 +4643,7 @@ function fixForIssueLocal(issue) {
   var place = (G.PLACEMENT || {})[el.q] || {};
   if (corrected.gorgon === "Gorgon_Bottom" && !place.gorgonBottom)
     corrected.gorgon = "Gorgon_Top";
-  if (corrected.gorgon && /argon/i.test(corrected.gorgon) && !place.argon)
+  if (corrected.gorgon && /(argon|hemiolion)/i.test(corrected.gorgon) && !place.argon)
     delete corrected.gorgon;
   else if (corrected.gorgon && !place.gorgon) delete corrected.gorgon;
   if (corrected.time && corrected.time.indexOf("Klasma") === 0) {
@@ -7354,12 +7379,13 @@ var KEY_CAT_LOCAL = {
       ",":["vocal","Endofonon"], ".":["vocal","Yfen"] },
   b:{ j:["time","Dipli"], k:["time","Tripli"], l:["time","Tetrapli"],
       ";":["time","Koronis"] },
-  g:{ j:["gorgon","Digorgon"], k:["gorgon","Digorgon"], l:["gorgon","Digorgon"],
-      ";":["gorgon","Digorgon"], "'":["gorgon","Digorgon"],
-      u:["gorgon","Digorgon"], i:["gorgon","Trigorgon"],
-      o:["gorgon","Trigorgon"], p:["gorgon","Trigorgon"],
-      "[":["gorgon","Trigorgon"], n:["gorgon","Argon"],
-      m:["gorgon","DiArgon"], ",":["gorgon","TriArgon"] },
+  g:{ j:["gorgon","GorgonDottedLeft"], k:["gorgon","GorgonDottedRight"],
+      l:["gorgon","Digorgon"], ";":["gorgon","DigorgonDottedLeft1"],
+      "'":["gorgon","DigorgonDottedLeft2"], u:["gorgon","DigorgonDottedRight"],
+      i:["gorgon","Trigorgon"], o:["gorgon","TrigorgonDottedLeft1"],
+      p:["gorgon","TrigorgonDottedLeft2"], "[":["gorgon","TrigorgonDottedRight"],
+      n:["gorgon","Argon"], m:["gorgon","Hemiolion"],
+      ",":["gorgon","Diargon"] },
   a:{ j:["ison","Ni"], k:["ison","Pa"], l:["ison","Vu"], ";":["ison","Ga"],
       "'":["ison","Di"], u:["ison","Ke"], i:["ison","ZoHigh"],
       n:["ison","Zo"], m:["ison","KeLow"], ",":["ison","DiLow"],
