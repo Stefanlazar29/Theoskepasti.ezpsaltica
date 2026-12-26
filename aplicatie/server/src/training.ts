@@ -21,6 +21,7 @@ import { z, type Ctx } from "@hatch/space-sdk";
 import * as schema from "./schema";
 import { normalizeSearch, theoryContext } from "./theory";
 import trainingData from "./training-data.json";
+import liturgyData from "./liturgy-data.json";
 import { pdfContracts } from "@space/privileged";
 
 export const AGENT_ROSTER = [
@@ -41,6 +42,12 @@ export const AGENT_ROSTER = [
   { id: "martirii", family: "Semne și așezare", name: "Martirii mediane/finale", task: "martiriile față de sunetul calculat și cadența finală" },
   { id: "fthore-hroai", family: "Semne și așezare", name: "Fthore și hroai", task: "fthore diatonice/cromatice/enarmonice, zigos/kliton/spathi" },
   { id: "diesis-yfesis", family: "Semne și așezare", name: "Diesis/yfesis", task: "alterațiile pe trepte, mărimi 2/4/6/8" },
+  // Formatare și randare — scot partitura funcțional randată, la
+  // cerere în chat, cu scor de calitate măsurat pe documentele lui.
+  { id: "paginatie-neanes", family: "Formatare și randare", name: "Paginație Neanes", task: "pagină, margini, rânduri, capete de rând/pagină, justify, fără neume împrăștiate" },
+  { id: "asezare-neume", family: "Formatare și randare", name: "Așezare neume", task: "semne compuse parte cu parte, temporale/auxiliare la locul lor (regula lui Stefan), 2 mm, fără suprapuneri/strivire" },
+  { id: "text-silabe-formatare", family: "Formatare și randare", name: "Text/silabe (formatare)", task: "silabe sub neume aliniate, melisme, cratime, inițiale decorative, titluri" },
+  { id: "randare-finala", family: "Formatare și randare", name: "Randare finală", task: "verificare vizuală automată înainte de afișare/export PDF/.byzx: suprapuneri, goluri, rânduri rupte, text tăiat, scor de calitate" },
   // Glas / teorie.
   { id: "glasuri-diatonice", family: "Glas și teorie", name: "Glasuri diatonice", task: "glasurile 1, 3, 4, plagal 1 și 4, variantele lor" },
   { id: "glasuri-cromatice", family: "Glas și teorie", name: "Glasuri cromatice", task: "glasul 2, plagal 2, nenano și mixturile cromatice" },
@@ -499,6 +506,7 @@ export async function acceptUpload(
   const isPdf = args.mimeType === "application/pdf" || lower.endsWith(".pdf");
   const isImage = args.mimeType.startsWith("image/");
   const isByzx = lower.endsWith(".byzx") || lower.endsWith(".byztex") || lower.endsWith(".byz");
+  const isJsonl = lower.endsWith(".jsonl");
   const isJson = lower.endsWith(".json");
   const isText = lower.endsWith(".txt") || lower.endsWith(".md")
     || args.mimeType.startsWith("text/");
@@ -506,7 +514,14 @@ export async function acceptUpload(
   let kind = "necunoscut";
   let route = "antrenare";
   let message = "";
-  if (isByzx || isJson) {
+  if (isJsonl) {
+    kind = "exemple"; route = "antrenare";
+    const bytes = Uint8Array.from(atob(args.dataBase64), (c) => c.charCodeAt(0));
+    const result = await importLiturgyExamples(ctx, {
+      jsonl: new TextDecoder("utf-8").decode(bytes), filename: args.filename,
+    });
+    message = result.message;
+  } else if (isByzx || isJson) {
     kind = "neanes"; route = "import";
     message = "Fișier Neanes/date: se importă ca document editabil.";
   } else if (isImage) {
@@ -657,7 +672,8 @@ const EVENT_AGENTS: Array<[RegExp, string[]]> = [
   [/sugestie_acceptata|propunere_confirmata/, ["sintaxa", "corpus"]],
   [/martiri/, ["martirii", "martirii-initiale", "cadente"]],
   [/preset|reglaj|asezare/, ["asezare", "gorgon-klasma", "paleta-contextuala"]],
-  [/asezare_pagina|justify/, ["spatiere-justify"]],
+  [/formatare_pagina/, ["paginatie-neanes", "asezare-neume", "text-silabe-formatare", "randare-finala"]],
+  [/asezare_pagina|justify/, ["spatiere-justify", "paginatie-neanes"]],
   [/silaba|text/, ["text", "ortografie-greaca", "ortografie-romana"]],
   [/corect/, ["asezare", "text", "corpus"]],
   [/neuma_|inserat|stergere|mutat/, ["sintaxa", "paleta-contextuala"]],
@@ -727,6 +743,300 @@ export async function agentMemoryEntries(
       body: r.body, source: r.source,
       updatedAt: r.updatedAt.toISOString(),
     }));
+}
+
+// ---- Antologia liturgică (812 p.): antrenare prioritară -------------
+// Stefan: „Cere să se antreneze pe documentul cu cântările liturgice.”
+// Datele reale: ~/workspace/psaltic-corpus/cantari-liturgice/ —
+// maparea fonturilor BZ/MK (sigur 54,22%, probabil 45,77%; încrederea
+// e pondere, nu filtru: sigur=1, probabil=0,5) și exemplele extrase
+// (sintaxă 82.066, cadențe 9.437, martirii 16.254, silabă–neumă
+// 99.600, formatare 7.191). scripts/aggregate-liturgy.py le agregă în
+// server/src/liturgy-data.json pe loturi de 50 de pagini, cu tiparele
+// frecvente, pagina sursă și scorul cumulat măsurat pe setul-test
+// (paginile %10==0, neatins la antrenare). Fiecare ciclu de 30 de
+// minute importă lotul următor în memoria activă a subagenților
+// (sintaxă, cadențe, martirii, text, formatare); progresul, exemplele
+// pe subagent și scorul înainte/după se văd în Dezvoltator.
+export const LITURGY_SLUG = "louka-liturghier-grec";
+export const LITURGY_PRIORITY_AGENTS = [
+  "sintaxa", "formule-cadenta", "martirii", "text",
+  "paginatie-neanes", "asezare-neume", "text-silabe-formatare",
+  "randare-finala",
+];
+
+type LiturgyDomain = "sintaxa" | "cadente" | "martirii" | "text" | "formatare";
+const LITURGY_DOMAINS: Array<{
+  domain: LiturgyDomain; label: string; agents: string[];
+}> = [
+  { domain: "sintaxa", label: "Sintaxă", agents: ["sintaxa", "paleta-contextuala"] },
+  { domain: "cadente", label: "Cadențe", agents: ["formule-cadenta", "cadente"] },
+  { domain: "martirii", label: "Martirii", agents: ["martirii", "martirii-initiale"] },
+  { domain: "text", label: "Text (silabă–neumă)", agents: ["text", "text-silabe-formatare"] },
+  { domain: "formatare", label: "Formatare", agents: ["paginatie-neanes", "asezare-neume", "randare-finala"] },
+];
+
+type LiturgyBatch = {
+  index: number; pageStart: number; pageEnd: number; scorePages: number;
+  counts: Record<LiturgyDomain, {
+    examples: number; weighted: number; sigur: number;
+    probabil: number; testExcluded: number;
+  }>;
+  patterns: Record<LiturgyDomain, Array<{
+    pattern: string; count: number; weighted: number; page: number;
+  }>>;
+  scores: Record<LiturgyDomain, {
+    before: number; after: number; testSamples: number; label: string;
+  }>;
+};
+const LITURGY = liturgyData as unknown as {
+  meta: {
+    pages: number; batchPages: number; scorePages: number;
+    testPages: number; trainTotal: number; testTotal: number;
+    confidence: {
+      sigurPct: number; probabilPct: number;
+      weightSigur: number; weightProbabil: number;
+    };
+    totals: Record<LiturgyDomain, { train: number; test: number }>;
+  };
+  batches: LiturgyBatch[];
+};
+
+type LiturgyMarker = {
+  batch: number; pageStart: number; pageEnd: number; scorePages: number;
+  examples: number; testExcluded: number;
+  counts: LiturgyBatch["counts"]; scores: LiturgyBatch["scores"];
+};
+
+async function liturgyMarkers(ctx: Ctx): Promise<LiturgyMarker[]> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.agentMemory)
+    .where(eq(schema.agentMemory.kind, "lot_liturgic"));
+  const markers: LiturgyMarker[] = [];
+  for (const row of rows) {
+    try {
+      markers.push(JSON.parse(row.body) as LiturgyMarker);
+    } catch { /* marker vechi, fără JSON */ }
+  }
+  return markers.sort((a, b) => a.batch - b.batch);
+}
+
+// Importă lotul următor (50 de pagini) din cântările liturgice în
+// memoria activă. Idempotent: lotul se deduce din markerii deja
+// importați, iar tiparele sunt deduplicate prin hash. Setul-test
+// (paginile %10==0) nu intră niciodată; e doar numărat ca exclus.
+export async function importLiturgyBatch(ctx: Ctx): Promise<{
+  imported: boolean; batch: number; batchesTotal: number;
+  pageStart: number; pageEnd: number; examples: number;
+  testExcluded: number; message: string;
+  scores: Array<{ domain: string; label: string; before: number; after: number }>;
+}> {
+  await ensureAgents(ctx);
+  await installTrainingSources(ctx);
+  const db = ctx.db<typeof schema>();
+  const markers = await liturgyMarkers(ctx);
+  const nextIndex = markers.length > 0
+    ? Math.max(...markers.map((m) => m.batch)) + 1 : 0;
+  const batch = LITURGY.batches[nextIndex];
+  if (!batch) {
+    return {
+      imported: false, batch: LITURGY.batches.length,
+      batchesTotal: LITURGY.batches.length,
+      pageStart: 0, pageEnd: LITURGY.meta.pages, examples: 0,
+      testExcluded: 0, scores: [],
+      message: `Cântările liturgice sunt importate integral: `
+        + `${LITURGY.batches.length} loturi, paginile 1–${LITURGY.meta.pages}, `
+        + `${LITURGY.meta.trainTotal.toLocaleString("ro-RO")} exemple de `
+        + `antrenare; setul-test (${LITURGY.meta.testTotal.toLocaleString("ro-RO")} `
+        + "exemple, paginile %10==0) rămâne neatins, doar pentru măsurare.",
+    };
+  }
+  let examples = 0;
+  let testExcluded = 0;
+  for (const { domain, label, agents } of LITURGY_DOMAINS) {
+    const count = batch.counts[domain];
+    examples += count.examples;
+    testExcluded += count.testExcluded;
+    for (const pattern of batch.patterns[domain]) {
+      const body = JSON.stringify({
+        page: pattern.page, batch: batch.index, domain,
+        pattern: pattern.pattern, count: pattern.count,
+        weighted: pattern.weighted, notes: pattern.count,
+        lotExamples: count.examples,
+      });
+      for (const agent of agents) {
+        await rememberAgent(ctx, agent, "exemplu_liturgic",
+          `Cântări liturgice p.${pattern.page} (${label}): ${pattern.pattern}`.slice(0, 240),
+          body,
+          `antologia grecească a cântărilor liturgice (812 p.), p. ${pattern.page}; `
+          + `tipar din ${pattern.count} exemple (pondere ${pattern.weighted}; `
+          + "încrederea mapării BZ/MK e pondere: sigur=1, probabil=0,5)");
+      }
+    }
+  }
+  const marker: LiturgyMarker = {
+    batch: batch.index, pageStart: batch.pageStart,
+    pageEnd: batch.pageEnd, scorePages: batch.scorePages,
+    examples, testExcluded, counts: batch.counts, scores: batch.scores,
+  };
+  await rememberAgent(ctx, "corpus", "lot_liturgic",
+    `Lot ${batch.index + 1}/${LITURGY.batches.length} cântări liturgice: `
+    + `paginile ${batch.pageStart}–${batch.pageEnd}, ${examples} exemple`,
+    JSON.stringify(marker),
+    `antologia grecească a cântărilor liturgice (812 p.), paginile `
+    + `${batch.pageStart}–${batch.pageEnd}`);
+  const [source] = await db.select().from(schema.trainingSources)
+    .where(eq(schema.trainingSources.slug, LITURGY_SLUG)).limit(1);
+  if (source) {
+    await db.update(schema.trainingSources).set({
+      pagesProcessed: Math.max(source.pagesProcessed, batch.pageEnd),
+      status: batch.pageEnd >= LITURGY.meta.pages ? "citit" : "in_citire",
+      updatedAt: new Date(),
+    }).where(eq(schema.trainingSources.id, source.id));
+  }
+  const scores = LITURGY_DOMAINS.map(({ domain, label }) => ({
+    domain, label,
+    before: batch.scores[domain].before,
+    after: batch.scores[domain].after,
+  }));
+  return {
+    imported: true, batch: batch.index + 1,
+    batchesTotal: LITURGY.batches.length,
+    pageStart: batch.pageStart, pageEnd: batch.pageEnd,
+    examples, testExcluded, scores,
+    message: `Cântări liturgice, lotul ${batch.index + 1}/${LITURGY.batches.length} `
+      + `(paginile ${batch.pageStart}–${batch.pageEnd}/${LITURGY.meta.pages}): `
+      + `${examples.toLocaleString("ro-RO")} exemple au intrat în memoria activă `
+      + `(sintaxă ${batch.counts.sintaxa.examples.toLocaleString("ro-RO")}, `
+      + `cadențe ${batch.counts.cadente.examples.toLocaleString("ro-RO")}, `
+      + `martirii ${batch.counts.martirii.examples.toLocaleString("ro-RO")}, `
+      + `text ${batch.counts.text.examples.toLocaleString("ro-RO")}, `
+      + `formatare ${batch.counts.formatare.examples.toLocaleString("ro-RO")}); `
+      + `${testExcluded.toLocaleString("ro-RO")} exemple de test excluse `
+      + "(paginile %10==0, neatins). Scor măsurat pe test, înainte → după: "
+      + scores.map((s) => `${s.label} ${s.before}% → ${s.after}%`).join(", ")
+      + ".",
+  };
+}
+
+// Import manual de exemple JSONL în schema reală a extracției
+// (exemple-sintaxa/cadente/martirii/silaba-neuma/formatare.jsonl) sau
+// generică (page/pagina + sequence). Setul-test se exclude întotdeauna.
+export async function importLiturgyExamples(
+  ctx: Ctx, args: { jsonl: string; filename?: string },
+): Promise<{
+  examples: number; notes: number; pages: number[]; skipped: number;
+  testSkipped: number;
+  scores: Array<{ agent: string; before: number | null; after: number | null }>;
+  message: string;
+}> {
+  await ensureAgents(ctx);
+  const db = ctx.db<typeof schema>();
+  const scoreOf = async () => {
+    const rows = await db.select().from(schema.trainingAgents);
+    return new Map(rows.map((r) => [r.id, r.evalScore]));
+  };
+  const before = await scoreOf();
+  const filename = (args.filename ?? "").toLowerCase();
+  const fileDomain: LiturgyDomain | null = filename.includes("sintaxa")
+    ? "sintaxa" : filename.includes("cadente") ? "cadente"
+    : filename.includes("martirii") ? "martirii"
+    : filename.includes("silaba") ? "text"
+    : filename.includes("formatare") ? "formatare" : null;
+  let examples = 0;
+  let notesTotal = 0;
+  let skipped = 0;
+  let testSkipped = 0;
+  const pagesSeen = new Set<number>();
+  const lines = args.jsonl.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    .slice(0, 2000);
+  for (const line of lines) {
+    let row: Record<string, unknown>;
+    try {
+      row = JSON.parse(line) as Record<string, unknown>;
+    } catch {
+      skipped += 1;
+      continue;
+    }
+    const pageRaw = row.pagina ?? row.page ?? row.sourcePage;
+    const page = typeof pageRaw === "number" ? Math.round(pageRaw)
+      : Number.parseInt(String(pageRaw ?? ""), 10);
+    if (!Number.isFinite(page) || page < 1) {
+      skipped += 1;
+      continue;
+    }
+    if (row.set === "test" || page % 10 === 0) {
+      testSkipped += 1;
+      continue;
+    }
+    const domain: LiturgyDomain = fileDomain
+      ?? (Array.isArray(row.formula) ? "cadente"
+        : Array.isArray(row.coloane) ? "formatare"
+        : row.eticheta_normalizata || row.token && row.zona ? "martirii"
+        : row.silaba_curata || row.tip === "melisma" ? "text"
+        : "sintaxa");
+    const conf = String(row.incredere_minima ?? row.incredere ?? "probabil");
+    const weight = conf === "sigur" ? 1 : 0.5;
+    const asText = (value: unknown) => Array.isArray(value)
+      ? value.filter(Boolean).map(String).join(" → ")
+      : typeof value === "string" ? value : "";
+    const pattern = domain === "sintaxa"
+      ? `${asText(row.baza_context ?? row.context)} → ${String(row.baza_tinta ?? row.tinta ?? "")}`
+      : domain === "cadente"
+        ? `cadență pe ${String(row.nota_martirie ?? "fără notă")}: ${asText(row.formula_baza ?? row.formula)}`
+        : domain === "martirii"
+          ? `${String(row.eticheta_normalizata ?? row.token ?? "martirie")} (nota ${String(row.nota ?? "fără notă")}, ${String(row.zona ?? "?")} de rând)`
+          : domain === "text"
+            ? row.tip === "melisma"
+              ? `melismă de ${String(row.melisma_lungime_rulare ?? "?")} coloane pe ${String(row.baza_cantitativa ?? "")}`
+              : `silaba «${String(row.silaba_curata ?? row.silaba ?? "")}» pe ${String(row.baza_cantitativa ?? row.neuma ?? "")}`
+            : `rând de ${String(row.n_coloane ?? "?")} coloane, dx median ${String(row.dx_median_pt ?? "?")} pt`;
+    const notes = domain === "formatare"
+      ? Number(row.n_coloane ?? 0) || 0 : 1;
+    const agents = LITURGY_DOMAINS.find((d) => d.domain === domain)?.agents
+      ?? ["sintaxa"];
+    const body = JSON.stringify({
+      page, domain, pattern: pattern.slice(0, 600), notes,
+      weight, confidence: conf,
+    });
+    for (const agent of agents) {
+      await rememberAgent(ctx, agent, "exemplu_liturgic",
+        `Cântări liturgice p.${page}: ${pattern}`.slice(0, 240), body,
+        `antologia grecească a cântărilor liturgice (812 p.), p. ${page}; `
+        + `încredere ${conf} (pondere ${weight})`);
+    }
+    examples += 1;
+    notesTotal += notes;
+    pagesSeen.add(page);
+  }
+  if (examples > 0) {
+    const [source] = await db.select().from(schema.trainingSources)
+      .where(eq(schema.trainingSources.slug, LITURGY_SLUG)).limit(1);
+    if (source) {
+      await db.update(schema.trainingSources).set({
+        pagesProcessed: Math.max(source.pagesProcessed,
+          Math.min(LITURGY.meta.pages, Math.max(...pagesSeen))),
+        status: "in_citire", updatedAt: new Date(),
+      }).where(eq(schema.trainingSources.id, source.id));
+    }
+    await evaluateAgents(ctx);
+  }
+  const after = await scoreOf();
+  return {
+    examples, notes: notesTotal,
+    pages: [...pagesSeen].sort((a, b) => a - b), skipped, testSkipped,
+    scores: LITURGY_PRIORITY_AGENTS.map((agent) => ({
+      agent, before: before.get(agent) ?? null,
+      after: after.get(agent) ?? null,
+    })),
+    message: examples > 0
+      ? `Antologie liturgică: ${examples} exemple din ${pagesSeen.size} pagini `
+        + `au intrat în memoria activă a subagenților prioritari`
+        + `${testSkipped ? `; ${testSkipped} exemple de test excluse (paginile %10==0, neatins)` : ""}`
+        + `${skipped ? `; ${skipped} rânduri sărite (fără pagină/JSON invalid)` : ""}.`
+      : "Niciun exemplu valid de antrenare: fiecare rând JSONL trebuie să aibă "
+        + "pagina sursă (pagina/page) și să nu fie din setul-test (paginile %10==0).",
+  };
 }
 
 // ---- Studiul orar de stil, atașare și utilizare ---------------------
@@ -820,7 +1130,7 @@ async function studyStyleAndUse(ctx: Ctx): Promise<number[]> {
 
 const extractSchema = z.object({
   lessons: z.array(z.object({
-    agent: z.enum(["sintaxa", "formule-cadenta", "text", "ortografie-greaca", "ortografie-romana", "paleta-contextuala", "structura", "asezare", "gorgon-klasma", "semne-compuse", "spatiere-justify", "martirii-initiale", "martirii", "fthore-hroai", "diesis-yfesis", "glasuri-diatonice", "glasuri-cromatice", "scari-morii", "ison-dominanti", "ritm-timpi", "genuri-cantare", "cadente", "corpus", "glosar", "citire-carti", "contradictii", "evaluare", "articole-vii"]),
+    agent: z.enum(["sintaxa", "formule-cadenta", "text", "ortografie-greaca", "ortografie-romana", "paleta-contextuala", "structura", "asezare", "gorgon-klasma", "semne-compuse", "spatiere-justify", "martirii-initiale", "martirii", "fthore-hroai", "diesis-yfesis", "glasuri-diatonice", "glasuri-cromatice", "scari-morii", "ison-dominanti", "ritm-timpi", "genuri-cantare", "cadente", "corpus", "glosar", "citire-carti", "contradictii", "evaluare", "articole-vii", "paginatie-neanes", "asezare-neume", "text-silabe-formatare", "randare-finala"]),
     kind: z.enum(["regula", "stil", "termen", "structura", "formula"]),
     title: z.string(),
     body: z.string(),
@@ -846,11 +1156,17 @@ export async function runTrainingCycle(
   let pagesRead = 0;
   let sourceTitle = "";
 
-  // 1) Lotul următor de pagini necitite din prima sursă în coadă.
+  // 1) Prioritar, la fiecare ciclu: lotul următor (50 de pagini) din
+  //    antologia cântărilor liturgice, în memoria activă. Exemplele
+  //    extrase înlocuiesc citirea PDF-ului ei pagină cu pagină.
+  const liturgyBatch = await importLiturgyBatch(ctx);
+
+  // 2) Lotul următor de pagini necitite din prima sursă în coadă
+  //    (fără antologia liturgică: ea intră pe loturi de exemple).
   const sources = await db.select().from(schema.trainingSources)
     .orderBy(asc(schema.trainingSources.id));
-  const pending = sources.find((s) =>
-    s.blobKey && s.pages > 0 && s.pagesProcessed < s.pages);
+  const pending = sources.find((s) => s.slug !== LITURGY_SLUG
+    && s.blobKey && s.pages > 0 && s.pagesProcessed < s.pages);
   if (pending?.blobKey) {
     sourceTitle = pending.title;
     const startPage = pending.pagesProcessed + 1;
@@ -940,8 +1256,8 @@ export async function runTrainingCycle(
       const articlesUpdated = await regenerateStaleArticles(ctx);
       return {
         ran: true, lessonsAdded, pagesRead, articlesUpdated, sourceTitle,
-        message: `Lotul din «${pending.title}» nu a putut fi citit acum `
-          + `(${error instanceof Error ? error.message : "eroare"}); rămâne în coadă.`,
+        message: `${liturgyBatch.message} Lotul din «${pending.title}» nu a `
+          + `putut fi citit acum (${error instanceof Error ? error.message : "eroare"}); rămâne în coadă.`,
       };
     }
   }
@@ -1003,7 +1319,11 @@ export async function runTrainingCycle(
         + "actualizate pe declanșatori; nicio pagină nouă de citit în coadă."
       : `Antrenare (${options.trigger}): coada de pagini e goală; am studiat `
         + "stilul, atașarea și utilizarea din documente/corecții și am evaluat subagenții.";
-  return { ran: true, message: message + blockedNote, lessonsAdded, pagesRead, articlesUpdated, sourceTitle };
+  return {
+    ran: true,
+    message: `${liturgyBatch.message} ${message}${blockedNote}`,
+    lessonsAdded, pagesRead, articlesUpdated, sourceTitle,
+  };
 }
 
 // ---- Contextul lecțiilor pentru prompturi ---------------------------
@@ -1046,36 +1366,43 @@ export async function trainingContext(
 
 export async function syntaxModel(ctx: Ctx): Promise<{
   documents: number; notes: number;
-  transitions: Array<{ from: string; to: string; count: number; source: string }>;
-  trigrams: Array<{ from: string; to: string; count: number; source: string }>;
+  transitions: Array<{ from: string; to: string; count: number; total: number; source: string }>;
+  trigrams: Array<{ from: string; to: string; count: number; total: number; source: string }>;
   formulas: Array<{ sequence: string[]; count: number; source: string; syllables: string }>;
-  syllableNext: Array<{ syllable: string; to: string; count: number; source: string }>;
+  syllableNext: Array<{ syllable: string; to: string; count: number; total: number; source: string }>;
+  evaluation: {
+    top1Percent: number; top3Percent: number;
+    samples: number; documents: number;
+  };
 }> {
   const db = ctx.db<typeof schema>();
   const docs = await db.select().from(schema.documents);
-  const bigram = new Map<string, { count: number; source: string }>();
-  const trigram = new Map<string, { count: number; source: string }>();
+  type CountMap = Map<string, { count: number; source: string }>;
+  const bigram: CountMap = new Map();
+  const trigram: CountMap = new Map();
   const formula = new Map<string, { count: number; source: string; syllables: string }>();
-  const syllableNext = new Map<string, { count: number; source: string }>();
+  const syllableNext: CountMap = new Map();
   let notes = 0;
-  const bump = (
-    map: Map<string, { count: number; source: string }>,
-    key: string, source: string,
-  ) => {
+  const bump = (map: CountMap, key: string, source: string) => {
     const entry = map.get(key);
     if (entry) entry.count += 1;
     else map.set(key, { count: 1, source });
   };
+  // Frazele fiecărui document, păstrate pentru evaluarea obiectivă
+  // leave-one-document-out: modelul e măsurat pe documente pe care nu
+  // le-a văzut la antrenare, nu pe propriile date.
+  const docPhrases: Array<{ title: string; phrases: string[][] }> = [];
   for (const doc of docs) {
     let elements: ScoreEl[] = [];
     try {
       const parsed = JSON.parse(doc.elementsJson) as unknown;
       if (Array.isArray(parsed)) elements = parsed as ScoreEl[];
     } catch { continue; }
-    // Fraze melodice: între martirii/bare/pauze.
+    const phrases: string[][] = [];
     let phrase: ScoreEl[] = [];
     const flush = () => {
       const qs = phrase.map((e) => e.q ?? "").filter(Boolean);
+      if (qs.length > 0) phrases.push(qs);
       notes += qs.length;
       for (let i = 0; i + 1 < qs.length; i += 1) {
         bump(bigram, `${qs[i]}|${qs[i + 1]}`, doc.title);
@@ -1085,7 +1412,6 @@ export async function syntaxModel(ctx: Ctx): Promise<{
       for (let i = 0; i + 2 < qs.length; i += 1) {
         bump(trigram, `${qs[i]} ${qs[i + 1]}|${qs[i + 2]}`, doc.title);
       }
-      // Formula de cadență: ultimele 3–4 neume ale frazei.
       if (qs.length >= 3) {
         const seq = qs.slice(-4);
         const key = seq.join(" ");
@@ -1106,29 +1432,95 @@ export async function syntaxModel(ctx: Ctx): Promise<{
       }
     }
     flush();
+    if (phrases.length > 0) docPhrases.push({ title: doc.title, phrases });
   }
+  // Evaluare leave-one-document-out a predicției neumei următoare:
+  // pentru fiecare document, numărătorile lui se scad din model, apoi
+  // se prezice fiecare neumă din ultimele două (trigramă, cu rezervă
+  // bigramă). Top-1/top-3 sunt procente măsurate, nu inventate.
+  let samples = 0;
+  let top1 = 0;
+  let top3 = 0;
+  for (const held of docPhrases) {
+    const heldBigram = new Map<string, number>();
+    const heldTrigram = new Map<string, number>();
+    for (const qs of held.phrases) {
+      for (let i = 0; i + 1 < qs.length; i += 1) {
+        const key = `${qs[i]}|${qs[i + 1]}`;
+        heldBigram.set(key, (heldBigram.get(key) ?? 0) + 1);
+      }
+      for (let i = 0; i + 2 < qs.length; i += 1) {
+        const key = `${qs[i]} ${qs[i + 1]}|${qs[i + 2]}`;
+        heldTrigram.set(key, (heldTrigram.get(key) ?? 0) + 1);
+      }
+    }
+    const candidates = (
+      map: CountMap, heldMap: Map<string, number>, prefix: string,
+    ) => [...map.entries()]
+      .filter(([key]) => key.startsWith(`${prefix}|`))
+      .map(([key, v]) => ({
+        to: key.slice(prefix.length + 1),
+        count: v.count - (heldMap.get(key) ?? 0),
+      }))
+      .filter((c) => c.count > 0)
+      .sort((a, b) => b.count - a.count);
+    for (const qs of held.phrases) {
+      for (let i = 1; i < qs.length; i += 1) {
+        const actual = qs[i] ?? "";
+        let ranked = i >= 2
+          ? candidates(trigram, heldTrigram, `${qs[i - 2]} ${qs[i - 1]}`)
+          : [];
+        if (ranked.length === 0) {
+          ranked = candidates(bigram, heldBigram, qs[i - 1] ?? "");
+        }
+        if (ranked.length === 0) continue;
+        samples += 1;
+        if (ranked[0]?.to === actual) top1 += 1;
+        if (ranked.slice(0, 3).some((c) => c.to === actual)) top3 += 1;
+      }
+    }
+  }
+  const totalsOf = (map: CountMap) => {
+    const totals = new Map<string, number>();
+    for (const [key, v] of map) {
+      const from = key.slice(0, key.lastIndexOf("|"));
+      totals.set(from, (totals.get(from) ?? 0) + v.count);
+    }
+    return totals;
+  };
   const top = <T extends { count: number }>(
     entries: Array<[string, T]>, limit: number,
   ) => entries.sort((a, b) => b[1].count - a[1].count).slice(0, limit);
+  const withTotals = (map: CountMap, limit: number) => {
+    const totals = totalsOf(map);
+    return top([...map.entries()], limit).map(([key, v]) => {
+      const cut = key.lastIndexOf("|");
+      const from = key.slice(0, cut);
+      return {
+        from, to: key.slice(cut + 1), count: v.count,
+        total: totals.get(from) ?? v.count, source: v.source,
+      };
+    });
+  };
   return {
     documents: docs.length,
     notes,
-    transitions: top([...bigram.entries()], 400).map(([key, v]) => {
-      const [from = "", to = ""] = key.split("|");
-      return { from, to, count: v.count, source: v.source };
-    }),
-    trigrams: top([...trigram.entries()], 400).map(([key, v]) => {
-      const [from = "", to = ""] = key.split("|");
-      return { from, to, count: v.count, source: v.source };
-    }),
+    transitions: withTotals(bigram, 400),
+    trigrams: withTotals(trigram, 400),
     formulas: top([...formula.entries()], 60).map(([key, v]) => ({
       sequence: key.split(" "), count: v.count,
       source: v.source, syllables: v.syllables,
     })),
-    syllableNext: top([...syllableNext.entries()], 200).map(([key, v]) => {
-      const [syllable = "", to = ""] = key.split("|");
-      return { syllable, to, count: v.count, source: v.source };
-    }),
+    syllableNext: withTotals(syllableNext, 200).map((row) => ({
+      syllable: row.from, to: row.to, count: row.count,
+      total: row.total, source: row.source,
+    })),
+    evaluation: {
+      top1Percent: samples > 0 ? Math.round(top1 / samples * 1000) / 10 : 0,
+      top3Percent: samples > 0 ? Math.round(top3 / samples * 1000) / 10 : 0,
+      samples,
+      documents: docPhrases.length,
+    },
   };
 }
 
@@ -1213,6 +1605,47 @@ export async function trainingState(ctx: Ctx) {
           summary: c.summary, createdAt: c.createdAt.toISOString(),
         })),
     })),
+    liturgy: await (async () => {
+      const source = sources.find((x) => x.slug === LITURGY_SLUG);
+      const markers = await liturgyMarkers(ctx);
+      const last = markers[markers.length - 1];
+      const examplesImported = markers.reduce((a, m) => a + m.examples, 0);
+      const testExcluded = markers.reduce((a, m) => a + m.testExcluded, 0);
+      return {
+        title: source?.title ?? "Antologia grecească a cântărilor liturgice",
+        pages: LITURGY.meta.pages,
+        pagesProcessed: last?.pageEnd ?? 0,
+        batchesImported: markers.length,
+        batchesTotal: LITURGY.batches.length,
+        batchPages: LITURGY.meta.batchPages,
+        examplesImported,
+        examplesTotal: LITURGY.meta.trainTotal,
+        testExcluded,
+        testTotal: LITURGY.meta.testTotal,
+        testPages: LITURGY.meta.testPages,
+        scorePagesImported: markers.reduce((a, m) => a + m.scorePages, 0),
+        scorePagesTotal: LITURGY.meta.scorePages,
+        confidenceSigurPct: LITURGY.meta.confidence.sigurPct,
+        confidenceProbabilPct: LITURGY.meta.confidence.probabilPct,
+        weightProbabil: LITURGY.meta.confidence.weightProbabil,
+        domains: LITURGY_DOMAINS.map(({ domain, label, agents: ids }) => ({
+          domain, label,
+          agents: ids.map((id) =>
+            AGENT_ROSTER.find((r) => r.id === id)?.name ?? id).join(", "),
+          examplesImported: markers.reduce(
+            (a, m) => a + m.counts[domain].examples, 0),
+          examplesTotal: LITURGY.meta.totals[domain].train,
+          testExcluded: markers.reduce(
+            (a, m) => a + m.counts[domain].testExcluded, 0),
+          testTotal: LITURGY.meta.totals[domain].test,
+          scoreBefore: last ? last.scores[domain].before : null,
+          scoreAfter: last ? last.scores[domain].after : null,
+          scoreLabel: last ? last.scores[domain].label
+            : "se măsoară pe setul-test după primul lot",
+          testSamples: last ? last.scores[domain].testSamples : 0,
+        })),
+      };
+    })(),
     totals: {
       cadenceMinutes: 30,
       lastRunAt: agents.reduce<string | null>((latest, agent) => {
@@ -1418,6 +1851,39 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
   const pagesReadAll = sourcesAll.reduce((a, x) => a + x.pagesProcessed, 0);
   const contradictions = lessonsAll.filter((l) => l.status === "contradictie").length;
 
+  // Formatare/randare, măsurat pe documentele reale (așezarea din
+  // fișierele Neanes ale lui Stefan = adevărul de învățare):
+  // paginație (justify + 2 mm + capete manuale rare), așezare
+  // (gorgon conform regulii lui, neume sigure), text (silabă/melismă
+  // aliniate, cratime cu silabă), randare finală (fără glife
+  // necunoscute/nesigure/neasigurate).
+  const KNOWN_Q = new Set([
+    "Ison", "Oligon", "Petasti", "Apostrophos", "Hyporoe", "Elaphron",
+    "RunningElaphron", "Hamili", "Kentima", "Kentemata",
+  ]);
+  const unknownQ = notesEls.filter((e) =>
+    !KNOWN_Q.has(e.q ?? "") && !(e.q ?? "").includes("Plus")).length;
+  const gorgonBadAll = gorgons.filter((e) =>
+    /bottom/i.test(e.gorgon ?? "")
+    && e.q !== "Kentemata" && e.q !== "Oligon").length;
+  const hyphenBad = notesEls.filter((e) =>
+    (e as { hyphen?: boolean }).hyphen && !e.lyrics).length;
+  const manualBreaks = allEls.filter((e) =>
+    (e as { manualBreak?: boolean }).manualBreak).length;
+  const paginationScore = docs.length === 0 ? null : Math.round(
+    (spacingOk / docs.length) * 70
+    + Math.max(0, 30 - Math.round(manualBreaks / Math.max(1, docs.length)) * 3));
+  const placementScore = pct(
+    notesEls.length - gorgonBadAll - notesEls.filter((e) => e.uncertain).length,
+    notesEls.length);
+  const textFormatScore = pct(
+    alignedNotes - hyphenBad, totalNotes);
+  const renderScore = pct(
+    notesEls.length - unknownQ * 3 - gorgonBadAll * 2
+      - notesEls.filter((e) => e.uncertain).length
+      - (totalNotes - alignedNotes),
+    notesEls.length);
+
   const scores: Record<string, { score: number | null; label: string }> = {
     structura: {
       score: pct(closedPhrases, totalPhrases),
@@ -1524,6 +1990,23 @@ export async function evaluateAgents(ctx: Ctx): Promise<void> {
       score: lessonsAll.length
         ? Math.round((1 - contradictions / lessonsAll.length) * 100) : null,
       label: `lecții fără contradicție semnalată: ${lessonsAll.length - contradictions}/${lessonsAll.length}`,
+    },
+    "paginatie-neanes": {
+      score: paginationScore === null ? null
+        : Math.max(0, Math.min(100, paginationScore)),
+      label: `documente cu justify + 2 mm: ${spacingOk}/${docs.length}; capete manuale de rând: ${manualBreaks}`,
+    },
+    "asezare-neume": {
+      score: placementScore,
+      label: `neume așezate conform regulii (gorgon jos nepermis ${gorgonBadAll}, nesigure ${notesEls.filter((e) => e.uncertain).length}): ${notesEls.length - gorgonBadAll - notesEls.filter((e) => e.uncertain).length}/${notesEls.length}`,
+    },
+    "text-silabe-formatare": {
+      score: textFormatScore,
+      label: `silabe/melisme aliniate, cratime fără silabă ${hyphenBad}: ${alignedNotes - hyphenBad}/${totalNotes}`,
+    },
+    "randare-finala": {
+      score: renderScore === null ? null : Math.max(0, renderScore),
+      label: `scor calitate randare pe ${notesEls.length} neume (glife necunoscute ${unknownQ}, gorgon jos nepermis ${gorgonBadAll})`,
     },
     "articole-vii": {
       score: pct(articlesAll.filter((a) => a.stale !== 1).length, articlesAll.length),

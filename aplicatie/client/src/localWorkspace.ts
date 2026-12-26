@@ -651,9 +651,9 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
 .line.justify { justify-content:space-between; }
 .cell { flex:0 0 auto; position:relative; display:inline-flex; flex-direction:column;
   align-items:center; justify-content:flex-end; background:none;
-  min-width:calc(var(--neume-size) * 1.3); border-radius:6px; cursor:pointer;
+  min-width:calc(var(--neume-size) * 1.05); border-radius:6px; cursor:pointer;
   border:1px solid transparent;
-  padding:calc(var(--neume-size) * .68) calc(var(--neume-size) * .18) 2px;
+  padding:calc(var(--neume-size) * .68) calc(var(--neume-size) * .05) 2px;
   min-height:0; }
 /* Casuta proprie a fiecarui element, vizibila discret doar in editor;
    la tiparire nu se vede (pagina curata). */
@@ -1456,7 +1456,7 @@ function renderScore() {
   var gapMm = Number(pageSetupOf(d).neumeGapMm);
   var scoreEl = document.getElementById("score");
   scoreEl.style.setProperty("--neume-gap",
-    (isFinite(gapMm) && gapMm >= 0 ? gapMm : 2) + "mm");
+    (isFinite(gapMm) && gapMm >= 2 ? gapMm : 2) + "mm");
   scoreEl.classList.toggle("boxes", boxes);
   var btn = document.getElementById("cleanSheetBtn");
   if (btn) btn.setAttribute("aria-pressed", String(clean));
@@ -1471,21 +1471,80 @@ function renderScore() {
   var html = "<h2 class='font-greek'>" + esc(d.title) + "</h2>";
   if (d.author && !clean)
     html += "<p class='author font-greek'>" + esc(d.author) + "</p>";
-  // Curgerea partiturii (regula lui Stefan, ca in web): unde nu e
-  // majuscula decorativa, nu e capat de rand si nu sunt intreruperi —
-  // neumele curg continuu si se infasoara natural; justify pe randurile
-  // pline, ultimul rand al paragrafului natural. Capete doar inaintea
-  // initialei; titlul si martiria initiala au rand propriu.
+  // Paginatia ca in Neanes (ca in web): randurile se calculeaza din
+  // setarile de pagina ale fisierului (format, margini, marimea
+  // neumelor), minim 2 mm intre casute; randurile pline justify la
+  // marginea dreapta, ultimul rand al paragrafului natural. Capetele
+  // manuale de rand/pagina se respecta; titlul si martiria initiala
+  // au rand propriu, majuscula decorativa incepe paragraf nou.
+  var setupLocal = pageSetupOf(d);
+  var repairLocal = setupLocal.unitsMm !== true;
+  function setupNumLocal(v, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    if (repairLocal && Math.abs(n - Math.round(n)) > 0.02) n = n * 72 / 96;
+    return n;
+  }
+  var pageWLocal = setupLocal.pageSize === "A5" ? 148
+    : setupLocal.pageSize === "Letter" ? 216 : 210;
+  if (setupLocal.orientation === "landscape")
+    pageWLocal = setupLocal.pageSize === "A5" ? 210
+      : setupLocal.pageSize === "Letter" ? 279 : 297;
+  var contentLocal = pageWLocal
+    - setupNumLocal(setupLocal.marginLeft, 16)
+    - setupNumLocal(setupLocal.marginRight, 16);
+  var columnsLocal = Math.max(1, Math.min(3,
+    Math.round(Number(setupLocal.columns) || 1)));
+  contentLocal = (contentLocal - (columnsLocal - 1)
+    * setupNumLocal(setupLocal.columnGap, 10)) / columnsLocal;
+  var neumeLocal = setupNumLocal(setupLocal.neumeSize, 24);
+  // Impachetare dupa latimea reala a glifelor (avansurile fontului
+  // Neanes, em), ca in aplicatia web: rand plin justify la marginea
+  // dreapta, minim 2 mm, ultimul rand natural, fara orfan.
+  var ADV_LOCAL = {"Ison":1.524,"Oligon":1.515,"OligonPlusKentima":1.794,"OligonPlusKentimaBelow":1.515,"OligonPlusKentimaAbove":1.515,"OligonPlusHypsiliRight":1.515,"OligonPlusHypsiliLeft":1.515,"OligonPlusKentimaPlusHypsiliRight":1.515,"OligonPlusKentimaPlusHypsiliMiddle":1.515,"OligonPlusDoubleHypsili":1.515,"OligonPlusKentemataPlusDoubleHypsili":1.596,"OligonPlusKentimaPlusDoubleHypsiliRight":1.577,"OligonPlusKentimaPlusDoubleHypsiliLeft":1.517,"OligonPlusTripleHypsili":1.58,"OligonPlusKentemataPlusTripleHypsili":1.58,"OligonPlusKentimaPlusTripleHypsili":1.58,"OligonPlusIson":1.515,"OligonPlusApostrophos":1.515,"OligonPlusHyporoe":1.515,"OligonPlusElaphron":1.519,"OligonPlusElaphronPlusApostrophos":1.515,"OligonPlusHamili":1.515,"IsonPlusApostrophos":1.277,"Apostrophos":0.703,"DoubleApostrophos":1.177,"Hyporoe":0.4,"Elaphron":1.243,"RunningElaphron":1.752,"ElaphronPlusApostrophos":1.243,"Hamili":1.113,"HamiliPlusApostrophos":1.113,"HamiliPlusElaphron":1.24,"HamiliPlusElaphronPlusApostrophos":1.243,"DoubleHamili":1.107,"DoubleHamiliPlusApostrophos":1.107,"DoubleHamiliPlusElaphron":1.174,"DoubleHamiliPlusElaphronPlusApostrophos":1.174,"TripleHamili":1.006,"PetastiWithIson":1.318,"Petasti":1.243,"PetastiPlusOligon":1.367,"PetastiPlusKentimaAbove":1.236,"PetastiPlusHypsiliRight":1.236,"PetastiPlusHypsiliLeft":1.236,"PetastiPlusKentimaPlusHypsiliRight":1.234,"PetastiPlusKentimaPlusHypsiliMiddle":1.236,"PetastiPlusDoubleHypsili":1.232,"PetastiPlusKentemataPlusDoubleHypsili":1.439,"PetastiPlusKentimaPlusDoubleHypsiliRight":1.313,"PetastiPlusKentimaPlusDoubleHypsiliLeft":1.236,"PetastiPlusTripleHypsili":1.36,"PetastiPlusKentemataPlusTripleHypsili":1.439,"PetastiPlusKentimaPlusTripleHypsili":1.439,"PetastiPlusApostrophos":1.236,"PetastiPlusHyporoe":1.164,"PetastiPlusElaphron":1.242,"PetastiPlusRunningElaphron":1.514,"PetastiPlusElaphronPlusApostrophos":1.243,"PetastiHamili":1.236,"PetastiPlusHamiliPlusApostrophos":1.236,"PetastiPlusHamiliPlusElaphron":1.236,"PetastiPlusHamiliPlusElaphronPlusApostrophos":1.236,"PetastiPlusDoubleHamili":1.236,"PetastiPlusDoubleHamiliPlusApostrophos":1.236,"Kentima":0.279,"Kentemata":0.738,"OligonPlusKentemata":1.515,"KentemataPlusOligon":1.465,"OligonPlusIsonPlusKentemata":1.964,"OligonPlusKentimaPlusKentemata":1.744,"OligonPlusHypsiliRightPlusKentemata":1.532,"OligonPlusHypsiliLeftPlusKentemata":1.515,"OligonPlusApostrophosPlusKentemata":1.627,"OligonPlusHyporoePlusKentemata":1.627,"OligonPlusElaphronPlusKentemata":2.077,"OligonPlusRunningElaphronPlusKentemata":2.201,"OligonPlusElaphronPlusApostrophosPlusKentemata":2.077,"OligonPlusHamiliPlusKentemata":1.995,"Cross":0.457,"Breath":0.214,"PetastiPlusIson":1.318,"PetastiPlusHamili":1.236,"PetastiPlusKentima":1.236,"OligonPlusHypsiliPlusKentimaHorizontal":1.515,"ApostrophosPlusSyndesmos":1.177};
+  var emLocal = neumeLocal * 1.15 / 760 * pageWLocal;
+  var lineEmLocal = contentLocal / emLocal * 0.99;
+  var gapEmLocal = Math.max(2, isFinite(gapMm) ? gapMm : 2) / emLocal;
+  function widthEmLocal(el) {
+    if (el.type === "note") {
+      var a = ADV_LOCAL[el.q] || 1.3;
+      if (el.q === "Cross" || el.q === "Breath")
+        return Math.max(a + 0.22, 0.6);
+      return Math.max(a + 0.22, 1.05, (el.lyrics || "").length * 0.3);
+    }
+    if (el.type === "martyria" || el.type === "symbol") return 0.85;
+    if (el.type === "barline") return 0.62;
+    if (el.type === "dropcap") return 1.25;
+    if (el.type === "pagebreak") return 0.9;
+    return 1.05;
+  }
   var lines = [];
   var paragraph = [];
-  var rowCapacity = 13;
   function flushParagraphLocal() {
-    for (var start = 0; start < paragraph.length; start += rowCapacity) {
-      lines.push({
-        cells: paragraph.slice(start, start + rowCapacity),
-        paragraphEnd: start + rowCapacity >= paragraph.length
-      });
+    var packed = [], current = [], width = 0;
+    paragraph.forEach(function (cell) {
+      var w = widthEmLocal(cell.el);
+      var needed = current.length === 0 ? w : width + gapEmLocal + w;
+      var rest = cell.el.type === "note"
+        && (cell.el.q === "Cross" || cell.el.q === "Breath");
+      if (current.length > 0 && needed > lineEmLocal
+        && !(rest && needed <= lineEmLocal + 0.7)) {
+        packed.push(current); current = [cell]; width = w;
+      } else { current.push(cell); width = needed; }
+    });
+    if (current.length) packed.push(current);
+    var lastL = packed[packed.length - 1], prevL = packed[packed.length - 2];
+    if (lastL && prevL && lastL.length === 1 && prevL.length >= 5) {
+      var moved = prevL[prevL.length - 1];
+      if (moved.el.type === "note" && moved.el.q !== "Cross"
+        && moved.el.q !== "Breath") {
+        prevL.pop(); lastL.unshift(moved);
+      }
     }
+    packed.forEach(function (cells, i) {
+      lines.push({ cells: cells,
+        paragraphEnd: i === packed.length - 1 });
+    });
     paragraph = [];
   }
   d.elements.forEach(function (el, index) {
@@ -1496,13 +1555,14 @@ function renderScore() {
         paragraphEnd: true });
       return;
     }
-    if (el.type === "pagebreak" && next && next.type === "dropcap") {
-      paragraph.push({ el: el, index: index });
+    if (el.type === "pagebreak") {
       flushParagraphLocal();
+      paragraph.push({ el: el, index: index });
       return;
     }
     if (el.type === "dropcap") flushParagraphLocal();
     paragraph.push({ el: el, index: index });
+    if (el.manualBreak) flushParagraphLocal();
   });
   flushParagraphLocal();
   lines.forEach(function (line) {
@@ -2657,7 +2717,7 @@ function linkRowsLocal(index, automatic) {
     return;
   }
   snapshotUndoLocal();
-  delete el.lineBreak;
+  delete el.lineBreak; delete el.manualBreak;
   recordLearning("rand",
     automatic
       ? "Randuri legate automat dupa 3 secunde fara paragraf nou, la pozitia " + (index + 1) + " (local)"
@@ -2682,7 +2742,7 @@ function markLineEndLocal(index) {
     return;
   }
   snapshotUndoLocal();
-  el.lineBreak = true;
+  el.lineBreak = true; el.manualBreak = true;
   recordLearning("rand",
     "Capat de rand marcat de Stefan la pozitia " + (index + 1) + " (local)",
     { index: index, lineBreak: true }, index);

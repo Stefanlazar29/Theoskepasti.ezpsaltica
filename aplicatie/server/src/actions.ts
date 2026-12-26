@@ -16,6 +16,7 @@ import {
   regenerateDocumentArticle, regenerateSourceArticle, runTrainingCycle,
   syntaxModel,
   trainingContext, trainingState, rememberFromLearningEvent, agentMemoryEntries, rememberAgent, syncAgentMemory,
+  importLiturgyExamples, importLiturgyBatch,
   importTheoreticonAssets, theoreticonAssets,
 } from "./training";
 
@@ -2754,6 +2755,25 @@ export const Actions = {
           summary: z.string(), createdAt: z.string(),
         })),
       })),
+      liturgy: z.object({
+        title: z.string(), pages: z.number(), pagesProcessed: z.number(),
+        batchesImported: z.number(), batchesTotal: z.number(),
+        batchPages: z.number(),
+        examplesImported: z.number(), examplesTotal: z.number(),
+        testExcluded: z.number(), testTotal: z.number(),
+        testPages: z.number(),
+        scorePagesImported: z.number(), scorePagesTotal: z.number(),
+        confidenceSigurPct: z.number(), confidenceProbabilPct: z.number(),
+        weightProbabil: z.number(),
+        domains: z.array(z.object({
+          domain: z.string(), label: z.string(), agents: z.string(),
+          examplesImported: z.number(), examplesTotal: z.number(),
+          testExcluded: z.number(), testTotal: z.number(),
+          scoreBefore: z.number().nullable(),
+          scoreAfter: z.number().nullable(),
+          scoreLabel: z.string(), testSamples: z.number(),
+        })),
+      }),
       totals: z.object({
         cadenceMinutes: z.number(), lastRunAt: z.string().nullable(),
         lessons: z.number(), sources: z.number(), articles: z.number(),
@@ -2901,6 +2921,49 @@ export const Actions = {
     },
   }),
 
+  importLiturgyExamples: defineAction({
+    description: "Importă exemple JSONL extrase din antologia grecească a cântărilor liturgice (812 pagini), fiecare cu pagina sursă, în memoria activă a subagenților prioritari (sintaxă, cadență, martirii, text, formatare); returnează exemplele, notele, paginile și scorul înainte/după.",
+    request: z.object({
+      jsonl: z.string().min(2).max(2000000),
+      filename: z.string().max(240).default("antologie-liturgica.jsonl"),
+    }),
+    response: z.object({
+      examples: z.number(), notes: z.number(),
+      pages: z.array(z.number()), skipped: z.number(),
+      testSkipped: z.number(),
+      scores: z.array(z.object({
+        agent: z.string(),
+        before: z.number().nullable(), after: z.number().nullable(),
+      })),
+      message: z.string(),
+    }),
+    async handler(ctx, args) {
+      const result = await importLiturgyExamples(ctx, args);
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
+  importLiturgyBatch: defineAction({
+    description: "Importă lotul următor (50 de pagini) din antologia grecească a cântărilor liturgice (812 pagini) în memoria activă a subagenților de sintaxă, cadențe, martirii, text și formatare, cu pagina sursă și încrederea mapării BZ/MK ca pondere (sigur=1, probabil=0,5); setul-test (paginile %10==0) rămâne neatins, doar pentru scorul măsurat înainte/după. Rulează la fiecare ciclu de antrenare de 30 de minute și la cerere din Dezvoltator.",
+    request: z.object({}),
+    response: z.object({
+      imported: z.boolean(), batch: z.number(), batchesTotal: z.number(),
+      pageStart: z.number(), pageEnd: z.number(),
+      examples: z.number(), testExcluded: z.number(),
+      message: z.string(),
+      scores: z.array(z.object({
+        domain: z.string(), label: z.string(),
+        before: z.number(), after: z.number(),
+      })),
+    }),
+    async handler(ctx) {
+      const result = await importLiturgyBatch(ctx);
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+
   acceptUpload: defineAction({
     description: "Poarta de încărcare: clasifică orice fișier încărcat din aplicație (partitură, carte de teorie, tabel, text, Neanes) și îl rutează spre transcriere, antrenarea subagenților sau import — nimic nu se respinge fără drum. Teoria/stilul intră automat, cu pagina.",
     request: z.object({
@@ -2934,23 +2997,30 @@ export const Actions = {
   }),
 
   getSyntaxModel: defineAction({
-    description: "Modelul subagentului Sintaxă neumatică, învățat din documentele cu cântări liturgice: succesiuni de neume, trigrame, formule de cadență și legătura silabă–neumă, fiecare cu sursa frazei, pentru sugestiile la scriere.",
+    description: "Modelul subagentului Sintaxă neumatică, învățat din documentele cu cântări liturgice: succesiuni de neume, trigrame, formule de cadență și legătura silabă–neumă, cu probabilități și sursa frazei, pentru sugestiile la scriere; evaluat obiectiv leave-one-document-out (top-1/top-3 pe documente nevăzute la antrenare).",
     request: z.object({}),
     response: z.object({
       documents: z.number(), notes: z.number(),
       transitions: z.array(z.object({
-        from: z.string(), to: z.string(), count: z.number(), source: z.string(),
+        from: z.string(), to: z.string(), count: z.number(),
+        total: z.number(), source: z.string(),
       })),
       trigrams: z.array(z.object({
-        from: z.string(), to: z.string(), count: z.number(), source: z.string(),
+        from: z.string(), to: z.string(), count: z.number(),
+        total: z.number(), source: z.string(),
       })),
       formulas: z.array(z.object({
         sequence: z.array(z.string()), count: z.number(),
         source: z.string(), syllables: z.string(),
       })),
       syllableNext: z.array(z.object({
-        syllable: z.string(), to: z.string(), count: z.number(), source: z.string(),
+        syllable: z.string(), to: z.string(), count: z.number(),
+        total: z.number(), source: z.string(),
       })),
+      evaluation: z.object({
+        top1Percent: z.number(), top3Percent: z.number(),
+        samples: z.number(), documents: z.number(),
+      }),
     }),
     async handler(ctx) {
       return syntaxModel(ctx);

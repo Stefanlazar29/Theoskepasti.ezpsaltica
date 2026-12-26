@@ -1,0 +1,98 @@
+{
+ "top15": [
+  "apostrofos",
+  "ison",
+  "oligon",
+  "yporroi",
+  "oligonKentimaBelow",
+  "kentimata",
+  "oligonKentimataAbove",
+  "petasti",
+  "runningElafron",
+  "elafron",
+  "oligonKentimataBelow",
+  "oligonApostrofosKentimata",
+  "oligonIsonKentimata",
+  "oligonKentimaAbove",
+  "kentemata"
+ ],
+ "top3_urmatoarea": {
+  "apostrofos": [
+   "apostrofos",
+   "ison",
+   "oligon"
+  ],
+  "ison": [
+   "ison",
+   "apostrofos",
+   "oligon"
+  ],
+  "oligon": [
+   "apostrofos",
+   "ison",
+   "oligon"
+  ],
+  "yporroi": [
+   "oligon",
+   "apostrofos",
+   "kentimata"
+  ],
+  "oligonKentimaBelow": [
+   "apostrofos",
+   "yporroi",
+   "ison"
+  ],
+  "kentimata": [
+   "ison",
+   "oligon",
+   "oligonKentimaBelow"
+  ],
+  "oligonKentimataAbove": [
+   "apostrofos",
+   "ison",
+   "elafron"
+  ],
+  "petasti": [
+   "apostrofos",
+   "yporroi",
+   "elafron"
+  ],
+  "runningElafron": [
+   "oligon",
+   "ison",
+   "apostrofos"
+  ],
+  "elafron": [
+   "oligon",
+   "ison",
+   "oligonKentimataAbove"
+  ],
+  "oligonKentimataBelow": [
+   "apostrofos",
+   "ison",
+   "oligonKentimaBelow"
+  ],
+  "oligonApostrofosKentimata": [
+   "apostrofos",
+   "ison",
+   "elafron"
+  ],
+  "oligonIsonKentimata": [
+   "ison",
+   "apostrofos",
+   "oligonApostrofosKentimata"
+  ],
+  "oligonKentimaAbove": [
+   "apostrofos",
+   "ison",
+   "yporroi"
+  ],
+  "kentemata": [
+   "oligon",
+   "oligonPlusKentemata",
+   "petasti"
+  ]
+ },
+ "validare_leave_one_file_out_top3_pct": 57.2,
+ "tranzitii_test": 8807
+}

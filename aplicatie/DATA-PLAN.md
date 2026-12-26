@@ -239,3 +239,48 @@ glas 2 Pringgos (394). Total material Neanes real: 8.814 note în
 7 fișiere, importate ca 16 documente editabile (Anastasimatarul pe
 10 lucrări), cu analiza în memoria activă și progresul în
 Dezvoltator.
+
+## 26 decembrie 2026 — antrenare pe cântările liturgice (812 p.), pe loturi
+
+**Cererea lui Stefan**: „Cere să se antreneze pe documentul cu cântările liturgice.”
+**Sursa**: `~/workspace/psaltic-corpus/cantari-liturgice/` — maparea fonturilor
+BZ/MK (`mapare-fonturi-bz-mk.json`: sigur 54,22%, probabil 45,77% din caractere;
+încrederea e pondere, nu filtru), exemplele extrase (`exemple-sintaxa.jsonl`
+82.066, `exemple-cadente.jsonl` 9.437, `exemple-martirii.jsonl` 16.254,
+`exemple-silaba-neuma.jsonl` 99.600, `exemple-formatare.jsonl` 7.191) și
+`RAPORT-ANALIZA-PROGRES.md` (763 pagini cu partitură, set-test = paginile
+%10==0, 76 de pagini, neatins la antrenare).
+**Processing**: `scripts/aggregate-liturgy.py` (reproductibil, verifică
+totalurile raportului) agregă exemplele în `server/src/liturgy-data.json`
+(~156 KB): 17 loturi de câte 50 de pagini, per domeniu (sintaxă, cadențe,
+martirii, text, formatare) numărători antrenare/test-exclus, sigur/probabil,
+pondere (sigur=1, probabil=0,5), tiparele frecvente cu pagina sursă și scorul
+cumulat măsurat pe setul-test (sintaxă: predicție top-3 trigramă pe baza
+cantitativă, final 73,53%; cadențe/martirii/text: acoperirea tiparelor de
+test; formatare: rânduri de test cu dx median în ±20% din mediana importată —
+scade spre final, spațierea cărții se schimbă, măsurat, nu ascuns).
+193.380 exemple de antrenare, 21.168 de test excluse. La fiecare ciclu de
+30 de minute (`runTrainingCycle`, programarea existentă
+`kratima-antrenare-subagenti`) se importă lotul următor în memoria activă
+(`agent_memory`, kind `exemplu_liturgic` + marker `lot_liturgic`, idempotent
+prin hash/marker), cu pagina sursă; antologia iese din coada de citire PDF
+(exemplele extrase o înlocuiesc). Acțiune nouă `importLiturgyBatch` (buton în
+Dezvoltator + post-submit o dată, primul lot); importul manual JSONL înțelege
+schema reală a extracției și exclude setul-test. Dezvoltator arată pagini
+procesate/812, loturi, exemple pe subagent și scor înainte/după măsurat pe
+test; fața rămâne minimalistă, fără schimbări.
+
+## 26 decembrie 2026 — paletă și predicție după scrierea măsurată a lui Stefan
+
+**Sursa**: măsurătoarea din brief-ul ciclului orar, pe cele 7 fișiere Neanes
+ale lui Stefan (8.814 note): rândul prioritar al paletei (apostrofos 28,6%,
+ison 18,5%, oligon 14,9%, yporroi, oligon+kentima jos, kentimata,
+oligon+kentimata, petasti, elafron alergător, elafron = 82,5%), repetarea
+aceleiași neume (17,1% din tranziții; apostrofos→apostrofos de 743 de ori),
+tabelul bigramă top-3 (validare pe fișier scos din antrenare: 57,2%) și
+ordinea contextuală a semnelor temporale/auxiliare. Numele camelCase din
+măsurătoare sunt traduse în numele canonice Kratima în
+`client/src/syntaxSuggest.ts` (`MEASURED_NEXT`); rândurile
+oligonKentimataBelow/kentemata cad pe aceleași glife canonice ca
+oligonKentimataAbove/kentimata. Gorgon implicit sus, pe kentimata jos
+(71 jos / 2 sus în fișiere), sub oligon doar fără sprijin dedesubt.
