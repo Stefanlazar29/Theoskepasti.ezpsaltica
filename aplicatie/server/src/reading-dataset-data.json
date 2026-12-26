@@ -1,0 +1,178 @@
+{
+ "version": "2026-12-26-citire-generare-v1",
+ "manifest": "~/workspace/kratima-antrenare/citire-generare/perechi.jsonl",
+ "report": "~/workspace/kratima-antrenare/citire-generare/RAPORT.md",
+ "imagesLocalMb": 520,
+ "pairsTotal": 1465,
+ "pairsUsable": 1460,
+ "pairsExcluded": 5,
+ "excludedReason": "axion-glas-2-theodosopoulos-p03 e pagină-scan înglobată, note_pagina 0; exclusă cu augmentările ei",
+ "originals": 826,
+ "augmented": 634,
+ "trainPairs": 1233,
+ "testPairs": 227,
+ "bySource": {
+  "cantari-liturgice-luca": {
+   "pairs": 1145,
+   "originals": 763,
+   "augmented": 382,
+   "train": 993,
+   "test": 152,
+   "confidenceMean": 0.7729
+  },
+  "neanes-stefan": {
+   "pairs": 315,
+   "originals": 63,
+   "augmented": 252,
+   "train": 240,
+   "test": 75,
+   "confidenceMean": 1.0
+  }
+ },
+ "works": [
+  {
+   "id": "anastasimatar-lucrari",
+   "title": "Noul Anastasimatar (lucrări, glas 1)",
+   "pages": 46,
+   "notes": 6890,
+   "split": "antrenare",
+   "pairs": 230
+  },
+  {
+   "id": "axion-glas-2-theodosopoulos",
+   "title": "Axion — Hrisant Theodosopoulos, glas 2",
+   "pages": 2,
+   "notes": 214,
+   "split": "test",
+   "pairs": 10
+  },
+  {
+   "id": "axion-petrou-filanthides",
+   "title": "Axion — Petru Filanthidis, glas 2",
+   "pages": 2,
+   "notes": 263,
+   "split": "antrenare",
+   "pairs": 10
+  },
+  {
+   "id": "colind-asta-i-ziua-lui-hristos",
+   "title": "Colind „Asta-i ziua lui Hristos”",
+   "pages": 3,
+   "notes": 281,
+   "split": "test",
+   "pairs": 15
+  },
+  {
+   "id": "heruvic-pringgos-glas-2",
+   "title": "Heruvic — K. Pringgos, glas 2",
+   "pages": 3,
+   "notes": 394,
+   "split": "test",
+   "pairs": 15
+  },
+  {
+   "id": "heruvic-pringgos-glas-3",
+   "title": "Heruvic — K. Pringgos, glas 3",
+   "pages": 4,
+   "notes": 416,
+   "split": "test",
+   "pairs": 20
+  },
+  {
+   "id": "heruvic-pringgos-glas-4",
+   "title": "Heruvic — K. Pringgos, glas 4",
+   "pages": 3,
+   "notes": 356,
+   "split": "test",
+   "pairs": 15
+  }
+ ],
+ "augmentations": {
+  "foto-lumina": 63,
+  "foto-oblic": 254,
+  "original": 826,
+  "scan": 254,
+  "taiata": 63
+ },
+ "train": {
+  "neanes": {
+   "pages": 48,
+   "notes": 7153,
+   "martyriae": 375,
+   "syllables": 6553,
+   "renderOk": 14213,
+   "renderTotal": 14681
+  },
+  "liturgy": {
+   "pages": 687,
+   "rows": 6474,
+   "columns": 93269,
+   "baseColumns": 85389,
+   "syllableColumns": 81763,
+   "martyriaColumns": 5341,
+   "martyriaNoteColumns": 4932,
+   "elements": 147677,
+   "confidenceWeighted": 113892.0,
+   "confidenceMean": 0.7712
+  },
+  "structureScore": {
+   "neumePercent": 78.9,
+   "neumeOk": 73005.0,
+   "neumeTotal": 92542,
+   "martyriaPercent": 92.8,
+   "martyriaOk": 5307,
+   "martyriaTotal": 5716,
+   "syllablePercent": 78.8,
+   "syllableOk": 69608.6,
+   "syllableTotal": 88316,
+   "overallPercent": 79.3,
+   "renderPercent": 96.8,
+   "renderOk": 14213,
+   "renderTotal": 14681
+  }
+ },
+ "test": {
+  "neanes": {
+   "pages": 15,
+   "notes": 1661,
+   "martyriae": 98,
+   "syllables": 1367,
+   "renderOk": 3282,
+   "renderTotal": 3420
+  },
+  "liturgy": {
+   "pages": 76,
+   "rows": 717,
+   "columns": 10163,
+   "baseColumns": 9351,
+   "syllableColumns": 8931,
+   "martyriaColumns": 618,
+   "martyriaNoteColumns": 568,
+   "elements": 16035,
+   "confidenceWeighted": 12346.0,
+   "confidenceMean": 0.7699
+  },
+  "structureScore": {
+   "neumePercent": 80.5,
+   "neumeOk": 8860.3,
+   "neumeTotal": 11012,
+   "martyriaPercent": 93.0,
+   "martyriaOk": 666,
+   "martyriaTotal": 716,
+   "syllablePercent": 80.0,
+   "syllableOk": 8243.0,
+   "syllableTotal": 10298,
+   "overallPercent": 80.7,
+   "renderPercent": 96.0,
+   "renderOk": 3282,
+   "renderTotal": 3420
+  }
+ },
+ "limits": [
+  "Imaginile (~520 MB) rămân local; în Kratima intră manifestul agregat, nu imaginile.",
+  "Neanes Stefan: structură exactă, încredere 1,0; împărțire pe lucrări, nu pe pagini.",
+  "Cântări liturgice: încredere medie 0,771 ca pondere, nu filtru; fthorele doar pe familie; tokenii compuși cer mapare spre Neanes la generare.",
+  "Augmentările de test servesc evaluării pe imagini degradate, nu antrenării.",
+  "Scorul de structură pe test nu e acuratețea modelului de citire; aceea se măsoară din predicții înghețate vs copii verificate."
+ ]
+}
