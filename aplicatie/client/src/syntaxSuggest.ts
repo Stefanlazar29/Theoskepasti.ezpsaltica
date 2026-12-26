@@ -14,9 +14,10 @@ export type SyntaxModel = ApiResponse<typeof api, "getSyntaxModel">;
 // fișier scos din antrenare: top-3 prinde 57,2% — atât, nu mai mult.
 // Numele din măsurătoare (camelCase byztex) sunt traduse aici în
 // numele canonice Kratima: kentimata = Kentemata,
-// oligonKentimataAbove = OligonPlusKentemata (forma frecventă),
-// oligonKentimataBelow = OligonPlusKentemataBelow (variantă distinctă,
-// aceeași glifă, rând propriu în tabel), runningElafron =
+// oligonKentimataAbove = KentemataPlusOligon (forma frecventă,
+// 2,76%), oligonKentimataBelow = OligonPlusKentemataBelow (variantă
+// distinctă, 1,82%; aceeași glifă E082 ca OligonPlusKentemata, care
+// primește aceleași continuări măsurate), runningElafron =
 // RunningElaphron. Rândul kentemata din măsurătoare cade pe aceeași
 // glifă ca kentimata, deci rămâne rândul formei frecvente.
 const MEASURED_NEXT: Record<string, [string, string, string]> = {
@@ -26,11 +27,12 @@ const MEASURED_NEXT: Record<string, [string, string, string]> = {
   Hyporoe: ["Oligon", "Apostrophos", "Kentemata"],
   OligonPlusKentimaBelow: ["Apostrophos", "Hyporoe", "Ison"],
   Kentemata: ["Ison", "Oligon", "OligonPlusKentimaBelow"],
-  OligonPlusKentemata: ["Apostrophos", "Ison", "Elaphron"],
+  KentemataPlusOligon: ["Apostrophos", "Ison", "Elaphron"],
+  OligonPlusKentemata: ["Apostrophos", "Ison", "OligonPlusKentimaBelow"],
   OligonPlusKentemataBelow: ["Apostrophos", "Ison", "OligonPlusKentimaBelow"],
   Petasti: ["Apostrophos", "Hyporoe", "Elaphron"],
   RunningElaphron: ["Oligon", "Ison", "Apostrophos"],
-  Elaphron: ["Oligon", "Ison", "OligonPlusKentemata"],
+  Elaphron: ["Oligon", "Ison", "KentemataPlusOligon"],
   OligonPlusApostrophosPlusKentemata: ["Apostrophos", "Ison", "Elaphron"],
   OligonPlusIsonPlusKentemata: [
     "Ison", "Apostrophos", "OligonPlusApostrophosPlusKentemata",
@@ -51,7 +53,8 @@ const Q_CANON: Record<string, string> = {
 // Cele 3 continuări probabile după neuma dată, din tabelul măsurat;
 // pentru neume din afara tabelului, fallback apostrof–ison–oligon.
 export function measuredNext(q: string | undefined): string[] {
-  if (!q || q === "Cross" || q === "Breath" || q === "Stavros") return [];
+  if (!q || q === "Cross" || q === "Breath" || q === "Stavros"
+    || q.startsWith("VareiaDotted") || q.startsWith("Leimma")) return [];
   const canon = Q_CANON[q] ?? q;
   return [...(MEASURED_NEXT[canon] ?? MEASURED_FALLBACK)];
 }

@@ -390,16 +390,19 @@
   }
 }
 
-/* Telefon: scrierea e o bandă compactă fixată jos, deasupra chatului,
-   cu înălțime limitată și derulare internă în două zone: antetul
-   (moduri, acțiuni, selecție) plafonat, cu scroll propriu când crește,
-   și corpul cu neumele, care derulează separat. Așa partitura cu
-   cursorul, neumele paletei și câmpul de chat se văd simultan, iar
-   chatul închis rămâne o bară joasă (antet + câmp) sub paletă. */
+/* Telefon: scrierea e o bandă joasă fixată jos, deasupra chatului
+   redus la căutare + câmp de scriere, ca partitura să ocupe circa
+   jumătate din înălțime în timpul scrierii (măsurat la 390×758:
+   bară de sus un rând + bandă ~21,5dvh + chat închis ~100px, restul
+   partitură, cu cel puțin 3 rânduri de neume vizibile simultan cu
+   primul rând al paletei și câmpul de chat). Antetul paletei
+   (primul rând + Repetă, acțiuni, selecție) e plafonat, cu scroll
+   propriu când crește; corpul cu neumele derulează separat și
+   păstrează mereu o fâșie vizibilă (silaba / primul grup). */
 @media (max-width: 1023px) {
   .writing-dock-inner {
-    height: min(32dvh, 300px);
-    max-height: min(32dvh, 300px);
+    height: min(21.5dvh, 184px);
+    max-height: min(21.5dvh, 184px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -411,31 +414,36 @@
        selecție rămân vizibile); dacă crește peste plafon, derulează
        el însuși, iar corpul cu neumele păstrează restul benzii. */
     flex: 0 0 auto;
-    max-height: 62%;
+    max-height: calc(100% - 34px);
     overflow-y: auto;
     overflow-x: hidden;
     margin: 0;
-    padding: 6px 8px;
+    padding: 5px 8px;
   }
-  .palette-head button { padding-top: 4px; padding-bottom: 4px; }
-  /* Acțiunile (cursor, Șterge, Undo/Redo, Copiază/Lipește) stau pe un
-     singur rând derulabil lateral, nu pe două rânduri care mănâncă
-     din înălțimea benzii și ascund neumele. */
+  .palette-head button { padding-top: 3px; padding-bottom: 3px; }
+  /* Acțiunile (cursor, Șterge, Undo/Redo, Copiază/Lipește) încap pe
+     un singur rând vizibil, fără scroll orizontal ascuns: etichetele
+     lungi sunt iconițe pe telefon, Șterge rămâne scris. */
   .palette-actions {
     flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    overflow: visible;
   }
-  .palette-actions::-webkit-scrollbar { display: none; }
-  .palette-actions > * { flex-shrink: 0; }
   .palette-body {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 6px 8px 8px;
+    padding: 4px 8px 6px;
+  }
+  /* Pagina pe telefon: marginile sus/jos nu consumă fâșia de scriere
+     (pe desktop și la tipărire rămân cele din setările fișierului). */
+  .score-page {
+    padding-top: 10px !important;
+    padding-bottom: 12px !important;
+  }
+  /* Sfârșitul partiturii nu rămâne sub benzile fixe. */
+  .editor-root {
+    padding-bottom: calc(var(--dock-total, 300px) + 12px);
   }
   /* Silaba și reglajul fin pe același rând compact, ca semnele de sub
      ele să rămână vizibile în bandă când o neumă e selectată. */
@@ -465,8 +473,8 @@
   .contextual-box { padding: 6px; margin-bottom: 6px; }
   .contextual-box h3, .contextual-box > p { display: none; }
   .palette-search input { min-height: 1.75rem; }
-  .chat-dock input { min-height: 1.95rem; }
-  .chat-dock button { min-height: 1.95rem; }
-  .writing-dock button { min-height: 1.95rem; }
-  .writing-dock input { min-height: 1.95rem; }
+  .chat-dock input { min-height: 1.7rem; }
+  .chat-dock button { min-height: 1.7rem; }
+  .writing-dock button { min-height: 1.7rem; }
+  .writing-dock input { min-height: 1.7rem; }
 }

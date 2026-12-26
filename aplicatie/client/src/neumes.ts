@@ -262,8 +262,12 @@ export const GLYPH: Record<string, string> = Object.fromEntries(
 );
 // Aliasuri pentru nume întâlnite în fișiere .byzx / versiuni mai vechi.
 GLYPH.RunningElafron = cp("E025");
-// Varianta below a oligonului cu kentemata (oligonKentimataBelow în
-// fișierele lui Stefan): aceeași glifă ca forma frecventă, identitate
+// Oligonul cu kentimata: în font, E082 = oligonKentimataBelow
+// (kentimata sub arc, OligonPlusKentemata) și E083 =
+// oligonKentimataAbove (kentimata deasupra arcului,
+// KentemataPlusOligon — forma mai frecventă în fișierele lui Stefan,
+// 2,76% față de 1,82% varianta jos). Varianta below din .byztex
+// (oligonKentimataBelow) are aceeași glifă E082, dar identitate
 // distinctă pentru predicția măsurată și dus-întors fără pierdere.
 GLYPH.OligonPlusKentemataBelow = cp("E082");
 GLYPH.PetastiPlusIson = cp("E040");
@@ -278,10 +282,25 @@ GLYPH.ApostrophosPlusSyndesmos = cp("E022");
 // (RestNode, durată 0) și închid fraza.
 GLYPH.Cross = cp("E0C0");
 GLYPH.Breath = cp("E0C1");
+// Vareia punctată (pauza scrisă ca vareia cu puncte, din fișierele
+// Neanes vechi: VareiaDotted, VareiaDotted2/3/4) și leimele au în
+// font glifele precompuse leimma1–leimma4 (E0E0–E0E3: forma vareiei
+// plus 0–3 puncte). Fără maparea aceasta se randau ca „?” în
+// partitură. VareiaDotted4 = leimma4 + un punct (leimmaDot, E0E4).
+GLYPH.Leimma1 = cp("E0E0");
+GLYPH.Leimma2 = cp("E0E1");
+GLYPH.Leimma3 = cp("E0E2");
+GLYPH.Leimma4 = cp("E0E3");
+GLYPH.VareiaDotted = cp("E0E1");
+GLYPH.VareiaDotted2 = cp("E0E2");
+GLYPH.VareiaDotted3 = cp("E0E3");
+GLYPH.VareiaDotted4 = cp("E0E3") + cp("E0E4");
 
 export const REST_NEUMES = ["Cross", "Breath"] as const;
 export function isRestNeume(el: ScoreElement | undefined): boolean {
-  return el?.type === "note" && (el.q === "Cross" || el.q === "Breath");
+  return el?.type === "note" && (el.q === "Cross" || el.q === "Breath"
+    || (el.q?.startsWith("VareiaDotted") ?? false)
+    || (el.q?.startsWith("Leimma") ?? false));
 }
 
 export const QUANTITATIVE_NAMES = QUANTITATIVE_TABLE.map(([name]) => name);
@@ -299,6 +318,14 @@ INTERVAL.OligonPlusHypsiliPlusKentimaHorizontal = 6;
 INTERVAL.ApostrophosPlusSyndesmos = -2;
 INTERVAL.Cross = 0;
 INTERVAL.Breath = 0;
+INTERVAL.Leimma1 = 0;
+INTERVAL.Leimma2 = 0;
+INTERVAL.Leimma3 = 0;
+INTERVAL.Leimma4 = 0;
+INTERVAL.VareiaDotted = 0;
+INTERVAL.VareiaDotted2 = 0;
+INTERVAL.VareiaDotted3 = 0;
+INTERVAL.VareiaDotted4 = 0;
 
 const NAME_TOKEN_RO: Record<string, string> = {
   Ison: "ison", Oligon: "oligon", Petasti: "petasti", Apostrophos: "apostrof",
@@ -317,9 +344,17 @@ const NAME_OVERRIDE_RO: Record<string, string> = {
   TripleHamili: "hamili triplu",
   RunningElaphron: "elafron alergător",
   OligonPlusKentima: "oligon + kentima (mijloc)",
-  KentemataPlusOligon: "kentemata + oligon (sus)",
-  OligonPlusKentemata: "oligon + kentemata (jos)",
-  OligonPlusKentemataBelow: "oligon + kentemata jos (variantă below)",
+  KentemataPlusOligon: "oligon + kentimata sus",
+  OligonPlusKentemata: "oligon + kentimata jos",
+  OligonPlusKentemataBelow: "oligon + kentimata jos (variantă below)",
+  VareiaDotted: "vareia punctată (pauză)",
+  VareiaDotted2: "vareia punctată 2 (pauză)",
+  VareiaDotted3: "vareia punctată 3 (pauză)",
+  VareiaDotted4: "vareia punctată 4 (pauză)",
+  Leimma1: "leima 1 timp (pauză)",
+  Leimma2: "leima 2 timpi (pauză)",
+  Leimma3: "leima 3 timpi (pauză)",
+  Leimma4: "leima 4 timpi (pauză)",
   PetastiHamili: "petasti + hamili",
 };
 
@@ -1088,8 +1123,8 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "PetastiPlusDoubleHamili", "PetastiPlusDoubleHamiliPlusApostrophos",
   ]),
   paletteGroup("Compuse — kentemata", [
-    "OligonPlusKentemata", "OligonPlusKentemataBelow",
-    "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
+    "KentemataPlusOligon", "OligonPlusKentemata",
+    "OligonPlusKentemataBelow", "OligonPlusIsonPlusKentemata",
     "OligonPlusKentimaPlusKentemata",
     "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
     "OligonPlusApostrophosPlusKentemata", "OligonPlusHyporoePlusKentemata",
@@ -1357,6 +1392,9 @@ export const GLYPH_ADVANCE_EM: Record<string, number> = {
   OligonPlusElaphronPlusApostrophosPlusKentemata: 2.077, OligonPlusHamiliPlusKentemata: 1.995, Cross: 0.457, Breath: 0.214,
   PetastiPlusIson: 1.318, PetastiPlusHamili: 1.236, PetastiPlusKentima: 1.236, OligonPlusHypsiliPlusKentimaHorizontal: 1.515,
   ApostrophosPlusSyndesmos: 1.177,
+  Leimma1: 0.61, Leimma2: 0.781, Leimma3: 0.976, Leimma4: 1.166,
+  VareiaDotted: 0.781, VareiaDotted2: 0.976, VareiaDotted3: 1.166,
+  VareiaDotted4: 1.399,
 };
 
 // Lățimea estimată a căsuței unui element, în em de neumă: avansul
@@ -1365,7 +1403,7 @@ export const GLYPH_ADVANCE_EM: Record<string, number> = {
 export function elementWidthEm(el: ScoreElement): number {
   if (el.type === "note") {
     const advance = GLYPH_ADVANCE_EM[el.q ?? ""] ?? 1.3;
-    if (el.q === "Cross" || el.q === "Breath") {
+    if (isRestNeume(el)) {
       return Math.max(advance + 0.22, 0.6);
     }
     const syllable = (el.lyrics ?? "").length * 0.3;
@@ -1722,7 +1760,7 @@ function byztexToStaff(data: Record<string, unknown>): {
     oligonKentimaBelow: "OligonPlusKentimaBelow",
     oligonKentimaAbove: "OligonPlusKentimaAbove",
     oligonKentimataBelow: "OligonPlusKentemataBelow",
-    oligonKentimataAbove: "OligonPlusKentemata",
+    oligonKentimataAbove: "KentemataPlusOligon",
     oligonApostrofosKentimata: "OligonPlusApostrophosPlusKentemata",
     oligonIsonKentimata: "OligonPlusIsonPlusKentemata",
     petastiOligon: "PetastiPlusOligon",

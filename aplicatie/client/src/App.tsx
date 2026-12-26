@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import {
   AlignJustify, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Brain,
-  Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Download, Flag,
+  Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste,
+  ClipboardType, Copy, Download, Flag,
   FileUp, FolderDown, GraduationCap, History, Library, Loader2,
   Images, ListMusic, MessageSquare, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
   Redo2, Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Undo2, Upload, Wrench, X
@@ -1149,26 +1150,72 @@ function Editor({ state, docData, onSelectDocument }: {
   };
 
   const scrollToElement = (index: number) => {
-    window.requestAnimationFrame(() => {
-      const el = document.querySelector(`[data-score-index="${index}"]`);
-      if (!el) return;
-      // Pe telefon cursorul se centrează în zona de partitură vizibilă
-      // deasupra benzii de scriere + chatului, nu în centrul ecranului
-      // (care ar cădea sub paletă). Dacă e deja vizibil acolo, nu mișcăm
-      // pagina sub degetul lui Stefan.
-      if (window.innerWidth < 1024) {
-        const rect = el.getBoundingClientRect();
-        const center = rect.top + rect.height / 2;
-        const visibleBottom = window.innerHeight
-          - dockHeights.writing - dockHeights.chat - 12;
-        if (center > 104 && center < visibleBottom) return;
-        const target = (96 + Math.max(visibleBottom, 160)) / 2;
-        window.scrollBy({ top: center - target, behavior: "smooth" });
-        return;
-      }
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
+    // După inserare, elementul nou și benzile redimensionate (rândul de
+    // selecție din paletă) trebuie să fie deja în DOM: programăm prin
+    // rAF și, ca rezervă, prin temporizator (rAF poate întârzia mult
+    // când pagina nu se compune continuu, ex. în fundal).
+    const run = () => {
+        const el = document.querySelector(`[data-score-index="${index}"]`);
+        if (!el) return;
+        // Pe telefon cursorul se centrează în zona de partitură vizibilă
+        // deasupra benzii de scriere + chatului, nu în centrul ecranului
+        // (care ar cădea sub paletă). Dacă e deja vizibil acolo, nu mișcăm
+        // pagina sub degetul lui Stefan.
+        if (window.innerWidth < 1024) {
+          const bringIntoStrip = () => {
+            const node = document.querySelector(`[data-score-index="${index}"]`);
+            if (!node) return;
+            const rect = node.getBoundingClientRect();
+            const center = rect.top + rect.height / 2;
+            const writing = writingDockRef.current?.offsetHeight
+              ?? dockHeights.writing;
+            const chat = chatDockRef.current?.offsetHeight
+              ?? dockHeights.chat;
+            const visibleBottom = window.innerHeight - writing - chat - 12;
+            if (center > 56 && center < visibleBottom) return;
+            const target = (48 + Math.max(visibleBottom, 160)) / 2;
+            const delta = center - target;
+            // Salt lung (ex. adăugare la sfârșitul partiturii): instant,
+            // altfel derularea lină se pierde pe drum; aproape: lin.
+            // scrollIntoView mișcă toți strămoșii derulabili (fereastra
+            // și containerul partiturii), apoi corectăm spre ținta din
+            // fâșia liberă, deasupra benzilor fixe.
+            const behavior = Math.abs(delta) > window.innerHeight
+              ? "auto" as const : "smooth" as const;
+            node.scrollIntoView({ block: "center", behavior });
+            const after = node.getBoundingClientRect();
+            const correction = after.top + after.height / 2 - target;
+            if (Math.abs(correction) > 4) {
+              window.scrollBy({ top: correction, behavior: "auto" });
+              scoreScrollRef.current?.scrollBy({ top: correction, behavior: "auto" });
+            }
+          };
+          bringIntoStrip();
+          // O a doua verificare după ce benzile și salvarea s-au așezat:
+          // dacă rândul a rămas sub benzi, îl aducem în fâșia liberă.
+          window.setTimeout(bringIntoStrip, 380);
+          return;
+        }
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.requestAnimationFrame(() => window.requestAnimationFrame(run));
+    window.setTimeout(run, 90);
   };
+
+  // La deschiderea documentului pe telefon, rândul cu primele neume
+  // intră în fâșia liberă de deasupra benzilor (dacă titlul e înalt,
+  // pagina derulează puțin; dacă rândurile se văd deja, nu mișcăm nimic).
+  const openedDocRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (openedDocRef.current === doc.id) return;
+    openedDocRef.current = doc.id;
+    if (window.innerWidth >= 1024) return;
+    const firstNote = elements.findIndex((el) => el.type === "note");
+    if (firstNote < 0) return;
+    const timer = window.setTimeout(() => scrollToElement(firstNote), 400);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc.id]);
 
   // „Greșeli”: selectează automat, pe rând, elementele cu probleme.
   const openIssues = () => {
@@ -1643,6 +1690,7 @@ function Editor({ state, docData, onSelectDocument }: {
       setSelection({ start: at, end: at });
       setPredictionAnchorId(newNote.id);
       noticePresetsApplied(applied);
+      scrollToElement(at);
       return;
     }
     const at = Math.max(selection.start, selection.end);
@@ -1682,6 +1730,7 @@ function Editor({ state, docData, onSelectDocument }: {
       setSelection({ start: at + 1, end: at + 1 });
       setPredictionAnchorId(elements[at + 1]?.id ?? null);
       noticePresetsApplied(appliedHere);
+      scrollToElement(at + 1);
       return;
     }
     const next = [...elements];
@@ -1690,6 +1739,7 @@ function Editor({ state, docData, onSelectDocument }: {
     setSelection({ start: at + 1, end: at + 1 });
     setPredictionAnchorId(newNote.id);
     noticePresetsApplied(applied);
+    scrollToElement(at + 1);
   };
 
   // Mutarea selecției în partitură (stânga/dreapta), înregistrată în
@@ -1933,6 +1983,7 @@ function Editor({ state, docData, onSelectDocument }: {
     setNotice(`Martirie ${note} (${NOTE_GREEK[note] ?? note}) inserată, roșie, `
       + `cu rădăcina genului ${modeVariant.genus}. Verific-o contra sunetului `
       + "calculat cu butonul „Verifică martiriile”.");
+    scrollToElement(insertAt);
   };
 
   // Selector de glasuri: setează scara, martiria inițială, isonul și
@@ -2078,6 +2129,7 @@ function Editor({ state, docData, onSelectDocument }: {
     updateElements(next, { suppressOffsetLearning: true });
     noticePresetsApplied(applied);
     setSelection({ start: insertAt, end: insertAt });
+    scrollToElement(insertAt);
   };
 
   // Martiriile, strict: fiecare martirie e verificată față de ihosul ei
@@ -3311,13 +3363,15 @@ function Editor({ state, docData, onSelectDocument }: {
   // măsurată pe cele 7 fișiere Neanes ale lui Stefan (8.814 note):
   // primele 10 neume = 82,5% din scriere, dintr-o apăsare.
   // Ordinea măsurată: apostrofos, ison, oligon, yporroi,
-  // oligon+kentima jos, kentimata, oligon+kentimata, petasti,
+  // oligon+kentima jos, kentimata, oligon+kentimata SUS
+  // (KentemataPlusOligon, 2,76% — varianta jos, 1,82%, rămâne în
+  // paleta completă și la import/export, distinctă), petasti,
   // elafron alergător, elafron. Procentele afișate sunt doar cele
-  // măsurate (primele trei și totalul rândului, 82,5%).
+  // măsurate (primele trei, chip-ul 7 și totalul rândului, 82,5%).
   const PRIORITY_NEUMES: Array<[string, string]> = [
     ["Apostrophos", "28,6%"], ["Ison", "18,5%"], ["Oligon", "14,9%"],
     ["Hyporoe", ""], ["OligonPlusKentimaBelow", ""],
-    ["Kentemata", ""], ["OligonPlusKentemata", ""],
+    ["Kentemata", ""], ["KentemataPlusOligon", "2,8%"],
     ["Petasti", ""], ["RunningElaphron", ""], ["Elaphron", ""],
   ];
   // „Repetă”: inserează aceeași neumă cantitativă ca precedenta
@@ -3327,8 +3381,7 @@ function Editor({ state, docData, onSelectDocument }: {
     const upto = selection ? selection.end : elements.length - 1;
     for (let i = Math.min(upto, elements.length - 1); i >= 0; i -= 1) {
       const el = elements[i];
-      if (el?.type === "note" && el.q
-        && el.q !== "Cross" && el.q !== "Breath"
+      if (el?.type === "note" && el.q && !isRestNeume(el)
         && el.q !== "Stavros") return canonNeumeQ(el.q);
     }
     return null;
@@ -3356,6 +3409,7 @@ function Editor({ state, docData, onSelectDocument }: {
     setSelection({ start: at + inserted.length - 1, end: at + inserted.length - 1 });
     setPredictionAnchorId(inserted[inserted.length - 1]?.id ?? null);
     setNotice(`Am scris ${label}. Cursorul a avansat; Undo anulează.`);
+    scrollToElement(at + inserted.length - 1);
   };
   const commitSyllable = (advance: boolean) => {
     if (!selection || selection.start !== selection.end) return;
@@ -3483,10 +3537,10 @@ function Editor({ state, docData, onSelectDocument }: {
   const selectionTools = (
     <>
             {single?.type === "note" && (
-              <form className="mt-2 flex items-center gap-1.5"
+              <form className="mt-0 flex items-center gap-1.5 lg:mt-2"
                 aria-label="Silaba de sub neuma selectată"
                 onSubmit={(e) => { e.preventDefault(); commitSyllable(true); }}>
-                <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-[var(--gold)] bg-[var(--paper)] px-2 py-1">
+                <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-[var(--gold)] bg-[var(--paper)] px-2 py-0.5 lg:py-1">
                   <span className="shrink-0 text-[11px] font-semibold text-[var(--dim)]">Silabă</span>
                   <input value={syllableDraft}
                     onChange={(e) => setSyllableDraft(e.target.value)}
@@ -3590,14 +3644,28 @@ function Editor({ state, docData, onSelectDocument }: {
       style={{ "--writing-bottom": `${dockHeights.chat + 6}px` } as CSSProperties}>
       <div className="writing-dock-inner palette-scroll rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:rounded-xl lg:shadow-none">
         <div className="palette-head sticky top-0 z-[1] -m-2 mb-2 border-b border-[var(--border)] bg-[var(--surface)] p-2 pb-2">
-          <h2 className="flex items-center gap-2 font-ui text-sm font-bold">
-            <Music size={16} className="shrink-0 text-[var(--accent)]" /> Scriere
+          <h2 className="flex items-center gap-1.5 font-ui text-sm font-bold lg:gap-2">
+            <Music size={16} className="shrink-0 text-[var(--accent)]" />
+            <span className="hidden min-[420px]:inline">Scriere</span>
             <span className="min-w-0 flex-1 truncate text-xs font-normal text-[var(--dim)]" role="status">
               {selection
                 ? selectionLabel
                 : entryPoint === "start"
                   ? "Cursor: începutul partiturii"
                   : "Cursor: sfârșitul partiturii — atinge o neumă ca s-o selectezi"}
+            </span>
+            {/* Pe telefon modurile stau în rândul de titlu, ca banda să
+                rămână joasă și partitura să aibă loc; pe desktop au
+                rândul lor, ca înainte. */}
+            <span className="flex shrink-0 gap-0.5 lg:hidden" role="group"
+              aria-label="Modul de scriere Neanes (telefon)">
+              {([["auto", "Auto", "Pe rând · Auto"], ["insert", "Insert", "Adaugă · Insert"], ["single", "Single", "Înlocuiește · Single"]] as const).map(([m, short, label]) => (
+                <button key={m} type="button" onClick={() => setPaletteMode(m)}
+                  aria-pressed={paletteMode === m} aria-label={label}
+                  className={`rounded-md px-1.5 py-1 font-ui text-[10px] font-semibold ${paletteMode === m ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+                  {short}
+                </button>
+              ))}
             </span>
             <button type="button" onClick={() => setShowPaletteSearch((v) => !v)}
               aria-expanded={showPaletteSearch}
@@ -3623,22 +3691,38 @@ function Editor({ state, docData, onSelectDocument }: {
               )}
             </label>
           )}
-          <div aria-label="Neume prioritare, cele mai scrise de tine (82,5% din scriere)"
-            className="mt-1.5 grid grid-cols-10 gap-1">
-            {PRIORITY_NEUMES.map(([q, pct]) => (
-              <button key={q} type="button"
-                title={pct
-                  ? `${neumeName(q)} — ${pct} din scrierea ta (8.814 note Neanes)`
-                  : `${neumeName(q)} — în primele 10 neume ale tale (82,5% din scriere, 8.814 note Neanes)`}
-                aria-label={`Neuma prioritară ${neumeName(q)}`}
-                onClick={() => applyPalette(q)}
-                className="flex items-center justify-center overflow-hidden rounded-md border border-[var(--gold)] bg-[var(--paper)] px-0.5 py-1 text-[var(--paper-ink)] hover:bg-[var(--gold-soft)]">
-                <span className="font-neanes text-[19px] leading-none">{GLYPH[q] ?? "?"}</span>
-              </button>
-            ))}
+          <div className="mt-1 flex items-stretch gap-1 lg:mt-1.5">
+            <div aria-label="Neume prioritare, cele mai scrise de tine (82,5% din scriere)"
+              className="grid min-w-0 flex-1 grid-cols-10 gap-1">
+              {PRIORITY_NEUMES.map(([q, pct]) => (
+                <button key={q} type="button"
+                  title={pct
+                    ? `${neumeName(q)} — ${pct} din scrierea ta (8.814 note Neanes)`
+                    : `${neumeName(q)} — în primele 10 neume ale tale (82,5% din scriere, 8.814 note Neanes)`}
+                  aria-label={`Neuma prioritară ${neumeName(q)}`}
+                  onClick={() => applyPalette(q)}
+                  className="flex items-center justify-center overflow-hidden rounded-md border border-[var(--gold)] bg-[var(--paper)] px-0.5 py-1 text-[var(--paper-ink)] hover:bg-[var(--gold-soft)]">
+                  <span className="font-neanes text-[17px] leading-none lg:text-[19px]">{GLYPH[q] ?? "?"}</span>
+                </button>
+              ))}
+            </div>
+            {/* Repetă (Q) în primul rând, pe telefon; pe desktop stă
+                în rândul de continuări, ca înainte. */}
+            <button type="button" disabled={!repeatQ}
+              onClick={insertRepeat}
+              title="Repetă aceeași neumă ca precedenta (17,1% din tranziții; tasta Q)"
+              aria-label={repeatQ
+                ? `Repetă (Q): ${neumeName(repeatQ)}`
+                : "Repetă (Q)"}
+              className="flex shrink-0 items-center gap-0.5 rounded-md border border-[var(--gold)] bg-[var(--paper)] px-1.5 py-1 font-ui text-[11px] font-semibold text-[var(--paper-ink)] disabled:opacity-40 lg:hidden">
+              <span className="font-neanes text-[16px] leading-none" aria-hidden>
+                {repeatQ ? GLYPH[repeatQ] ?? "?" : "↻"}
+              </span>
+              Q
+            </button>
           </div>
           {(
-            <div aria-label="Continuări probabile și Repetă" className="mt-1.5 flex flex-nowrap items-center gap-1 font-ui text-[11px]">
+            <div aria-label="Continuări probabile și Repetă" className="mt-1.5 hidden flex-nowrap items-center gap-1 font-ui text-[11px] lg:flex">
               {predictionChips.length > 0 && (
                 <>
                   <span className="shrink-0 text-[var(--dim)]">Continuă:</span>
@@ -3671,7 +3755,7 @@ function Editor({ state, docData, onSelectDocument }: {
             </button>
             </div>
           )}
-          <div className="mt-1.5 grid grid-cols-3 gap-1 font-ui text-[11px]" role="group" aria-label="Modul de scriere Neanes: Auto, Insert sau Single">
+          <div className="mt-1.5 hidden grid-cols-3 gap-1 font-ui text-[11px] lg:grid" role="group" aria-label="Modul de scriere Neanes: Auto, Insert sau Single">
             {([["auto", "Pe rând · Auto"], ["insert", "Adaugă · Insert"], ["single", "Înlocuiește · Single"]] as const).map(([m, label]) => (
               <button key={m} type="button" onClick={() => setPaletteMode(m)} aria-pressed={paletteMode === m}
                 title={m === "auto" ? "Auto: scrie și avansează la următoarea poziție" : m === "insert" ? "Insert: pune semnul nou după cursor, fără să înlocuiască" : "Single: schimbă doar neuma selectată, cursorul nu avansează"}
@@ -3680,52 +3764,70 @@ function Editor({ state, docData, onSelectDocument }: {
               </button>
             ))}
           </div>
-          <div className="palette-actions mt-1.5 flex flex-wrap items-center gap-1 font-ui text-xs">
+          <div className="palette-actions mt-1 flex flex-wrap items-center gap-1 font-ui text-xs lg:mt-1.5">
             <button type="button" onClick={() => moveCursor(-1)}
               aria-label="Cursorul la elementul anterior"
-              className="flex items-center rounded-lg border border-[var(--border)] px-2 py-2">
+              className="flex shrink-0 items-center rounded-lg border border-[var(--border)] px-1.5 py-1.5 lg:px-2 lg:py-2">
               <ChevronLeft size={16} />
             </button>
             <button type="button" onClick={() => moveCursor(1)}
               aria-label="Cursorul la elementul următor"
-              className="flex items-center rounded-lg border border-[var(--border)] px-2 py-2">
+              className="flex shrink-0 items-center rounded-lg border border-[var(--border)] px-1.5 py-1.5 lg:px-2 lg:py-2">
               <ChevronRight size={16} />
             </button>
             <button type="button" onClick={deleteSelection} disabled={!selection}
               aria-label="Șterge elementul selectat"
-              className="flex min-w-[104px] flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--rubric)] px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
+              className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--rubric)] px-2 py-1.5 text-sm font-semibold text-white disabled:opacity-40 lg:min-w-[104px] lg:px-3 lg:py-2">
               <Trash2 size={16} /> Șterge
             </button>
             <button type="button" onClick={() => undo()} disabled={!canUndo}
-              aria-label="Anulează ultima schimbare (Undo)"
-              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-2 disabled:opacity-40">
-              <Undo2 size={15} /> Undo
+              aria-label="Anulează ultima schimbare (Undo)" title="Undo"
+              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-1.5 py-1.5 disabled:opacity-40 lg:px-2 lg:py-2">
+              <Undo2 size={15} /> <span className="hidden lg:inline">Undo</span>
             </button>
             <button type="button" onClick={() => redo()} disabled={!canRedo}
-              aria-label="Refă schimbarea anulată (Redo)"
-              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-2 disabled:opacity-40">
-              <Redo2 size={15} /> Redo
+              aria-label="Refă schimbarea anulată (Redo)" title="Redo"
+              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-1.5 py-1.5 disabled:opacity-40 lg:px-2 lg:py-2">
+              <Redo2 size={15} /> <span className="hidden lg:inline">Redo</span>
             </button>
             <button type="button" onClick={() => copySelection(false)} disabled={!selection}
-              className="flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 disabled:opacity-40">
-              <Copy size={13} /> Copiază
+              aria-label="Copiază selecția" title="Copiază"
+              className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-1.5 py-1.5 disabled:opacity-40 lg:px-2 lg:py-1">
+              <Copy size={14} /> <span className="hidden lg:inline">Copiază</span>
             </button>
             <button type="button" onClick={() => pasteClipboard(false)}
-              className="rounded-md border border-[var(--border)] px-2 py-1">
-              Lipește
+              aria-label="Lipește" title="Lipește"
+              className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-1.5 py-1.5 lg:px-2 lg:py-1">
+              <ClipboardPaste size={14} className="lg:hidden" />
+              <span className="hidden lg:inline">Lipește</span>
             </button>
             <button type="button" onClick={() => pasteClipboard(true)}
-              className="rounded-md border border-[var(--border)] px-2 py-1">
-              Lipește cu silabe
+              aria-label="Lipește cu silabe" title="Lipește cu silabe"
+              className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-1.5 py-1.5 lg:px-2 lg:py-1">
+              <ClipboardType size={14} className="lg:hidden" />
+              <span className="hidden lg:inline">Lipește cu silabe</span>
             </button>
           </div>
           {selection && (
-            <div aria-label="Acțiuni pentru selecție" className="mt-1.5 font-ui text-sm">
-            <div className="flex items-center gap-2">
+            <div aria-label="Acțiuni pentru selecție" className="mt-1 font-ui text-sm lg:mt-1.5">
+            <div className="flex items-center gap-1.5 lg:gap-2">
               <span className="inline-block h-3 w-3 shrink-0 rounded-sm bg-[var(--gold)]" aria-hidden />
-              <span className="min-w-0 flex-1 truncate font-semibold">{selectionLabel}</span>
+              <span className="min-w-0 flex-1 truncate text-xs font-semibold lg:text-sm">{selectionLabel}</span>
+              {/* Chip-urile de predicție (maxim 3) pe telefon: în rândul
+                  selecției, deasupra paletei, nu în Chat. */}
+              {predictionChips.map((q) => (
+                <button key={q} type="button"
+                  title={`După ${neumeName(single?.q)} urmează des ${neumeName(q)} în fișierele tale (top-3 prinde 57,2% pe fișier nou)`}
+                  aria-label={`Continuare probabilă: ${neumeName(q)}`}
+                  onClick={() => insertSyntaxSequence([q], neumeName(q))}
+                  className="flex shrink-0 items-center rounded-full border border-[var(--gold)] bg-[var(--paper)] px-1.5 py-0.5 text-[var(--paper-ink)] lg:hidden">
+                  <span className="font-neanes text-[16px] leading-none">
+                    {GLYPH[q] ?? "?"}
+                  </span>
+                </button>
+              ))}
               <button type="button" onClick={() => setExtendMode((v) => !v)} aria-pressed={extendMode}
-                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs ${extendMode ? "bg-[var(--gold)] font-semibold text-black" : "border border-[var(--border)]"}`}>
+                className={`shrink-0 rounded-lg px-2 py-1 text-[11px] lg:px-2.5 lg:py-1.5 lg:text-xs ${extendMode ? "bg-[var(--gold)] font-semibold text-black" : "border border-[var(--border)]"}`}>
                 {extendMode ? "Atinge ultima neumă…" : "Extinde selecția"}
               </button>
               <button type="button" aria-label="Deselectează"
@@ -3971,28 +4073,31 @@ function Editor({ state, docData, onSelectDocument }: {
   );
 
   return (
-    <div className="mx-auto max-w-[1800px] px-2 pb-4 pt-2 sm:px-3">
+    <div className="editor-root mx-auto max-w-[1800px] px-2 pb-4 pt-1 sm:px-3 lg:pt-2"
+      style={{ "--dock-total": `${dockHeights.writing + dockHeights.chat + 6}px` } as CSSProperties}>
       {/* Bara de instrumente a documentului */}
-      <header aria-label="Toolbar principal" className="no-print flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
+      <header aria-label="Toolbar principal" className="no-print flex flex-nowrap items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 sm:gap-2 sm:px-3 lg:flex-wrap lg:py-2">
         <label className="sr-only" htmlFor="doc-select">Document deschis</label>
         <select id="doc-select" value={doc.id} aria-label="Document deschis"
           onChange={(e) => onSelectDocument(Number(e.target.value))}
-          className="min-w-0 flex-[1_1_170px] rounded-lg sm:max-w-[320px] sm:flex-1 border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 font-ui text-sm">
+          className="h-8 min-h-0 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 font-ui text-sm sm:max-w-[320px] lg:h-auto lg:py-1.5">
           {state.documents.map((d) => (
             <option key={d.id} value={d.id}>{d.title}</option>
           ))}
         </select>
         <button type="button" onClick={() => newDocument.mutate()} disabled={newDocument.isPending}
-          className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 font-ui text-sm">
-          <Plus size={16} /> Nou
+          aria-label="Document nou" title="Nou"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 font-ui text-sm lg:h-auto lg:px-2.5 lg:py-1.5">
+          <Plus size={16} /> <span className="hidden lg:inline">Nou</span>
         </button>
         <button type="button" onClick={() => transcribeInputRef.current?.click()}
           disabled={transcribe.isPending || intake.isPending}
           title="Încarcă orice: partitură (PDF/poză) → transcriere; carte de teorie, tabel sau text → antrenarea automată a subagenților, cu articol propriu; .byzx → import Neanes"
-          className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-ui text-sm font-medium text-[var(--on-accent)]">
+          aria-label="Încarcă partitură, carte, tabel, text sau fișier Neanes"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--accent)] px-2 py-1 font-ui text-sm font-medium text-[var(--on-accent)] lg:h-auto lg:px-2.5 lg:py-1.5">
           {transcribe.isPending || intake.isPending
             ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-          Încarcă
+          <span className="hidden lg:inline">Încarcă</span>
         </button>
         <input ref={transcribeInputRef} type="file"
           accept="image/png,image/jpeg,image/webp,application/pdf,.byzx,.byztex,.byz,.json,.txt,.md"
@@ -4002,8 +4107,9 @@ function Editor({ state, docData, onSelectDocument }: {
         <input ref={importInputRef} type="file" accept=".byzx,.byztex,.byz,.json" className="hidden"
           aria-label="Deschide fișier Neanes .byzx sau .byztex" onChange={(e) => void onImportFile(e)} />
         <button type="button" onClick={() => setShowTools((v) => !v)} aria-expanded={showTools}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${showTools ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-          <Wrench size={16} /> Instrumente
+          aria-label="Instrumente" title="Instrumente"
+          className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${showTools ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <Wrench size={16} /> <span className="hidden lg:inline">Instrumente</span>
         </button>
         <button type="button" onClick={() => {
             if (issuesActive) { setIssuesActive(false); return; }
@@ -4018,12 +4124,15 @@ function Editor({ state, docData, onSelectDocument }: {
           aria-pressed={issuesActive}
           aria-label={issuesActive ? "Închide fereastra de sugestii" : "Deschide fereastra de sugestii galbene"}
           title="Sugestii galbene, nu greșeli: flag-urile apar doar cât fereastra e deschisă; la scriere normală partitura rămâne curată, ca în Neanes"
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${issuesActive ? "bg-[#facc15] text-[#422006]" : "border border-[#d9a400] bg-[#fff7cc] text-[#5c4300]"}`}>
-          <Flag size={16} fill="currentColor" /> Sugestii{correctionSuggestions.length > 0 ? ` (${correctionSuggestions.length})` : ""}
+          className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${issuesActive ? "bg-[#facc15] text-[#422006]" : "border border-[#d9a400] bg-[#fff7cc] text-[#5c4300]"}`}>
+          <Flag size={16} fill="currentColor" />
+          <span className="hidden lg:inline">Sugestii</span>
+          {correctionSuggestions.length > 0 ? ` (${correctionSuggestions.length})` : ""}
         </button>
         <button type="button" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-ui text-sm font-medium ${showSettings ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
-          <Settings size={16} /> Setări
+          aria-label="Setări" title="Setări"
+          className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${showSettings ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
+          <Settings size={16} /> <span className="hidden lg:inline">Setări</span>
         </button>
         <span className="hidden font-ui text-xs text-[var(--dim)] min-[480px]:inline" role="status">
           {save.isPending ? "Se salvează…" : dirty ? "Se salvează automat…" : "Salvat"}
@@ -4189,7 +4298,7 @@ function Editor({ state, docData, onSelectDocument }: {
       )}
 
       {notice && (
-        <p role="status" className="no-print mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-3 py-2 font-ui text-sm">
+        <p role="status" className="no-print mt-1.5 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2 py-1.5 font-ui text-xs lg:mt-2 lg:px-3 lg:py-2 lg:text-sm">
           {notice}
           <button type="button" aria-label="Închide mesajul" onClick={() => setNotice("")}
             className="ml-2 align-middle"><X size={15} /></button>
@@ -4404,6 +4513,20 @@ function Editor({ state, docData, onSelectDocument }: {
           <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
             Alegerea glasului pune martiria inițială și isonul pe prima neumă.
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">Autor
+              <input id="settings-author" {...FIELDS.saveDocument.author} value={author}
+                placeholder="Autor" aria-label="Autorul partiturii"
+                onChange={(e) => { setAuthor(e.target.value); setDirty(true); }}
+                className="w-44 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+            </label>
+            <label className="flex items-center gap-2">Glas (text pe pagină)
+              <input id="settings-mode" {...FIELDS.saveDocument.mode} value={mode}
+                placeholder="glas" aria-label="Glasul scris pe pagină"
+                onChange={(e) => { setMode(e.target.value); setDirty(true); }}
+                className="w-32 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+            </label>
+          </div>
           <h3 className="mt-4 font-semibold">Modelul AI</h3>
           <div className="mt-1 rounded-lg border border-[var(--rubric)] bg-[var(--surface-2)] px-3 py-2 text-sm">
             <p className="flex items-center gap-1.5 font-semibold">
@@ -4821,24 +4944,24 @@ function Editor({ state, docData, onSelectDocument }: {
                       </p>
                     )}
                     {pageIndex === 0 && (
-                      <div className="mb-1 text-center">
+                      <div className="mb-0.5 text-center lg:mb-1">
                         <label className="sr-only" htmlFor="doc-title">Titlul partiturii</label>
                         <input id="doc-title" {...FIELDS.saveDocument.title} value={title}
                           onChange={(e) => { setTitle(e.target.value); setDirty(true); }}
                           style={{ fontSize: "max(12px, min(26px, 3.42cqw))" }}
-                          className="font-greek w-full bg-transparent text-center font-bold uppercase tracking-normal outline-none focus:bg-[rgba(169,126,18,0.08)] sm:tracking-wide" />
+                          className="font-greek h-7 min-h-0 w-full bg-transparent text-center font-bold uppercase tracking-normal outline-none focus:bg-[rgba(169,126,18,0.08)] sm:tracking-wide lg:h-auto" />
                         {!pageSetup.cleanSheet && (
-                        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        <div className={`mt-0.5 flex-nowrap items-center justify-center gap-x-2 lg:mt-1 lg:flex lg:flex-wrap lg:gap-x-3 lg:gap-y-1 ${author.trim() || mode.trim() ? "flex" : "hidden"}`}>
                           <label className="sr-only" htmlFor="doc-author">Autor</label>
                           <input id="doc-author" {...FIELDS.saveDocument.author} value={author} placeholder="Autor"
                             onChange={(e) => { setAuthor(e.target.value); setDirty(true); }}
                             style={{ fontSize: "max(11px, min(16px, 2.11cqw))" }}
-                            className="font-greek w-56 max-w-[60%] bg-transparent text-center italic outline-none focus:bg-[rgba(169,126,18,0.08)]" />
+                            className="font-greek h-6 min-h-0 min-w-0 flex-1 bg-transparent text-center italic outline-none focus:bg-[rgba(169,126,18,0.08)] lg:h-auto lg:w-56 lg:max-w-[60%] lg:flex-none" />
                           <label className="sr-only" htmlFor="doc-mode">Glas</label>
                           <input id="doc-mode" {...FIELDS.saveDocument.mode} value={mode} placeholder="glas"
                             onChange={(e) => { setMode(e.target.value); setDirty(true); }}
                             style={{ fontSize: "max(10px, min(14px, 1.84cqw))" }}
-                            className="w-32 max-w-[40%] bg-transparent text-center font-ui text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)]" />
+                            className="h-6 min-h-0 min-w-0 flex-1 bg-transparent text-center font-ui text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)] lg:h-auto lg:w-32 lg:max-w-[40%] lg:flex-none" />
                         </div>
                         )}
                       </div>
@@ -4936,7 +5059,7 @@ function Editor({ state, docData, onSelectDocument }: {
             extensibil. Știe mereu ce e selectat în partitură. */}
         <aside ref={chatDockRef} aria-label="Chat" className="chat-dock no-print pb-safe lg:pb-0">
           <div className={`flex flex-col rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:h-full lg:rounded-xl lg:shadow-none ${chatExpanded ? "h-[92dvh]" : ""}`}>
-            <h2 className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-1 font-ui text-sm font-semibold lg:py-2">
+            <h2 className="flex items-center gap-1.5 border-b border-[var(--border)] px-2 py-0 font-ui text-sm font-semibold lg:gap-2 lg:px-3 lg:py-2">
               <MessageSquare size={16} className="shrink-0 text-[var(--accent)]" /> Chat
               <span className="min-w-0 flex-1 truncate text-xs font-normal text-[var(--dim)]">
                 {selectionLabel || `${modeVariant.label} · atinge o neumă din partitură`}
@@ -4958,7 +5081,7 @@ function Editor({ state, docData, onSelectDocument }: {
                 {chatExpanded ? "Micșorează" : "Mărește"}
               </button>
             </h2>
-            <div className="flex min-h-0 flex-1 flex-col p-2 lg:p-3">
+            <div className="flex min-h-0 flex-1 flex-col p-1 lg:p-3">
               <ChatPanel
                 docId={doc.id}
                 docTitle={`${title} (${mode})`}
@@ -5122,7 +5245,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`Text ${el.content ?? ""}${flagLabel}`}
-        className={`element-box${boxed} relative w-full px-2 py-1 text-center ${selected ? "selected" : ""}`}>
+        className={`element-box${boxed} relative w-full px-2 py-0.5 text-center lg:py-1 ${selected ? "selected" : ""}`}>
         {flagMark}
         <span className="font-greek font-semibold" style={{ fontSize: "max(11px, min(17px, 2.24cqw))" }}>{el.content}</span>
       </button>
@@ -5133,7 +5256,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`Martirie inițială ${el.content ?? ""}${martyriaBad ? ", de verificat după Theoreticon" : ""}${flagLabel}`}
         title={martyriaBad ? "Martirie inițială de verificat după Theoreticon — raportul e în chat (Verifică martiriile)" : undefined}
-        className={`element-box${boxed} relative w-full px-2 py-1 text-center ${selected ? "selected" : ""} ${bad}`}>
+        className={`element-box${boxed} relative w-full px-2 py-0.5 text-center lg:py-1 ${selected ? "selected" : ""} ${bad}`}>
         {flagMark}
         <span className="inline-flex items-center justify-center gap-2">
           <MartyriaGlyph note={el.note ?? "Pa"} rootSign={el.rootSign ?? "Alpha"} size="var(--neume-size, 34px)" />
@@ -5230,14 +5353,19 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
   }
   if (isRestNeume(el)) {
     const isCross = el.q === "Cross";
+    const isBreath = el.q === "Breath";
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
         aria-label={`${isCross
           ? "Stavros +, neumă separată de pauză"
-          : "Respirație, neumă separată de pauză"}${flagLabel}`}
+          : isBreath
+            ? "Respirație, neumă separată de pauză"
+            : `${neumeName(el.q)}, semn de pauză`}${flagLabel}`}
         title={isCross
           ? "Stavros + — neumă separată (Cross), închide fraza"
-          : "Respirație — neumă separată (Breath), închide fraza"}
+          : isBreath
+            ? "Respirație — neumă separată (Breath), închide fraza"
+            : `${neumeName(el.q)} — pauză, închide fraza`}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}${bad}`}>
         {flagMark}
         <span className="neume-stack font-neanes"
@@ -6052,16 +6180,17 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
     ? pendingSuggestions : pendingSuggestions.slice(0, 3);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 lg:gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-0.5 lg:gap-3">
       {chatTab === "chat" && (
-        // Pe telefon, cu chatul închis, rămân doar antetul și câmpul de
-        // scriere: căutarea și acțiunile apar la „Mărește”, ca paleta și
-        // partitura să nu fie acoperite. Sugestiile galbene au butonul
-        // lor în bara de sus și secțiunea lor mai jos.
-        <div className={expanded ? "shrink-0" : "hidden shrink-0 lg:block"}>
+        // Pe telefon, cu chatul închis, rămân antetul, căutarea
+        // prioritară și câmpul de scriere; acțiunile și conversația
+        // apar la „Mărește”, ca paleta și partitura să aibă loc.
+        // Sugestiile galbene au butonul lor în bara de sus și
+        // secțiunea lor mai jos, doar cu fereastra deschisă.
+        <div className="shrink-0">
           <form aria-label="Căutare în chat, corpus și teorie"
             onSubmit={(e) => { e.preventDefault(); void runChatSearch(); }}
-            className="flex items-center gap-1.5 rounded-full border-2 border-[var(--gold)] bg-[var(--surface-2)] px-3 py-1.5">
+            className="flex items-center gap-1.5 rounded-full border-2 border-[var(--gold)] bg-[var(--surface-2)] px-2.5 py-0 lg:px-3 lg:py-1.5">
             <Search size={16} aria-hidden className="shrink-0 text-[var(--gold)]" />
             <label className="sr-only" htmlFor="chat-search">Caută în chat, corpus și teorie</label>
             <input id="chat-search" {...FIELDS.searchTheory.query} value={chatSearch}
@@ -6073,7 +6202,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
               {searching ? "Caut…" : "Caută"}
             </button>
           </form>
-          <div className="mt-1.5 flex flex-wrap gap-1.5 font-ui text-xs" aria-label="Acțiuni separate ale chatului">
+          <div className={`mt-1.5 flex-wrap gap-1.5 font-ui text-xs ${expanded ? "flex" : "hidden"} lg:flex`} aria-label="Acțiuni separate ale chatului">
             <button type="button" onClick={onToggleSuggestions}
               aria-pressed={suggestionsOpen}
               className={`flex items-center gap-1 rounded-full px-3 py-1.5 font-semibold ${suggestionsOpen ? "bg-[#facc15] text-[#422006]" : "border border-[#d9a400] bg-[#fff7cc] text-[#5c4300]"}`}>
@@ -6157,7 +6286,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         </section>
       )}
       {chatTab === "chat" && pendingSuggestions.length === 0 && canUndo && (
-        <div className="flex shrink-0 justify-end">
+        <div className={`${expanded ? "flex" : "hidden"} shrink-0 justify-end lg:flex`}>
           <button type="button" disabled={busy}
             onClick={() => confirmInChat("Anulează ultima schimbare (Undo)", onUndo())}
             aria-label="Anulează ultima schimbare (Undo)"
@@ -6649,9 +6778,9 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         <label className="sr-only" htmlFor="chat-input">Întreabă asistentul psaltic</label>
         <input id="chat-input" {...FIELDS.chat.message} value={input} onChange={(e) => setInput(e.target.value)}
           placeholder={hasSelection ? "Întreabă despre selecție…" : "Scrie întrebarea aici…"}
-          className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 font-ui text-sm outline-none focus:border-[var(--accent)] lg:py-2.5" />
+          className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-ui text-sm outline-none focus:border-[var(--accent)] lg:px-4 lg:py-2.5" />
         <button type="submit" disabled={busy || !input.trim()} aria-label="Trimite mesajul"
-          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-4 py-2 font-ui text-sm font-semibold text-[var(--on-accent)] disabled:opacity-45 lg:py-2.5">
+          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 font-ui text-sm font-semibold text-[var(--on-accent)] disabled:opacity-45 lg:px-4 lg:py-2.5">
           <Send size={16} /> Trimite
         </button>
       </form>
