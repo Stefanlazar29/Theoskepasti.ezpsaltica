@@ -12,8 +12,10 @@ import type { ModifierItem } from "./neumes";
 export type KeyboardAction =
   | { kind: "neume"; q: string }
   | { kind: "modifier"; item: ModifierItem }
-  | { kind: "martyria"; note: string }
+  | { kind: "martyria"; note: string; alignRight?: boolean }
   | { kind: "martyriaAuto" }
+  | { kind: "martyriaAlignRight" }
+  | { kind: "martyriaAutoToggle" }
   | { kind: "ison"; note: string | null }
   | { kind: "symbol"; content: string }
   | { kind: "barline"; content: string }
@@ -85,10 +87,17 @@ const FTHORA_BY_KEY: Record<string, [string, string]> = {
   "]": ["DiesisGeniki_Top", "fthora generală diesis (general sharp)"],
 };
 
+// Notele martiriei cu octavă, ca în documentația Neanes: C+J Ni,
+// C+K Pa, C+L Vu, C+; Ga, C+' Di, C+U Ke, C+I Zo înalt, C+O Ni înalt,
+// C+P Pa înalt, C+[ Vu înalt, C+] Ga înalt, C+7 Di înalt, C+8 Ke
+// înalt, C+N Zo, C+M Ke jos, C+, Di jos, C+. Ga jos, C+/ Vu jos.
+// Aceleași taste dau indicatorul de ison (categoria A), care are în
+// font exact aceste octave (DiLow/KeLow/GaLow/ZoHigh).
 const NOTE_BY_KEY: Record<string, string> = {
-  j: "Ni", k: "Pa", l: "Vu", ";": "Ga", "'": "Di", u: "Ke", i: "Zo",
-  o: "Ni", p: "Pa", "[": "Vu", "]": "Ga", "7": "Di", "8": "Ke",
-  n: "Zo", m: "Ke", ",": "Di", ".": "Ga", "/": "Vu",
+  j: "Ni", k: "Pa", l: "Vu", ";": "Ga", "'": "Di", u: "Ke",
+  i: "ZoHigh", o: "NiHigh", p: "PaHigh", "[": "VuHigh",
+  "]": "GaHigh", "7": "DiHigh", "8": "KeHigh",
+  n: "Zo", m: "KeLow", ",": "DiLow", ".": "GaLow", "/": "VuLow",
 };
 
 const TEMPO_BY_KEY: Record<string, string> = {
@@ -228,8 +237,15 @@ export function keyboardAction(
       return NOTE_BY_KEY[k] && "jkl;'uinm,.".includes(k)
         ? { kind: "ison", note: NOTE_BY_KEY[k] } : null;
     case "c": {
+      // C+Y comută alinierea la dreapta, C+H auto-calculat, pe
+      // martiria selectată; Shift ținut la tasta notei inserează
+      // martirie aliniată la dreapta, ca în Neanes.
+      if (k === "y" && !shift) return { kind: "martyriaAlignRight" };
+      if (k === "h" && !shift) return { kind: "martyriaAutoToggle" };
       const note = NOTE_BY_KEY[k];
-      return note ? { kind: "martyria", note } : null;
+      return note
+        ? { kind: "martyria", note, alignRight: shift || undefined }
+        : null;
     }
     case "x": {
       const tempo = TEMPO_BY_KEY[k];

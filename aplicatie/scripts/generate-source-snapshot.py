@@ -18,6 +18,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = {
     "APP_SOURCE": "client/src/App.tsx",
     "NEUMES_SOURCE": "client/src/neumes.ts",
+    "NEUME_ANCHORS_SOURCE": "client/src/neumeAnchors.ts",
+    "PDF_EXPORT_SOURCE": "client/src/pdfExport.ts",
     "NEANES_KEYBOARD_SOURCE": "client/src/neanesKeyboard.ts",
     "LOCAL_WORKSPACE_SOURCE": "client/src/localWorkspace.ts",
     "THEORY_PANEL_SOURCE": "client/src/TheoryPanel.tsx",

@@ -10,7 +10,10 @@ import type { Actions } from "../../server/src/actions";
 import { api } from "./api";
 
 const FIELDS = actionFields<typeof Actions>();
-import { NOTE_GREEK } from "./neumes";
+import {
+  NOTE_GREEK, canonicalNoteName, fthoraGlyph, isKnownNoteName,
+  martyriaPlacement,
+} from "./neumes";
 import {
   IHOS_INITIAL_MARTYRIAE, MARTYRIA_NOTE_GLYPH, MARTYRIA_ROOT_GLYPH,
   MODE_VARIANTS, ROOT_SIGN_LABEL_RO, martyriaeForVariant, moriaeName,
@@ -18,17 +21,47 @@ import {
 } from "./modes";
 import { FIGURINES, figurineById, type Figurine } from "./figurines";
 
-export function MartyriaGlyph({ note, rootSign, size = 30 }: {
+export function MartyriaGlyph({ note, rootSign, size = 30, fthora }: {
   note: string; rootSign: string; size?: number | string;
+  fthora?: string;
 }) {
+  // Nota e baza, cu octavă; rădăcina stă pe ancora fontului
+  // (dedesubt, la nota joasă deasupra ei), fthora lângă grup —
+  // aceeași așezare ca în partitură. Necunoscutul se arată brut.
+  const canonical = canonicalNoteName(note) ?? "Pa";
+  const rootGlyph = MARTYRIA_ROOT_GLYPH[
+    normalizeRootSignName(rootSign) ?? "Alpha"] ?? MARTYRIA_ROOT_GLYPH.Alpha;
+  const place = martyriaPlacement(note, rootGlyph, fthora);
+  if (!isKnownNoteName(canonical)) {
+    return (
+      <span className="font-ui font-bold text-[var(--rubric)]"
+        style={{ fontSize: typeof size === "number" ? size * 0.55 : size }}
+        aria-hidden>
+        {note}
+      </span>
+    );
+  }
+  const sizeCss = typeof size === "number" ? `${size}px` : size;
+  const at = (offset: { xEm: number; yEm: number }) => ({
+    left: `calc(${sizeCss} * ${offset.xEm.toFixed(3)})`,
+    top: `calc(${sizeCss} * ${offset.yEm.toFixed(3)})`,
+  });
   return (
     <span className="neume-stack font-neanes text-[var(--rubric)]"
-      style={{ fontSize: size }} aria-hidden>
-      {MARTYRIA_NOTE_GLYPH[note] ?? MARTYRIA_NOTE_GLYPH.Pa}
-      <span className="neume-overlay" style={{ left: "70%" }}>
-        {MARTYRIA_ROOT_GLYPH[normalizeRootSignName(rootSign) ?? "Alpha"]
-          ?? MARTYRIA_ROOT_GLYPH.Alpha}
+      style={{
+        fontSize: size,
+        marginLeft: `calc(${sizeCss} * ${place.leftReserveEm.toFixed(3)})`,
+        marginRight: `calc(${sizeCss} * ${place.rightReserveEm.toFixed(3)})`,
+      }} aria-hidden>
+      {MARTYRIA_NOTE_GLYPH[canonical]}
+      <span className="neume-overlay" style={at(place.root)}>
+        {rootGlyph}
       </span>
+      {fthora && place.fthora && (
+        <span className="neume-overlay" style={at(place.fthora)}>
+          {fthoraGlyph(fthora)}
+        </span>
+      )}
     </span>
   );
 }

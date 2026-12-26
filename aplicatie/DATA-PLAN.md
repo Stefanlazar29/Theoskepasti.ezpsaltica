@@ -507,3 +507,73 @@ verificate de Stefan, și e etichetată distinct (`scoreKind`).
   ciclul orar în librăria de patch-uri (`getPatchLibrary`, vizibilă în
   Dezvoltator, răspuns în chat la „rezultat cod”); respins → lecție în
   memoria activă. Mașina de stări nu permite ocolirea acordului.
+
+## Poziționarea caracterelor pe ancore + scor poziții corecte (26 decembrie 2026)
+
+- Defectul semnalat de Stefan: caracterele compuse dezorganizate, deci
+  modelul nu se poate antrena pe imagini să poziționeze corect. Cauza
+  măsurată: semnele ajutătoare erau puse la procente inventate din
+  lățimea celulei (gorgon/klasma la 50–64%, fthora la 24/50%, rădăcina
+  martiriei la 70% fără deplasare verticală, indicatorul de ison ridicat
+  arbitrar 0,34em), iar lățimea estimată pentru paginație/justify nu era
+  lățimea CSS reală (martiria socotită 0,85em, randată 1,15em).
+- Repararea: fiecare parte a grupului stă pe ancora GPOS a fontului
+  Neanes încorporat pentru baza respectivă. Tabela
+  `client/src/neumeAnchors.ts` e generată reproductibil de
+  `scripts/generate-neume-anchors.py` din
+  `client/src/assets/Neanes.otf` (ancore MarkBasePos + limite de
+  cerneală, fontTools); niciun cod Neanes copiat. Formula de deplasare
+  (ancora bazei − ancora semnului) e cea a fontului; comportamentul a
+  fost verificat și în documentația/sursa oficială Neanes citită la
+  26 decembrie 2026 (https://neanes.github.io/neanes/guide/page-layout.html,
+  https://neanes.github.io/neanes/guide/writing-music.html,
+  https://raw.githubusercontent.com/neanes/neanes/master/src/services/FontService.ts).
+- Aceeași așezare în editorul web, PDF și editorul offline local;
+  lățimea celulei = avans + rezerva de cerneală a părților, identică în
+  paginație, justify (plafon +1,4 mm, capete de rând alese împreună) și
+  randare. Spațierea standard rămâne −0,75 mm.
+- Setul de poziționare măsurat pe fișierele lui Stefan
+  (`~/workspace/kratima-antrenare/pozitionare/`, agregat în
+  `server/src/positioning-data.json`, afișat în Dezvoltator): 9.271
+  grupuri (7.517 antrenare / 1.754 test), 5.634 negative de
+  dezorganizare, 17.845 părți, 7.616 grupuri cu coordonate x/lățime;
+  baseline poziții corecte pe test 92,04% (3.831 părți), grupuri
+  integral corecte 83,98%; slabe fthora 57,14%, accidentale 52,31%.
+  Gorgon deasupra 67,26%, dedesubt 12,68%, regula lui Stefan acoperă
+  95,23% — poziția scrisă în fișier se păstrează, nu se răsturnă.
+  Spațierea reală dintre glife: mediana 1,15 mm, niciodată negativă;
+  −0,75 mm compensează marginile interne ale glifelor. Scorul modelului
+  pe imagini rămâne nemăsurat până la o predicție pe test verificată.
+
+## Octava martiriei completă ca în Neanes (26 decembrie 2026, ciclu orar)
+
+- Sursa regulilor: documentația oficială Neanes, ghidul de tastatură
+  (https://neanes.github.io/neanes/guide/keyboard.html), citită din
+  copia locală la 26 decembrie 2026: C+J Ni, C+K Pa, C+L Vu, C+; Ga,
+  C+' Di, C+U Ke, C+I Zo înalt, C+O Ni înalt, C+P Pa înalt, C+[ Vu
+  înalt, C+] Ga înalt, C+7 Di înalt, C+8 Ke înalt, C+N Zo, C+M Ke jos,
+  C+, Di jos, C+. Ga jos, C+/ Vu jos; C+Y aliniere la dreapta, C+H
+  auto-calculat, Shift la tasta notei = martirie aliniată la dreapta,
+  Y = martirie auto-calculată. Numele de câmpuri/enumuri ale formatului
+  (.byzx: note/rootSign/alignRight/auto/quantitativeNeume, ScaleNote
+  ZoLow…KeHigh cu Pa=0, Zo=−2, ZoHigh=5) au fost verificate în copia
+  locală Neanes; niciun cod Neanes copiat (GPL-3.0), cod Kratima propriu.
+- Glifele sunt cele reale din fontul încorporat
+  `client/src/assets/Neanes.otf` (cmap/hmtx/GPOS verificate cu
+  fontTools): note joase E130–E136, de bază E137–E13D, înalte
+  E13E–E144 (avans +0,148em), rădăcini Below E150–E15B și Above
+  E170–E17B pentru notele joase; ancorele regenerate reproductibil cu
+  `scripts/generate-neume-anchors.py` (107 baze, 7.653 ancore).
+- Măsurat read-only pe documentele curente (19 documente, fără a atinge
+  neumele scrise): 24 de martirii înalte (22 High explicit + Pa′/Ni′),
+  0 joase; înainte randau greșit cu fallback Pa, acum cu glifa și
+  rădăcina octavei. Verificarea martiriilor compară exact octava
+  scrisă (Ni înalt ≠ Ni), martiria de bază pe clasă: 0 sugestii galbene
+  adăugate pe documentele curente față de verificarea pe clasă
+  (468 verificări, aceleași 314 neconcordanțe preexistente de
+  transcriere, vizibile doar în fereastra de sugestii).
+- Importul .byzx/.byztex nu mai pierde High/Low (nici la martiria
+  inițială); valorile brute necunoscute se păstrează și se editează în
+  Properties, ca numerele de măsură. Dus-întors .byzx testat
+  determinist (Ni înalt, Vu jos aliniat cu neumă atașată, auto,
+  necunoscut, Di înalt) + import .byztex cu octavă.

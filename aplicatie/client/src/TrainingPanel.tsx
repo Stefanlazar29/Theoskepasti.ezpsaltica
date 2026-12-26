@@ -544,7 +544,7 @@ export function TrainingPanel({ onNotice }: {
               Imagine/PDF → structură → copie editabilă randată funcțional.
               Set imagine→structură:{" "}
               <strong>{fmt(data.reading.dataset.pairsTotal)} perechi</strong>{" "}
-              (827 originale + 638 augmentate; {fmt(data.reading.dataset.pairsUsable)}{" "}
+              ({fmt(data.reading.dataset.originals)} originale + {fmt(data.reading.dataset.augmented)} augmentate; {fmt(data.reading.dataset.pairsUsable)}{" "}
               utilizabile, {fmt(data.reading.dataset.pairsExcluded)} excluse fără note) ·{" "}
               {fmt(data.reading.dataset.trainPairs)} antrenare /{" "}
               {fmt(data.reading.dataset.testPairs)} test utilizabile ·{" "}
@@ -594,6 +594,48 @@ export function TrainingPanel({ onNotice }: {
               {data.reading.method}. Eficiența scrierii rămâne întâi;
               scrierea după imagini începe serios după antrenament,
               datele se pregătesc acum.
+            </p>
+            <p className="mt-1 text-[11px] leading-snug">
+              Poziționarea caracterelor (set imagine→poziții din
+              fișierele tale Neanes):{" "}
+              <strong>{fmt(data.reading.positioning.groupsTotal)} grupuri</strong>{" "}
+              ({fmt(data.reading.positioning.trainGroups)} antrenare /{" "}
+              {fmt(data.reading.positioning.testGroups)} test,{" "}
+              {fmt(data.reading.positioning.negativeGroups)} negative de
+              dezorganizare, {fmt(data.reading.positioning.partsTotal)} părți
+              cu rol/poziție, {fmt(data.reading.positioning.groupsWithCoordinates)}{" "}
+              grupuri cu coordonate x/lățime).{" "}
+              <strong>Poziții corecte % (baseline test):{" "}
+              {score(data.reading.positioning.baselineTestPercent)}</strong>{" "}
+              ({fmt(data.reading.positioning.testParts)} părți; grupuri
+              integral corecte {score(data.reading.positioning.baselineTestGroupsPercent)}).
+              Pe rol, slabe: fthora{" "}
+              {score(data.reading.positioning.perRoleTestPercent.fthora ?? null)} ·
+              accidentale {score(data.reading.positioning.perRoleTestPercent.accidental ?? null)} ·
+              gorgon {score(data.reading.positioning.perRoleTestPercent.gorgon ?? null)};
+              tari: temporal {score(data.reading.positioning.perRoleTestPercent.temporal ?? null)} ·
+              expresie {score(data.reading.positioning.perRoleTestPercent.expresie ?? null)} ·
+              vareia/martirie {score(data.reading.positioning.perRoleTestPercent.vareia ?? null)}.
+            </p>
+            <p className="mt-0.5 break-words text-[11px] leading-snug text-[var(--dim)]">
+              Reguli măsurate: gorgon deasupra{" "}
+              {score(data.reading.positioning.gorgonAbovePercent)}, dedesubt{" "}
+              {score(data.reading.positioning.gorgonBelowPercent)} (kentimata
+              singură {data.reading.positioning.kentimataGorgonBelow} dedesubt;
+              regula ta acoperă {score(data.reading.positioning.gorgonRuleCoveragePercent)},
+              poziția scrisă se păstrează) · klasma deasupra{" "}
+              {fmt(data.reading.positioning.klasmaAbove)} / dedesubt{" "}
+              {fmt(data.reading.positioning.klasmaBelow)} · apli/dipli
+              dedesubt {fmt(data.reading.positioning.apliBelow)}/
+              {fmt(data.reading.positioning.dipliBelow)} · heteron conectat
+              sub grup {fmt(data.reading.positioning.heteronConnectingBelow)} ·
+              vareia stânga-deasupra {fmt(data.reading.positioning.vareiaLeftAbove)} ·
+              fthora deasupra {fmt(data.reading.positioning.fthoraAbove)} /
+              dedesubt {fmt(data.reading.positioning.fthoraBelow)} (depinde de
+              notă/context) · rădăcina martiriei dedesubt{" "}
+              {data.reading.positioning.martyriaRootBelow}.{" "}
+              {data.reading.positioning.spacingNote}{" "}
+              {data.reading.positioning.modelScoreNote}
             </p>
             {data.reading.pairs.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-[11px] text-[var(--dim)]">

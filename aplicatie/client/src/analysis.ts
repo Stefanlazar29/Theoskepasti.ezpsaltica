@@ -21,7 +21,8 @@
 // verificarea martiriilor și diortosirea. Nimic nu se schimbă în
 // partitură aici: analiza doar citește și raportează.
 import {
-  INTERVAL, NOTE_GREEK, isRestNeume, neumeName, noteStep, stepName,
+  INTERVAL, NOTE_GREEK, canonicalNoteName, isKnownNoteName, isRestNeume,
+  neumeName, noteLabelRo, noteStep, stepName,
   type ScoreElement,
 } from "./neumes";
 import { martyriaRootFor, ROOT_SIGN_LABEL_RO, type ModeVariant } from "./modes";
@@ -131,10 +132,10 @@ export function buildScoreAnalysis(elements: ScoreElement[]): ScoreAnalysis {
   elements.forEach((el, index) => {
     if (el.type === "modekey") {
       counts.modeKeys += 1;
-      step = noteStep(el.note ?? "Pa");
+      if (isKnownNoteName(el.note)) step = noteStep(el.note);
       nodes.push({
         kind: "martirie-initiala", elementIndex: index,
-        label: `martirie inițială ${el.note ?? "Pa"}`,
+        label: `martirie inițială ${noteLabelRo(el.note)}`,
         stepAfter: step, noteAfter: stepName(step), duration: 0,
       });
       phraseStart = index + 1;
@@ -146,19 +147,36 @@ export function buildScoreAnalysis(elements: ScoreElement[]): ScoreAnalysis {
     }
     if (el.type === "martyria") {
       counts.martyriae += 1;
-      const written = el.note ?? "Pa";
+      const written = canonicalNoteName(el.note) ?? "Pa";
+      if (!isKnownNoteName(written)) {
+        // Valoare brută necunoscută: fără verificare falsă, fără
+        // resetarea socotelii.
+        nodes.push({
+          kind: "martirie", elementIndex: index,
+          label: `martirie ${written} (valoare necunoscută, păstrată brut)`,
+          stepAfter: step, noteAfter: stepName(step), duration: 0,
+        });
+        closePhrase(index, "martirie", written, undefined);
+        phraseStartStep = step;
+        return;
+      }
       const writtenStep = noteStep(written);
-      const ok = ((step - writtenStep) % 7 + 7) % 7 === 0;
+      // Octava contează (Ni înalt ≠ Ni); martiria de bază fără
+      // octavă scrisă se compară pe clasă, fără galben fals.
+      const ok = step === writtenStep
+        || (!/(High|Low)$/.test(written)
+          && ((step - writtenStep) % 7 + 7) % 7 === 0);
       martyriaChecks.push({
         elementIndex: index, written, computed: stepName(step), ok,
       });
       nodes.push({
         kind: "martirie", elementIndex: index,
-        label: `martirie ${written}`,
+        label: `martirie ${noteLabelRo(written)}`,
         stepAfter: writtenStep, noteAfter: written, duration: 0,
       });
       closePhrase(index, "martirie", written, ok);
       step = writtenStep;
+      if (el.martyriaNeume) step += INTERVAL[el.martyriaNeume] ?? 0;
       phraseStartStep = step;
       return;
     }
@@ -220,7 +238,7 @@ export function buildScoreAnalysis(elements: ScoreElement[]): ScoreAnalysis {
       counts.isons += 1;
       nodes.push({
         kind: "ison", elementIndex: index,
-        label: `ison ${el.ison}`, duration: 0,
+        label: `ison ${noteLabelRo(el.ison)}`, duration: 0,
       });
     }
     // Semn vechi, atașat: fraza se închide tot aici, dar se semnalează
@@ -275,12 +293,12 @@ export function analysisReport(
   lines.push(`Fraze (${analysis.phrases.length}):`);
   for (const phrase of analysis.phrases.slice(0, 16)) {
     lines.push(
-      `• «${phrase.lyrics.slice(0, 56) || "…"}» — ${phrase.startNote} → `
-      + `${phrase.finalNote} (${NOTE_GREEK[phrase.finalNote] ?? ""}), `
+      `• «${phrase.lyrics.slice(0, 56) || "…"}» — ${noteLabelRo(phrase.startNote)} → `
+      + `${noteLabelRo(phrase.finalNote)} (${NOTE_GREEK[phrase.finalNote] ?? ""}), `
       + `${phrase.noteCount} neume, ≈${phrase.duration} timpi, închisă de `
       + `${CLOSED_BY_RO[phrase.closedBy]}`
       + `${phrase.martyriaNote
-        ? `; martiria scrisă ${phrase.martyriaNote} `
+        ? `; martiria scrisă ${noteLabelRo(phrase.martyriaNote)} `
           + `(${ROOT_SIGN_LABEL_RO[martyriaRootFor(variant, phrase.martyriaNote)] ?? ""})`
           + `${phrase.martyriaOk ? " ✓ cade pe sunetul calculat" : " ⚠ nu cade pe sunetul calculat"}`
         : ""}.`);
@@ -292,7 +310,7 @@ export function analysisReport(
   lines.push(bad.length === 0
     ? "Toate martiriile cad pe sunetul calculat din intervale."
     : `Martirii care nu cad pe socoteală: ${bad.map((check) =>
-      `poziția ${check.elementIndex + 1} scrisă ${check.written}, calculat ${check.computed}`).join("; ")} `
+      `poziția ${check.elementIndex + 1} scrisă ${noteLabelRo(check.written)}, calculat ${noteLabelRo(check.computed)}`).join("; ")} `
       + "— verificarea completă e la „Analizează martiriile”.");
   lines.push(
     "Socoteala e din intervalele cumulate între martirii; fthorele pot "

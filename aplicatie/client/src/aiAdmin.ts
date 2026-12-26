@@ -23,9 +23,9 @@ import {
   martyriaRootFor, martyriaScaleFor, type ModeVariant
 } from "./modes";
 import {
-  INTERVAL, NEUME_GAP_STANDARD_MM, NOTE_GREEK, checkMartyriae,
-  modifierBlockReason, neumeName,
-  noteStep, stepName, type ScoreElement,
+  INTERVAL, NEUME_GAP_STANDARD_MM, NOTE_GREEK, baseNoteName,
+  checkMartyriae, isKnownNoteName, modifierBlockReason, neumeName,
+  noteLabelRo, noteStep, stepName, type ScoreElement,
   isRestNeume,
 } from "./neumes";
 import { verifyScoreTheory } from "./theoryVerify";
@@ -256,13 +256,14 @@ export function auditMartyriae(
     const fthora = fthoraBefore.get(check.elementIndex);
     const rootExpected = martyriaRootFor(variant, check.written);
     const scaleExpected = martyriaScaleFor(variant);
-    const cadenceRole = finalNotes.includes(check.written)
+    const writtenBase = baseNoteName(check.written);
+    const cadenceRole = finalNotes.includes(writtenBase)
       ? "cadență finală a glasului"
-      : complete.includes(check.written)
+      : complete.includes(writtenBase)
         ? "cadență completă a glasului"
-        : incomplete.includes(check.written)
+        : incomplete.includes(writtenBase)
           ? "cadență incompletă a glasului"
-          : variant.dominants.includes(check.written)
+          : variant.dominants.includes(writtenBase)
             ? "sunet dominant al glasului"
             : "";
     const issues: string[] = [];
@@ -271,8 +272,8 @@ export function auditMartyriae(
       // Nu propun niciodată schimbarea martiriei după socoteală —
       // fraza se recitește pe original.
       issues.push(
-        `scrisă ${check.written} (${NOTE_GREEK[check.written] ?? ""}), dar fraza dinainte `
-        + `cade calculat pe ${check.computed} (${NOTE_GREEK[check.computed] ?? ""})`
+        `scrisă ${noteLabelRo(check.written)} (${NOTE_GREEK[check.written] ?? ""}), dar fraza dinainte `
+        + `cade calculat pe ${noteLabelRo(check.computed)} (${NOTE_GREEK[check.computed] ?? ""})`
         + `${check.phraseLyrics ? ` după «…${check.phraseLyrics}»` : ""}`
         + `${fthora ? `; în frază e fthora ${fthora}, care schimbă scara, deci socoteala e orientativă` : ""}`
         + " — de verificat fraza pe original, martiria nu se schimbă");
@@ -284,14 +285,14 @@ export function auditMartyriae(
     if (issues.length === 0) {
       okCount += 1;
       lines.push(
-        `✓ Martiria ${i + 1} (${kind}) ${check.written} (${NOTE_GREEK[check.written] ?? ""}) — `
+        `✓ Martiria ${i + 1} (${kind}) ${noteLabelRo(check.written)} (${NOTE_GREEK[check.written] ?? ""}) — `
         + `intervalele cumulate cad corect${cadenceRole ? `, ${cadenceRole}` : ""}`
         + `${fthora ? `, cu fthora ${fthora} activă în frază` : ""} [${citation}].`);
     } else {
       badIndices.push(check.elementIndex);
       lines.push(
         `⚠ Martiria ${i + 1} (${kind}, poziția ${check.elementIndex + 1}): ${issues.join("; ")} `
-        + `[${citation}; ${variantCitation(variant)}]. Semnalată roșu în partitură.`);
+        + `[${citation}; ${variantCitation(variant)}]. Semnalată galben în fereastra de sugestii.`);
     }
   });
 
@@ -915,10 +916,10 @@ export function findScoreIssues(
     if (phrase.martyria || endEl?.type !== "barline") continue;
     if (phrase.end - phrase.start < 4) continue;
     add(phrase.end, "sugestie",
-      `Fraza «${phrase.lyrics.slice(0, 40)}» cade pe ${phrase.finalNote} `
+      `Fraza «${phrase.lyrics.slice(0, 40)}» cade pe ${noteLabelRo(phrase.finalNote)} `
       + `(${cadenceRole(options.variant, phrase.finalNote)}), dar nu are `
       + "martirie la capăt. Propun martiria "
-      + `${phrase.finalNote} după bară [TM-121-188 · PDF 160 · §322].`,
+      + `${noteLabelRo(phrase.finalNote)} după bară [TM-121-188 · PDF 160 · §322].`,
       "cadente");
   }
 
@@ -1049,7 +1050,7 @@ function phraseCadences(elements: ScoreElement[]): Array<{
   };
   elements.forEach((el, index) => {
     if (el.type === "modekey") {
-      step = noteStep(el.note ?? "Pa");
+      if (isKnownNoteName(el.note)) step = noteStep(el.note);
       start = index + 1;
       lyrics = "";
     } else if (el.type === "note") {
@@ -1058,7 +1059,10 @@ function phraseCadences(elements: ScoreElement[]): Array<{
       lastNoteIndex = index;
     } else if (el.type === "martyria") {
       close(index, el.note ?? "Pa");
-      step = noteStep(el.note ?? "Pa");
+      if (isKnownNoteName(el.note)) {
+        step = noteStep(el.note);
+        if (el.martyriaNeume) step += INTERVAL[el.martyriaNeume] ?? 0;
+      }
     } else if (el.type === "barline") {
       close(index);
     }
@@ -1068,10 +1072,13 @@ function phraseCadences(elements: ScoreElement[]): Array<{
 }
 
 function cadenceRole(variant: ModeVariant, note: string): string {
-  if (cadenceNotes(variant.cadences.final).includes(note)) return "cadență finală";
-  if (cadenceNotes(variant.cadences.complete).includes(note)) return "cadență completă";
-  if (cadenceNotes(variant.cadences.incomplete).includes(note)) return "cadență incompletă";
-  if (variant.dominants.includes(note)) return "sunet dominant";
+  // Rolul de cadență e pe clasa sunetului: Zo înalt e tot cadență Zo,
+  // Ni înalt tot Ni; octava rămâne în raportare.
+  const base = baseNoteName(note);
+  if (cadenceNotes(variant.cadences.final).includes(base)) return "cadență finală";
+  if (cadenceNotes(variant.cadences.complete).includes(base)) return "cadență completă";
+  if (cadenceNotes(variant.cadences.incomplete).includes(base)) return "cadență incompletă";
+  if (variant.dominants.includes(base)) return "sunet dominant";
   return "în afara cadențelor glasului — de verificat psaltic";
 }
 
@@ -1124,7 +1131,7 @@ export function runAnalysis(
     }
     for (const phrase of list.slice(0, 14)) {
       lines.push(
-        `• «${phrase.lyrics.slice(0, 60) || "…"}» cade pe ${phrase.finalNote} `
+        `• «${phrase.lyrics.slice(0, 60) || "…"}» cade pe ${noteLabelRo(phrase.finalNote)} `
         + `(${NOTE_GREEK[phrase.finalNote] ?? ""}) — ${cadenceRole(variant, phrase.finalNote)}`
         + `${phrase.martyria ? `; martiria scrisă: ${phrase.martyria}` : "; fără martirie la capăt"}.`);
     }
@@ -1132,8 +1139,8 @@ export function runAnalysis(
     const last = phrases[phrases.length - 1];
     if (last) {
       lines.push(
-        `Ultima frază cade pe ${last.finalNote} — ${cadenceRole(variant, last.finalNote)}`
-        + `${cadenceNotes(variant.cadences.final).includes(last.finalNote)
+        `Ultima frază cade pe ${noteLabelRo(last.finalNote)} — ${cadenceRole(variant, last.finalNote)}`
+        + `${cadenceNotes(variant.cadences.final).includes(baseNoteName(last.finalNote))
           ? ", cum cere glasul la încheiere."
           : `; cadența finală a glasului e pe ${variant.cadences.final}, de verificat dacă aici se încheie cântarea.`}`);
     }

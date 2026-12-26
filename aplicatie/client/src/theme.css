@@ -84,12 +84,12 @@
   flex: 0 0 auto;
 }
 /* Semnele suprapuse (ison, gorgon, klasma, fthora, expresie vocală) au în
-   font avans zero și sunt desenate centrate pe origine, la aceeași mărime
-   cu neuma — de aceea se randează peste ea, la aceeași mărime, nu micșorate.
-   Originea semnului se pune pe mijlocul neumei; partea (deasupra/dedesubt)
-   e desenată în glifă însăși (klasmaBelow, gorgonBelow, fthoraBelow…),
-   aleasă după regulile Neanes în neumes.ts. Diesis/yfesis își mută
-   originea în stânga/dreapta prin stil inline. */
+   font avans zero și cerneala centrată pe origine, la aceeași mărime cu
+   neuma — nu micșorate, nu strivite. Originea fiecărei părți se pune pe
+   ancora GPOS a fontului pentru baza respectivă (left/top în em, stil
+   inline din signPlacement/martyriaPlacement): gorgon sus pe purtătoare,
+   klasma/apli/dipli în partea lor, heteron sub grup, vareia sus-stânga,
+   fthora/martirie lângă grup fără acoperirea neumei. */
 .neume-stack {
   position: relative;
   display: inline-block;
@@ -130,24 +130,27 @@
 
 .note-cell {
   flex: 0 0 auto;
+  /* Celula e notație densă: lățimea ei exactă din elementWidthEm,
+     fără minimul tactil de 32px al butoanelor obișnuite, care ar
+     împrăștia rândul și l-ar scoate din pagină pe telefon. */
+  min-width: 0;
+  min-height: 0;
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  /* Căsuța proprie a elementului: destul de lată încât părțile semnului
-     compus (vareia sus-stânga, diesis/yfesis lateral, stavros/respirație
-     în dreapta, gorgon/klasma pe componenta purtătoare) să stea înăuntru,
-     parte cu parte, fără să iasă din ea. Spațiul orizontal dintre căsuțe
-     e spațierea din setările paginii (standard −0,75 mm, sub 0),
-     măsurată
-     între chenare, nu padding-ul celulei. */
-  min-width: calc(var(--neume-size, 34px) * 1.05);
-  /* Loc deasupra pentru gorgon, fthora și indicatorul de ison, care stau
-     peste neuma de bază fără să iasă din căsuță sau din rând (ca în
-     partiturile de referință). */
-  padding: calc(var(--neume-size, 34px) * 0.68)
-    calc(var(--neume-size, 34px) * 0.05) 0.15rem;
+  /* Căsuța proprie a elementului, cu lățimea explicită din
+     elementWidthEm (avans + rezerva de cerneală a părților), aceeași
+     în paginație, justify și randare — fără min-width/padding care
+     să contrazică socoteala și să suprapună vecinii. Spațiul dintre
+     căsuțe e spațierea din setările paginii (standard −0,75 mm, sub
+     0), care compensează marginile interne ale glifelor: golul real
+     dintre cerneluri rămâne ~1,15 mm, ca în fișierele Neanes. */
+  /* Loc deasupra pentru gorgon, fthora și indicatorul de ison
+     ancorați pe purtătoare, fără spațiu mort care să desprindă
+     semnele de grup (ca în partiturile de referință). */
+  padding: calc(var(--neume-size, 34px) * 0.34) 0 0.1rem;
   overflow: visible;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -166,9 +169,8 @@
   margin-right: 0;
 }
 .note-cell.narrow {
-  /* Respirație/stavros, martirie, bară, semn: căsuță pe măsura
+  /* Respirație/stavros, bară, semn: lățimea explicită e pe măsura
      glifei înguste, ca rândul să nu se împrăștie. */
-  min-width: calc(var(--neume-size, 34px) * 0.6);
 }
 .note-cell.boxed, .element-box.boxed {
   border-color: rgba(169, 126, 18, 0.42);

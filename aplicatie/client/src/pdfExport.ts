@@ -5,10 +5,11 @@
 // într-un PDF descărcabil (imagini JPEG, fără dependențe noi). Foaia e
 // curată: fără căsuțe, fără selecție, fără stegulețe — ca la tipărire.
 import {
-  BARLINE_GLYPH, GLYPH, ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH,
-  SYMBOL_GLYPH, accidentalGlyph, elementWidthEm, fthoraGlyph,
-  gorgonGlyph, lineWidthEm, measureNumberGlyph, measureNumberText,
-  pageDimensionsMm, signPlacement, timeGlyph,
+  BARLINE_GLYPH, GLYPH, GLYPH_ADVANCE_EM, ISON_GLYPH, MARTYRIA_GLYPH,
+  MODIFIER_GLYPH, SYMBOL_GLYPH, accidentalGlyph, canonicalNoteName,
+  elementWidthEm, fthoraGlyph, gorgonGlyph, isKnownNoteName,
+  lineWidthEm, measureNumberGlyph, measureNumberText,
+  martyriaPlacement, pageDimensionsMm, signPlacement, timeGlyph,
   vocalGlyph,
   type PageSetup, type ScoreElement,
 } from "./neumes";
@@ -104,21 +105,36 @@ async function pageJpeg(
         if (!el) return;
         ctx.textAlign = "center";
         if (el.type === "modekey") {
-          const glyph = MARTYRIA_GLYPH[el.note ?? "Pa"] ?? MARTYRIA_GLYPH.Pa;
+          const glyph = isKnownNoteName(el.note)
+            ? MARTYRIA_GLYPH[canonicalNoteName(el.note) ?? "Pa"]
+            : undefined;
           ctx.fillStyle = RUBRIC;
           ctx.font = greekFont(mm(5.2), "bold");
           const label = el.content ?? "";
           const labelW = ctx.measureText(label).width;
           const startX = centerX - (labelW + emPx * 1.2) / 2;
           if (glyph) {
-            drawGlyph(glyph.note, startX, baseline, RUBRIC);
             const root = el.rootSign
               ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
               : glyph.root;
-            if (root) drawGlyph(root, startX + emPx * 0.35, baseline, RUBRIC);
-            if (el.fthora) {
-              drawGlyph(fthoraGlyph(el.fthora), startX + emPx * 0.25, baseline, RUBRIC);
+            const place = martyriaPlacement(el.note, root, el.fthora);
+            const noteX = startX + emPx * place.leftReserveEm;
+            drawGlyph(glyph.note, noteX, baseline, RUBRIC);
+            if (root) {
+              drawGlyph(root, noteX + emPx * place.root.xEm,
+                baseline + emPx * place.root.yEm, RUBRIC);
             }
+            if (el.fthora && place.fthora) {
+              drawGlyph(fthoraGlyph(el.fthora),
+                noteX + emPx * place.fthora.xEm,
+                baseline + emPx * place.fthora.yEm, RUBRIC);
+            }
+          } else if (el.note) {
+            // Valoare brută necunoscută: se tipărește ca atare.
+            ctx.fillStyle = RUBRIC;
+            ctx.font = `bold ${Math.round(emPx * 0.42)}px Georgia, serif`;
+            ctx.textAlign = "left";
+            ctx.fillText(el.note, startX, baseline);
           }
           ctx.fillStyle = RUBRIC;
           ctx.font = greekFont(mm(5.2), "bold");
@@ -132,47 +148,59 @@ async function pageJpeg(
         return;
       }
       // Justify ca pe ecran: spațiul dintre căsuțe crește egal pe
-      // rândurile pline, cu plafon +2,4 mm; ultimul rând natural.
+      // rândurile pline, cu plafon +1,4 mm; ultimul rând natural.
       const justifyLine = setup.justify && !line.paragraphEnd
         && line.cells.length >= 4;
       const { lineEm, emMm } = lineWidthEm(setup);
       const cellsEm = line.cells.reduce(
-        (sum, cell) => sum + Math.max(0.5, elementWidthEm(cell.el) - 0.05), 0);
+        (sum, cell) => sum + elementWidthEm(cell.el), 0);
       const gaps = Math.max(1, line.cells.length - 1);
       const stretchMm = justifyLine
         ? ((lineEm - cellsEm) * emMm) / gaps - setup.neumeGapMm : 0;
       const gapMm = justifyLine
-        ? setup.neumeGapMm + Math.max(-0.3, Math.min(2.4, stretchMm))
+        ? setup.neumeGapMm + Math.max(-0.3, Math.min(1.4, stretchMm))
         : setup.neumeGapMm;
       let x = columnX;
       for (const { el } of line.cells) {
-        const cellW = Math.max(0.5, elementWidthEm(el) - 0.05) * emPx;
-        const glyphX = x + Math.max(0, (cellW - emPx * 1.05) / 2);
+        const cellW = elementWidthEm(el) * emPx;
         if (el.type === "note") {
+          // Aceleași ancore ca pe ecran: fiecare parte a grupului pe
+          // componenta purtătoare, vareia sus-stânga cu loc rezervat,
+          // heteron sub grup, fthora lângă grup fără acoperire.
           const place = signPlacement(el);
-          const at = (percent: number) => glyphX + emPx * (percent / 100 - 0.5);
-          if (el.vareia) drawGlyph(MODIFIER_GLYPH.vareia, glyphX - emPx * 0.32, baseline - emPx * 0.14, INK);
+          const glyphX = x + emPx * (place.leftReserveEm + 0.03);
+          const at = (
+            offset: { xEm: number; yEm: number } | undefined,
+            glyph: string, color: string,
+          ) => {
+            if (offset && glyph) {
+              drawGlyph(glyph, glyphX + emPx * offset.xEm,
+                baseline + emPx * offset.yEm, color);
+            }
+          };
+          if (el.vareia) {
+            drawGlyph(MODIFIER_GLYPH.vareia,
+              glyphX + emPx * place.vareiaXEm, baseline, INK);
+          }
           drawGlyph(GLYPH[el.q ?? ""] ?? "?", glyphX, baseline, INK);
-          if (el.ison) {
-            drawGlyph(ISON_GLYPH[el.ison] ?? "", at(50),
-              baseline - emPx * place.isonLiftEm, RUBRIC);
-          }
-          if (el.gorgon) drawGlyph(gorgonGlyph(el.gorgon), at(place.carrierX), baseline, RUBRIC);
-          if (el.time) drawGlyph(timeGlyph(el.time), at(place.carrierX), baseline, RUBRIC);
+          if (el.ison) at(place.ison, ISON_GLYPH[el.ison] ?? "", RUBRIC);
+          if (el.gorgon) at(place.gorgon, gorgonGlyph(el.gorgon), RUBRIC);
+          if (el.time) at(place.time, timeGlyph(el.time), RUBRIC);
           if (el.accidental) {
-            drawGlyph(accidentalGlyph(el.accidental), at(place.accidentalX), baseline, RUBRIC);
+            at(place.accidental, accidentalGlyph(el.accidental), RUBRIC);
           }
-          if (el.fthora) drawGlyph(fthoraGlyph(el.fthora), at(place.fthoraX), baseline, RUBRIC);
+          if (el.fthora) at(place.fthora, fthoraGlyph(el.fthora), RUBRIC);
           const vocal = vocalGlyph(el.vocal);
           if (vocal) {
-            drawGlyph(vocal, at(place.vocalX), baseline,
+            at(place.vocal, vocal,
               el.vocal?.startsWith("Heteron") ? RUBRIC : INK);
           }
-          // Numărul de măsură, ca pe ecran: glifa 2–8 sus-stânga,
-          // text pentru 9–12/brut, cu deplasarea Neanes (em).
           if (el.measureNumber) {
-            const mx = at(14) + emPx * (el.measureNumberOffsetX ?? 0);
-            const my = baseline + emPx * (el.measureNumberOffsetY ?? 0);
+            const anchor = place.measure ?? { xEm: 0.17, yEm: -0.1 };
+            const mx = glyphX + emPx * (anchor.xEm
+              + (el.measureNumberOffsetX ?? 0));
+            const my = baseline + emPx * (anchor.yEm
+              + (el.measureNumberOffsetY ?? 0));
             const measureGlyph = measureNumberGlyph(el.measureNumber);
             if (measureGlyph) {
               drawGlyph(measureGlyph, mx, my, INK);
@@ -183,8 +211,14 @@ async function pageJpeg(
               ctx.fillText(measureNumberText(el.measureNumber), mx, my - emPx * 0.65);
             }
           }
-          if (el.breath) drawGlyph(MODIFIER_GLYPH.breath, glyphX + emPx * 0.95, baseline, INK);
-          if (el.stavros) drawGlyph(MODIFIER_GLYPH.stavros, glyphX + emPx * 0.95, baseline, INK);
+          if (el.breath) {
+            drawGlyph(MODIFIER_GLYPH.breath,
+              glyphX + emPx * place.breathXEm, baseline, INK);
+          }
+          if (el.stavros) {
+            drawGlyph(MODIFIER_GLYPH.stavros,
+              glyphX + emPx * place.stavrosXEm, baseline, INK);
+          }
           const lyric = el.lyrics
             ? el.lyrics + (el.hyphen ? "-" : "")
             : el.melisma ? "‾" : "";
@@ -192,23 +226,58 @@ async function pageJpeg(
             ctx.fillStyle = INK;
             ctx.font = greekFont(lyricsPx);
             ctx.textAlign = "center";
-            ctx.fillText(lyric, x + cellW / 2, baseline + emPx * 0.34 + lyricsPx);
+            ctx.fillText(lyric, x + cellW / 2, baseline + emPx * 0.3 + lyricsPx);
           }
         } else if (el.type === "martyria") {
-          const glyph = MARTYRIA_GLYPH[el.note ?? "Pa"] ?? MARTYRIA_GLYPH.Pa;
+          const glyph = isKnownNoteName(el.note)
+            ? MARTYRIA_GLYPH[canonicalNoteName(el.note) ?? "Pa"]
+            : undefined;
+          // Neuma atașată martiriei aliniate la dreapta, în stânga ei.
+          let attachedW = 0;
+          if (el.martyriaNeume) {
+            attachedW = emPx
+              * ((GLYPH_ADVANCE_EM[el.martyriaNeume] ?? 1.3) + 0.1);
+            const attachedGlyph = GLYPH[el.martyriaNeume];
+            if (attachedGlyph) {
+              drawGlyph(attachedGlyph, x + emPx * 0.04, baseline, INK);
+            } else {
+              ctx.fillStyle = INK;
+              ctx.font = `bold ${Math.round(emPx * 0.36)}px Georgia, serif`;
+              ctx.textAlign = "left";
+              ctx.fillText(el.martyriaNeume, x + emPx * 0.04, baseline);
+            }
+          }
           if (glyph) {
-            drawGlyph(glyph.note, glyphX, baseline, RUBRIC);
             const root = el.rootSign
               ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
               : glyph.root;
-            if (root) drawGlyph(root, glyphX + emPx * 0.35, baseline, RUBRIC);
-            if (el.fthora) drawGlyph(fthoraGlyph(el.fthora), glyphX + emPx * 0.25, baseline, RUBRIC);
+            const place = martyriaPlacement(el.note, root, el.fthora);
+            const glyphX = el.alignRight && !el.martyriaNeume
+              ? x + cellW - emPx
+                * (place.advanceEm + place.rightReserveEm + 0.04)
+              : x + attachedW + emPx * (place.leftReserveEm + 0.04);
+            drawGlyph(glyph.note, glyphX, baseline, RUBRIC);
+            if (root) {
+              drawGlyph(root, glyphX + emPx * place.root.xEm,
+                baseline + emPx * place.root.yEm, RUBRIC);
+            }
+            if (el.fthora && place.fthora) {
+              drawGlyph(fthoraGlyph(el.fthora),
+                glyphX + emPx * place.fthora.xEm,
+                baseline + emPx * place.fthora.yEm, RUBRIC);
+            }
+          } else if (el.note) {
+            ctx.fillStyle = RUBRIC;
+            ctx.font = `bold ${Math.round(emPx * 0.42)}px Georgia, serif`;
+            ctx.textAlign = "left";
+            ctx.fillText(el.note, x + attachedW + emPx * 0.04, baseline);
           }
         } else if (el.type === "barline") {
           drawGlyph(BARLINE_GLYPH[el.content ?? "single"] ?? BARLINE_GLYPH.single ?? "",
-            glyphX, baseline, INK);
+            x + cellW / 2 - emPx * 0.1, baseline, INK);
         } else if (el.type === "symbol") {
-          drawGlyph(SYMBOL_GLYPH[el.content ?? ""]?.glyph ?? "?", glyphX, baseline, RUBRIC);
+          drawGlyph(SYMBOL_GLYPH[el.content ?? ""]?.glyph ?? "?",
+            x + emPx * 0.06, baseline, RUBRIC);
         } else if (el.type === "dropcap") {
           ctx.fillStyle = RUBRIC;
           ctx.font = greekFont(emPx * 1.55, "bold");

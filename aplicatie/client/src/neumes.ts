@@ -1,7 +1,8 @@
 import {
-  MODE_VARIANTS, martyriaScaleName, normalizeRootSignName,
-  rootSignForScaleNote,
+  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, martyriaScaleName,
+  normalizeRootSignName, rootSignForScaleNote,
 } from "./modes";
+import { MARK_ANCHOR_OFFSETS, MARK_INK_BOUNDS } from "./neumeAnchors";
 
 // Proveniența regulilor: comportamentul de scriere (selecție = punct de
 // inserare, moduri Auto/Insert/Single, Delete/Backspace, copiere/lipire,
@@ -66,8 +67,26 @@ export type ScoreElement = {
   // paragraphEnd din .byztex, ori marcat de Stefan: acesta rupe rândul,
   // ultimul rând al paragrafului rămâne natural, fără justify.
   manualBreak?: boolean;
+  // Nota martiriei/martiriei inițiale, cu octavă ca în Neanes:
+  // ZoLow…KeLow, Zo…Ke, ZoHigh…KeHigh (forma Kratima Vu/Di, nu
+  // Vou/Thi). O valoare necunoscută din fișier se păstrează brut și
+  // se editează în Properties, ca numerele de măsură.
   note?: string;
   rootSign?: string;
+  // Martiria aliniată la dreapta (Neanes alignRight, C+Y; Shift la
+  // tasta notei la inserare) și martiria auto-calculată (Neanes
+  // auto, C+H; Y inserează una auto): nota celei auto se recalculează
+  // din intervalele dinainte, cu octavă. Lipsa = oprit, ca în
+  // documentele vechi; la export .byzx se scriu doar când sunt pornite
+  // (auto se scrie și explicit false pe martiria scrisă de mână, ca
+  // Neanes să nu o recalculeze peste nota lui Stefan).
+  alignRight?: boolean;
+  auto?: boolean;
+  // Neuma cantitativă atașată martiriei aliniate la dreapta
+  // (quantitativeNeume pe Martyria în .byzx): se desenează în stânga
+  // martiriei, în aceeași căsuță, și intervalul ei mișcă sunetul
+  // pentru ce urmează. Valoarea brută necunoscută se păstrează.
+  martyriaNeume?: string;
   // Scara martiriei (Diatonic/SoftChromatic/HardChromatic/Enharmonic)
   // și, pe martiria inițială (modekey), varianta de glas aleasă din
   // selectorul Theoreticon Mega (vezi modes.ts).
@@ -775,65 +794,231 @@ export function gorgonBottomAllowed(q: string | undefined): boolean {
   return name === "Kentemata" || OLIGON_NO_SUPPORT_BELOW.has(name);
 }
 
-// Alinierea orizontală a semnului temporal la componenta purtătoare, ca în
-// fragmentele Heruvicului glas 3 trimise de Stefan: cârligul gorgonului
-// stă chiar deasupra componentei care poartă timpul (oligonul la
-// kentemata+oligon e în dreapta; kentima sus e în dreapta arcului;
-// kentemata de sub oligon e spre dreapta), nu mecanic în centrul celulei
-// și fără să acopere neuma de bază. Procent din lățimea glifei de bază.
-export function temporalOffsetPercent(q: string | undefined): number {
-  const name = canonQ(q);
-  if (name === "KentemataPlusOligon") return 64;
-  if (name.includes("Kentemata")) return 58;
-  if (name.includes("KentimaAbove") || name.includes("Hypsili")) return 58;
-  if (name === "OligonPlusKentima") return 56;
-  if (name.startsWith("Petasti")) return 54;
-  return 50;
+// Așezarea semnului compus parte cu parte, pe ancorele fontului.
+// Fiecare semn ajutător cu avans zero (gorgon, klasma, apli/dipli,
+// heteron, fthora, diesis/yfesis, indicator de ison, rădăcina
+// martiriei, numărul de măsură) are în fontul Neanes încorporat o
+// ancoră GPOS pe fiecare bază; deplasarea față de originea bazei e
+// în neumeAnchors.ts (generat din font). Așa gorgonul stă sus pe
+// componenta purtătoare (sub oligon doar fără sprijin dedesubt, prin
+// varianta glifei scrise), klasma/apli/dipli în partea lor, heteronul
+// sub grup spre dreapta, vareia sus-stânga înaintea neumei, fthora și
+// martiria lângă grup fără să acopere neuma — identic cu imaginile de
+// referință și cu fișierele Neanes ale lui Stefan. Poziția scrisă în
+// fișier se păstrează: măsurat pe fișierele lui, gorgonul e deasupra
+// 67,26% și dedesubt 12,68% (kentimata singură 114/116 dedesubt, dar
+// și apostrofos/oligon/ison cu gorgon dedesubt scris), regula lui
+// acoperă 95,23% — restul nu se răsturnă automat la randare.
+export type MarkOffset = { xEm: number; yEm: number };
+
+export function markAnchorOffset(
+  baseKey: string | undefined, glyph: string | undefined,
+): MarkOffset | undefined {
+  if (!baseKey || !glyph) return undefined;
+  const cp = glyph.codePointAt(0);
+  if (cp === undefined) return undefined;
+  const value = MARK_ANCHOR_OFFSETS[baseKey]?.[cp.toString(16).toUpperCase()];
+  return value ? { xEm: value[0], yEm: value[1] } : undefined;
 }
 
-// Așezarea semnului compus parte cu parte, fără suprapuneri. Glifele
-// ajutătoare din fontul Neanes au avans zero și cerneala centrată pe
-// origine, la înălțimi fixe deasupra liniei de bază (măsurate în font,
-// upem 1000): klasma sus 0,61–0,78em, fthora sus 0,65–1,04em, gorgon
-// sus 0,81–1,02em, koronis 0,88–1,17em, ifen sus 0,96–1,32em,
-// indicatorul de ison cel mai sus; dedesubt: klasma jos 0,03–0,20em,
-// apli/dipli −0,11–0em, heteron −0,37–−0,05em sub grup. De aceea:
-// gorgonul stă sus, pe componenta purtătoare (sub oligon doar fără
-// sprijin dedesubt, prin varianta glifei); klasma/apli/dipli în partea
-// lor, tot pe purtătoare; heteronul sub grup, centrat; vareia
-// sus-stânga, înaintea neumei. Când două semne de sus ar cădea unul
-// peste altul (fthora + gorgon/klasma), fthora trece sus-stânga, iar
-// indicatorul de ison se ridică peste gorgon/koronis/ifen.
-export type SignPlacement = {
-  carrierX: number; // gorgon + semn temporal, % din lățimea glifei
-  fthoraX: number;
-  isonLiftEm: number; // ridicare suplimentară a indicatorului de ison
-  vocalX: number;
-  accidentalX: number;
-};
+function markInk(glyph: string | undefined) {
+  const cp = glyph?.codePointAt(0);
+  return cp === undefined
+    ? undefined
+    : MARK_INK_BOUNDS[cp.toString(16).toUpperCase()];
+}
 
-export function signPlacement(el: ScoreElement): SignPlacement {
-  const carrierX = temporalOffsetPercent(el.q);
-  const gorgonTop = !!el.gorgon && !/bottom/i.test(el.gorgon);
-  const timeTop = !!el.time && !/bottom/i.test(el.time);
-  const fthoraTop = !!el.fthora && !/_Bottom/.test(el.fthora);
-  const yfenTop = !!el.vocal && /yfen/i.test(el.vocal)
-    && !/below|bottom/i.test(el.vocal);
-  const koronis = !!el.time && /koronis/i.test(el.time);
+// Rezerva laterală a celulei din cerneala părților: cât iese grupul
+// în stânga originii bazei și cât trece de avansul ei în dreapta.
+// Semnele de legătură (heteron/omalon conectat, ifen) își întind
+// coada peste spațiul următor fără să acopere neuma vecină (stau sub
+// sau deasupra ei), deci rezerva lor se plafonează.
+function inkReserves(
+  advanceEm: number,
+  parts: Array<{ glyph?: string; offset?: MarkOffset; capRight?: number }>,
+): { leftReserveEm: number; rightReserveEm: number } {
+  let left = 0;
+  let right = advanceEm;
+  for (const part of parts) {
+    const ink = markInk(part.glyph);
+    if (!ink || !part.offset) continue;
+    left = Math.min(left, part.offset.xEm + ink[0]);
+    const partRight = part.offset.xEm + ink[2];
+    right = Math.max(
+      right,
+      part.capRight !== undefined
+        ? Math.min(partRight, advanceEm + part.capRight)
+        : partRight,
+    );
+  }
   return {
-    carrierX,
-    // Fthora singură stă deasupra centrului; cu gorgon/klasma sus
-    // trece sus-stânga, ca să nu le acopere.
-    fthoraX: fthoraTop && (gorgonTop || timeTop) ? 24 : 50,
-    isonLiftEm: gorgonTop || koronis || yfenTop ? 0.34 : 0,
-    // Heteronul stă sub grup, centrat pe grup; celelalte semne vocale
-    // (psifiston, antikenoma, omalon, ifen) pe componenta purtătoare.
-    vocalX: el.vocal?.startsWith("Heteron") || el.vocal?.startsWith("Endofonon")
-      ? 50 : carrierX,
-    // Diesis în stânga, yfesis în dreapta, lipite de neumă fără s-o acopere.
-    accidentalX: accidentalSide(el.accidental) === "left" ? 10 : 92,
+    leftReserveEm: Math.max(0, -left + 0.02),
+    rightReserveEm: Math.max(0, right - advanceEm + 0.02),
   };
 }
+
+export type SignPlacement = {
+  advanceEm: number;
+  leftReserveEm: number;
+  rightReserveEm: number;
+  ison?: MarkOffset;
+  gorgon?: MarkOffset;
+  time?: MarkOffset;
+  accidental?: MarkOffset;
+  fthora?: MarkOffset;
+  vocal?: MarkOffset;
+  measure?: MarkOffset;
+  vareiaXEm: number;
+  breathXEm: number;
+  stavrosXEm: number;
+};
+
+// Deplasare de rezervă când fontul nu are ancoră pentru combinație
+// (combinație neobișnuită): semnul rămâne pe purtătoare, în partea
+// lui, nu în centrul celulei.
+function fallbackOffset(
+  advanceEm: number, kind: string, value: string | undefined,
+): MarkOffset {
+  const v = (value ?? "").toLowerCase();
+  const carrier = advanceEm * 0.52;
+  if (kind === "gorgon") {
+    return { xEm: carrier, yEm: v.includes("bottom") ? 0.14 : 0.3 };
+  }
+  if (kind === "time") {
+    if (v.includes("koronis")) return { xEm: carrier, yEm: 0.05 };
+    if (v.includes("klasma")) {
+      return { xEm: carrier, yEm: v.includes("bottom") ? 0.12 : 0.1 };
+    }
+    return { xEm: carrier, yEm: -0.05 }; // apli/dipli/tripli dedesubt
+  }
+  if (kind === "fthora") {
+    return { xEm: carrier, yEm: v.includes("_bottom") ? 0.12 : 0.25 };
+  }
+  if (kind === "accidental") {
+    return accidentalSide(value) === "left"
+      ? { xEm: 0.2, yEm: 0.48 }
+      : { xEm: advanceEm + 0.01, yEm: -0.16 };
+  }
+  if (kind === "vocal") {
+    if (v.includes("heteron")) return { xEm: advanceEm * 0.72, yEm: -0.23 };
+    if (v.includes("psifiston")) return { xEm: carrier, yEm: 0.32 };
+    if (v.includes("yfen")) {
+      return {
+        xEm: advanceEm + 0.01,
+        yEm: v.includes("below") || v.includes("bottom") ? 0 : 0.1,
+      };
+    }
+    return { xEm: carrier, yEm: -0.05 }; // antikenoma/omalon/endofonon
+  }
+  if (kind === "measure") return { xEm: 0.17, yEm: -0.1 };
+  return { xEm: carrier, yEm: 0.08 }; // indicator de ison
+}
+
+export function signPlacement(el: ScoreElement): SignPlacement {
+  const advanceEm = GLYPH_ADVANCE_EM[el.q ?? ""] ?? 1.3;
+  const baseKey = el.q;
+  const at = (
+    kind: string, value: string | undefined, glyph: string | undefined,
+  ): MarkOffset | undefined => (value || glyph
+    ? markAnchorOffset(baseKey, glyph)
+      ?? fallbackOffset(advanceEm, kind, value)
+    : undefined);
+  const ison = el.ison
+    ? at("ison", el.ison, ISON_GLYPH[el.ison]) : undefined;
+  const gorgon = el.gorgon
+    ? at("gorgon", el.gorgon, gorgonGlyph(el.gorgon)) : undefined;
+  const time = el.time
+    ? at("time", el.time, timeGlyph(el.time)) : undefined;
+  const accidental = el.accidental
+    ? at("accidental", el.accidental, accidentalGlyph(el.accidental))
+    : undefined;
+  const fthora = el.fthora
+    ? at("fthora", el.fthora, fthoraGlyph(el.fthora)) : undefined;
+  const vocalGlyphValue = vocalGlyph(el.vocal);
+  const vocal = vocalGlyphValue
+    ? at("vocal", el.vocal, vocalGlyphValue) : undefined;
+  const measureGlyph = measureNumberGlyph(el.measureNumber);
+  const measure = measureGlyph
+    ? at("measure", el.measureNumber, measureGlyph) : undefined;
+  // Vareia stă sus-stânga, înaintea neumei, cu locul ei rezervat în
+  // celulă; respirația/stavrosul atașat stau imediat după neumă.
+  const vareiaXEm = -0.6;
+  const breathXEm = advanceEm + 0.03;
+  const stavrosXEm = advanceEm + 0.03;
+  const connecting = /connecting/i.test(el.vocal ?? "");
+  const yfen = /yfen/i.test(el.vocal ?? "");
+  const reserves = inkReserves(advanceEm, [
+    { glyph: el.ison ? ISON_GLYPH[el.ison] : undefined, offset: ison },
+    { glyph: el.gorgon ? gorgonGlyph(el.gorgon) : undefined, offset: gorgon },
+    { glyph: el.time ? timeGlyph(el.time) : undefined, offset: time },
+    {
+      glyph: el.accidental ? accidentalGlyph(el.accidental) : undefined,
+      offset: accidental,
+    },
+    { glyph: el.fthora ? fthoraGlyph(el.fthora) : undefined, offset: fthora },
+    {
+      glyph: vocalGlyphValue || undefined, offset: vocal,
+      capRight: connecting ? 0.18 : yfen ? 0.3 : undefined,
+    },
+    { glyph: measureGlyph, offset: measure },
+    ...(el.vareia
+      ? [{ glyph: MODIFIER_GLYPH.vareia, offset: { xEm: vareiaXEm, yEm: 0 } }]
+      : []),
+    ...(el.breath
+      ? [{ glyph: MODIFIER_GLYPH.breath, offset: { xEm: breathXEm, yEm: 0 } }]
+      : []),
+    ...(el.stavros
+      ? [{ glyph: MODIFIER_GLYPH.stavros, offset: { xEm: stavrosXEm, yEm: 0 } }]
+      : []),
+  ]);
+  return {
+    advanceEm, ...reserves, ison, gorgon, time, accidental, fthora,
+    vocal, measure, vareiaXEm, breathXEm, stavrosXEm,
+  };
+}
+
+// Martiria parte cu parte: nota e baza, rădăcina stă dedesubt pe
+// ancora ei (nu peste notă), fthora deasupra lângă grup.
+export function martyriaPlacement(
+  note: string | undefined,
+  rootGlyph: string | undefined,
+  fthora: string | undefined,
+): {
+  advanceEm: number; leftReserveEm: number; rightReserveEm: number;
+  root: MarkOffset; fthora?: MarkOffset;
+} {
+  const canonical = canonicalNoteName(note) ?? "Pa";
+  const advanceEm = MARTYRIA_ADVANCE_EM[canonical] ?? 0.74;
+  const baseKey = `Martyria${canonical}`;
+  // Nota joasă are cerneala sub linia de bază, rădăcina (varianta
+  // Above) stă deasupra ei; în rest rădăcina stă dedesubt. Ancora
+  // GPOS a fontului decide exact; rezerva urmează aceeași regulă.
+  const root = markAnchorOffset(baseKey, rootGlyph)
+    ?? { xEm: 0.52, yEm: canonical.endsWith("Low") ? -0.1 : 0.43 };
+  const fthoraOffset = fthora
+    ? markAnchorOffset(baseKey, fthoraGlyph(fthora))
+      ?? { xEm: 0.54, yEm: /_Bottom/.test(fthora) ? 0.18 : 0.15 }
+    : undefined;
+  const reserves = inkReserves(advanceEm, [
+    { glyph: rootGlyph, offset: root },
+    {
+      glyph: fthora ? fthoraGlyph(fthora) : undefined,
+      offset: fthoraOffset,
+    },
+  ]);
+  return { advanceEm, ...reserves, root, fthora: fthoraOffset };
+}
+
+// Avansurile reale din hmtx-ul fontului: notele înalte sunt mai
+// late cu 0,148em (semnul de octavă), cele joase ca cele de bază.
+export const MARTYRIA_ADVANCE_EM: Record<string, number> = {
+  ZoLow: 0.783, NiLow: 0.731, PaLow: 0.737, VuLow: 0.701,
+  GaLow: 0.692, DiLow: 0.738, KeLow: 0.744,
+  Zo: 0.783, Ni: 0.731, Pa: 0.737, Vu: 0.701, Ga: 0.692,
+  Di: 0.738, Ke: 0.746, Thi: 0.738, Vou: 0.701,
+  ZoHigh: 0.931, NiHigh: 0.879, PaHigh: 0.885, VuHigh: 0.849,
+  GaHigh: 0.84, DiHigh: 0.886, KeHigh: 0.894,
+};
 
 // Gorgon/digorgon/trigorgon: nu pe petasti (excepție petasti+iporoi),
 // nu pe ison+apostrof.
@@ -1092,25 +1277,56 @@ export function canonicalAccidental(value: string | undefined): string | undefin
 export function repositionElement<T extends ScoreElement>(el: T): T {
   if (el.type !== "note") return el;
   const next = canonicalizeElement(el);
-  if (next.gorgon === "Gorgon_Bottom" && !gorgonBottomAllowed(next.q)) {
-    next.gorgon = "Gorgon_Top";
-  }
+  // Poziția scrisă se păstrează: gorgonul dedesubt scris de Stefan
+  // (măsurat pe fișierele lui și pe apostrofos/oligon/ison, nu doar
+  // pe kentimata singură și oligonul fără sprijin) nu se urcă automat
+  // — altfel randarea dezorganizează exact ce trebuie să învețe
+  // modelul din imagini. Regula „gorgon sus" e pornirea la scriere
+  // nouă (defaultGorgon/cycleGorgon), nu rescrierea fișierului.
   if (next.time?.startsWith("Klasma")) {
     const placement = klasmaPlacement(next.q);
     if (placement === "none") next.time = undefined;
     else if (placement === "top") next.time = "Klasma_Top";
-    else next.time = "Klasma_Bottom";
+    else if (placement === "bottom") next.time = "Klasma_Bottom";
+    // „either": partea scrisă rămâne (klasma dedesubt pe
+    // oligon+kentima deasupra e măsurată în fișierele lui).
   }
   return next;
 }
 
-// Numele Neanes ale sunetelor: Thi = δι (Di), Vou = βου (Vu). În
-// Kratima forma canonică e Di/Vu; fișierele vechi (.byzx, seed) cu
-// Thi/Vou se aduc aici, altfel socoteala martiriilor deplasează tot.
+// Numele Neanes ale sunetelor, cu octavă: Thi = δι (Di), Vou = βου
+// (Vu), sufixele High/Low păstrate (NiHigh, VouLow → VuLow). În
+// Kratima forma canonică e Di/Vu + High/Low; fișierele vechi cu
+// Thi/Vou și formele cu primă/virgulă din documentele curente
+// (Ni′ = Ni înalt, Pa′ = Pa înalt, Zo, = Zo de sub Ni) se aduc aici,
+// altfel socoteala martiriilor deplasează tot și glifa cade pe Pa.
+// O valoare necunoscută se păstrează brut (editabilă în Properties).
 export function canonicalNoteName(name: string | undefined): string | undefined {
-  if (name === "Thi") return "Di";
-  if (name === "Vou") return "Vu";
-  return name;
+  if (!name) return name;
+  const trimmed = name.trim().slice(0, 40);
+  if (!trimmed) return undefined;
+  const prime = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo)(′|')$/);
+  if (prime) {
+    const base = prime[1] === "Vou" ? "Vu" : prime[1] === "Thi" ? "Di" : prime[1];
+    return `${base}High`;
+  }
+  const comma = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo),$/);
+  if (comma) {
+    const base = comma[1] === "Vou" ? "Vu" : comma[1] === "Thi" ? "Di" : comma[1];
+    // Zo, e chiar Zo (de sub Ni, treapta −2), nu ZoLow (−9).
+    return base === "Zo" ? "Zo" : `${base}Low`;
+  }
+  return trimmed
+    .replace(/^Thi(?=High$|Low$|$)/, "Di")
+    .replace(/^Vou(?=High$|Low$|$)/, "Vu");
+}
+
+// Nota scrisă în .byzx (numele Neanes: Vou/Thi, cu octavă).
+export function noteToByzx(name: string | undefined): string {
+  const canonical = canonicalNoteName(name) ?? "Pa";
+  return canonical
+    .replace(/^Di(?=High$|Low$|$)/, "Thi")
+    .replace(/^Vu(?=High$|Low$|$)/, "Vou");
 }
 
 export function canonicalizeElement<T extends ScoreElement>(el: T): T {
@@ -1123,6 +1339,13 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
       measureNumberOffsetY: undefined,
       note: canonicalNoteName(el.note),
       rootSign: normalizeRootSignName(el.rootSign),
+      alignRight: el.type === "martyria" && el.alignRight === true
+        ? true : undefined,
+      auto: el.type === "martyria" && typeof el.auto === "boolean"
+        ? el.auto : undefined,
+      martyriaNeume: el.type === "martyria"
+        && typeof el.martyriaNeume === "string" && el.martyriaNeume.trim()
+        ? el.martyriaNeume.trim().slice(0, 60) : undefined,
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
       // martirie în Neanes) se canonizează ca a neumelor.
       fthora: canonicalFthora(el.fthora),
@@ -1143,6 +1366,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     vocal: canonicalVocal(el.vocal),
     fthora: canonicalFthora(el.fthora),
     accidental: canonicalAccidental(el.accidental),
+    alignRight: undefined,
+    auto: undefined,
+    martyriaNeume: undefined,
     offsets: cleanOffsets(el.offsets),
   };
 }
@@ -1183,15 +1409,18 @@ export function deriveModeVariantId(
   if (sign === "Legetos") return "glas4-legetos";
   if (modekey?.scale && modekey.note) {
     const note = canonicalNoteName(modekey.note);
+    // Octava contează: Zo (sub Ni) ≠ Zo înalt, Ni ≠ Ni înalt.
+    const base = baseNoteName(note);
     if (modekey.scale === "SoftChromatic") return "glas2-soft";
     if (modekey.scale === "HardChromatic") return "plagal2-nenano";
-    if (modekey.scale === "Enharmonic") {
-      return note === "Zo" ? "varys-enarmonic" : "glas3-nana";
+    if (modekey.scale.startsWith("Enharmonic")) {
+      return note === "Zo" || modekey.scale === "EnharmonicZo"
+        ? "varys-enarmonic" : "glas3-nana";
     }
     if (modekey.scale === "Diatonic") {
-      if (note === "Ga") return "glas3-nana";
-      if (note === "Di") return "glas4-agia";
-      if (note === "Vu") return "glas4-legetos";
+      if (base === "Ga") return "glas3-nana";
+      if (base === "Di") return "glas4-agia";
+      if (base === "Vu") return "glas4-legetos";
       if (note === "Ni") return "plagal4";
       if (note === "Zo") return "varys-diatonic";
       // Pa diatonic e ambiguu (glas 1 / plagal 1 / glas 4 de la Pa):
@@ -1227,6 +1456,52 @@ export function modekeyFthoraForVariant(
   }
   if (variantId === "glas3-nana") return "FthoraDiatonicNi_Top";
   return undefined;
+}
+
+// Martiriile auto-calculate (auto, ca în Neanes) își iau nota din
+// intervalele cumulate de la martiria/martiria inițială dinainte, cu
+// octavă (Ni înalt ≠ Ni). Martiria scrisă de mână (auto oprit sau
+// lipsă) nu se atinge niciodată. Rădăcina urmează nota doar când
+// nota chiar se schimbă; o rădăcină aleasă de Stefan pe aceeași
+// notă rămâne. Întoarce același tablou dacă nimic nu s-a schimbat.
+export function recalcAutoMartyriae(
+  elements: ScoreElement[],
+): ScoreElement[] {
+  if (!elements.some((el) => el.type === "martyria" && el.auto)) {
+    return elements;
+  }
+  let step = 0; // Pa
+  let changed = false;
+  const out = elements.map((el) => {
+    if (el.type === "note") {
+      step += INTERVAL[el.q ?? ""] ?? 0;
+      return el;
+    }
+    if (el.type === "modekey") {
+      if (isKnownNoteName(el.note)) step = noteStep(el.note);
+      return el;
+    }
+    if (el.type === "martyria") {
+      let next = el;
+      if (el.auto) {
+        const note = stepName(Math.max(-9, Math.min(11, step)));
+        if (note !== el.note) {
+          changed = true;
+          next = {
+            ...el, note,
+            rootSign: rootSignForScaleNote(el.scale, note),
+          };
+        }
+      }
+      if (isKnownNoteName(next.note)) step = noteStep(next.note);
+      if (next.martyriaNeume) {
+        step += INTERVAL[next.martyriaNeume] ?? 0;
+      }
+      return next;
+    }
+    return el;
+  });
+  return changed ? out : elements;
 }
 
 // Normalizarea întregii partituri la încărcare/import: formele
@@ -1295,7 +1570,7 @@ export function normalizeElements(elements: ScoreElement[]): ScoreElement[] {
       el.martyriaSign = variant.neanesMartyriaSign;
     }
   }
-  return out;
+  return recalcAutoMartyriae(out);
 }
 
 // Forma scrisă în .byzx (numele din Neanes).
@@ -1346,40 +1621,108 @@ export const SYMBOL_GLYPH: Record<string, { glyph: string; label: string }> = {
 };
 
 export const ISON_GLYPH: Record<string, string> = {
+  DiLow: cp("E261"), KeLow: cp("E262"), Zo: cp("E263"),
   Ni: cp("E264"), Pa: cp("E265"), Vu: cp("E266"), Ga: cp("E267"),
-  Di: cp("E268"), Ke: cp("E269"), Zo: cp("E263"), Thi: cp("E268"),
+  Di: cp("E268"), Ke: cp("E269"), ZoHigh: cp("E26A"),
+  GaLow: cp("E26B"), Thi: cp("E268"), Vou: cp("E266"),
 };
 
-// Rădăcina implicită diatonică pe notă, după tabelul Neanes
-// (diatonicRootSignMap): Ni delta, Pa alfa, Vu legetos, Ga nana,
-// Di delta punctat, Ke alfa punctat, Zo legetos.
+// Notele martiriei cu octavă, ca în Neanes (ScaleNote/Note):
+// Zo jos…Ke jos, Zo…Ke, Zo înalt…Ke înalt. Treapta e relativă la
+// Pa=0: Zo=−2 (sub Ni), Ni=−1, Pa=0, Vu=1, Ga=2, Di=3, Ke=4,
+// Zo înalt=5, Ni înalt=6 … Ke înalt=11; Ke jos=−3 … Zo jos=−9.
+export const MARTYRIA_NOTES = [
+  "ZoLow", "NiLow", "PaLow", "VuLow", "GaLow", "DiLow", "KeLow",
+  "Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke",
+  "ZoHigh", "NiHigh", "PaHigh", "VuHigh", "GaHigh", "DiHigh", "KeHigh",
+] as const;
+
+export const NOTE_STEP: Record<string, number> = Object.fromEntries(
+  MARTYRIA_NOTES.map((note, i) => [note, i - 9]),
+);
+
+export function isKnownNoteName(name: string | undefined): boolean {
+  return !!name && canonicalNoteName(name) !== undefined
+    && (canonicalNoteName(name) ?? "") in NOTE_STEP;
+}
+
+// Nota de bază, fără octavă (NiHigh/VuLow → Ni/Vu); valoarea brută
+// necunoscută rămâne ca atare.
+export function baseNoteName(name: string | undefined): string {
+  const canonical = canonicalNoteName(name) ?? "Pa";
+  return canonical.replace(/(High|Low)$/, "");
+}
+
+// Eticheta românească: „Ni înalt”, „Vu jos”; necunoscutul brut.
+export function noteLabelRo(name: string | undefined): string {
+  const canonical = canonicalNoteName(name);
+  if (!canonical || !isKnownNoteName(canonical)) return name ?? "Pa";
+  if (canonical.endsWith("High")) return `${baseNoteName(canonical)} înalt`;
+  if (canonical.endsWith("Low")) return `${baseNoteName(canonical)} jos`;
+  return canonical;
+}
+
+// Glifele reale din fontul Neanes încorporat (cmap verificat):
+// note joase E130–E136 (cerneala sub linia de bază), note E137–E13D,
+// note înalte E13E–E144 (cu semnul de octavă în glifă, avans
+// +0,148em). Rădăcina implicită diatonică după tabelul Neanes pe
+// trepte: sub Ke jos rădăcinile sunt variantele Above (E170–E17B,
+// ancorate deasupra notei joase), în rest Below (E150–E15B).
 export const MARTYRIA_GLYPH: Record<string, { note: string; root: string }> = {
+  ZoLow: { note: cp("E130"), root: cp("E174") },
+  NiLow: { note: cp("E131"), root: cp("E171") },
+  PaLow: { note: cp("E132"), root: cp("E172") },
+  VuLow: { note: cp("E133"), root: cp("E173") },
+  GaLow: { note: cp("E134"), root: cp("E174") },
+  DiLow: { note: cp("E135"), root: cp("E171") },
+  KeLow: { note: cp("E136"), root: cp("E172") },
+  Zo: { note: cp("E137"), root: cp("E150") },
   Ni: { note: cp("E138"), root: cp("E151") },
   Pa: { note: cp("E139"), root: cp("E152") },
   Vu: { note: cp("E13A"), root: cp("E153") },
   Ga: { note: cp("E13B"), root: cp("E154") },
   Di: { note: cp("E13C"), root: cp("E155") },
   Ke: { note: cp("E13D"), root: cp("E156") },
-  Zo: { note: cp("E137"), root: cp("E153") },
+  ZoHigh: { note: cp("E13E"), root: cp("E153") },
+  NiHigh: { note: cp("E13F"), root: cp("E154") },
+  PaHigh: { note: cp("E140"), root: cp("E152") },
+  VuHigh: { note: cp("E141"), root: cp("E153") },
+  GaHigh: { note: cp("E142"), root: cp("E154") },
+  DiHigh: { note: cp("E143"), root: cp("E155") },
+  KeHigh: { note: cp("E144"), root: cp("E156") },
   Thi: { note: cp("E13C"), root: cp("E155") },
+  Vou: { note: cp("E13A"), root: cp("E153") },
 };
 
 export const NOTE_NAMES = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"];
 export const NOTE_GREEK: Record<string, string> = {
-  Ni: "νη", Pa: "πα", Vu: "βου", Ga: "γα", Di: "δι", Ke: "κε", Zo: "ζω", Thi: "δι", Vou: "βου",
+  ZoLow: "ζω,", NiLow: "νη,", PaLow: "πα,", VuLow: "βου,", GaLow: "γα,",
+  DiLow: "δι,", KeLow: "κε,",
+  Zo: "ζω", Ni: "νη", Pa: "πα", Vu: "βου", Ga: "γα", Di: "δι", Ke: "κε",
+  ZoHigh: "ζω′", NiHigh: "νη′", PaHigh: "πα′", VuHigh: "βου′",
+  GaHigh: "γα′", DiHigh: "δι′", KeHigh: "κε′",
+  Thi: "δι", Vou: "βου",
 };
 
-// Treapta (relativ la Pa=0) a unei note numite, în octava de bază.
+// Treapta (relativ la Pa=0) a unei note numite, cu octavă.
+// Necunoscutul cade pe Pa doar ca rezervă de calcul; verificarea
+// martiriilor îl sare explicit (isKnownNoteName), fără galben fals.
 export function noteStep(name: string | undefined): number {
-  const idx = NOTE_NAMES.indexOf(name === "Thi" ? "Di" : name === "Vou" ? "Vu" : name ?? "Pa");
-  return (idx < 0 ? 1 : idx) - 1;
+  const canonical = canonicalNoteName(name);
+  return canonical !== undefined && canonical in NOTE_STEP
+    ? (NOTE_STEP[canonical] ?? 0) : 0;
 }
 
 export function stepName(step: number): string {
-  const idx = ((step + 1) % 7 + 7) % 7;
-  const octave = Math.floor((step + 1) / 7);
-  const base = NOTE_NAMES[idx] ?? "Pa";
-  return octave === 0 ? base : `${base}${octave > 0 ? "′".repeat(octave) : ",".repeat(-octave)}`;
+  const exact = MARTYRIA_NOTES[step + 9];
+  if (exact) return exact;
+  // În afara domeniului Neanes (−9…11): doar etichetă de afișare.
+  const names = ["Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke"];
+  const idx = ((step + 2) % 7 + 7) % 7;
+  const octave = Math.floor((step + 2) / 7);
+  const base = names[idx] ?? "Pa";
+  return octave === 0 ? base
+    : `${base}${octave > 0 ? "′".repeat(octave) : ",".repeat(-octave)}`;
 }
 
 export type PaletteItem = { q: string; label: string };
@@ -1738,30 +2081,53 @@ export const GLYPH_ADVANCE_EM: Record<string, number> = {
   VareiaDotted4: 1.399,
 };
 
-// Lățimea estimată a căsuței unui element, în em de neumă: avansul
-// glifei + padding-ul și chenarul căsuței (0,22em), cu minimul din CSS (.note-cell /
-// .note-cell.narrow) și lățimea silabei de sub neumă.
+// Lățimea căsuței unui element, în em de neumă: avansul glifei +
+// rezerva de cerneală a părților ancorate + silaba de sub neumă.
+// Randarea primește aceeași lățime explicită (vezi ScoreCell).
 export function elementWidthEm(el: ScoreElement): number {
   if (el.type === "note") {
     const advance = GLYPH_ADVANCE_EM[el.q ?? ""] ?? 1.3;
-    if (isRestNeume(el)) {
-      return Math.max(advance + 0.22, 0.6);
-    }
-    const syllable = (el.lyrics ?? "").length * 0.3;
-    // Numărul de măsură: glifa 2–8 are avans zero și cerneală
-    // ±0,10em în jurul originii; textul 9–12/brut e mai lat.
-    // Lățimea reală a cernelii intră în paginație, fără a lărgi
-    // căsuța peste minimul ei când numărul încape înăuntru.
-    const measureInk = el.measureNumber
-      ? (measureNumberGlyph(el.measureNumber)
-        ? 0.2 : measureNumberText(el.measureNumber).length * 0.22) + 0.22
-      : 0;
-    return Math.max(advance + 0.22, 1.05, syllable, measureInk);
+    if (isRestNeume(el)) return Math.max(advance + 0.12, 0.5);
+    // Lățimea celulei = avansul glifei + rezerva de cerneală a
+    // părților (vareia stânga, fthora lată, yfesis dreapta…) + o
+    // respirație mică. Aceeași lățime în paginație, justify și
+    // randare (celula primește lățimea explicită), ca rândul să nu
+    // se suprapună sau să se împrăștie din estimări diferite.
+    // Spațierea standard −0,75 mm compensează marginile interne ale
+    // glifelor: golul real dintre cerneluri rămâne ~1,15 mm
+    // (mediana măsurată în fișierele Neanes ale lui Stefan, niciodată
+    // negativ acolo).
+    const place = signPlacement(el);
+    const syllable = (el.lyrics ?? "").length * 0.3
+      + (el.hyphen && el.lyrics ? 0.12 : 0);
+    const measureText = el.measureNumber
+      && !measureNumberGlyph(el.measureNumber)
+      ? measureNumberText(el.measureNumber).length * 0.22 + 0.3 : 0;
+    return Math.max(
+      advance + place.leftReserveEm + place.rightReserveEm + 0.14,
+      0.82, syllable, measureText,
+    );
   }
-  if (el.type === "martyria") return 0.85;
-  if (el.type === "barline") return 0.62;
-  if (el.type === "symbol") return 0.85;
-  if (el.type === "dropcap") return 1.25;
+  if (el.type === "martyria") {
+    const rootGlyph = el.rootSign
+      ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
+      : MARTYRIA_GLYPH[canonicalNoteName(el.note) ?? "Pa"]?.root;
+    const place = martyriaPlacement(el.note, rootGlyph, el.fthora);
+    // Neuma atașată martiriei aliniate la dreapta stă în aceeași
+    // căsuță, în stânga martiriei: lățimea ei reală intră în rând.
+    const attached = el.martyriaNeume
+      ? (GLYPH_ADVANCE_EM[el.martyriaNeume] ?? 1.3) + 0.1 : 0;
+    const rawLabel = isKnownNoteName(el.note)
+      ? 0 : (el.note ?? "").length * 0.24 + 0.3;
+    return Math.max(
+      attached + place.advanceEm + place.leftReserveEm
+        + place.rightReserveEm + 0.08,
+      rawLabel,
+    );
+  }
+  if (el.type === "barline") return 0.44;
+  if (el.type === "symbol") return 0.74;
+  if (el.type === "dropcap") return 1.05;
   if (el.type === "pagebreak") return 0.9;
   return 1.05;
 }
@@ -1893,26 +2259,41 @@ export function checkMartyriae(elements: ScoreElement[]): MartyriaCheck[] {
       if (el.lyrics) phraseLyrics += el.lyrics;
       if (!isRestNeume(el)) notesSinceMartyria += 1;
     } else if (el.type === "martyria" && el.note) {
-      const writtenStep = noteStep(el.note);
+      const written = canonicalNoteName(el.note) ?? el.note;
+      if (!isKnownNoteName(written)) {
+        // Valoare brută necunoscută: păstrată, dar neverificabilă —
+        // fără sugestie galbenă falsă și fără resetarea socotelii.
+        phraseLyrics = "";
+        notesSinceMartyria = 0;
+        return;
+      }
+      const writtenStep = noteStep(written);
       // Martirie de început (după titlu/cheie, fără neume de la ultima
       // martirie): arată de unde se pornește, nu confirmă o frază —
       // nu se verifică împotriva frazei dinainte.
       if (notesSinceMartyria > 0) {
-        // Compară clasa de înălțime (octava poate diferi în notație).
-        const ok = ((step - writtenStep) % 7 + 7) % 7 === 0;
+        // Octava contează: Ni înalt ≠ Ni. Martiria scrisă cu octavă
+        // (High/Low) trebuie să cadă exact pe treapta calculată;
+        // martiria de bază din transcrierile vechi, fără octavă
+        // scrisă, se compară pe clasă, ca să nu apară galben fals
+        // pe martiriile corecte ale lui Stefan.
+        const ok = step === writtenStep
+          || (!/(High|Low)$/.test(written)
+            && ((step - writtenStep) % 7 + 7) % 7 === 0);
         checks.push({
           elementIndex: index,
-          written: el.note,
+          written,
           computed: stepName(step),
           ok,
           phraseLyrics: phraseLyrics.slice(-42),
         });
       }
       step = writtenStep;
+      if (el.martyriaNeume) step += INTERVAL[el.martyriaNeume] ?? 0;
       phraseLyrics = "";
       notesSinceMartyria = 0;
     } else if (el.type === "modekey") {
-      step = noteStep(el.note ?? "Pa");
+      if (isKnownNoteName(el.note)) step = noteStep(el.note);
       phraseLyrics = "";
       notesSinceMartyria = 0;
     }
@@ -2016,7 +2397,7 @@ export function elementsToByzx(
       if (el.measureNumberOffsetY !== undefined) {
         base.measureNumberOffsetY = el.measureNumberOffsetY;
       }
-      if (el.ison) base.ison = `Ison.${el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison}`;
+      if (el.ison) base.ison = `Ison.${noteToByzx(el.ison)}`;
       if (el.gorgon) base.gorgonNeume = GORGON_TO_BYZX[el.gorgon] ?? el.gorgon;
       if (el.time) base.timeNeume = TIME_TO_BYZX[el.time] ?? el.time;
       if (el.fthora) {
@@ -2041,10 +2422,20 @@ export function elementsToByzx(
       if (el.vareia) base.vareia = true;
     } else if (el.type === "martyria") {
       base.elementType = "Martyria";
-      base.note = el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa");
-      // RootSign.Zo se scrie „Varys” în Neanes.
-      base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
+      // Nota cu octavă, în numele Neanes (NiHigh, VouLow, ThiHigh);
+      // valoarea brută necunoscută călătorește ca atare.
+      base.note = noteToByzx(el.note);
+      // RootSign.Zo se scrie „Varys” în Neanes, ZoLow „VarysLow”.
+      const root = normalizeRootSignName(el.rootSign) ?? "Alpha";
+      base.rootSign = root === "Zo" ? "Varys"
+        : root === "ZoLow" ? "VarysLow" : root;
       base.scale = el.scale ?? "Diatonic";
+      if (el.alignRight) base.alignRight = true;
+      // auto se scrie explicit și false: în Neanes implicitul e
+      // true, iar martiria scrisă de mână nu trebuie recalculată
+      // peste nota lui Stefan la deschiderea în Neanes.
+      if (typeof el.auto === "boolean") base.auto = el.auto;
+      if (el.martyriaNeume) base.quantitativeNeume = el.martyriaNeume;
       // Fthora scrisă pe martirie (modulația) călătorește înapoi în
       // Neanes, cum a venit din fișier.
       if (el.fthora) {
@@ -2070,10 +2461,12 @@ export function elementsToByzx(
       base.alignment = "center";
       base.mode = modeNumber;
       base.scale = el.scale ?? "Diatonic";
-      base.scaleNote = el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa");
-      base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
+      base.scaleNote = noteToByzx(el.note);
+      const modeRoot = normalizeRootSignName(el.rootSign) ?? "Alpha";
+      base.rootSign = modeRoot === "Zo" ? "Varys"
+        : modeRoot === "ZoLow" ? "VarysLow" : modeRoot;
       base.martyria = `ModeSign.${el.martyriaSign ?? template.martyriaSign}`;
-      base.note = `ModeSign.${el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa")}`;
+      base.note = `ModeSign.${noteToByzx(el.note)}`;
       if (el.fthora) {
         const bottom = /_Bottom$/.test(el.fthora);
         const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
@@ -2174,9 +2567,20 @@ function byztexToStaff(data: Record<string, unknown>): {
     oligonRunningElafronKentimata: "OligonPlusElaphronPlusKentemata",
   };
   const pascal = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
-  const noteName = (v: unknown) => String(v ?? "Pa")
-    .replace(/^martyriaNote/, "").replace(/^mode/, "")
-    .replace(/High$/, "").replace(/Low$/, "");
+  // Octava se păstrează: martyriaNoteNiHigh → NiHigh, VouLow rămâne
+  // VouLow (canonizarea de mai jos îl face VuLow). Valoarea brută
+  // necunoscută trece ca atare, editabilă în Properties.
+  const noteName = (v: unknown) => String(v ?? "Pa").trim().slice(0, 40)
+    .replace(/^martyriaNote/, "").replace(/^mode/, "");
+  // Rădăcina .byztex: martyriaAlphaBelow → Alpha; varianta Above e
+  // rădăcina notei joase → AlphaLow (VarysAbove → VarysLow).
+  const rootName = (v: unknown) => {
+    const rawRoot = String(v ?? "Alpha").replace(/^martyria/, "");
+    if (/Above$/.test(rawRoot)) {
+      return `${rawRoot.replace(/Above$/, "")}Low`;
+    }
+    return rawRoot.replace(/Below$/, "");
+  };
   const out: Array<Record<string, unknown>> = [];
   let title = "";
   let author = "";
@@ -2197,7 +2601,11 @@ function byztexToStaff(data: Record<string, unknown>): {
           if (content) out.push({ elementType: "TextBox", content });
         } else if (type === "modekey") {
           out.push({
-            elementType: "ModeKey", scaleNote: noteName(raw.note),
+            elementType: "ModeKey",
+            scaleNote: noteName(raw.scaleNote ?? raw.note),
+            rootSign: raw.rootSign !== undefined
+              ? rootName(raw.rootSign) : undefined,
+            scale: typeof raw.scale === "string" ? raw.scale : undefined,
             content: "",
           });
         } else if (type === "tempo") {
@@ -2207,8 +2615,15 @@ function byztexToStaff(data: Record<string, unknown>): {
         } else if (type === "martyria") {
           out.push({
             elementType: "Martyria", note: noteName(raw.note),
-            rootSign: String(raw.rootSign ?? "Alpha")
-              .replace(/^martyria/, "").replace(/Below$/, "").replace(/Above$/, ""),
+            rootSign: rootName(raw.rootSign),
+            scale: typeof raw.scale === "string" ? raw.scale : undefined,
+            alignRight: raw.alignRight === true ? true : undefined,
+            auto: typeof raw.auto === "boolean" ? raw.auto : undefined,
+            quantitativeNeume: typeof raw.quantitativeNeume === "string"
+              ? pascal(raw.quantitativeNeume) : undefined,
+            fthora: typeof raw.fthora === "string"
+              ? `${pascal(raw.fthora.replace(/Above$|Below$/, ""))}_${/Below$/.test(raw.fthora) ? "Bottom" : "Top"}`
+              : undefined,
           });
         } else if (type === "note") {
           const bar = String(raw.measureBarLeft ?? "");
@@ -2397,8 +2812,7 @@ export function parseByzx(text: string): {
         ? e.kratimaQ : Q_FROM_BYZX[rawQ] ?? rawQ;
       if (typeof e.lyrics === "string" && e.lyrics) el.lyrics = e.lyrics;
       if (typeof e.ison === "string") {
-        const isonName = e.ison.replace("Ison.", "");
-        el.ison = isonName === "Vou" ? "Vu" : isonName === "Thi" ? "Di" : isonName;
+        el.ison = canonicalNoteName(e.ison.replace(/^Ison\./, ""));
       }
       if (typeof e.gorgonNeume === "string") el.gorgon = canonicalGorgon(e.gorgonNeume);
       if (typeof e.timeNeume === "string") el.time = canonicalTime(e.timeNeume);
@@ -2424,10 +2838,17 @@ export function parseByzx(text: string): {
       el.measureNumberOffsetY = cleanMeasureOffset(e.measureNumberOffsetY);
     } else if (type === "Martyria") {
       el.type = "martyria";
-      const rawNote = String(e.note ?? "Pa");
-      el.note = rawNote === "Vou" ? "Vu" : rawNote === "Thi" ? "Di" : rawNote;
+      // Octava din fișier se păstrează (NiHigh, VouLow → VuLow);
+      // valoarea brută necunoscută rămâne, editabilă în Properties.
+      el.note = canonicalNoteName(String(e.note ?? "Pa"));
       el.rootSign = normalizeRootSignName(String(e.rootSign ?? "Alpha"));
       if (typeof e.scale === "string") el.scale = e.scale;
+      if (e.alignRight === true) el.alignRight = true;
+      if (typeof e.auto === "boolean") el.auto = e.auto;
+      if (typeof e.quantitativeNeume === "string"
+        && e.quantitativeNeume.trim()) {
+        el.martyriaNeume = e.quantitativeNeume.trim().slice(0, 60);
+      }
       // Fthora martiriei (modulația) nu se mai pierde la import:
       // la Heruvicul glas 2 sunt 5 (tare Pa ×2, moale Di, diatonică
       // Pa ×2) și ele spun unde se schimbă genul.
@@ -2437,9 +2858,7 @@ export function parseByzx(text: string): {
       el.content = String(e.content ?? "");
     } else if (type === "ModeKey") {
       el.type = "modekey";
-      const rawScaleNote = String(e.scaleNote ?? "Pa");
-      el.note = rawScaleNote === "Vou" ? "Vu"
-        : rawScaleNote === "Thi" ? "Di" : rawScaleNote;
+      el.note = canonicalNoteName(String(e.scaleNote ?? "Pa"));
       if (typeof e.rootSign === "string") {
         el.rootSign = normalizeRootSignName(e.rootSign);
       }
@@ -2459,7 +2878,7 @@ export function parseByzx(text: string): {
       if (modeFthora) el.fthora = canonicalFthora(modeFthora);
       el.content = typeof e.content === "string" && e.content
         ? e.content
-        : `Ἦχος — ${NOTE_GREEK[el.note] ?? el.note}`;
+        : `Ἦχος — ${NOTE_GREEK[el.note ?? "Pa"] ?? el.note}`;
     } else if (type === "Barline") {
       el.type = "barline";
       el.content = String(e.barlineType ?? "single");

@@ -308,7 +308,8 @@ export function modeVariantById(id: string | undefined): ModeVariant {
 //   martyriaSoftChromaticKeBelow E15A, Zo=martyriaZoBelow E150…);
 // - regula de alegere: LayoutService.getRootSign + tabelele
 //   diatonicRootSignMap / enharmonic*RootSignMap (nota socotită de la
-//   Pa=0: Ni=-1, Pa=0, Vu=1, Ga=2, Di=3, Ke=4, Zo=5, Zo de sub Pa=-2).
+//   Pa=0, cu octavă: Zo=-2, Ni=-1, Pa=0, Vu=1, Ga=2, Di=3, Ke=4,
+//   Zo înalt=5, Ni înalt=6 … Ke jos=-3 … Zo jos=-9).
 //   Cromaticul tare: notă pară Squiggle, impară Tilt. Cromaticul
 //   moale: pară SoftChromaticPaRootSign, impară SoftChromaticSquiggle.
 // - martiriile inițiale pe glasuri: src/models/ModeKeys.ts
@@ -317,12 +318,19 @@ export function modeVariantById(id: string | undefined): ModeVariant {
 //   glas 4 de la Pa 402, varys enarmonic 702 / diatonic 701).
 // Numele vechi ale Kratimei (HardChromaticPa, SoftChromaticDi…) sunt
 // aduse la numele Neanes prin normalizeRootSignName, la încărcare.
+// Rădăcinile din font: Below E150–E15B (sub nota de bază/înaltă) și
+// Above E170–E17B (deasupra notei joase, rădăcinile *Low din Neanes).
 export const MARTYRIA_ROOT_GLYPH: Record<string, string> = {
   Zo: "\uE150", Delta: "\uE151", Alpha: "\uE152", Legetos: "\uE153",
   Nana: "\uE154", DeltaDotted: "\uE155", AlphaDotted: "\uE156",
   Squiggle: "\uE157", Tilt: "\uE158",
   SoftChromaticSquiggle: "\uE159", SoftChromaticPaRootSign: "\uE15A",
   Zygos: "\uE15B",
+  ZoLow: "\uE170", DeltaLow: "\uE171", AlphaLow: "\uE172",
+  LegetosLow: "\uE173", NanaLow: "\uE174", DeltaDottedLow: "\uE175",
+  AlphaDottedLow: "\uE176", SquiggleLow: "\uE177", TiltLow: "\uE178",
+  SoftChromaticSquiggleLow: "\uE179",
+  SoftChromaticPaRootSignLow: "\uE17A", ZygosLow: "\uE17B",
 };
 
 export const ROOT_SIGN_LABEL_RO: Record<string, string> = {
@@ -331,46 +339,77 @@ export const ROOT_SIGN_LABEL_RO: Record<string, string> = {
   Squiggle: "cromatic tare Pa", Tilt: "cromatic tare Di",
   SoftChromaticSquiggle: "cromatic moale Di",
   SoftChromaticPaRootSign: "cromatic moale Ke", Zygos: "zigos",
+  ZoLow: "varys jos (ζω)", DeltaLow: "delta jos", AlphaLow: "alfa jos",
+  LegetosLow: "legetos jos", NanaLow: "nana jos",
+  DeltaDottedLow: "delta punctat jos",
+  AlphaDottedLow: "alfa punctat jos",
+  SquiggleLow: "cromatic tare Pa jos", TiltLow: "cromatic tare Di jos",
+  SoftChromaticSquiggleLow: "cromatic moale Di jos",
+  SoftChromaticPaRootSignLow: "cromatic moale Ke jos",
+  ZygosLow: "zigos jos",
 };
 
 const LEGACY_ROOT_SIGN: Record<string, string> = {
   HardChromaticPa: "Squiggle", HardChromaticDi: "Tilt",
   SoftChromaticDi: "SoftChromaticSquiggle",
   SoftChromaticKe: "SoftChromaticPaRootSign",
-  Varys: "Zo",
+  Varys: "Zo", VarysLow: "ZoLow",
 };
 
+// Rădăcina își păstrează octava: AlphaLow ≠ Alpha (glifa Above,
+// deasupra notei joase). Doar numele vechi se aduc la numele Neanes.
 export function normalizeRootSignName(
   rootSign: string | undefined,
 ): string | undefined {
   if (!rootSign) return undefined;
-  const bare = rootSign.replace(/^ModeSign\./, "").replace(/Low$/, "");
+  const bare = rootSign.trim().slice(0, 60).replace(/^ModeSign\./, "");
+  if (!bare) return undefined;
   return LEGACY_ROOT_SIGN[bare] ?? bare;
 }
 
+// Glifele notei martiriei cu octavă, din cmap-ul fontului încorporat:
+// joase E130–E136, de bază E137–E13D, înalte E13E–E144.
 export const MARTYRIA_NOTE_GLYPH: Record<string, string> = {
+  ZoLow: "\uE130", NiLow: "\uE131", PaLow: "\uE132", VuLow: "\uE133",
+  GaLow: "\uE134", DiLow: "\uE135", KeLow: "\uE136",
   Zo: "\uE137", Ni: "\uE138", Pa: "\uE139", Vu: "\uE13A",
   Ga: "\uE13B", Di: "\uE13C", Ke: "\uE13D",
+  ZoHigh: "\uE13E", NiHigh: "\uE13F", PaHigh: "\uE140",
+  VuHigh: "\uE141", GaHigh: "\uE142", DiHigh: "\uE143",
+  KeHigh: "\uE144",
 };
 
-// Treapta notei de la Pa=0, ca în Neanes (ScaleNote). Zo e deasupra lui
-// Ke (5), afară de varys, unde Zo stă sub Pa (-2).
+// Treapta notei de la Pa=0, ca în Neanes (ScaleNote), cu octavă:
+// Zo=−2 (sub Ni), Zo înalt=5, Ni înalt=6 … Ke jos=−3 … Zo jos=−9.
 const NOTE_STEP_FROM_PA: Record<string, number> = {
-  Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4, Zo: 5,
+  ZoLow: -9, NiLow: -8, PaLow: -7, VuLow: -6, GaLow: -5, DiLow: -4,
+  KeLow: -3, Zo: -2, Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4,
+  ZoHigh: 5, NiHigh: 6, PaHigh: 7, VuHigh: 8, GaHigh: 9, DiHigh: 10,
+  KeHigh: 11,
 };
 
-// Tabelul diatonic Neanes (diatonicRootSignMap), pe trepte de la Pa.
+// Tabelul diatonic Neanes (diatonicRootSignMap), pe trepte de la Pa,
+// inclusiv treptele joase (rădăcini *Low) și înalte.
 const DIATONIC_ROOT_SIGN: Record<number, string> = {
-  [-2]: "Zo", [-1]: "Delta", 0: "Alpha", 1: "Legetos", 2: "Nana",
-  3: "DeltaDotted", 4: "AlphaDotted", 5: "Legetos", 6: "Nana",
-  7: "Alpha",
+  [-9]: "NanaLow", [-8]: "DeltaLow", [-7]: "AlphaLow",
+  [-6]: "LegetosLow", [-5]: "NanaLow", [-4]: "DeltaLow",
+  [-3]: "AlphaLow", [-2]: "Zo", [-1]: "Delta", 0: "Alpha",
+  1: "Legetos", 2: "Nana", 3: "DeltaDotted", 4: "AlphaDotted",
+  5: "Legetos", 6: "Nana", 7: "Alpha", 8: "Legetos", 9: "Nana",
+  10: "DeltaDotted", 11: "AlphaDotted",
 };
 
 function rootSignForScale(scale: string, step: number): string {
-  if (scale === "HardChromatic") return step % 2 === 0 ? "Squiggle" : "Tilt";
+  // Sub Ke jos (treapta < −2) rădăcina e varianta Low (Above).
+  const low = step < -2;
+  if (scale === "HardChromatic") {
+    const root = step % 2 === 0 ? "Squiggle" : "Tilt";
+    return low ? `${root}Low` : root;
+  }
   if (scale === "SoftChromatic") {
-    return step % 2 === 0
+    const root = step % 2 === 0
       ? "SoftChromaticPaRootSign" : "SoftChromaticSquiggle";
+    return low ? `${root}Low` : root;
   }
   if (scale === "EnharmonicGa") {
     // enharmonicGaRootSignMap: Ga nana, Di delta, Ke alfa.
@@ -397,9 +436,12 @@ export function martyriaScaleName(variant: ModeVariant): string {
 
 // Rădăcina curată pentru o martirie pe o treaptă, în scara variantei
 // alese — regula Neanes getRootSign, nu după genul aproximativ.
+const canonicalScaleNote = (note: string): string => note
+  .replace(/^Thi(?=High$|Low$|$)/, "Di")
+  .replace(/^Vou(?=High$|Low$|$)/, "Vu");
+
 export function martyriaRootFor(variant: ModeVariant, note: string): string {
-  const step = variant.modeNumber === 7 && note === "Zo"
-    ? -2 : (NOTE_STEP_FROM_PA[note] ?? 0);
+  const step = NOTE_STEP_FROM_PA[canonicalScaleNote(note)] ?? 0;
   return rootSignForScale(martyriaScaleName(variant), step);
 }
 
@@ -415,7 +457,7 @@ export function martyriaScaleFor(variant: ModeVariant): string {
 export function rootSignForScaleNote(
   scale: string | undefined, note: string,
 ): string {
-  const step = NOTE_STEP_FROM_PA[note] ?? 0;
+  const step = NOTE_STEP_FROM_PA[canonicalScaleNote(note)] ?? 0;
   return rootSignForScale(scale ?? "Diatonic", step);
 }
 
