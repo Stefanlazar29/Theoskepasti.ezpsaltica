@@ -1,10 +1,11 @@
 // Panoul subagenților de analiză și antrenare — în spate, în fila
-// Dezvoltator. Arată rosterul (inclusiv Sintaxă neumatică), sursele
-// de antrenare cu progresul citirii pe loturi, coada de încărcări,
-// lecțiile intrate automat (teorie/stil avizate academic, cu sursa și
-// pagina), contradicțiile semnalate și articolele vii ale
-// documentelor, cu versiuni și jurnal „ce s-a schimbat”.
-import { useEffect, useState } from "react";
+// Dezvoltator. Antrenarea e simultană, automată și curentă: cele opt
+// piste pornesc împreună la fiecare 30 de minute, fără aprobare, iar
+// cele patru familii (Theoreticon, Konstantinou, Ionașcu, cântări
+// liturgice cu vocabular Neanes) se importă automat în același
+// ciclu. Aici se văd progresul pe pistă/familie/subagent, scorurile
+// pe setul-test, contradicțiile semnalate și articolele vii.
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen, Brain, ChevronDown, ChevronUp, FileText, Loader2,
@@ -14,6 +15,46 @@ import { api, type ApiResponse } from "./api";
 
 type Training = ApiResponse<typeof api, "getTraining">;
 type Article = Training["articles"][number];
+type Track = Training["tracks"][number];
+type Family = Training["families"][number];
+
+function fmt(value: number): string {
+  return value.toLocaleString("ro-RO");
+}
+
+function score(value: number | null): string {
+  return value === null ? "nemăsurat" : `${value.toLocaleString("ro-RO")}%`;
+}
+
+function statusLabel(status: string): string {
+  return {
+    aplicat: "aplicat",
+    partial: "parțial",
+    tinut: "ținut la evaluare",
+    eroare: "eroare, se reia automat",
+    la_zi: "la zi",
+    asteptare: "urmează automat",
+    importat: "importat automat",
+    urmeaza: "urmează la ciclul automat",
+    in_curs: "în curs",
+    integral: "integral",
+  }[status] ?? status;
+}
+
+function ProgressBar({ percent, label }: { percent: number; label: string }) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  return (
+    <span className="flex items-center gap-2">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
+        <span className="progress-fill block h-full rounded-full bg-[var(--gold)]"
+          style={{ width: `${clamped}%` }} />
+      </span>
+      <span className="shrink-0 font-semibold" role="status" aria-label={label}>
+        {clamped.toLocaleString("ro-RO")}%
+      </span>
+    </span>
+  );
+}
 
 function ArticleBody({ body }: { body: string }) {
   return (
@@ -48,10 +89,11 @@ function ArticleCard({ article, onRefresh, refreshing }: {
   refreshing: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const canRefresh = article.sourceId !== null || article.documentId !== null;
   return (
     <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
       <button type="button" aria-expanded={open}
-        aria-label={`Articolul documentului: ${article.title}, versiunea ${article.version}`}
+        aria-label={`Articolul: ${article.title}, versiunea ${article.version}`}
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-start gap-2 text-left">
         <FileText size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--gold)]" />
@@ -78,14 +120,106 @@ function ArticleCard({ article, onRefresh, refreshing }: {
               </li>
             ))}
           </ul>
-          <button type="button" disabled={refreshing}
-            onClick={() => onRefresh(article)}
-            aria-label={`Reanalizează și actualizează articolul: ${article.title}`}
-            className="mt-2 flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
-            <RefreshCw size={11} /> Reanalizează acum
-          </button>
+          {canRefresh && (
+            <button type="button" disabled={refreshing}
+              onClick={() => onRefresh(article)}
+              aria-label={`Reanalizează și actualizează articolul: ${article.title}`}
+              className="mt-2 flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
+              <RefreshCw size={11} aria-hidden /> Reanalizează acum
+            </button>
+          )}
         </>
       )}
+    </div>
+  );
+}
+
+function TrackCard({ track }: { track: Track }) {
+  return (
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="font-semibold">{track.label}</span>
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+          track.held || track.status === "eroare"
+            ? "suggestion-flag"
+            : "border border-[var(--border)] text-[var(--dim)]"}`}>
+          {statusLabel(track.status)}
+        </span>
+        <span className="ml-auto text-[11px] text-[var(--dim)]">
+          {track.scoreKind === "structura-test-set"
+            ? "scor structură test "
+            : track.scoreKind === "model-citire"
+              ? "acuratețe model test " : "scor "}
+          {score(track.scoreBefore)} → {score(track.scoreAfter)}
+        </span>
+      </div>
+      <div className="mt-1.5">
+        <ProgressBar percent={track.progressPercent}
+          label={`Progresul pistei ${track.label}: ${track.progressPercent}%`} />
+      </div>
+      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+        {track.summary}
+      </p>
+      <p className="mt-1 text-[11px] text-[var(--dim)]">
+        {track.examples > 0 ? `${fmt(track.examples)} exemple · ` : ""}
+        {track.pagesRead > 0 ? `${fmt(track.pagesRead)} pagini · ` : ""}
+        {fmt(track.lessonsAdded)} lecții noi · {fmt(track.memoriesAdded)} memorii noi
+        {track.lastRunAt
+          ? ` · ultimul ciclu ${new Date(track.lastRunAt).toLocaleString("ro-RO")}`
+          : " · primul ciclu simultan urmează automat"}
+      </p>
+    </div>
+  );
+}
+
+function FamilyCard({ family }: { family: Family }) {
+  return (
+    <div className="rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="font-semibold">{family.label}</span>
+        <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-bold text-[var(--dim)]">
+          {statusLabel(family.status)}
+        </span>
+        <span className="ml-auto text-[11px] text-[var(--dim)]">
+          {family.progressLabel}
+        </span>
+      </div>
+      <div className="mt-1.5">
+        <ProgressBar percent={family.progressPercent}
+          label={`Progresul familiei ${family.label}: ${family.progressPercent}%`} />
+      </div>
+      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+        {family.summary}
+      </p>
+      <p className="mt-1 text-[11px] leading-snug">
+        Articole <strong>{fmt(family.articlesImported)}/{fmt(family.articlesTotal)}</strong>
+        {family.articlesCore !== family.articlesTotal
+          ? ` (${fmt(family.articlesCore)} de fond + indexuri)` : ""}
+        {" · "}SVG <strong>{fmt(family.svgImported)}/{fmt(family.svgTotal)}</strong>
+        {" · "}reguli <strong>{fmt(family.rulesImported)}/{fmt(family.rulesTotal)}</strong>
+        {family.contradictionsTotal > 0
+          ? <>{" · "}contradicții semnalate <strong>
+              {fmt(family.contradictionsImported)}/{fmt(family.contradictionsTotal)}
+            </strong></>
+          : null}
+        {family.vocabularyTotal > 0
+          ? <>{" · "}vocabular Neanes <strong>
+              {fmt(family.vocabularyImported)}/{fmt(family.vocabularyTotal)}
+            </strong>{" · "}exemple reprezentate <strong>{fmt(family.examplesImported)}</strong>
+            {" · "}test exclus <strong>{fmt(family.testExcluded)}</strong></>
+          : null}
+      </p>
+      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+        Scor/acoperire: {family.scoreLabel}
+        {family.scoreBefore !== null || family.scoreAfter !== null
+          ? ` (${score(family.scoreBefore)} → ${score(family.scoreAfter)})` : ""}
+      </p>
+      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+        Subagenți: {family.agents.join(", ")}.
+        {family.importedAt
+          ? ` Importat ${new Date(family.importedAt).toLocaleString("ro-RO")}.`
+          : " Intră automat la ciclul următor, fără aprobare."}
+      </p>
     </div>
   );
 }
@@ -98,9 +232,6 @@ export function TrainingPanel({ onNotice }: {
     queryKey: ["training"],
     queryFn: () => api.getTraining({}),
   });
-  // Modelul de predicție a neumei următoare, învățat din documentele
-  // lui Stefan și măsurat leave-one-document-out: metricile stau aici,
-  // în spate; în față rămân doar sugestiile discrete din paletă.
   const syntax = useQuery({
     queryKey: ["syntax"],
     queryFn: () => api.getSyntaxModel({}),
@@ -110,19 +241,8 @@ export function TrainingPanel({ onNotice }: {
     void queryClient.invalidateQueries({ queryKey: ["training"] });
     void queryClient.invalidateQueries({ queryKey: ["state"] });
     void queryClient.invalidateQueries({ queryKey: ["syntax"] });
+    void queryClient.invalidateQueries({ queryKey: ["theoreticon-assets"] });
   };
-  const runCycle = useMutation({
-    mutationFn: () => api.runTrainingCycle({ trigger: "manual", maxPages: 4 }),
-    onSuccess: (result) => { onNotice(result.message); invalidate(); },
-    onError: (error) => onNotice(
-      `Antrenarea nu a pornit: ${error instanceof Error ? error.message : "eroare"}`),
-  });
-  const importBatch = useMutation({
-    mutationFn: () => api.importLiturgyBatch({}),
-    onSuccess: (result) => { onNotice(result.message); invalidate(); },
-    onError: (error) => onNotice(
-      `Lotul din cântările liturgice nu a intrat: ${error instanceof Error ? error.message : "eroare"}`),
-  });
   const refreshArticle = useMutation({
     mutationFn: (article: Article) => api.refreshArticle({
       sourceId: article.sourceId, documentId: article.documentId,
@@ -136,61 +256,36 @@ export function TrainingPanel({ onNotice }: {
     onError: () => onNotice("Reanaliza nu a reușit. Încearcă din nou."),
   });
   const data = training.data;
-  // Progresul actualizării în curs, pe etape reale ale ciclului:
-  // instalare surse -> citirea lotului -> extragerea lecțiilor ->
-  // articole și evaluare. Procentul crește pe etape, nu inventat.
-  const [cyclePercent, setCyclePercent] = useState(0);
-  useEffect(() => {
-    if (!runCycle.isPending) { setCyclePercent(0); return; }
-    setCyclePercent(10);
-    const steps: Array<[number, number]> = [
-      [1200, 35], [3500, 60], [8000, 80], [16000, 92],
-    ];
-    const timers = steps.map(([delay, percent]) =>
-      window.setTimeout(() => setCyclePercent(percent), delay));
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [runCycle.isPending]);
-  const cycleStage = cyclePercent < 35 ? "pregătesc sursele"
-    : cyclePercent < 60 ? "citesc lotul de pagini"
-    : cyclePercent < 80 ? "extrag lecțiile automat"
-    : "actualizez articolele și evaluez subagenții";
 
   return (
     <section aria-label="Subagenți de analiză și antrenare, articole despre documente"
       className="rounded-xl border border-[var(--gold)] bg-[var(--surface-2)] px-3 py-2.5 font-ui text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
-          <Brain size={13} aria-hidden /> Antrenare la 30 de minute — {data?.agents.length ?? 28} subagenți în spate
+          <Brain size={13} aria-hidden />
+          Antrenare simultană, automată și curentă — {data?.agents.length ?? 32} subagenți în spate
         </p>
-        <button type="button" disabled={runCycle.isPending}
-          onClick={() => runCycle.mutate()}
-          aria-label="Antrenează subagenții acum: citește lotul următor de pagini și actualizează articolele"
-          className="flex items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--on-accent)] disabled:opacity-45">
-          {runCycle.isPending
+        <button type="button"
+          onClick={() => { void training.refetch(); void syntax.refetch(); }}
+          disabled={training.isFetching}
+          aria-label="Reîncarcă starea antrenării"
+          className="ml-auto flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
+          {training.isFetching
             ? <Loader2 size={11} className="animate-spin" aria-hidden />
-            : <Brain size={11} aria-hidden />}
-          Antrenează acum
+            : <RefreshCw size={11} aria-hidden />}
+          Reîncarcă starea
         </button>
       </div>
       <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
-        Antrenare la 30 de minute: subagenții citesc lotul următor din coadă (cărți scanate, evenimente Neanes, corecții) și din corpusul
-        atașat și studiază stilul de scriere, atașarea semnelor și
-        utilizarea lor din documentele și corecțiile tale. Teoria intră
-        automat, cu sursa și pagina; actualizarea se aplică doar dacă
-        evaluarea nu scade. Raportul stă aici, în Dezvoltator — fără
-        zgomot în Chat.
+        La fiecare 30 de minute cele 8 piste pornesc împreună, fără
+        aprobare: sintaxă, cadențe, martirii, text, formatare, teorie,
+        Neanes și citire/copie. Loturile liturgice avansează pe toate
+        domeniile în același ciclu, toate cărțile cu fișier avansează
+        împreună, iar componenta al cărei scor pe setul-test ar scădea
+        e ținută separat. Datele servesc citirii partiturii
+        (imagine/PDF → structură) și generării copiei editabile randate;
+        eficiența scrierii rămâne întâi.
       </p>
-      {runCycle.isPending && (
-        <div className="mt-2" aria-label="Progresul actualizării subagenților">
-          <p className="text-xs" role="status">
-            Actualizare în curs: <strong>{cyclePercent}%</strong> — {cycleStage}…
-          </p>
-          <span className="mt-1 block h-2 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
-            <span className="progress-fill block h-full rounded-full bg-[var(--accent)]"
-              style={{ width: `${cyclePercent}%` }} />
-          </span>
-        </div>
-      )}
       {training.isPending && <p className="mt-2 text-xs">Încarc subagenții…</p>}
       {training.isError && (
         <p className="mt-2 text-xs" role="alert">
@@ -199,101 +294,179 @@ export function TrainingPanel({ onNotice }: {
       )}
       {data && (
         <>
-          <p className="mt-2 text-xs" role="status">
-            <strong>{data.totals.lessons}</strong> lecții ·{" "}
-            <strong>{data.totals.sources}</strong> surse ·{" "}
-            <strong>{data.totals.articles}</strong> articole vii ·{" "}
-            <strong>{data.totals.queuedPages}</strong> pagini în coada de citire
+          <p className="mt-2 text-xs leading-snug" role="status">
+            <strong>{fmt(data.totals.lessons)}</strong> lecții ·{" "}
+            <strong>{fmt(data.totals.sources)}</strong> surse ·{" "}
+            <strong>{fmt(data.totals.articles)}</strong> articole vii ·{" "}
+            <strong>{fmt(data.totals.contradictionsTotal)}</strong> contradicții semnalate ·{" "}
+            <strong>{fmt(data.totals.queuedPages)}</strong> pagini în coada de citire
             {" "}· ciclu la <strong>{data.totals.cadenceMinutes} de minute</strong>
             {data.totals.lastRunAt
               ? ` · ultimul ciclu ${new Date(data.totals.lastRunAt).toLocaleString("ro-RO")} · următorul ~${new Date(new Date(data.totals.lastRunAt).getTime() + data.totals.cadenceMinutes * 60000).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}`
-              : " · primul ciclu urmează"}
+              : " · primul ciclu urmează automat"}
             <br />
-            Theoreticon: <strong>{data.totals.illustrationsImported}</strong>
-            {data.totals.illustrationsTotal > 0 ? `/${data.totals.illustrationsTotal}` : ""} ilustrații SVG în Figurine ·{" "}
-            <strong>{data.totals.chaptersTranslated}</strong>
-            {data.totals.chaptersTotal > 0 ? `/${data.totals.chaptersTotal}` : ""} capitole traduse ca articole vii
+            Familii: <strong>{data.totals.familiesImported}/{data.totals.familiesTotal}</strong> importate ·{" "}
+            articole <strong>{fmt(data.totals.familyArticlesImported)}/{fmt(data.totals.familyArticlesTotal)}</strong> ·{" "}
+            SVG <strong>{fmt(data.totals.familySvgImported)}/{fmt(data.totals.familySvgTotal)}</strong> ·{" "}
+            reguli <strong>{fmt(data.totals.familyRulesImported)}/{fmt(data.totals.familyRulesTotal)}</strong> ·{" "}
+            vocabular Neanes <strong>{fmt(data.totals.vocabularyImported)}/{fmt(data.totals.vocabularyTotal)}</strong>
             <br />
-            Pipeline Neanes: <strong>{data.totals.neanesNotes}</strong> note reale
-            analizate din <strong>{data.totals.neanesDocuments}</strong> lucrări importate
+            Theoreticon: <strong>{fmt(data.totals.illustrationsImported)}</strong>
+            /{fmt(data.totals.illustrationsTotal)} ilustrații SVG în Figurine ·{" "}
+            <strong>{fmt(data.totals.chaptersTranslated)}</strong>
+            /{fmt(data.totals.chaptersTotal)} articole de fond traduse
+            <br />
+            Pipeline Neanes: <strong>{fmt(data.totals.neanesNotes)}</strong> note reale
+            analizate din <strong>{fmt(data.totals.neanesDocuments)}</strong> lucrări importate
             {syntax.data && (
               <>
                 <br />
                 Predicția neumei următoare (model învățat din{" "}
-                <strong>{syntax.data.notes.toLocaleString("ro-RO")}</strong> note,{" "}
+                <strong>{fmt(syntax.data.notes)}</strong> note,{" "}
                 {syntax.data.documents} documente): top-1{" "}
                 <strong>{syntax.data.evaluation.top1Percent.toLocaleString("ro-RO")}%</strong>,
                 top-3{" "}
                 <strong>{syntax.data.evaluation.top3Percent.toLocaleString("ro-RO")}%</strong>{" "}
                 — măsurat leave-one-document-out pe{" "}
-                {syntax.data.evaluation.samples.toLocaleString("ro-RO")} poziții din{" "}
+                {fmt(syntax.data.evaluation.samples)} poziții din{" "}
                 {syntax.data.evaluation.documents} documente nevăzute la antrenare
               </>
             )}
           </p>
 
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+            Cele 8 piste simultane
+          </p>
+          <div className="mt-1 grid gap-1.5 lg:grid-cols-2" aria-label="Pistele de antrenare simultană">
+            {data.tracks.map((track) => <TrackCard key={track.id} track={track} />)}
+          </div>
+
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+            Cele 4 familii — import automat, fără acord
+          </p>
+          <div className="mt-1 grid gap-1.5 lg:grid-cols-2" aria-label="Familiile de antrenare importate automat">
+            {data.families.map((family) => <FamilyCard key={family.id} family={family} />)}
+          </div>
+
+          <div className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 text-xs"
+            aria-label="Citire și generarea copiei partiturii">
+            <p className="font-semibold">Citire și copie — scopul datelor</p>
+            <p className="mt-0.5 break-words text-[11px] leading-snug text-[var(--dim)]">
+              Imagine/PDF → structură → copie editabilă randată funcțional.
+              Set imagine→structură:{" "}
+              <strong>{fmt(data.reading.dataset.pairsTotal)} perechi</strong>{" "}
+              (827 originale + 638 augmentate; {fmt(data.reading.dataset.pairsUsable)}{" "}
+              utilizabile, {fmt(data.reading.dataset.pairsExcluded)} excluse fără note) ·{" "}
+              {fmt(data.reading.dataset.trainPairs)} antrenare /{" "}
+              {fmt(data.reading.dataset.testPairs)} test utilizabile ·{" "}
+              {data.reading.dataset.status === "importat"
+                ? "importat automat, fără aprobare"
+                : "intră automat la ciclul următor, fără aprobare"}.
+              Neanes Stefan: 64 pagini / 8.814 note exacte, încredere 1,0,
+              split pe lucrări. Cântări liturgice: 763 pagini, încredere
+              medie 0,771 ca pondere. Imaginile (~{data.reading.dataset.imagesLocalMb} MB)
+              rămân local; în Kratima intră manifestul agregat.
+            </p>
+            <p className="mt-1 text-[11px] leading-snug">
+              Scor structură test (nu acuratețea modelului): neume{" "}
+              <strong>{score(data.reading.dataset.test.structureScore.neumePercent)}</strong>
+              {" "}({fmt(Math.round(data.reading.dataset.test.structureScore.neumeOk))}/{fmt(data.reading.dataset.test.structureScore.neumeTotal)}) ·{" "}
+              martirii <strong>{score(data.reading.dataset.test.structureScore.martyriaPercent)}</strong>
+              {" "}({fmt(data.reading.dataset.test.structureScore.martyriaOk)}/{fmt(data.reading.dataset.test.structureScore.martyriaTotal)}) ·{" "}
+              silabe <strong>{score(data.reading.dataset.test.structureScore.syllablePercent)}</strong>
+              {" "}({fmt(Math.round(data.reading.dataset.test.structureScore.syllableOk))}/{fmt(data.reading.dataset.test.structureScore.syllableTotal)}) ·{" "}
+              total <strong>{score(data.reading.dataset.test.structureScore.overallPercent)}</strong> ·{" "}
+              copie randabilă Neanes <strong>{score(data.reading.dataset.test.structureScore.renderPercent)}</strong>
+              {" "}({fmt(data.reading.dataset.test.structureScore.renderOk)}/{fmt(data.reading.dataset.test.structureScore.renderTotal)})
+            </p>
+            <p className="mt-0.5 break-words text-[11px] leading-snug text-[var(--dim)]">
+              În aplicație, perechi din transcrieri:{" "}
+              <strong>{fmt(data.reading.pairsTotal)}</strong> total ·{" "}
+              {fmt(data.reading.candidatePairs)} candidate ·{" "}
+              {fmt(data.reading.verifiedTrainPairs)} train verificate ·{" "}
+              {fmt(data.reading.verifiedTestPairs)} test verificate ·{" "}
+              {fmt(data.reading.pagesTotal)} pagini ·{" "}
+              {fmt(data.reading.predictionSnapshots)} predicții înghețate ·{" "}
+              {fmt(data.reading.uncertainNotes)} neume nesigure în candidate.
+              Setul-test nu intră în antrenare.
+            </p>
+            <p className="mt-1 text-[11px] leading-snug">
+              Acuratețe model test: neume <strong>{score(data.reading.testScore.neumePercent)}</strong>
+              {" "}({fmt(data.reading.testScore.neumeOk)}/{fmt(data.reading.testScore.neumeTotal)}) ·{" "}
+              martirii <strong>{score(data.reading.testScore.martyriaPercent)}</strong>
+              {" "}({fmt(data.reading.testScore.martyriaOk)}/{fmt(data.reading.testScore.martyriaTotal)}) ·{" "}
+              silabe <strong>{score(data.reading.testScore.syllablePercent)}</strong>
+              {" "}({fmt(data.reading.testScore.syllableOk)}/{fmt(data.reading.testScore.syllableTotal)}) ·{" "}
+              total <strong>{score(data.reading.testScore.overallPercent)}</strong> ·{" "}
+              structură completă pentru randare <strong>{score(data.reading.renderPercent)}</strong>
+              {" "}({fmt(data.reading.renderOk)}/{fmt(data.reading.renderTotal)})
+            </p>
+            <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+              {data.reading.method}. Eficiența scrierii rămâne întâi;
+              scrierea după imagini începe serios după antrenament,
+              datele se pregătesc acum.
+            </p>
+            {data.reading.pairs.length > 0 && (
+              <ul className="mt-1 space-y-0.5 text-[11px] text-[var(--dim)]">
+                {data.reading.pairs.map((pair) => (
+                  <li key={pair.documentId} className="break-words">
+                    {pair.title} · {pair.split} · {pair.status} · {pair.pageCount} pagini
+                    {pair.hasPrediction ? " · predicție înghețată" : " · fără predicție înghețată"}
+                    {pair.scorePercent !== null ? ` · scor ${score(pair.scorePercent)}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <div className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 text-xs"
             aria-label="Antrenare prioritară pe antologia cântărilor liturgice">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">
-                Antologia cântărilor liturgice — antrenare prioritară, pe loturi
-              </p>
-              <button type="button" disabled={importBatch.isPending
-                  || data.liturgy.batchesImported >= data.liturgy.batchesTotal}
-                onClick={() => importBatch.mutate()}
-                aria-label="Importă lotul următor din cântările liturgice în memoria activă a subagenților"
-                className="ml-auto flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
-                {importBatch.isPending
-                  ? <Loader2 size={11} className="animate-spin" aria-hidden />
-                  : <BookOpen size={11} aria-hidden />}
-                {data.liturgy.batchesImported >= data.liturgy.batchesTotal
-                  ? "Import integral"
-                  : `Importă lotul ${data.liturgy.batchesImported + 1}/${data.liturgy.batchesTotal}`}
-              </button>
-            </div>
-            <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">
+            <p className="font-semibold">
+              Antologia cântărilor liturgice — toate domeniile în același ciclu
+            </p>
+            <p className="mt-0.5 break-words text-[11px] leading-snug text-[var(--dim)]">
               Pagini procesate:{" "}
-              <strong>{data.liturgy.pagesProcessed}/{data.liturgy.pages}</strong>
-              {" "}(loturi de {data.liturgy.batchPages} pagini, câte unul la
-              fiecare ciclu de 30 de minute;{" "}
-              {data.liturgy.scorePagesImported}/{data.liturgy.scorePagesTotal}{" "}
+              <strong>{fmt(data.liturgy.pagesProcessed)}/{fmt(data.liturgy.pages)}</strong>
+              {" "}(loturi de {data.liturgy.batchPages} pagini;{" "}
+              {fmt(data.liturgy.scorePagesImported)}/{fmt(data.liturgy.scorePagesTotal)}{" "}
               pagini cu partitură) · exemple în memoria activă:{" "}
-              <strong>{data.liturgy.examplesImported.toLocaleString("ro-RO")}</strong>
-              /{data.liturgy.examplesTotal.toLocaleString("ro-RO")} de antrenare
+              <strong>{fmt(data.liturgy.examplesImported)}</strong>
+              /{fmt(data.liturgy.examplesTotal)} de antrenare
               {" "}· set-test neatins:{" "}
-              {data.liturgy.testExcluded.toLocaleString("ro-RO")}/
-              {data.liturgy.testTotal.toLocaleString("ro-RO")} exemple excluse
+              {fmt(data.liturgy.testExcluded)}/{fmt(data.liturgy.testTotal)} exemple excluse
               (paginile %10==0, {data.liturgy.testPages} pagini, doar pentru
               măsurare) · mapare fonturi BZ/MK: sigur{" "}
               {data.liturgy.confidenceSigurPct.toLocaleString("ro-RO")}%, probabil{" "}
               {data.liturgy.confidenceProbabilPct.toLocaleString("ro-RO")}% —
               încrederea e pondere (sigur=1, probabil=
               {data.liturgy.weightProbabil.toLocaleString("ro-RO")}), nu filtru.
+              Vocabularul Neanes intră paralel pentru citire/copie; modelul
+              vechi nu e înlocuit cât scorul lui pe setul-test e mai mare.
             </p>
-            <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
-              <span className="progress-fill block h-full rounded-full bg-[var(--gold)]"
-                style={{ width: `${data.liturgy.pages > 0
-                  ? Math.min(100, (data.liturgy.pagesProcessed / data.liturgy.pages) * 100)
-                  : 0}%` }} />
-            </span>
-            <ul className="mt-1.5 space-y-1">
-              {data.liturgy.domains.map((d) => (
-                <li key={d.domain} className="text-[11px] leading-snug">
-                  <strong>{d.label}</strong>{" "}
-                  <span className="text-[var(--dim)]">({d.agents})</span>:{" "}
-                  {d.examplesImported.toLocaleString("ro-RO")}/
-                  {d.examplesTotal.toLocaleString("ro-RO")} exemple · scor
-                  măsurat pe test înainte → după:{" "}
-                  <strong>
-                    {d.scoreBefore === null ? "—" : `${d.scoreBefore.toLocaleString("ro-RO")}%`}
-                    {" → "}
-                    {d.scoreAfter === null ? "—" : `${d.scoreAfter.toLocaleString("ro-RO")}%`}
-                  </strong>{" "}
-                  <span className="text-[var(--dim)]">
-                    ({d.scoreLabel}
-                    {d.testSamples > 0
-                      ? `, ${d.testSamples.toLocaleString("ro-RO")} poziții de test`
-                      : ""})
+            <ul className="mt-1.5 space-y-1.5">
+              {data.liturgy.domains.map((domain) => (
+                <li key={domain.domain} className="text-[11px] leading-snug">
+                  <div className="flex flex-wrap items-center gap-x-2">
+                    <strong>{domain.label}</strong>
+                    <span className="text-[var(--dim)]">({domain.agents})</span>
+                    <span className="ml-auto">{statusLabel(domain.status)}
+                      {domain.nextBatch ? ` · lotul ${domain.nextBatch}/${domain.batchesTotal}` : ""}
+                    </span>
+                  </div>
+                  <ProgressBar percent={domain.progressPercent}
+                    label={`Progresul domeniului ${domain.label}: ${domain.progressPercent}%`} />
+                  <span className="break-words text-[var(--dim)]">
+                    {fmt(domain.examplesImported)}/{fmt(domain.examplesTotal)} exemple ·{" "}
+                    {fmt(domain.pagesProcessed)} pagini · scor test{" "}
+                    <strong className="text-[var(--text)]">
+                      {score(domain.scoreBefore)} → {score(domain.scoreAfter)}
+                    </strong>{" "}
+                    ({domain.scoreLabel}
+                    {domain.testSamples > 0
+                      ? `, ${fmt(domain.testSamples)} poziții de test` : ""})
+                    {domain.held
+                      ? " · lotul e ținut separat, celelalte domenii avansează"
+                      : ""}
                   </span>
                 </li>
               ))}
@@ -301,74 +474,70 @@ export function TrainingPanel({ onNotice }: {
           </div>
 
           <div className="mt-2 flex flex-col gap-1.5" aria-label="Subagenții: progres, nivel de inteligență și evoluție">
-            {[...new Set(data.agents.map((a) => a.family))].map((family) => (
-              <p key={family} className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
-                {family} ({data.agents.filter((a) => a.family === family).length})
-              </p>
-            )).flatMap((heading, i) => [heading,
-              ...data.agents
-                .filter((a) => a.family === [...new Set(data.agents.map((x) => x.family))][i])
-                .map((agent) => {
-              const progress = runCycle.isPending
-                ? cyclePercent : agent.progressPercent;
-              const levelLabel = agent.level === "avansat" ? "avansat"
-                : agent.level === "mediu" ? "mediu"
-                : agent.level === "incepator" ? "începător"
-                : "nemăsurat încă";
-              return (
-                <div key={agent.id}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-semibold">{agent.name}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      agent.level === "avansat"
-                        ? "bg-[var(--gold)] text-black"
-                        : "border border-[var(--border)] text-[var(--dim)]"}`}>
-                      {levelLabel}
-                      {agent.evalScore !== null ? ` · ${agent.evalScore}%` : ""}
-                    </span>
-                    {agent.delta !== null && agent.delta !== 0 && (
-                      <span className={`font-semibold ${
-                        agent.delta > 0 ? "text-green-700" : "text-[var(--rubric)]"}`}
-                        role="status"
-                        aria-label={`Evoluție față de actualizarea anterioară: ${agent.delta > 0 ? "+" : ""}${agent.delta} puncte`}>
-                        {agent.delta > 0 ? `▲ +${agent.delta}` : `▼ ${agent.delta}`}
-                      </span>
-                    )}
-                    <span className="ml-auto font-medium" role="status">
-                      {agent.lessons} lecții · {agent.runs} cicluri
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
-                      <span className="progress-fill block h-full rounded-full bg-[var(--accent)]"
-                        style={{ width: `${progress}%` }} />
-                    </span>
-                    <span className="shrink-0 font-semibold" role="status"
-                      aria-label={`Progresul actualizării pentru ${agent.name}: ${progress}%`}>
-                      {progress}%
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">
-                    {runCycle.isPending
-                      ? `Actualizare în curs: ${cycleStage}…`
-                      : agent.queuedPages > 0
-                        ? `Progres actualizare: paginile surselor citite pe loturi (${agent.queuedPages} rămase în coadă).`
-                        : "Progres actualizare: coada de pagini e citită integral."}
-                    {agent.evalLabel
-                      ? ` Inteligență măsurată: ${agent.evalLabel}.`
-                      : " Inteligența se măsoară la primul ciclu, pe documentele tale."}
-                    {` Memorie activă: ${agent.memoryCount} lecții/decizii`}
-                    {agent.memoryUpdatedAt
-                      ? `, actualizată ${new Date(agent.memoryUpdatedAt).toLocaleString("ro-RO")}`
-                      : ", încă goală"}
-                    {agent.memoryLatest
-                      ? `. A reținut nou: ${agent.memoryLatest}`
-                      : "."}
-                  </p>
-                </div>
-              );
-                })])}
+            {[...new Set(data.agents.map((agent) => agent.family))].map((family) => (
+              <div key={family} className="contents">
+                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+                  {family} ({data.agents.filter((agent) => agent.family === family).length})
+                </p>
+                {data.agents.filter((agent) => agent.family === family).map((agent) => {
+                  const levelLabel = agent.level === "avansat" ? "avansat"
+                    : agent.level === "mediu" ? "mediu"
+                    : agent.level === "incepator" ? "începător"
+                    : "nemăsurat încă";
+                  return (
+                    <div key={agent.id}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-semibold">{agent.name}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          agent.level === "avansat"
+                            ? "bg-[var(--gold)] text-black"
+                            : "border border-[var(--border)] text-[var(--dim)]"}`}>
+                          {levelLabel}
+                          {agent.evalScore !== null ? ` · ${agent.evalScore}%` : ""}
+                        </span>
+                        <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--dim)]">
+                          pista {agent.trackLabel} · {statusLabel(agent.trackStatus)}
+                        </span>
+                        {agent.delta !== null && agent.delta !== 0 && (
+                          <span className={`font-semibold ${
+                            agent.delta > 0 ? "text-green-700" : "text-[var(--rubric)]"}`}
+                            role="status"
+                            aria-label={`Evoluție față de actualizarea anterioară: ${agent.delta > 0 ? "+" : ""}${agent.delta} puncte`}>
+                            {agent.delta > 0 ? `▲ +${agent.delta}` : `▼ ${agent.delta}`}
+                          </span>
+                        )}
+                        <span className="ml-auto font-medium" role="status">
+                          {fmt(agent.lessons)} lecții · {fmt(agent.runs)} cicluri
+                        </span>
+                      </div>
+                      <div className="mt-1.5">
+                        <ProgressBar percent={agent.progressPercent}
+                          label={`Progresul pistei pentru ${agent.name}: ${agent.progressPercent}%`} />
+                      </div>
+                      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+                        {agent.cycleSummary}
+                      </p>
+                      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--dim)]">
+                        {agent.evalLabel
+                          ? `Inteligență măsurată: ${agent.evalLabel}. `
+                          : "Inteligența se măsoară la primul ciclu, pe date reale. "}
+                        Memorie activă: {fmt(agent.memoryCount)} lecții/decizii
+                        {agent.memoryUpdatedAt
+                          ? `, actualizată ${new Date(agent.memoryUpdatedAt).toLocaleString("ro-RO")}`
+                          : ", încă goală"}
+                        {agent.familyLessons > 0 || agent.familyMemories > 0
+                          ? `. Din cele 4 familii: ${fmt(agent.familyLessons)} lecții, ${fmt(agent.familyMemories)} memorii`
+                          : ""}
+                        {agent.memoryLatest
+                          ? `. A reținut nou: ${agent.memoryLatest}`
+                          : "."}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
 
           <p className="mt-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
@@ -377,21 +546,22 @@ export function TrainingPanel({ onNotice }: {
           <div className="mt-1 flex flex-col gap-1">
             {data.sources.map((source) => (
               <div key={source.id} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs">
-                <p className="font-semibold leading-snug">{source.title}</p>
-                <p className="text-[11px] text-[var(--dim)]">
+                <p className="break-words font-semibold leading-snug">{source.title}</p>
+                <p className="break-words text-[11px] text-[var(--dim)]">
                   {source.author ? `${source.author} · ` : ""}
-                  {source.kind} · {source.pages} pagini · citite{" "}
-                  {source.pagesProcessed}/{source.pages} · {source.status}
-                  {source.hasFile ? "" : " · fișierul se încarcă din aplicație pentru citirea pe loturi"}
+                  {source.kind} · {fmt(source.pages)} pagini · citite{" "}
+                  {fmt(source.pagesProcessed)}/{fmt(source.pages)} · {source.status}
+                  {source.hasFile ? "" : " · pachetul extras intră automat; fișierul încărcat continuă citirea pe loturi"}
                 </p>
-                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden>
-                  <span className="block h-full rounded-full bg-[var(--gold)] transition-all duration-300"
-                    style={{
-                      width: `${source.pages > 0
-                        ? Math.min(100, (source.pagesProcessed / source.pages) * 100)
-                        : 0}%`,
-                    }} />
-                </span>
+                <p className="mt-0.5 break-words text-[11px] leading-snug text-[var(--dim)]">
+                  {source.note}
+                </p>
+                <div className="mt-1">
+                  <ProgressBar
+                    percent={source.pages > 0
+                      ? Math.min(100, source.pagesProcessed / source.pages * 100) : 0}
+                    label={`Progresul citirii sursei ${source.title}`} />
+                </div>
               </div>
             ))}
           </div>
@@ -404,12 +574,12 @@ export function TrainingPanel({ onNotice }: {
               <ul className="mt-1 space-y-1 text-xs">
                 {data.jobs.slice(0, 6).map((job) => (
                   <li key={job.id} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-                    <strong>{job.filename}</strong>{" "}
+                    <strong className="break-words">{job.filename}</strong>{" "}
                     <span className="text-[var(--dim)]">
                       · {job.kind} → {job.route} · {job.status}
                       {job.pages > 0 ? ` · ${job.pagesProcessed}/${job.pages} pagini` : ""}
                     </span>
-                    <span className="block text-[11px] text-[var(--dim)]">{job.message}</span>
+                    <span className="block break-words text-[11px] text-[var(--dim)]">{job.message}</span>
                   </li>
                 ))}
               </ul>
@@ -419,13 +589,15 @@ export function TrainingPanel({ onNotice }: {
           {data.contradictions.length > 0 && (
             <>
               <p className="mt-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--rubric)]">
-                <TriangleAlert size={13} aria-hidden /> Contradicții între surse
+                <TriangleAlert size={13} aria-hidden />
+                Contradicții între surse ({fmt(data.totals.contradictionsTotal)} semnalate)
               </p>
               <ul className="mt-1 space-y-1 text-xs">
                 {data.contradictions.map((lesson) => (
                   <li key={lesson.id} className="rounded-lg border border-[var(--rubric)] bg-[var(--surface)] px-2.5 py-1.5">
-                    <strong>{lesson.title}</strong> [{lesson.citation}]
-                    <span className="block text-[11px] text-[var(--dim)]">
+                    <strong className="break-words">{lesson.title}</strong>{" "}
+                    <span className="break-words text-[var(--dim)]">[{lesson.citation}]</span>
+                    <span className="block break-words text-[11px] text-[var(--dim)]">
                       Contrazice: {lesson.contradictionWith}
                     </span>
                   </li>
@@ -435,7 +607,7 @@ export function TrainingPanel({ onNotice }: {
           )}
 
           <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
-            Articole despre documente — fișe vii, cu versiuni
+            Articole vii — cele mai recente {data.articles.length} din {fmt(data.totals.articles)}
           </p>
           <div className="mt-1 flex flex-col gap-1.5">
             {data.articles.length === 0 && (
@@ -457,7 +629,7 @@ export function TrainingPanel({ onNotice }: {
               </p>
               <ul className="mt-1 space-y-0.5 text-[11px] leading-snug text-[var(--dim)]">
                 {data.recentLessons.slice(0, 8).map((lesson) => (
-                  <li key={lesson.id}>
+                  <li key={lesson.id} className="break-words">
                     [{lesson.agent}] {lesson.title} — {lesson.citation}
                     {lesson.status === "contradictie" ? " ⚠ contradicție" : ""}
                   </li>

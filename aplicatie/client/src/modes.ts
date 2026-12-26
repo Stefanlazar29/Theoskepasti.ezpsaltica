@@ -407,6 +407,18 @@ export function martyriaScaleFor(variant: ModeVariant): string {
   return martyriaScaleName(variant);
 }
 
+// Rădăcina martiriei din scara scrisă în partitură și nota ei, fără
+// variantă aleasă: glas 2 (SoftChromatic, Di) → rădăcina cromatică
+// moale Di, glas 6 (HardChromatic, Pa) → cromatică tare Pa, diatonic
+// după tabelul Neanes. Așa martiria inițială importată fără rootSign
+// nu mai cade pe alfa diatonic.
+export function rootSignForScaleNote(
+  scale: string | undefined, note: string,
+): string {
+  const step = NOTE_STEP_FROM_PA[note] ?? 0;
+  return rootSignForScale(scale ?? "Diatonic", step);
+}
+
 // Martiriile unui ihos, extrase din corpusul Theoreticon Mega:
 // inițială (sunetul de început, TM-I-IB-102-1/2, PDF 61, §102),
 // mediane pe dominante și pe sunetele de cadență (la fiecare cadență

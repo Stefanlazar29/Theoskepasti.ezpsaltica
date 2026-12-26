@@ -139,7 +139,8 @@
      compus (vareia sus-stânga, diesis/yfesis lateral, stavros/respirație
      în dreapta, gorgon/klasma pe componenta purtătoare) să stea înăuntru,
      parte cu parte, fără să iasă din ea. Spațiul orizontal dintre căsuțe
-     e exact spațierea din setările paginii (standard 2 mm), măsurată
+     e spațierea din setările paginii (standard −0,75 mm, sub 0),
+     măsurată
      între chenare, nu padding-ul celulei. */
   min-width: calc(var(--neume-size, 34px) * 1.05);
   /* Loc deasupra pentru gorgon, fthora și indicatorul de ison, care stau
@@ -150,6 +151,10 @@
   overflow: visible;
   border: 1px solid transparent;
   border-radius: 6px;
+  /* Spațierea dintre neume (standard −0,75 mm, sub 0): margine
+     negativă a căsuței, setată pe rând prin --neume-gap ca procent
+     din coloană; gap-ul flex nu acceptă valori negative. */
+  margin-right: var(--neume-gap, 0px);
   cursor: pointer;
   vertical-align: bottom;
   -webkit-tap-highlight-color: transparent;
@@ -157,6 +162,9 @@
 }
 /* Chenarul discret al căsuței, doar în editor (comutatorul „Căsuțe” din
    Setări > Pagină, implicit pornit). La tipărire/PDF nu se vede. */
+.score-line > .note-cell:last-child {
+  margin-right: 0;
+}
 .note-cell.narrow {
   /* Respirație/stavros, martirie, bară, semn: căsuță pe măsura
      glifei înguste, ca rândul să nu se împrăștie. */

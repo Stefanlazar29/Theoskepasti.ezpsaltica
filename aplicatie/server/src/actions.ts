@@ -568,7 +568,7 @@ async function createTranscribedDocument(
   ctx: Ctx,
   images: Array<{ dataBase64: string; mimeType: "image/jpeg" | "image/png"; filename?: string }>,
   filename: string,
-  sourceImage?: { dataBase64: string; mimeType: string },
+  sourceImages: Array<{ dataBase64: string; mimeType: string; page: number }> = [],
 ) {
   const db = ctx.db<typeof schema>();
   const allElements: Array<Record<string, unknown>> = [];
@@ -655,12 +655,19 @@ async function createTranscribedDocument(
   }
   // Preseturile de așezare confirmate de Stefan se aplică din prima.
   const presetsApplied = await applyConfirmedPresets(ctx, allElements);
-  let sourceImageKey: string | null = null;
-  if (sourceImage) {
-    sourceImageKey = `source-${Date.now()}.${sourceImage.mimeType === "image/png" ? "png" : "jpg"}`;
+  // Perechea imagine/PDF → structură: toate paginile sursă se
+  // păstrează, nu doar prima, ca datele să servească citirii și
+  // generării copiei editabile. Predicția de mai jos rămâne
+  // înghețată pentru scorul pe setul-test.
+  const sourcePageKeys: string[] = [];
+  const stamp = Date.now();
+  for (const sourceImage of sourceImages) {
+    const key = `reading/${stamp}-p${sourceImage.page}.${sourceImage.mimeType === "image/png" ? "png" : "jpg"}`;
     const bytes = Uint8Array.from(atob(sourceImage.dataBase64), (c) => c.charCodeAt(0));
-    await ctx.blobs.put(sourceImageKey, bytes, { contentType: sourceImage.mimeType });
+    await ctx.blobs.put(key, bytes, { contentType: sourceImage.mimeType });
+    sourcePageKeys.push(key);
   }
+  const sourceImageKey = sourcePageKeys[0] ?? null;
   const [inserted] = await db.insert(schema.documents).values({
     title: title || filename.replace(/\.[^.]+$/, "") || "Transcriere din imagine",
     author, mode, language: "el", status: "ai-draft",
@@ -669,6 +676,30 @@ async function createTranscribedDocument(
     sourceLabel: `Transcriere AI din ${filename} — versiune de lucru, de verificat. ${notes.join(" ")}`.slice(0, 900),
   }).returning();
   if (!inserted) throw new Error("Documentul transcris nu a putut fi salvat.");
+  if (sourcePageKeys.length > 0) {
+    const existingPairs = await db.select({ id: schema.readingPairs.id })
+      .from(schema.readingPairs);
+    const predictionJson = JSON.stringify(allElements);
+    let predictionHashValue = 5381;
+    for (let i = 0; i < predictionJson.length; i += 1) {
+      predictionHashValue = ((predictionHashValue << 5) + predictionHashValue
+        + predictionJson.charCodeAt(i)) >>> 0;
+    }
+    await db.insert(schema.readingPairs).values({
+      documentId: inserted.id,
+      sourceKind: sourcePageKeys.length > 1 || filename.toLowerCase().endsWith(".pdf")
+        ? "pdf" : "image",
+      filename,
+      sourcePagesJson: JSON.stringify(sourcePageKeys),
+      pageCount: sourcePageKeys.length,
+      predictionJson,
+      predictionHash: predictionHashValue.toString(36),
+      // O pereche din cinci e test, aleasă la intrare și neatinsă
+      // la antrenare; restul sunt train după verificare.
+      split: existingPairs.length % 5 === 4 ? "test" : "train",
+      status: "candidat",
+    });
+  }
   await recordLearning(ctx, inserted.id, inserted.title, [{
     kind: "cerere_transcriere",
     summary: `Transcriere AI cerută din ${filename}: ${allElements.filter((e) => e.type === "note").length} neume${presetsApplied > 0 ? `, ${presetsApplied} preseturi de așezare aplicate` : ""}`,
@@ -1223,6 +1254,10 @@ export const Actions = {
             ? { ...values, pageSetupJson: args.pageSetupJson }
             : values)
           .where(eq(schema.documents.id, args.id));
+        await db.update(schema.readingPairs).set({
+          status: args.status === "verified" ? "verificat" : "candidat",
+          updatedAt: new Date(),
+        }).where(eq(schema.readingPairs.documentId, args.id));
         await regenerateDocumentArticle(ctx, args.id, "modificare_document",
           "Documentul s-a schimbat; articolul s-a actualizat pe declanșator.");
         ctx.invalidateQueries();
@@ -1253,6 +1288,8 @@ export const Actions = {
       }
       await db.delete(schema.documentArticles)
         .where(eq(schema.documentArticles.documentId, args.id));
+      await db.delete(schema.readingPairs)
+        .where(eq(schema.readingPairs.documentId, args.id));
       await db.delete(schema.documents).where(eq(schema.documents.id, args.id));
       ctx.invalidateQueries();
       return { ok: true };
@@ -1480,7 +1517,7 @@ export const Actions = {
         ctx,
         [{ dataBase64: args.dataBase64, mimeType: args.mimeType, filename: args.filename }],
         args.filename,
-        { dataBase64: args.dataBase64, mimeType: args.mimeType },
+        [{ dataBase64: args.dataBase64, mimeType: args.mimeType, page: 1 }],
       );
     },
   }),
@@ -1504,7 +1541,9 @@ export const Actions = {
         ctx,
         rendered.pages.map((p) => ({ dataBase64: p.dataBase64, mimeType: "image/png" as const, filename: `${args.filename} p.${p.page}` })),
         args.filename,
-        rendered.pages[0] ? { dataBase64: rendered.pages[0].dataBase64, mimeType: "image/png" } : undefined,
+        rendered.pages.map((p) => ({
+          dataBase64: p.dataBase64, mimeType: "image/png", page: p.page,
+        })),
       );
     },
   }),
@@ -2708,11 +2747,39 @@ export const Actions = {
   }),
 
   getTraining: defineAction({
-    description: "Starea subagenților de analiză și antrenare: roster, surse cu progresul citirii pe loturi, coada de încărcări, lecții recente, contradicții semnalate și articolele vii ale documentelor cu versiuni și jurnal.",
+    description: "Starea antrenării simultane, automate și curente: cele 8 piste (sintaxă, cadențe, martirii, text, formatare, teorie, Neanes, citire și copie), cele patru familii importate automat fără aprobare (Theoreticon, Konstantinou, Ionașcu, cântări liturgice cu vocabular Neanes), setul imagine→structură pentru citire/generare copie (1.465 perechi, split antrenare/test, scor structură test), progresul și scorul fiecărui subagent, domeniile cântărilor liturgice pe loturi, sursele, lecțiile, contradicțiile și articolele vii.",
     request: z.object({}),
     response: z.object({
+      tracks: z.array(z.object({
+        id: z.string(), label: z.string(), status: z.string(),
+        summary: z.string(), progressPercent: z.number(),
+        scoreBefore: z.number().nullable(), scoreAfter: z.number().nullable(),
+        scoreKind: z.string(),
+        held: z.boolean(), agents: z.array(z.string()),
+        examples: z.number(), pagesRead: z.number(),
+        lessonsAdded: z.number(), memoriesAdded: z.number(),
+        lastRunAt: z.string().nullable(),
+      })),
+      families: z.array(z.object({
+        id: z.string(), label: z.string(), source: z.string(),
+        summary: z.string(), status: z.string(),
+        progressLabel: z.string(), progressPercent: z.number(),
+        scoreLabel: z.string(),
+        scoreBefore: z.number().nullable(), scoreAfter: z.number().nullable(),
+        agents: z.array(z.string()), agentIds: z.array(z.string()),
+        articlesImported: z.number(), articlesTotal: z.number(),
+        articlesCore: z.number(),
+        svgImported: z.number(), svgTotal: z.number(),
+        rulesImported: z.number(), rulesTotal: z.number(),
+        contradictionsImported: z.number(), contradictionsTotal: z.number(),
+        vocabularyImported: z.number(), vocabularyTotal: z.number(),
+        examplesImported: z.number(), testExcluded: z.number(),
+        importedAt: z.string().nullable(), version: z.string(),
+      })),
       agents: z.array(z.object({
         id: z.string(), name: z.string(), task: z.string(), family: z.string(),
+        track: z.string(), trackLabel: z.string(), trackStatus: z.string(),
+        cycleSummary: z.string(),
         lessons: z.number(), runs: z.number(), status: z.string(),
         lastSummary: z.string(), lastRunAt: z.string().nullable(),
         evalScore: z.number().nullable(),
@@ -2722,6 +2789,7 @@ export const Actions = {
         progressPercent: z.number(), queuedPages: z.number(),
         memoryCount: z.number(), memoryUpdatedAt: z.string().nullable(),
         memoryLatest: z.string(),
+        familyLessons: z.number(), familyMemories: z.number(),
       })),
       sources: z.array(z.object({
         id: z.number(), slug: z.string(), title: z.string(),
@@ -2767,16 +2835,143 @@ export const Actions = {
         weightProbabil: z.number(),
         domains: z.array(z.object({
           domain: z.string(), label: z.string(), agents: z.string(),
+          batchesImported: z.number(), batchesTotal: z.number(),
+          pagesProcessed: z.number(),
           examplesImported: z.number(), examplesTotal: z.number(),
           testExcluded: z.number(), testTotal: z.number(),
           scoreBefore: z.number().nullable(),
           scoreAfter: z.number().nullable(),
           scoreLabel: z.string(), testSamples: z.number(),
+          held: z.boolean(), complete: z.boolean(),
+          nextBatch: z.number().nullable(), status: z.string(),
+          progressPercent: z.number(),
         })),
       }),
+      reading: z.object({
+        pairsTotal: z.number(), candidatePairs: z.number(),
+        verifiedPairs: z.number(), trainPairs: z.number(),
+        testPairs: z.number(), verifiedTrainPairs: z.number(),
+        verifiedTestPairs: z.number(), predictionSnapshots: z.number(),
+        legacyPairs: z.number(), pagesTotal: z.number(),
+        uncertainNotes: z.number(),
+        testScore: z.object({
+          measuredPairs: z.number(),
+          neumePercent: z.number().nullable(),
+          martyriaPercent: z.number().nullable(),
+          syllablePercent: z.number().nullable(),
+          overallPercent: z.number().nullable(),
+          neumeOk: z.number(), neumeTotal: z.number(),
+          martyriaOk: z.number(), martyriaTotal: z.number(),
+          syllableOk: z.number(), syllableTotal: z.number(),
+        }),
+        trainScore: z.object({
+          measuredPairs: z.number(),
+          neumePercent: z.number().nullable(),
+          martyriaPercent: z.number().nullable(),
+          syllablePercent: z.number().nullable(),
+          overallPercent: z.number().nullable(),
+          neumeOk: z.number(), neumeTotal: z.number(),
+          martyriaOk: z.number(), martyriaTotal: z.number(),
+          syllableOk: z.number(), syllableTotal: z.number(),
+        }),
+        renderPercent: z.number().nullable(),
+        renderOk: z.number(), renderTotal: z.number(),
+        method: z.string(),
+        pairs: z.array(z.object({
+          documentId: z.number(), title: z.string(), split: z.string(),
+          status: z.string(), sourceKind: z.string(),
+          pageCount: z.number(), hasPrediction: z.boolean(),
+          scorePercent: z.number().nullable(),
+        })),
+        dataset: z.object({
+          version: z.string(), manifest: z.string(), report: z.string(),
+          imagesLocalMb: z.number(), pairsTotal: z.number(),
+          pairsUsable: z.number(), pairsExcluded: z.number(),
+          excludedReason: z.string(), originals: z.number(),
+          augmented: z.number(), trainPairs: z.number(),
+          testPairs: z.number(),
+          bySource: z.record(z.string(), z.object({
+            pairs: z.number(), originals: z.number(),
+            augmented: z.number(), train: z.number(), test: z.number(),
+            confidenceMean: z.number(),
+          })),
+          works: z.array(z.object({
+            id: z.string(), title: z.string(), pages: z.number(),
+            notes: z.number(), split: z.string(), pairs: z.number(),
+          })),
+          augmentations: z.record(z.string(), z.number()),
+          train: z.object({
+            neanes: z.object({
+              pages: z.number(), notes: z.number(), martyriae: z.number(),
+              syllables: z.number(), renderOk: z.number(),
+              renderTotal: z.number(),
+            }),
+            liturgy: z.object({
+              pages: z.number(), rows: z.number(), columns: z.number(),
+              baseColumns: z.number(), syllableColumns: z.number(),
+              martyriaColumns: z.number(), martyriaNoteColumns: z.number(),
+              elements: z.number(), confidenceWeighted: z.number(),
+              confidenceMean: z.number().nullable(),
+            }),
+            structureScore: z.object({
+              neumePercent: z.number().nullable(), neumeOk: z.number(),
+              neumeTotal: z.number(),
+              martyriaPercent: z.number().nullable(),
+              martyriaOk: z.number(), martyriaTotal: z.number(),
+              syllablePercent: z.number().nullable(),
+              syllableOk: z.number(), syllableTotal: z.number(),
+              overallPercent: z.number().nullable(),
+              renderPercent: z.number().nullable(),
+              renderOk: z.number(), renderTotal: z.number(),
+            }),
+          }),
+          test: z.object({
+            neanes: z.object({
+              pages: z.number(), notes: z.number(), martyriae: z.number(),
+              syllables: z.number(), renderOk: z.number(),
+              renderTotal: z.number(),
+            }),
+            liturgy: z.object({
+              pages: z.number(), rows: z.number(), columns: z.number(),
+              baseColumns: z.number(), syllableColumns: z.number(),
+              martyriaColumns: z.number(), martyriaNoteColumns: z.number(),
+              elements: z.number(), confidenceWeighted: z.number(),
+              confidenceMean: z.number().nullable(),
+            }),
+            structureScore: z.object({
+              neumePercent: z.number().nullable(), neumeOk: z.number(),
+              neumeTotal: z.number(),
+              martyriaPercent: z.number().nullable(),
+              martyriaOk: z.number(), martyriaTotal: z.number(),
+              syllablePercent: z.number().nullable(),
+              syllableOk: z.number(), syllableTotal: z.number(),
+              overallPercent: z.number().nullable(),
+              renderPercent: z.number().nullable(),
+              renderOk: z.number(), renderTotal: z.number(),
+            }),
+          }),
+          limits: z.array(z.string()),
+          status: z.string(), importedAt: z.string().nullable(),
+          progressPercent: z.number(), summary: z.string(),
+          agents: z.array(z.string()),
+        }),
+      }),
       totals: z.object({
-        cadenceMinutes: z.number(), lastRunAt: z.string().nullable(),
+        cadenceMinutes: z.number(), simultaneous: z.boolean(),
+        automatic: z.boolean(), tracksTotal: z.number(),
+        tracksApplied: z.number(), tracksPartial: z.number(),
+        tracksHeld: z.number(), tracksFailed: z.number(),
+        lastRunAt: z.string().nullable(),
         lessons: z.number(), sources: z.number(), articles: z.number(),
+        contradictionsTotal: z.number(),
+        familiesImported: z.number(), familiesTotal: z.number(),
+        familyArticlesImported: z.number(), familyArticlesTotal: z.number(),
+        familySvgImported: z.number(), familySvgTotal: z.number(),
+        familyRulesImported: z.number(), familyRulesTotal: z.number(),
+        vocabularyImported: z.number(), vocabularyTotal: z.number(),
+        readingPairsTotal: z.number(), readingPairsUsable: z.number(),
+        readingTrainPairs: z.number(), readingTestPairs: z.number(),
+        readingDatasetImported: z.number(),
         queuedPages: z.number(),
         illustrationsImported: z.number(), illustrationsTotal: z.number(),
         chaptersTranslated: z.number(), chaptersTotal: z.number(),
@@ -2789,7 +2984,7 @@ export const Actions = {
   }),
 
   importNeanesSeed: defineAction({
-    description: "Importă o singură dată fișierele Neanes reale ale lui Stefan (Heruvic Pringgos glas 4 și Anastasimatar pe lucrări) ca documente editabile, cu analiza în memoria activă a subagenților.",
+    description: "Importă fișierele Neanes reale ale lui Stefan ca documente editabile și repară metadatele pierdute la importul vechi (șablonul/semnul/ftoralele martiriei inițiale și ftoralele martiriilor), fără să atingă neumele scrise de el.",
     request: z.object({}),
     response: z.object({ imported: z.number(), message: z.string() }),
     async handler(ctx) {
@@ -2802,10 +2997,46 @@ export const Actions = {
       };
       const db = ctx.db<typeof schema>();
       const existing = await db.select().from(schema.documents);
-      const labels = new Set(existing.map((d) => d.sourceLabel));
+      const byLabel = new Map(existing.map((d) => [d.sourceLabel, d]));
       let imported = 0;
+      let repaired = 0;
       for (const doc of seed.documents) {
-        if (labels.has(doc.sourceLabel)) continue;
+        const already = byLabel.get(doc.sourceLabel);
+        if (already) {
+          // Reparare metadate pierdute la importul vechi (26 dec
+          // 2026): martiria inițială fără șablon/semn de glas/
+          // rădăcină/fthora și martiriile fără fthora lor din
+          // fișierul Neanes. Se completează doar câmpurile lipsă,
+          // pe elementele cu același id; neumele lui Stefan și
+          // orice câmp deja scris rămân neatins.
+          try {
+            const current = JSON.parse(already.elementsJson) as
+              Array<Record<string, unknown>>;
+            const seedById = new Map(
+              doc.elements.map((e) => [String(e.id), e]));
+            let changed = 0;
+            for (const el of current) {
+              const seedEl = seedById.get(String(el.id));
+              if (!seedEl) continue;
+              if (el.type !== "modekey" && el.type !== "martyria") continue;
+              for (const field of ["variant", "templateId",
+                "martyriaSign", "rootSign", "scale", "fthora"]) {
+                if (el[field] === undefined && seedEl[field] !== undefined) {
+                  el[field] = seedEl[field];
+                  changed += 1;
+                }
+              }
+            }
+            if (changed > 0) {
+              await db.update(schema.documents)
+                .set({ elementsJson: JSON.stringify(current),
+                  updatedAt: new Date() })
+                .where(eq(schema.documents.id, already.id));
+              repaired += 1;
+            }
+          } catch { /* documentul rămâne cum e */ }
+          continue;
+        }
         const notes = doc.elements.filter((e) => e.type === "note");
         const count = (pred: (e: Record<string, unknown>) => boolean) =>
           notes.filter(pred).length;
@@ -2837,7 +3068,9 @@ export const Actions = {
         imported,
         message: imported > 0
           ? `Am importat ${imported} lucrări Neanes (Heruvic Pringgos + Anastasimatar pe lucrări); analiza a intrat în memoria activă a subagenților.`
-          : "Lucrările Neanes sunt deja importate.",
+          : repaired > 0
+            ? `Am reparat metadatele martiriilor în ${repaired} documente (șablon, semn de glas, rădăcini și ftorale din fișierele Neanes), fără să ating neumele.`
+            : "Lucrările Neanes sunt deja importate și reparate.",
       };
     },
   }),
@@ -2872,11 +3105,13 @@ export const Actions = {
   }),
 
   getTheoreticonAssets: defineAction({
-    description: "Ilustrațiile SVG extrase din Theoreticon Mega, pentru fila Figurine (zoom de la 25%, pagina și paragraful sursă, explicație).",
+    description: "Ilustrațiile SVG din Theoreticon, Konstantinou și Ionașcu, pentru fila Figurine (zoom de la 25%, sursa, pagina și explicația; corpurile mari stau în blob-uri).",
     request: z.object({}),
     response: z.object({
       illustrations: z.array(z.object({
         id: z.string(), title: z.string(), svg: z.string(),
+        url: z.string().nullable(), family: z.string(),
+        sourceLabel: z.string(),
         page: z.string(), paragraph: z.string(), explanation: z.string(),
       })),
     }),
@@ -2901,7 +3136,7 @@ export const Actions = {
   }),
 
   runTrainingCycle: defineAction({
-    description: "Ciclul de antrenare constantă a subagenților: citește lotul următor de pagini necitite din coadă, extrage lecții de teorie/stil care intră automat cu sursa și pagina (contradicțiile semnalate) și actualizează articolele vii atinse de declanșatori. Rulează programat și la cerere; nu re-citește orb tot.",
+    description: "Ciclul de antrenare simultană, automată și curentă: sintaxa, cadențele, martiriile, textul, formatarea, teoria, Neanes și citirea/copia pornesc împreună la fiecare 30 de minute, fără aprobare; cele patru familii (Theoreticon, Konstantinou, Ionașcu, cântări liturgice cu vocabular Neanes) și setul imagine→structură pentru citire/generare copie se importă automat în același ciclu; loturile liturgice avansează pe toate domeniile, toate cărțile cu fișier din coadă avansează în același ciclu, documentele/corecțiile curente sunt analizate, iar componentele al căror scor pe setul-test ar scădea sunt ținute separat.",
     request: z.object({
       trigger: z.string().max(60).default("manual"),
       maxPages: z.number().int().min(1).max(6).default(4),
@@ -2910,6 +3145,33 @@ export const Actions = {
       ran: z.boolean(), message: z.string(), lessonsAdded: z.number(),
       pagesRead: z.number(), articlesUpdated: z.number(),
       sourceTitle: z.string(),
+      tracks: z.array(z.object({
+        id: z.string(), label: z.string(), status: z.string(),
+        summary: z.string(), progressPercent: z.number(),
+        scoreBefore: z.number().nullable(), scoreAfter: z.number().nullable(),
+        scoreKind: z.string(),
+        held: z.boolean(), agents: z.array(z.string()),
+        examples: z.number(), pagesRead: z.number(),
+        lessonsAdded: z.number(), memoriesAdded: z.number(),
+      })),
+      tracksApplied: z.number(), tracksPartial: z.number(),
+      tracksHeld: z.number(), tracksFailed: z.number(),
+      families: z.array(z.object({
+        id: z.string(), label: z.string(), status: z.string(),
+        summary: z.string(), progressPercent: z.number(),
+        progressLabel: z.string(),
+        scoreBefore: z.number().nullable(), scoreAfter: z.number().nullable(),
+        scoreLabel: z.string(), agents: z.array(z.string()),
+        articlesAdded: z.number(), svgAdded: z.number(),
+        lessonsAdded: z.number(), memoriesAdded: z.number(),
+        examples: z.number(),
+      })),
+      familiesImported: z.number(),
+      readingDataset: z.object({
+        status: z.string(), summary: z.string(),
+        lessonsAdded: z.number(), memoriesAdded: z.number(),
+        trainPairs: z.number(), testPairs: z.number(),
+      }),
     }),
     privileged: [pdfContracts.pdfToImages],
     async handler(ctx, args) {
@@ -2945,13 +3207,14 @@ export const Actions = {
   }),
 
   importLiturgyBatch: defineAction({
-    description: "Importă lotul următor (50 de pagini) din antologia grecească a cântărilor liturgice (812 pagini) în memoria activă a subagenților de sintaxă, cadențe, martirii, text și formatare, cu pagina sursă și încrederea mapării BZ/MK ca pondere (sigur=1, probabil=0,5); setul-test (paginile %10==0) rămâne neatins, doar pentru scorul măsurat înainte/după. Rulează la fiecare ciclu de antrenare de 30 de minute și la cerere din Dezvoltator.",
+    description: "Avansarea simultană a loturilor din antologia grecească a cântărilor liturgice (812 pagini) pe sintaxă, cadențe, martirii, text și formatare, cu pagina sursă și încrederea mapării BZ/MK ca pondere (sigur=1, probabil=0,5); setul-test (paginile %10==0) rămâne neatins, iar domeniul al cărui scor ar scădea e ținut separat, fără să le blocheze pe celelalte. Ciclul automat de 30 de minute o face prin piste.",
     request: z.object({}),
     response: z.object({
       imported: z.boolean(), batch: z.number(), batchesTotal: z.number(),
       pageStart: z.number(), pageEnd: z.number(),
       examples: z.number(), testExcluded: z.number(),
       message: z.string(),
+      appliedDomains: z.array(z.string()), heldDomains: z.array(z.string()),
       scores: z.array(z.object({
         domain: z.string(), label: z.string(),
         before: z.number(), after: z.number(),

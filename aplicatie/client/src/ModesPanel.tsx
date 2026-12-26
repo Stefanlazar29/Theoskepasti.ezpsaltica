@@ -256,9 +256,10 @@ function FigurineSchema({ figurine, variant }: {
 }
 
 
-// Ilustrațiile SVG extrase din Theoreticon Mega (import pe loturi la
-// ciclul de 30 de minute): zoom de la 25%, pagina/paragraful sursă
-// și explicația, alături de figurinele decupate.
+// Ilustrațiile SVG din cele patru familii (Theoreticon, Konstantinou,
+// Ionașcu), importate automat la ciclul de 30 de minute: zoom de la
+// 25%, sursa/pagina și explicația. Corpurile mari stau în blob-uri și
+// se arată treptat, ca fila să nu încarce toate imaginile deodată.
 function ImportedSvgFigurines() {
   const query = useQuery({
     queryKey: ["theoreticon-assets"],
@@ -266,13 +267,19 @@ function ImportedSvgFigurines() {
     staleTime: 60_000,
   });
   const [zoom, setZoom] = useState(0.25);
+  const [visible, setVisible] = useState(24);
   const illustrations = query.data?.illustrations ?? [];
   if (illustrations.length === 0) return null;
+  const shown = illustrations.slice(0, visible);
   return (
     <div className="mt-3">
       <h4 className="text-sm font-semibold">
-        Ilustrații SVG din Theoreticon ({illustrations.length})
+        Ilustrații SVG din cărțile de teorie ({illustrations.length})
       </h4>
+      <p className="mt-0.5 text-xs text-[var(--dim)]">
+        Theoreticon, Konstantinou și Ionașcu — importate automat, fără aprobare.
+        Se văd {shown.length} din {illustrations.length}.
+      </p>
       <div className="mt-1 flex items-center gap-2">
         <button type="button" aria-label="Micșorează ilustrațiile SVG"
           onClick={() => setZoom((z) => Math.max(0.25, z / 2))}>
@@ -285,20 +292,29 @@ function ImportedSvgFigurines() {
         </button>
       </div>
       <div className="mt-2 flex flex-col gap-3">
-        {illustrations.map((ill) => (
-          <figure key={ill.id}>
+        {shown.map((ill) => (
+          <figure key={ill.id} className="min-w-0">
             <img
-              src={`data:image/svg+xml;utf8,${encodeURIComponent(ill.svg)}`}
-              alt={`Ilustrație Theoreticon Mega: ${ill.title}`}
+              loading="lazy"
+              src={ill.url ?? `data:image/svg+xml;utf8,${encodeURIComponent(ill.svg)}`}
+              alt={`Ilustrație ${ill.sourceLabel}: ${ill.title}`}
               style={{ width: `${zoom * 100}%`, maxWidth: "100%" }}
             />
-            <figcaption className="mt-1 text-xs leading-snug text-[var(--dim)]">
-              <strong>{ill.title}</strong> — Theoreticon Mega, p. {ill.page},{" "}
-              {ill.paragraph}. {ill.explanation}
+            <figcaption className="mt-1 break-words text-xs leading-snug text-[var(--dim)]">
+              <strong>{ill.title}</strong> — {ill.sourceLabel}
+              {ill.page ? `, ${ill.page}` : ""}. {ill.explanation}
             </figcaption>
           </figure>
         ))}
       </div>
+      {visible < illustrations.length && (
+        <button type="button"
+          onClick={() => setVisible((value) => value + 24)}
+          aria-label={`Arată mai multe ilustrații SVG, încă ${Math.min(24, illustrations.length - visible)}`}
+          className="mt-2 rounded-full border border-[var(--gold)] px-3 py-1 text-xs font-semibold">
+          Arată mai multe ({illustrations.length - visible} rămase)
+        </button>
+      )}
     </div>
   );
 }

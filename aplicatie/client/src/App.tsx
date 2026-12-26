@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste,
   ClipboardType, Copy, Download, Flag,
   FileUp, FolderDown, GraduationCap, History, Library, Loader2,
-  Images, ListMusic, MessageSquare, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
+  Images, ListMusic, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
   Redo2, Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Undo2, Upload, Wrench, X
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -50,10 +50,13 @@ import {
   OFFSET_TARGETS, PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
   accidentalGlyph, isRestNeume,
   clampOffset, cycleGorgon, cycleKlasma, defaultGorgon, elementsToByzx, fthoraGlyph,
+  klasmaPlacement,
   elementWidthEm, gorgonGlyph, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
   offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
   parsePageSetup, NEUME_SIZE_MAX, NEUME_SIZE_MIN, NEUME_SIZE_PRESETS,
+  NEUME_GAP_STANDARD_MM, NEUME_GAP_MIN_MM, NEUME_GAP_MAX_MM,
+  deriveModeVariantId, formatGapMm, modekeyFthoraForVariant,
   presentOffsetTargets, signPlacement,
   stepFrequency, timeGlyph, vocalGlyph, INTERVAL, noteStep,
   type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
@@ -254,7 +257,7 @@ type PresetChange = {
 type HistoryEntry = {
   elements: string;
   presetChange?: PresetChange;
-  // Așezarea conform corpusului poate readuce și spațierea la 2 mm;
+  // Așezarea conform corpusului poate readuce și spațierea la standardul sub 0 mm;
   // Undo/Redo readuc atunci și setările paginii de dinainte/după.
   pageSetup?: string;
 };
@@ -523,7 +526,17 @@ function Editor({ state, docData, onSelectDocument }: {
   const doc = docData.document;
   const [title, setTitle] = useState(doc.title);
   const [author, setAuthor] = useState(doc.author);
-  const [mode, setMode] = useState(doc.mode);
+  const [mode, setMode] = useState(() => {
+    if (doc.mode) return doc.mode;
+    // Glasul afișat vine din conținutul partiturii (martiria
+    // inițială/scară/ftorale), nu rămâne gol sau din titlu.
+    try {
+      const els = normalizeElements(
+        JSON.parse(doc.elementsJson) as ScoreElement[]);
+      const derivedId = deriveModeVariantId(els);
+      return MODE_VARIANTS.find((v) => v.id === derivedId)?.label ?? "";
+    } catch { return ""; }
+  });
   const [language, setLanguage] = useState(doc.language);
   const [status, setStatus] = useState(doc.status);
   const [elements, setElements] = useState<ScoreElement[]>(() => {
@@ -537,10 +550,13 @@ function Editor({ state, docData, onSelectDocument }: {
   });
   const [pageSetup, setPageSetup] = useState<PageSetup>(() => parsePageSetup(doc.pageSetupJson));
   const [offsetTarget, setOffsetTarget] = useState<OffsetTarget>("base");
-  // Varianta de glas curentă: din martiria inițială a partiturii
-  // (selectorul Theoreticon Mega, panoul Scară).
+  // Varianta de glas curentă: derivată din conținutul partiturii
+  // (șablonul/scară/ftoralele martiriei inițiale), nu din titlu —
+  // selectorul și scara arată glasul real (Heruvic: glas 2 moale,
+  // ftoralele tari de Di sunt modulații de glas 6 scrise în el).
   const modeVariant: ModeVariant = modeVariantById(
-    elements.find((el) => el.type === "modekey")?.variant);
+    deriveModeVariantId(elements)
+    ?? elements.find((el) => el.type === "modekey")?.variant);
   const [paletteSearch, setPaletteSearch] = useState("");
   // Pe telefon căutarea de semne stă ascunsă în antetul paletei (o
   // deschide lupa), ca banda de scriere să arate neumele, nu căutarea.
@@ -1275,7 +1291,8 @@ function Editor({ state, docData, onSelectDocument }: {
     }
     setPendingStudent(null);
     let next = elements;
-    let setup = { justify: pageSetup.justify, neumeGapMm: pageSetup.neumeGapMm };
+    let setup: { justify: boolean; neumeGapMm: number; gapChosen?: boolean } =
+      { justify: pageSetup.justify, neumeGapMm: pageSetup.neumeGapMm, gapChosen: pageSetup.gapChosen };
     const done: string[] = [];
     if (adminPerms.canCorrectScore) {
       const placed = placeAccordingToCorpus(next, {
@@ -1285,9 +1302,9 @@ function Editor({ state, docData, onSelectDocument }: {
         next = placed.elements;
         done.push(`așezarea a ${placed.changes.length} ${placed.changes.length === 1 ? "căsuțe" : "căsuțe"}`);
       }
-      if (setup.neumeGapMm !== 2) {
-        setup = { ...setup, neumeGapMm: 2 };
-        done.push("spațierea la 2 mm");
+      if (setup.neumeGapMm !== NEUME_GAP_STANDARD_MM) {
+        setup = { ...setup, neumeGapMm: NEUME_GAP_STANDARD_MM, gapChosen: false };
+        done.push(`spațierea la ${formatGapMm(NEUME_GAP_STANDARD_MM)} mm`);
       }
     }
     if (adminPerms.canCorrectText) {
@@ -1993,6 +2010,9 @@ function Editor({ state, docData, onSelectDocument }: {
       id: uid("mode"), type: "modekey", note: variant.initialNote,
       rootSign: variant.rootSign, scale: martyriaScaleFor(variant),
       variant: variant.id, content: variant.greek, lineBreak: true,
+      templateId: variant.neanesTemplateId,
+      martyriaSign: variant.neanesMartyriaSign,
+      fthora: modekeyFthoraForVariant(variant.id),
     };
     const withoutOld = elements.filter((el) => el.type !== "modekey");
     let isonSet = false;
@@ -2235,7 +2255,7 @@ function Editor({ state, docData, onSelectDocument }: {
         + "deci nu am schimbat nimic — doar raportez. "
         + `Martiriile: ${audit.okCount} din ${audit.total} conforme. `
         + "Pornește permisiunea dacă vrei să corectez așezarea semnelor, combinațiile "
-        + "interzise și spațierea de 2 mm conform corpusului și Theoreticonului.";
+        + "interzise și spațierea strânsă sub 0 mm conform regulii tale și Theoreticonului.";
     }
     const result = correctScoreAdmin(elements, {
       presets: state.placementPresets,
@@ -2259,7 +2279,7 @@ function Editor({ state, docData, onSelectDocument }: {
       explicit: [{
         clientEventId: uid("learn"),
         kind: "corectie_partitura_admin",
-        summary: `Corecție partitură (administrator): ${result.changed} căsuțe corectate${result.gapChanged ? ", spațiere readusă la 2 mm" : ""}`,
+        summary: `Corecție partitură (administrator): ${result.changed} căsuțe corectate${result.gapChanged ? ", spațiere readusă la standardul sub 0 mm" : ""}`,
         detailJson: JSON.stringify({
           variant: modeVariant.id, changed: result.changed,
           gapMmBefore: pageSetup.neumeGapMm,
@@ -2267,11 +2287,11 @@ function Editor({ state, docData, onSelectDocument }: {
         selectionLabel,
       }],
       nextPageSetup: result.gapChanged
-        ? { ...pageSetup, neumeGapMm: 2 } : undefined,
+        ? { ...pageSetup, neumeGapMm: NEUME_GAP_STANDARD_MM, gapChosen: false } : undefined,
     });
     setNotice(
       `Am corectat ${result.changed} ${result.changed === 1 ? "căsuță" : "căsuțe"} ca administrator`
-      + `${result.gapChanged ? " și am readus spațierea la 2 mm" : ""}. `
+      + `${result.gapChanged ? " și am readus spațierea la standardul sub 0 mm" : ""}. `
       + "Raportul cu citări e în chat; Undo anulează.");
     return result.report;
   };
@@ -2372,7 +2392,7 @@ function Editor({ state, docData, onSelectDocument }: {
         }),
         selectionLabel,
       }]);
-      if (dry.changes.length > 0 || pageSetup.neumeGapMm !== 2) {
+      if (dry.changes.length > 0 || pageSetup.neumeGapMm !== NEUME_GAP_STANDARD_MM) {
         setPendingStudent({ kind: "corpus", label: "așezarea conform corpusului" });
       } else {
         setPendingStudent(null);
@@ -2395,7 +2415,7 @@ function Editor({ state, docData, onSelectDocument }: {
     const event: LearningEventInput = {
       clientEventId: uid("learn"),
       kind: "asezare_conform_corpusului",
-      summary: `Așezare conform corpusului: ${result.checked} căsuțe comparate, ${result.changes.length} reașezate${gapMmBefore !== 2 ? `, spațiere ${gapMmBefore} mm → 2 mm` : ""}`,
+      summary: `Așezare conform corpusului: ${result.checked} căsuțe comparate, ${result.changes.length} reașezate${gapMmBefore !== NEUME_GAP_STANDARD_MM ? `, spațiere ${formatGapMm(gapMmBefore)} mm → ${formatGapMm(NEUME_GAP_STANDARD_MM)} mm` : ""}`,
       detailJson: JSON.stringify({
         checked: result.checked,
         conform: result.conform,
@@ -2413,7 +2433,7 @@ function Editor({ state, docData, onSelectDocument }: {
       }),
       selectionLabel,
     };
-    if (result.changes.length === 0 && gapMmBefore === 2) {
+    if (result.changes.length === 0 && gapMmBefore === NEUME_GAP_STANDARD_MM) {
       queueLearningEvents([event]);
       setNotice(
         `Am comparat toate cele ${result.checked} căsuțe cu corpusul: erau deja așezate conform, nu am schimbat nimic.`);
@@ -2421,12 +2441,12 @@ function Editor({ state, docData, onSelectDocument }: {
     }
     updateElements(result.elements, {
       explicit: [event],
-      nextPageSetup: gapMmBefore !== 2
-        ? { ...pageSetup, neumeGapMm: 2 } : undefined,
+      nextPageSetup: gapMmBefore !== NEUME_GAP_STANDARD_MM
+        ? { ...pageSetup, neumeGapMm: NEUME_GAP_STANDARD_MM, gapChosen: false } : undefined,
     });
     setNotice(
       `Am reașezat ${result.changes.length} ${result.changes.length === 1 ? "căsuță" : "căsuțe"} conform corpusului`
-      + `${gapMmBefore !== 2 ? " și am readus spațierea la 2 mm" : ""}. `
+      + `${gapMmBefore !== NEUME_GAP_STANDARD_MM ? " și am readus spațierea la standardul sub 0 mm" : ""}. `
       + "Motivul fiecărei schimbări e în chat; Undo o anulează.");
     return report;
   };
@@ -2464,7 +2484,7 @@ function Editor({ state, docData, onSelectDocument }: {
     if (pageSetup.justify) {
       return "Textul e deja în justify: fiecare rând complet se întinde "
         + "uniform până la marginea dreaptă a coloanei, cu minim "
-        + `${pageSetup.neumeGapMm.toLocaleString("ro-RO")} mm între căsuțe; `
+        + `${formatGapMm(pageSetup.neumeGapMm)} mm între căsuțe; `
         + "ultimul rând scurt al frazei rămâne natural, iar silabele stau "
         + "centrate sub neumă. Îl poți opri din toolbar sau din Setări > Pagină.";
     }
@@ -2479,7 +2499,7 @@ function Editor({ state, docData, onSelectDocument }: {
       }]);
       return "**Propunere de student** — aș pune textul în justify: fiecare "
         + "rând complet s-ar întinde uniform până la marginea dreaptă a "
-        + "coloanei (spațiul dintre căsuțe crește egal, minim 2 mm), "
+        + "coloanei (spațiul dintre căsuțe crește egal, standard −0,75 mm), "
         + "ultimul rând scurt al frazei ar rămâne natural, iar silabele ar "
         + "sta centrate sub neumă. Nu aplic nimic singur: apasă „Aplică "
         + "totuși” dacă ești de acord, sau comută pe Administrator din "
@@ -2499,7 +2519,7 @@ function Editor({ state, docData, onSelectDocument }: {
     setNotice("Textul e în justify: rândurile complete ajung la marginea dreaptă. Undo anulează.");
     return "Gata, am pus textul în justify — instant, în cod, fără model AI. "
       + "Fiecare rând complet se întinde uniform până la marginea dreaptă a "
-      + "coloanei (spațiul dintre căsuțe crește egal, minim 2 mm), ultimul "
+      + "coloanei (spațiul dintre căsuțe crește egal, standard −0,75 mm), ultimul "
       + "rând scurt al frazei/paginii rămâne natural, iar silabele stau "
       + "centrate sub neumă. Se vede la fel la tipărire și călătorește în "
       + "fișierul .byzx. Undo anulează; comutatorul Justify e în toolbar și "
@@ -2509,7 +2529,7 @@ function Editor({ state, docData, onSelectDocument }: {
   // Subagenții de formatare/randare, la cerere în chat: „formatează
   // pagina”, „așază ca în Neanes”, „scoate partitura gata de tipar”.
   // O singură comandă deterministă: paginație Neanes (justify, minim
-  // 2 mm, setările din fișier), așezare conform corpusului (regula lui
+  // standardul sub 0 mm, setările din fișier), așezare conform corpusului (regula lui
   // Stefan pentru gorgon/temporale), verificare de calitate (glife
   // necunoscute, gorgon jos nepermis, silabe nealiniate, nesigure) cu
   // scor, raport scurt și Undo. Studentul propune, nu aplică singur.
@@ -2545,7 +2565,7 @@ function Editor({ state, docData, onSelectDocument }: {
         selectionLabel,
       }]);
       return "**Propunere de student** — aș formata pagina ca în Neanes: "
-        + `justify cu minim 2 mm, ${placed.changes.length} căsuțe reașezate `
+        + `justify cu standard −0,75 mm, ${placed.changes.length} căsuțe reașezate `
         + "conform corpusului"
         + (forPrint ? ", foaie curată gata de tipar" : "")
         + `. ${qualityText} Nu aplic singur: apasă „Aplică totuși”.`;
@@ -2555,7 +2575,7 @@ function Editor({ state, docData, onSelectDocument }: {
       explicit: [{
         clientEventId: uid("learn"),
         kind: "formatare_pagina_neanes",
-        summary: `Formatare ca în Neanes${forPrint ? " (gata de tipar)" : ""}: ${placed.changes.length} căsuțe reașezate, justify, 2 mm, scor calitate ${quality}%`,
+        summary: `Formatare ca în Neanes${forPrint ? " (gata de tipar)" : ""}: ${placed.changes.length} căsuțe reașezate, justify, −0,75 mm, scor calitate ${quality}%`,
         detailJson: JSON.stringify({
           changes: placed.changes.length, quality, forPrint,
           unknown, gorgonBad, unaligned, uncertain,
@@ -2565,14 +2585,15 @@ function Editor({ state, docData, onSelectDocument }: {
       nextPageSetup: {
         ...pageSetup,
         justify: true,
-        neumeGapMm: 2,
+        neumeGapMm: NEUME_GAP_STANDARD_MM,
+        gapChosen: false,
         ...(forPrint
           ? { cleanSheet: true, showElementBoxes: false } : {}),
       },
     });
     setNotice(`Pagina formatată ca în Neanes; scor de calitate ${quality}%. Undo anulează.`);
     return `Gata — partitura e formatată ca în Neanes${forPrint ? ", gata de tipar (foaie curată, fără căsuțe)" : ""}: `
-      + "rânduri pline justify la marginea dreaptă cu minim 2 mm, ultimul "
+      + "rânduri pline justify la marginea dreaptă cu standard −0,75 mm, ultimul "
       + `rând natural, ${placed.changes.length} căsuțe reașezate conform `
       + `corpusului și regulii tale de gorgon. ${qualityText} `
       + "Undo anulează; exportul PDF/.byzx păstrează așezarea.";
@@ -2796,22 +2817,20 @@ function Editor({ state, docData, onSelectDocument }: {
         title: chunks.length > 1
           ? `${parsed.title} — lucrarea ${i + 1}${heading ? `: ${heading}` : ""}`
           : parsed.title,
-        author: parsed.author, mode: "",
+        author: parsed.author,
+        mode: (() => {
+          const derivedId = deriveModeVariantId(chunk);
+          return MODE_VARIANTS.find((v) => v.id === derivedId)?.label ?? "";
+        })(),
         language: "el", status: "draft",
         elementsJson: JSON.stringify(chunk),
         pageSetupJson: JSON.stringify(parsed.pageSetup),
         sourceLabel: `Importat din Neanes: ${file.name}${chunks.length > 1 ? ` (lucrarea ${i + 1}/${chunks.length})` : ""}`,
       });
     }
-    const titleLower = parsed.title.toLowerCase();
-    const variantFromTitle = /glas\s*2|ἦχος\s*β/.test(titleLower) ? "glas2-soft"
-      : /glas\s*3|ἦχος\s*γ/.test(titleLower) ? "glas3-nana"
-      : /glas\s*4|ἦχος\s*δ/.test(titleLower) ? "glas4-agia" : null;
-    if (variantFromTitle) {
-      for (const el of parsed.elements) {
-        if (el.type === "modekey" && !el.variant) el.variant = variantFromTitle;
-      }
-    }
+    // Glasul vine din conținut (șablonul/scară/ftoralele martiriei
+    // inițiale, vezi deriveModeVariantId), nu din titlu: titlul poate
+    // spune altceva decât partitura.
     const diff = diffNeanesVersions(beforeElements, parsed.elements, file.name, parsed.pageSetup);
     const events = [
       { clientEventId: uid("neanes"), kind: "neanes_sesiune", summary: diff.summary.slice(0, 600) },
@@ -2899,9 +2918,10 @@ function Editor({ state, docData, onSelectDocument }: {
 
   // Paginația ca în Neanes: rândurile se calculează din setările de
   // pagină ale fișierului (format, margini, mărimea neumelor,
-  // înălțimea rândului), cu minim 2 mm între căsuțe. Rândurile pline
-  // sunt justify la marginea dreaptă (spațiul crește egal peste
-  // minim), ultimul rând al paragrafului rămâne natural. Capetele
+  // înălțimea rândului), cu spațierea strânsă sub 0 mm între căsuțe.
+  // Rândurile pline sunt justify spre marginea dreaptă (spațiul
+  // crește egal, dar cu plafon, fără împrăștiere), ultimul rând al
+  // paragrafului rămâne natural. Capetele
   // manuale de rând (lineBreak) și de pagină (pageBreak) din fișier
   // se respectă; titlul și martiria inițială au rând propriu, iar
   // majuscula decorativă începe paragraf nou.
@@ -2915,8 +2935,13 @@ function Editor({ state, docData, onSelectDocument }: {
   const lines = useMemo<ScoreLine[]>(() => {
     // Împachetare după lățimea reală a glifelor (avansurile fontului
     // Neanes), ca în Neanes: rândul se umple până la marginea dreaptă
-    // cu minim 2 mm între căsuțe, fără rupere pe dinăuntru.
-    const { lineEm, gapEm } = lineWidthEm(pageSetup);
+    // cu spațierea strânsă sub 0 mm între căsuțe, fără rupere pe
+    // dinăuntru. Lipiciul rândului are și shrink: o neumă care trece
+    // puțin peste margine intră pe rând strângând egal spațiile
+    // (maxim 0,3 mm pe spațiu), ca în Neanes — altfel rândul rămas
+    // scurt s-ar împrăștia la justify.
+    const { lineEm, gapEm, emMm } = lineWidthEm(pageSetup);
+    const shrinkEmPerGap = 0.3 / emMm;
     const result: ScoreLine[] = [];
     let paragraph: ScoreLine["cells"] = [];
     const flushParagraph = (pageBreakAfter = false) => {
@@ -2937,7 +2962,8 @@ function Editor({ state, docData, onSelectDocument }: {
         // dacă trec puțin peste margine, nu deschid rândul următor.
         const rest = cell.el.type === "note"
           && (cell.el.q === "Cross" || cell.el.q === "Breath");
-        if (current.length > 0 && needed > lineEm
+        if (current.length > 0
+          && needed > lineEm + current.length * shrinkEmPerGap
           && !(rest && needed <= lineEm + 0.7)) {
           packed.push(current);
           current = [cell];
@@ -3359,6 +3385,98 @@ function Editor({ state, docData, onSelectDocument }: {
     && predictionAnchorId !== null && single.id === predictionAnchorId
     ? measuredNext(single.q)
     : [];
+  // Auxiliarul contextual ordonat după probabilitate pentru neuma
+  // tocmai scrisă/selecționată, măsurat pe fișierele lui Stefan:
+  // 791 de note (9,0%) au ≥2 auxiliare; combinațiile cele mai dese
+  // sunt ison + klasma sus (206) și apostrofos + gorgon sus (136).
+  // Aceleași 10 semne ca înainte, doar ordinea se schimbă după
+  // neumă și după auxiliarul deja pus (al doilea auxiliar probabil
+  // urcă în față; cel pus coboară, marcat apăsat) — fără aglomerare.
+  const contextualAuxItems: ModifierItem[] = (() => {
+    const gorgonValue = defaultGorgon(single?.q) ?? "Gorgon_Top";
+    const items: ModifierItem[] = [
+      { kind: "gorgon", value: gorgonValue,
+        label: gorgonValue === "Gorgon_Bottom"
+          ? "gorgon jos (pe kentimata, ca în fișierele tale)"
+          : "gorgon sus",
+        glyph: gorgonValue === "Gorgon_Bottom"
+          ? MODIFIER_GLYPH.gorgonBelow : MODIFIER_GLYPH.gorgon,
+        rubric: true },
+      { kind: "time", value: "Klasma_Top", label: "klasma sus", glyph: MODIFIER_GLYPH.klasma },
+      { kind: "flag", value: "vareia", label: "vareia", glyph: MODIFIER_GLYPH.vareia },
+      { kind: "vocal", value: "Psifiston", label: "psifiston", glyph: MODIFIER_GLYPH.psifiston },
+      { kind: "gorgon", value: "Digorgon", label: "digorgon", glyph: MODIFIER_GLYPH.digorgon, rubric: true },
+      { kind: "time", value: "Apli", label: "apli", glyph: MODIFIER_GLYPH.apli },
+      { kind: "vocal", value: "Antikenoma", label: "antikenoma", glyph: MODIFIER_GLYPH.antikenoma },
+      { kind: "vocal", value: "Heteron", label: "heteron", glyph: MODIFIER_GLYPH.heteron },
+      { kind: "time", value: "Klasma_Bottom", label: "klasma jos", glyph: MODIFIER_GLYPH.klasmaBelow },
+      { kind: "time", value: "Dipli", label: "dipli", glyph: MODIFIER_GLYPH.dipli },
+    ];
+    if (!single || single.type !== "note") return items;
+    const q = single.q ?? "";
+    const klasmaSide = klasmaPlacement(q);
+    const isActive = (item: ModifierItem): boolean => {
+      if (item.kind === "gorgon") return single.gorgon === item.value
+        || (item.value.startsWith("Gorgon") && !!single.gorgon?.startsWith("Gorgon"));
+      if (item.kind === "time") return single.time === item.value
+        || (item.value.startsWith("Klasma") && !!single.time?.startsWith("Klasma"));
+      if (item.kind === "vocal") return single.vocal === item.value;
+      if (item.kind === "flag") return item.value === "vareia" && !!single.vareia;
+      return false;
+    };
+    const score = (item: ModifierItem): number => {
+      let value = 0;
+      const v = item.value;
+      // Combinațiile măsurate cele mai dese, primele.
+      if (q === "Ison" && v === "Klasma_Top") value += 100;
+      if (q === "Apostrophos" && v === "Gorgon_Top") value += 100;
+      if (q === "Kentemata" && v === "Gorgon_Bottom") value += 90;
+      if (q.startsWith("Petasti") && v === "Klasma_Bottom") value += 90;
+      if (q.startsWith("Oligon") && v === "Gorgon_Top") value += 80;
+      if (q === "Hyporoe" && v === "Gorgon_Top") value += 80;
+      if (q === "Ison" && (v === "Apli" || v === "Dipli")) value += 40;
+      if (q === "Apostrophos" && v === "Klasma_Top") value += 45;
+      // Klasma în partea ei pentru această neumă urcă; cealaltă coboară.
+      if (v === "Klasma_Top") value += klasmaSide === "top" ? 35 : klasmaSide === "bottom" ? -35 : 0;
+      if (v === "Klasma_Bottom") value += klasmaSide === "bottom" ? 35 : klasmaSide === "top" ? -35 : 0;
+      // Al doilea auxiliar: după klasma vine des gorgonul/vareia,
+      // după gorgon vine klasma/apli (9,0% din note au ≥2 auxiliare).
+      if (single.time && (item.kind === "gorgon" || v === "vareia")) value += 30;
+      if (single.gorgon && item.kind === "time") value += 30;
+      if (single.vareia && item.kind !== "flag") value += 10;
+      // Cel deja pus coboară la coadă, marcat apăsat.
+      if (isActive(item)) value -= 200;
+      return value;
+    };
+    return items
+      .map((item, index) => ({ item, index, score: score(item) }))
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map(({ item }) => item);
+  })();
+  // Modulațiile scrise în partitură, numărate din conținut: la
+  // Heruvicul glas 2 ftoralele tari de Di sunt de glas 6 (plagal 2)
+  // și apar ca modulații în interiorul glasului 2 moale al
+  // documentului — se arată explicit lângă martirii, ca să nu pară
+  // glasul documentului greșit.
+  const fthoraCounts = (() => {
+    let hardDi = 0;
+    let hardPa = 0;
+    let softDi = 0;
+    for (const el of elements) {
+      if (el.fthora?.startsWith("FthoraHardChromaticDi")) hardDi += 1;
+      if (el.fthora?.startsWith("FthoraHardChromaticPa")) hardPa += 1;
+      if (el.fthora?.startsWith("FthoraSoftChromaticDi")) softDi += 1;
+    }
+    return { hardDi, hardPa, softDi };
+  })();
+  const contextualAuxActive = (item: ModifierItem): boolean => {
+    if (!single || single.type !== "note") return false;
+    if (item.kind === "gorgon") return single.gorgon === item.value;
+    if (item.kind === "time") return single.time === item.value;
+    if (item.kind === "vocal") return single.vocal === item.value;
+    if (item.kind === "flag") return item.value === "vareia" && !!single.vareia;
+    return false;
+  };
   // Rândul prioritar al paletei, mereu vizibil fără scroll, în ordinea
   // măsurată pe cele 7 fișiere Neanes ale lui Stefan (8.814 note):
   // primele 10 neume = 82,5% din scriere, dintr-o apăsare.
@@ -3529,6 +3647,57 @@ function Editor({ state, docData, onSelectDocument }: {
     </>
   );
   const contextualPalette = !!single && single.type === "note" && !paletteSearch;
+  // Rândul contextual de auxiliare stă în antetul lipit al paletei,
+  // imediat sub rândul prioritar: gestul cel mai des după scrierea
+  // unei neume (49,4% din notele lui Stefan au auxiliar) nu mai cere
+  // derulare în banda de scriere pe telefon. Pe telefon rândul ia
+  // locul rândului de selecție (eticheta selecției e deja în titlul
+  // paletei), cu primele 8 auxiliare în ordinea măsurată plus
+  // Extinde/Deselectează la capăt — înălțimea benzii și procentul
+  // partiturii rămân neschimbate, silaba rămâne vizibilă în fâșia
+  // de sub antet. Chip-urile de predicție rămân pe desktop, în
+  // rândul de continuări. Când Stefan extinde selecția sau răspunde
+  // la „Capăt de rând?”, rândul de selecție revine pe telefon.
+  const lineEndActive = !!(lineEndPrompt && selection
+    && selection.start === lineEndPrompt.index
+    && selection.end === lineEndPrompt.index);
+  const phoneAuxRow = contextualPalette && !extendMode && !lineEndActive;
+  // Pe telefon încap 8 auxiliare: primele în ordinea măsurată, dar
+  // semnul deja pus (care coboară la coadă în ordine, ca al doilea
+  // auxiliar probabil să urce) rămâne mereu în rând, marcat apăsat,
+  // ca să poată fi mutat/scos dintr-o apăsare, fără derulare.
+  const phoneAuxItems = (() => {
+    const missingActive = contextualAuxItems.slice(8)
+      .filter((item) => contextualAuxActive(item));
+    if (missingActive.length === 0) return contextualAuxItems.slice(0, 8);
+    return [
+      ...contextualAuxItems.slice(0, 8 - missingActive.length),
+      ...missingActive,
+    ];
+  })();
+  const renderContextualAuxButton = (item: ModifierItem) => {
+    const blocked = single?.type === "note"
+      ? modifierBlockReason(single.q, item.kind, item.value) : null;
+    const active = contextualAuxActive(item);
+    const measured = single?.q === "Ison" && item.value === "Klasma_Top"
+      ? " — combinația cea mai deasă la tine: ison + klasma sus (206)"
+      : single?.q === "Apostrophos" && item.value === "Gorgon_Top"
+        ? " — combinația a doua ca frecvență la tine: apostrofos + gorgon sus (136)"
+        : "";
+    return (
+      <button key={`${item.kind}-${item.value}`} type="button"
+        title={blocked ?? `${item.label}${measured}`}
+        aria-label={`Semn ${item.label} pe neuma selectată${measured}`}
+        aria-pressed={active}
+        aria-disabled={!!blocked}
+        onClick={() => applyModifier(item)}
+        className={`flex items-center justify-center overflow-hidden rounded-md border px-0.5 py-1 hover:border-[var(--gold)] ${active ? "border-[var(--gold)] bg-[var(--gold-soft)] shadow-[inset_0_0_0_1px_var(--gold)]" : "border-[var(--gold)] bg-[var(--paper)]"} ${blocked ? "opacity-35" : ""}`}>
+        <span className={`font-neanes text-[20px] leading-none lg:text-[22px] ${item.rubric ? "text-[var(--rubric)]" : "text-[var(--paper-ink)]"}`}>
+          {item.glyph}
+        </span>
+      </button>
+    );
+  };
 
   // Silaba + reglajul fin al selecției: pe desktop în antetul lipit
   // al paletei, pe telefon în corpul derulabil al benzii de scriere,
@@ -3654,6 +3823,19 @@ function Editor({ state, docData, onSelectDocument }: {
                   ? "Cursor: începutul partiturii"
                   : "Cursor: sfârșitul partiturii — atinge o neumă ca s-o selectezi"}
             </span>
+            {/* Martirie mereu vizibilă în antetul paletei, compactă:
+                echivalentul tastei Y — inserează martiria pe sunetul
+                calculat la cursor, cu rădăcina glasului curent. */}
+            <button type="button"
+              onClick={() => insertMartyria(computedNoteName)}
+              title={`Inserează martirie pe sunetul calculat (${computedNoteName} ${NOTE_GREEK[computedNoteName] ?? ""}), ca tasta Y`}
+              aria-label={`Martirie pe sunetul calculat ${computedNoteName} (tasta Y)`}
+              className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--rubric)] bg-[var(--paper)] px-1.5 py-0.5 font-ui text-[11px] font-semibold text-[var(--rubric)]">
+              <MartyriaGlyph note={computedNoteName}
+                rootSign={martyriaRootFor(modeVariant, computedNoteName)} size={20} />
+              Martirie
+              <kbd aria-hidden className="hidden rounded border border-[var(--border)] bg-[var(--surface-2)] px-1 text-[10px] font-semibold text-[var(--dim)] lg:inline">Y</kbd>
+            </button>
             {/* Pe telefon modurile stau în rândul de titlu, ca banda să
                 rămână joasă și partitura să aibă loc; pe desktop au
                 rândul lor, ca înainte. */}
@@ -3721,6 +3903,39 @@ function Editor({ state, docData, onSelectDocument }: {
               Q
             </button>
           </div>
+          {contextualPalette && (
+            <>
+              {/* Telefon: primele 8 auxiliare, fără derulare, în locul
+                  rândului de selecție; Extinde și Deselectează la capăt. */}
+              {phoneAuxRow && (
+                <div aria-label={`Auxiliare pentru ${neumeName(single?.q)}, în ordinea probabilității măsurate pe fișierele tale`}
+                  className="mt-1 grid grid-cols-10 gap-1 lg:hidden">
+                  {phoneAuxItems.map(renderContextualAuxButton)}
+                  <button type="button" onClick={() => setExtendMode(true)}
+                    aria-pressed={extendMode}
+                    aria-label="Extinde selecția"
+                    title="Extinde selecția: atinge apoi ultima neumă a frazei"
+                    className="flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-0.5 py-1">
+                    <MoveHorizontal size={15} aria-hidden />
+                  </button>
+                  <button type="button" aria-label="Deselectează"
+                    onClick={() => {
+                      setSelection(null); setExtendMode(false);
+                      setLineEndPrompt(null); stopLineEndCountdown();
+                    }}
+                    className="flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-0.5 py-1">
+                    <X size={15} aria-hidden />
+                  </button>
+                </div>
+              )}
+              {/* Desktop: toate cele 10 auxiliare, lipite sub rândul
+                  prioritar, vizibile fără derulare în coloana paletei. */}
+              <div aria-label={`Auxiliare pentru ${neumeName(single?.q)}, în ordinea probabilității măsurate pe fișierele tale`}
+                className="mt-1.5 hidden grid-cols-10 gap-1 lg:grid">
+                {contextualAuxItems.map(renderContextualAuxButton)}
+              </div>
+            </>
+          )}
           {(
             <div aria-label="Continuări probabile și Repetă" className="mt-1.5 hidden flex-nowrap items-center gap-1 font-ui text-[11px] lg:flex">
               {predictionChips.length > 0 && (
@@ -3809,7 +4024,8 @@ function Editor({ state, docData, onSelectDocument }: {
             </button>
           </div>
           {selection && (
-            <div aria-label="Acțiuni pentru selecție" className="mt-1 font-ui text-sm lg:mt-1.5">
+            <div aria-label="Acțiuni pentru selecție"
+              className={`mt-1 font-ui text-sm lg:mt-1.5 ${phoneAuxRow ? "max-lg:hidden" : ""}`}>
             <div className="flex items-center gap-1.5 lg:gap-2">
               <span className="inline-block h-3 w-3 shrink-0 rounded-sm bg-[var(--gold)]" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-xs font-semibold lg:text-sm">{selectionLabel}</span>
@@ -3909,46 +4125,12 @@ function Editor({ state, docData, onSelectDocument }: {
                     Pentru {neumeName(single?.q)} — temporale și auxiliare
                   </h3>
                   <p className="mb-2 font-ui text-[11px] leading-snug text-[var(--dim)]">
-                    Gorgon, klasma, apli, fthora, diesis/yfesis și expresie,
-                    doar cele aplicabile acestei neume. Apasă din nou ca să
-                    muți sau să scoți semnul.
+                    Rândul lipit sub neumele prioritare are semnele în
+                    ordinea probabilității pentru această neumă, din
+                    fișierele tale (9,0% din note au ≥2 auxiliare).
+                    Apasă din nou ca să muți sau să scoți semnul. Mai
+                    jos, toate semnele pe grupuri.
                   </p>
-                  <div aria-label="Continuare contextuală frecventă, în ordinea din fișierele tale"
-                    className="mb-2 grid grid-cols-5 gap-1">
-                    {([
-                      { kind: "gorgon", value: defaultGorgon(single?.q) ?? "Gorgon_Top",
-                        label: defaultGorgon(single?.q) === "Gorgon_Bottom"
-                          ? "gorgon jos (pe kentimata, ca în fișierele tale)"
-                          : "gorgon sus",
-                        glyph: defaultGorgon(single?.q) === "Gorgon_Bottom"
-                          ? MODIFIER_GLYPH.gorgonBelow : MODIFIER_GLYPH.gorgon,
-                        rubric: true },
-                      { kind: "time", value: "Klasma_Top", label: "klasma sus", glyph: MODIFIER_GLYPH.klasma },
-                      { kind: "flag", value: "vareia", label: "vareia", glyph: MODIFIER_GLYPH.vareia },
-                      { kind: "vocal", value: "Psifiston", label: "psifiston", glyph: MODIFIER_GLYPH.psifiston },
-                      { kind: "gorgon", value: "Digorgon", label: "digorgon", glyph: MODIFIER_GLYPH.digorgon, rubric: true },
-                      { kind: "time", value: "Apli", label: "apli", glyph: MODIFIER_GLYPH.apli },
-                      { kind: "vocal", value: "Antikenoma", label: "antikenoma", glyph: MODIFIER_GLYPH.antikenoma },
-                      { kind: "vocal", value: "Heteron", label: "heteron", glyph: MODIFIER_GLYPH.heteron },
-                      { kind: "time", value: "Klasma_Bottom", label: "klasma jos", glyph: MODIFIER_GLYPH.klasmaBelow },
-                      { kind: "time", value: "Dipli", label: "dipli", glyph: MODIFIER_GLYPH.dipli },
-                    ] as ModifierItem[]).map((item) => {
-                      const blocked = single?.type === "note"
-                        ? modifierBlockReason(single.q, item.kind, item.value) : null;
-                      return (
-                        <button key={`${item.kind}-${item.value}`} type="button"
-                          title={blocked ?? item.label}
-                          aria-label={`Semn ${item.label} pe neuma selectată`}
-                          aria-disabled={!!blocked}
-                          onClick={() => applyModifier(item)}
-                          className={`rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-1 hover:border-[var(--gold)] ${blocked ? "opacity-35" : ""}`}>
-                          <span className={`font-neanes text-[24px] leading-none ${item.rubric ? "text-[var(--rubric)]" : "text-[var(--paper-ink)]"}`}>
-                            {item.glyph}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
                   {renderModifierGroups(true)}
                 </div>
                 <h3 className="mb-1 font-ui text-xs font-bold">
@@ -4012,6 +4194,28 @@ function Editor({ state, docData, onSelectDocument }: {
               {modeVariant.confidence !== "mare"
                 ? " Varianta e de verificat psaltic."
                 : ""} Schimbă glasul din Setări.
+              {(fthoraCounts.hardDi > 0 || fthoraCounts.hardPa > 0
+                || fthoraCounts.softDi > 0) && (
+                <>
+                  {" "}În partitură, din conținut:{" "}
+                  {fthoraCounts.softDi > 0
+                    && `ftorale moi de Di (glas 2) ×${fthoraCounts.softDi}`}
+                  {fthoraCounts.softDi > 0
+                    && (fthoraCounts.hardDi > 0 || fthoraCounts.hardPa > 0)
+                    && "; "}
+                  {fthoraCounts.hardDi > 0
+                    && `ftorale tari de Di (glas 6 / plagal 2) ×${fthoraCounts.hardDi}`}
+                  {fthoraCounts.hardDi > 0 && fthoraCounts.hardPa > 0 && "; "}
+                  {fthoraCounts.hardPa > 0
+                    && `ftorale tari de Pa (glas 6) ×${fthoraCounts.hardPa}`}
+                  {modeVariant.modeNumber === 2
+                    && (fthoraCounts.hardDi > 0 || fthoraCounts.hardPa > 0)
+                    ? " — cele tari sunt modulații de glas 6 scrise în "
+                      + "partitură; glasul documentului rămâne 2 moale, "
+                      + "după martiria inițială."
+                    : "."}
+                </>
+              )}
             </p>
             <h3 className="mb-1 mt-3 font-ui text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">
               Elemente de pagină
@@ -4344,7 +4548,7 @@ function Editor({ state, docData, onSelectDocument }: {
                 </select>
               </label>
               <button type="button" aria-pressed={pageSetup.justify}
-                title="Justify real: rândul complet se întinde uniform până la marginea dreaptă a coloanei, spațiul dintre căsuțe crește egal (minim 2 mm); ultimul rând scurt rămâne natural"
+                title="Justify real: rândul complet se întinde uniform până la marginea dreaptă a coloanei, spațiul dintre căsuțe crește egal peste standardul de −0,75 mm, cu plafon; ultimul rând scurt rămâne natural"
                 onClick={() => updatePageSetup({ justify: !pageSetup.justify })}
                 className={`flex items-center gap-1 rounded-md px-2.5 py-1.5 ${pageSetup.justify ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
                 <AlignJustify size={14} /> Justify
@@ -4355,10 +4559,10 @@ function Editor({ state, docData, onSelectDocument }: {
                 Numere de pagină
               </button>
               <button type="button" aria-pressed={pageSetup.cleanSheet}
-                title="Pagină curată, fără antet/subsol/notă de sursă, număr de pagină discret centrat, rânduri și margini curate, 2 mm între neume"
+                title="Pagină curată, fără antet/subsol/notă de sursă, număr de pagină discret centrat, rânduri și margini curate, −0,75 mm între neume"
                 onClick={() => updatePageSetup(pageSetup.cleanSheet
                   ? { cleanSheet: false }
-                  : { cleanSheet: true, columns: 1, justify: true, neumeGapMm: 2,
+                  : { cleanSheet: true, columns: 1, justify: true, neumeGapMm: NEUME_GAP_STANDARD_MM, gapChosen: false,
                       marginTop: 18, marginBottom: 16, marginLeft: 16, marginRight: 16,
                       lineHeight: 21, showPageNumbers: true, neumeSize: 24 })}
                 className={`rounded-md px-2.5 py-1.5 ${pageSetup.cleanSheet ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
@@ -4397,23 +4601,28 @@ function Editor({ state, docData, onSelectDocument }: {
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <label className="flex min-w-[240px] flex-1 items-center gap-2 font-medium">
                 Spațiere între neume
-                <input type="range" min={2} max={6} step={0.25}
-                  aria-label="Spațierea laterală dintre neume, în milimetri"
+                <input type="range" min={NEUME_GAP_MIN_MM} max={NEUME_GAP_MAX_MM} step={0.1}
+                  aria-label="Spațierea laterală dintre neume, în milimetri, poate fi sub 0"
                   value={pageSetup.neumeGapMm}
-                  onChange={(e) => updatePageSetup({ neumeGapMm: Number(e.target.value) })}
+                  onChange={(e) => updatePageSetup({
+                    neumeGapMm: Number(e.target.value), gapChosen: true,
+                  })}
                   className="min-w-[120px] flex-1" />
                 <span role="status" className="min-w-[52px] font-semibold">
-                  {pageSetup.neumeGapMm.toLocaleString("ro-RO")} mm
+                  {formatGapMm(pageSetup.neumeGapMm)} mm
                 </span>
               </label>
-              {pageSetup.neumeGapMm !== 2 && (
-                <button type="button" onClick={() => updatePageSetup({ neumeGapMm: 2 })}
+              {pageSetup.neumeGapMm !== NEUME_GAP_STANDARD_MM && (
+                <button type="button" onClick={() => updatePageSetup({
+                  neumeGapMm: NEUME_GAP_STANDARD_MM, gapChosen: false,
+                })}
                   className="rounded-md border border-[var(--gold)] px-2.5 py-1.5 font-medium">
-                  Revino la standard: 2 mm
+                  Revino la standard: {formatGapMm(NEUME_GAP_STANDARD_MM)} mm
                 </button>
               )}
               <span className="text-[var(--dim)]">
-                standard 2 mm între căsuțe, uniform în toată partitura
+                standard {formatGapMm(NEUME_GAP_STANDARD_MM)} mm (sub 0,
+                strâns ca în Neanes), uniform în toată partitura
               </span>
             </div>
             <details className="mt-2">
@@ -4483,7 +4692,7 @@ function Editor({ state, docData, onSelectDocument }: {
                     className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
                 </label>
               </div>
-              <p className="mt-2 leading-snug text-[var(--dim)]">Spațierea laterală standard e 2 mm de la o neumă la alta, pe ecran, la tipărire și în fișierul Neanes (.byzx). O schimbi din cursorul „Spațiere între neume” de mai sus; se salvează în document.</p>
+              <p className="mt-2 leading-snug text-[var(--dim)]">Spațierea laterală standard e −0,75 mm (sub 0, strânsă ca în Neanes) de la o neumă la alta, pe ecran, la tipărire și în fișierul Neanes (.byzx). O schimbi din cursorul „Spațiere între neume” de mai sus; se salvează în document.</p>
             </details>
           </div>
 
@@ -4961,7 +5170,7 @@ function Editor({ state, docData, onSelectDocument }: {
                           <input id="doc-mode" {...FIELDS.saveDocument.mode} value={mode} placeholder="glas"
                             onChange={(e) => { setMode(e.target.value); setDirty(true); }}
                             style={{ fontSize: "max(10px, min(14px, 1.84cqw))" }}
-                            className="h-6 min-h-0 min-w-0 flex-1 bg-transparent text-center font-ui text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)] lg:h-auto lg:w-32 lg:max-w-[40%] lg:flex-none" />
+                            className="h-6 min-h-0 min-w-0 flex-1 bg-transparent text-center font-ui text-[var(--rubric)] outline-none focus:bg-[rgba(169,126,18,0.08)] lg:h-auto lg:w-56 lg:max-w-[48%] lg:flex-none" />
                         </div>
                         )}
                       </div>
@@ -4971,25 +5180,44 @@ function Editor({ state, docData, onSelectDocument }: {
                         <div key={columnIndex} className="min-w-0 flex-1"
                           aria-label={pageSetup.columns > 1 ? `Coloana ${columnIndex + 1}` : undefined}>
                           {columnLines.map((line, lineIndex) => {
-                            // Justify real pe curgerea continuă:
-                            // fiecare rând plin se întinde uniform
-                            // până la marginea dreaptă a coloanei —
-                            // spațiul dintre căsuțe crește egal peste
-                            // minimul neumeGapMm (standard 2 mm).
-                            // Doar ultimul rând al paragrafului (cel
-                            // dinaintea majusculei decorative sau de
-                            // la capătul partiturii) rămâne natural.
+                            // Justify pe curgerea continuă, fără
+                            // împrăștiere: spațiul dintre căsuțe e
+                            // spațierea strânsă (standard −0,75 mm),
+                            // crescută egal pe rândurile pline spre
+                            // marginea dreaptă, dar cu plafon de
+                            // +2,4 mm pe spațiu; rândul intrat cu
+                            // shrink își strânge spațiile egal.
+                            // Ultimul rând al paragrafului rămâne
+                            // natural. Spațiul negativ se aplică ca
+                            // margine a căsuței (--neume-gap), fiindcă
+                            // gap-ul CSS nu acceptă valori negative.
                             // Silabele rămân centrate sub neumă.
                             const justifyLine = pageSetup.justify
                               && !line.header
                               && !line.paragraphEnd
                               && line.cells.length >= 4;
+                            const { lineEm, emMm } = lineWidthEm(pageSetup);
+                            const cellsEm = line.cells.reduce(
+                              (sum, cell) => sum
+                                + Math.max(0.5, elementWidthEm(cell.el) - 0.05),
+                              0);
+                            const gaps = Math.max(1, line.cells.length - 1);
+                            const naturalGapMm = pageSetup.neumeGapMm;
+                            const stretchMm = justifyLine
+                              ? ((lineEm - cellsEm) * emMm) / gaps
+                                - naturalGapMm
+                              : 0;
+                            const effectiveGapMm = justifyLine
+                              ? naturalGapMm
+                                + Math.max(-0.3, Math.min(2.4, stretchMm))
+                              : naturalGapMm;
                             return (
                               <div key={lineIndex}
-                                className="flex flex-wrap items-end gap-y-2.5 py-1"
+                                className="score-line flex flex-nowrap items-end py-1"
                                 style={{
-                                  justifyContent: justifyLine ? "space-between" : "flex-start",
-                                  columnGap: `${neumeGapPercent(pageSetup)}%`,
+                                  justifyContent: "flex-start",
+                                  ["--neume-gap" as string]:
+                                    `${neumeGapPercent(pageSetup, effectiveGapMm)}%`,
                                   // Înălțimea rândului din setările fișierului,
                                   // scalată după lățimea paginii randate
                                   // (760 px = pagina de referință).
@@ -5259,7 +5487,15 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
         className={`element-box${boxed} relative w-full px-2 py-0.5 text-center lg:py-1 ${selected ? "selected" : ""} ${bad}`}>
         {flagMark}
         <span className="inline-flex items-center justify-center gap-2">
-          <MartyriaGlyph note={el.note ?? "Pa"} rootSign={el.rootSign ?? "Alpha"} size="var(--neume-size, 34px)" />
+          <span className="neume-stack font-neanes text-[var(--rubric)]"
+            style={{ fontSize: "var(--neume-size, 34px)" }} aria-hidden>
+            <MartyriaGlyph note={el.note ?? "Pa"} rootSign={el.rootSign ?? "Alpha"} size="var(--neume-size, 34px)" />
+            {el.fthora && (
+              <span className="neume-overlay" style={{ left: "50%" }}>
+                {fthoraGlyph(el.fthora)}
+              </span>
+            )}
+          </span>
           <span className="font-greek font-bold text-[var(--rubric)]" style={{ fontSize: "max(12px, min(19px, 2.5cqw))" }}>{el.content ?? "Ἦχος — Πα"}</span>
         </span>
       </button>
@@ -5344,6 +5580,13 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
               ? <MartyriaRootOnly rootSign={el.rootSign} />
               : rootGlyph}
           </span>
+          {/* Fthora martiriei (modulația scrisă pe martirie în
+              Neanes, ex. tare Pa / moale Di la Heruvicul glas 2). */}
+          {el.fthora && (
+            <span className="neume-overlay" style={{ left: "50%" }} aria-hidden>
+              {fthoraGlyph(el.fthora)}
+            </span>
+          )}
         </span>
         {/* Martirie curată: doar semnul roșu, fără etichetă sub el;
             numele sunetului e în titlu și în selecția din chat. */}
@@ -5979,7 +6222,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
       setInput("");
       const forPrint = plain.includes("gata de tipar");
       void runStaged(trimmed,
-        ["Paginație Neanes: rânduri, justify, 2 mm",
+        ["Paginație Neanes: rânduri, justify, spațiere sub 0 mm",
          "Așez neumele conform corpusului și verific randarea",
          "Raportez scorul de calitate"],
         () => onFormatScore(forPrint));

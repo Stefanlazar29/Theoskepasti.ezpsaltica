@@ -284,3 +284,177 @@ măsurătoare sunt traduse în numele canonice Kratima în
 oligonKentimataBelow/kentemata cad pe aceleași glife canonice ca
 oligonKentimataAbove/kentimata. Gorgon implicit sus, pe kentimata jos
 (71 jos / 2 sus în fișiere), sub oligon doar fără sprijin dedesubt.
+
+## 26 decembrie 2026 — antrenare simultană, automată, curentă; citire și copie; patru familii
+
+**Cererea lui Stefan**: „Incearca sa faci antrenarea simultana si fara
+acordul meu, dar curenta.” Precizare ulterioară: „Datele vor servi la
+capacitatea de a citi și genera copia partiturii.” Ordinea lui rămâne:
+eficiența scrierii întâi; scrierea după imagini serios după antrenament,
+dar datele se pregătesc acum pentru citire (imagine/PDF → structură) și
+generarea copiei editabile randate funcțional.
+
+**Programare existentă, fără duplicat**: `kratima-antrenare-subagenti`,
+la 30 de minute, acțiune silențioasă `runTrainingCycle`
+(`{maxPages: 4, trigger: "programat"}`, Europe/Bucharest). Niciun buton
+de aprobare/import manual în față sau în Dezvoltator; fața rămâne
+partitură + paletă + chat.
+
+**Opt piste simultane** în `server/src/training.ts`: Sintaxă, Cadențe,
+Martirii, Text, Formatare, Teorie, Neanes, Citire și copie. Candidații
+se pregătesc și se evaluează împreună (`Promise.allSettled`); commitul
+în SQLite e controlat candidat cu candidat, ca să nu existe conflicte
+sau duplicate. O pistă ținută/în eroare nu le blochează pe celelalte.
+Ciclurile suprapuse se serializează printr-un lock de modul și rulează
+apoi pe datele curente.
+
+**Cântări liturgice pe domenii**: marker vechi `lot_liturgic` plus
+markere noi `lot_liturgic_domeniu`, câte unul pentru sintaxă, cadențe,
+martirii, text și formatare. Toate domeniile avansează în același ciclu;
+dacă scorul unui domeniu pe setul-test neatins ar scădea, doar domeniul
+acela e ținut, celelalte continuă. Documentele/evenimentele curente se
+analizează deterministic în același ciclu; lecțiile noi apar doar când
+starea măsurată se schimbă.
+
+**Teorie**: toate sursele de teorie cu fișier/blob avansează în același
+ciclu, în paralel; `maxPages` înseamnă pagini per sursă. Sursele fără
+fișier sunt raportate cinstit. Scorul subagentului de contradicții =
+procentul semnalărilor complete (citare + ce contrazic), nu penalizare
+pentru găsirea diferențelor reale. Scorul Teorie înainte/după folosește
+aceeași metrică; sincronizarea lecțiilor existente e ținută dacă ar
+scădea scorul.
+
+**Citire și copie**: tabel nou `reading_pairs`
+(`drizzle/0008_perechi_citire_imagine_structura.sql`). La transcriere se
+salvează toate paginile sursă ca blob-uri și predicția înghețată
+(structura generată înainte de corecțiile lui Stefan). Fiecare a cincea
+pereche e `test`, restul `train`; documentele test sunt excluse din
+pistele de documente, memoria Neanes, modelul de sintaxă și evaluarea
+subagenților. Scorul test, doar pe perechi test verificate cu predicție
+înghețată: neume corecte %, martirii %, silabe %, total ponderat, cu
+numărători brute; plus completitudinea structurii verificate pentru
+randare. Fără pereche măsurabilă, Dezvoltator arată „nemăsurat”, fără
+cifre inventate. Documentele vechi transcrise fără pereche se completează
+ca legacy, fără acuratețe inventată.
+
+**Patru familii importate automat la următorul ciclu, fără acord**,
+prin generator reproductibil `scripts/generate-family-import.py`, care
+citește doar corpusul local, verifică totalurile din manifeste și scrie
+`server/src/family-import-data.json` plus corpurile SVG împărțite în
+`server/src/family-svg-data-{1..4}.json` (versiune
+`2026-12-26-familii-v2`). Surse locale:
+- Theoreticon Mega (Hrisant din Madytos, Trieste 1832):
+  `~/workspace/psaltic-corpus/theoreticon-mega/articole-svg/manifest.json`
+  — 71 SVG acoperă 70/70 unități ilustrate, 62 articole + 3 indexuri;
+  `il-057` parțial, eșantion 7/24 pagini.
+- Konstantinou I:
+  `~/workspace/psaltic-corpus/carti-teorie/articole-svg/konstantinou/manifest-partial.json`
+  — 260/404 pagini citite vizual detaliat, 404/404 inventariate pe
+  planșe de contact, 209 reguli, 37 SVG, 68/195 blocuri grafice,
+  24 articole, 22 contradicții. Restul nu e declarat complet.
+- Ionașcu:
+  `~/workspace/psaltic-corpus/carti-teorie/articole-svg/ionascu/manifest-partial.json`
+  — 48 SVG acoperă schematic 59/59 unități, 136 reguli/lecții/termeni,
+  22 articole + index, 15 contradicții. Acoperirea exercițiilor e
+  structurală/schematică, nu transcriere neumă cu neumă; glosarul e
+  eșantionat, nu integral.
+- Cântări liturgice · Neanes:
+  `~/workspace/psaltic-corpus/cantari-liturgice/MANIFEST-IMPORT-KRATIMA.md`
+  — 305 intrări BZ/MK traduse în vocabular Neanes, bază cantitativă
+  35 → 21, martirii cu notă identificată la 5.741/5.959 coloane
+  (96,3%, 339 deduse și marcate), exemple regenerate reprezentate prin
+  tipare ponderate: 176.093 train, 19.254 test excluse. Fthora: familia
+  e sigură, nota exactă e probabilistică (încredere ponderată 0,52) și
+  nu e tratată ca adevăr. Scor set-test: bază Neanes top-3 72,02% față
+  de baza veche 73,52%; token Neanes 58,68% față de 58,85%. De aceea
+  vocabularul/exemplele intră paralel pentru citire/copie și transfer
+  spre datele Neanes ale lui Stefan, fără a înlocui modelul vechi cât
+  scorul pe acest corpus e mai mic.
+
+**Import**: pregătirea celor patru familii e simultană; commitul e
+controlat. Articolele intră ca articole vii cu jurnal
+`import_familie_automat`, regulile/contradicțiile ca lecții cu sursă și
+pagină, memoriile active grupate pe subagenți, SVG-urile ca blob-uri
+deterministe `family-svg/<familie>/<stem>.svg`. Idempotent pe versiune:
+la ciclul următor familiile sunt `la_zi`, fără duplicate. SVG-urile mari
+au rasterul încorporat redus la max. 1600 px, patru niveluri de gri
+adaptive față de fundalul local, WebP lossless în SVG; vectorul rămâne
+neatins, fără scripturi/referințe externe. Total SVG: 38.935.441 octeți
+originali → 5.296.150 optimizați, împărțiți în patru fișiere JSON.
+Figurine arată SVG-urile din blob-uri, cu sursa/pagina/explicația,
+încărcare lazy și afișare treptată (24 + „Arată mai multe”).
+
+**Dezvoltator**: opt piste cu status/progres/scor înainte→după, patru
+familii cu progres/scor/subagenți, card Citire și copie, domenii
+liturgice cu lot/scor/ținut, progres și memorii de familie pe fiecare
+dintre cei 32 de subagenți. Nicio sursă web externă nouă; datele de
+familie provin din manifestele locale de mai sus. Commitul automat la
+rezultat verificat rămâne fluxul agentului principal; acest build nu
+revendică un SHA.
+
+### Setul imagine→structură pentru citire/generare copie
+
+**Sursa locală**: `~/workspace/kratima-antrenare/citire-generare/`
+(`perechi.jsonl`, `RAPORT.md`, scripturi reproductibile). 1.465 perechi:
+827 originale + 638 augmentate realist (foto-oblic, foto-lumina, scan,
+taiata). Imaginile (~520 MB) rămân local; manifestul/scripturile/raportul
+sunt pentru commitul automat al agentului principal.
+
+- Neanes Stefan: 64 pagini, 8.814 note exacte, încredere 1,0; split pe
+  lucrări, nu pe pagini (antrenare 48 pagini/7.153 note, test 16
+  pagini/1.661 note). Pagina-scan `axion-glas-2-theodosopoulos-p03`
+  (`note_pagina: 0`) și cele 4 augmentări ale ei sunt excluse:
+  1.460 perechi utilizabile, 1.233 antrenare / 227 test.
+- Cântări liturgice: 763 pagini cu partitură, încredere medie 0,771 ca
+  pondere, nu filtru; test = pagini %10==0 (76 pagini), antrenare 687.
+  Fthorele doar pe familie; tokenii compuși cer mapare spre Neanes la
+  generare; augmentările de test evaluează imagini degradate, nu antrenează.
+
+**Integrare**: `scripts/generate-reading-dataset.py` agregă manifestul în
+`server/src/reading-dataset-data.json` (versiune
+`2026-12-26-citire-generare-v1`): inventar, split, lucrări, augmentări,
+metrici structură antrenare/test. Ciclul simultan importă setul automat,
+fără aprobare, idempotent pe versiune, în paralel cu cele patru familii;
+lecțiile/memoriile active conțin doar inventarul și agregatele de
+antrenare — conținutul de test dă doar numărători/scoruri.
+
+**Scor test în Dezvoltator**: acoperirea structurii verificabile pentru
+copia randabilă, pe originale de test — neume 80,5%
+(8.860,3/11.012, liturgicul ponderat cu încrederea), martirii 93,0%
+(666/716), silabe 80,0% (8.243/10.298), total 80,7%, copie randabilă
+Neanes 96,0% (3.282/3.420). Nu e acuratețea modelului de citire; aceea
+rămâne măsurată separat, din predicții înghețate comparate cu copii
+verificate de Stefan, și e etichetată distinct (`scoreKind`).
+
+## Spațiere sub 0 mm și glas din conținut (26 dec 2026, cererea lui Stefan)
+
+- Spațierea laterală standard între neume e **−0,75 mm** (sub 0, strânsă
+  ca în Neanes), înlocuind vechiul standard de 2 mm impus peste tot.
+  Reglabilă din cursor (−2…+4 mm, alegerea explicită se păstrează prin
+  `gapChosen`), uniform ecran/tipar/.byzx: la import/export Neanes
+  spațierea se convertește cu compensarea căsuței Kratima
+  (`NEANES_SPACING_OFFSET_MM` 1,25; fișierul Heruvic glas 2 are
+  `neumeDefaultSpacing` 0,96 px = 0,25 mm → −1 mm între căsuțe).
+  Justify cu plafon de întindere (+1,1 mm/spațiu) și shrink
+  (0,3 mm/spațiu), ca rândurile să nu se împrăștie. Paginație măsurată
+  prin simularea împachetării: Heruvic glas 2 4→3 pagini, Axion
+  Filanthides 3→2, Heruvic glas 3 rămâne 4, Axion glas 2 rămâne 2.
+- Glasul se derivează din conținut (`deriveModeVariantId`): șablonul
+  martiriei inițiale din fișier (templateId 200 = glas 2), semnul de
+  glas, scara + nota, apoi ftoralele cromatice dominante — nu din
+  titlu, nu prestabilita glas 1. Importul păstrează templateId,
+  ModeSign, fthora de deasupra notei și ftoralele martiriilor
+  (pierdute înainte: la Heruvicul glas 2, 5 ftorale pe martirii).
+  Martiria inițială fără rădăcină primește rădăcina glasului
+  (glas 2: cromatică moale Di, nu alfa diatonic) și fthora ei
+  (moale Di). Fthoralele tari de Di din Heruvic sunt modulații de
+  glas 6 scrise în partitură și rămân ca atare; etichetele din paletă
+  spun acum glasul (moale Di = glas 2, tare Di/Pa = glas 6).
+  `importNeanesSeed` repară metadatele lipsă în documentele deja
+  importate, doar câmpuri absente, fără să atingă neumele.
+- Paletă: buton compact „Martirie” mereu vizibil în antet
+  (echivalent Y, pe sunetul calculat) și auxiliarul contextual
+  ordonat după probabilitate pentru neuma tocmai scrisă, măsurat pe
+  fișierele lui Stefan (791 note, 9,0%, cu ≥2 auxiliare; ison +
+  klasma sus 206, apostrofos + gorgon sus 136) — aceleași 10 semne,
+  doar ordinea, fără aglomerare în față. Paritate în copia locală.

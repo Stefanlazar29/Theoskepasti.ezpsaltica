@@ -18,6 +18,7 @@
 // intervale, kentemata singură) nu se inventează: rămâne raportat ca
 // „de verificat psaltic”, fără modificare.
 import {
+  NEUME_GAP_STANDARD_MM, formatGapMm,
   canonicalizeElement, cleanOffsets, modifierBlockReason, neumeName,
   normalizeNoteModifiers, offsetComboKey, offsetSide, offsetSignValue,
   presentOffsetTargets, repositionElement,
@@ -279,12 +280,12 @@ export function corpusPlacementReport(
   const lines: string[] = [
     `Am comparat fiecare dintre cele ${result.checked} căsuțe cu ${models}.`,
   ];
-  if (options.gapMmBefore !== 2) {
+  if (options.gapMmBefore !== NEUME_GAP_STANDARD_MM) {
     lines.push(options.dryRun
-      ? `Spațierea dintre căsuțe ar reveni la standard: 2 mm (acum e ${options.gapMmBefore.toLocaleString("ro-RO")} mm).`
-      : `Spațierea dintre căsuțe a revenit la standard: 2 mm (era ${options.gapMmBefore.toLocaleString("ro-RO")} mm).`);
+      ? `Spațierea dintre căsuțe ar reveni la standard: ${formatGapMm(NEUME_GAP_STANDARD_MM)} mm (acum e ${formatGapMm(options.gapMmBefore)} mm).`
+      : `Spațierea dintre căsuțe a revenit la standard: ${formatGapMm(NEUME_GAP_STANDARD_MM)} mm (era ${formatGapMm(options.gapMmBefore)} mm).`);
   }
-  if (result.changes.length === 0 && options.gapMmBefore === 2) {
+  if (result.changes.length === 0 && options.gapMmBefore === NEUME_GAP_STANDARD_MM) {
     lines.push(
       "Toate căsuțele erau deja așezate conform corpusului — nu am schimbat nimic.");
   } else if (result.changes.length > 0) {
@@ -311,7 +312,7 @@ export function corpusPlacementReport(
     lines.push("Rămân de verificat psaltic, fără modificare automată:");
     for (const warning of result.warnings) lines.push(`• ${warning}`);
   }
-  if (result.changes.length > 0 || options.gapMmBefore !== 2) {
+  if (result.changes.length > 0 || options.gapMmBefore !== NEUME_GAP_STANDARD_MM) {
     lines.push(options.dryRun
       ? "Nu am aplicat nimic: sunt student și învăț de la tine. Dacă ești de acord, apasă „Aplică totuși” sau comută pe Administrator din rotița chatului; corecțiile tale intră în istoric ca lecții pentru mine."
       : "Schimbarea a intrat în istoric. Dacă o căsuță nu stă cum vrei, corecteaz-o cu Mai sus / Mai jos: corecția ta devine model pentru așezările viitoare. Undo (Setări > Avansat) readuce starea dinainte.");

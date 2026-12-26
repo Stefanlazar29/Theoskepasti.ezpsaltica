@@ -380,7 +380,7 @@ CUM LUCRĂM DE AICI
   gorgon/klasma/fthora/ison/diesis/yfesis pe semnul selectat, martirii,
   glosar și memorie de fraze editabile.
 - Fiecare element stă în căsuța lui (butonul „Căsuțe pornite/oprite”),
-  cu spațiu de 2 mm între căsuțe; la tipărire căsuțele nu se văd.
+  cu spațiu de −0,75 mm între căsuțe; la tipărire căsuțele nu se văd.
 - Așezarea semnelor: gorgonul deasupra semnului de bază (la oligonul
   fără sprijin dedesubt poate sta și sub), klasma/apli/dipli în partea
   lor, vareia deasupra spre stânga.
@@ -393,7 +393,7 @@ CUM LUCRĂM DE AICI
   separat: un singur pachet, un clic.
 - Toolbar-ul de sus e separat de chat: acolo stau Figurine, Justify
   și toate setările. Rândurile complete sunt în justify real (se
-  întind uniform până la marginea dreaptă, minim 2 mm între căsuțe;
+  întind uniform până la marginea dreaptă, standard −0,75 mm între căsuțe;
   ultimul rând scurt rămâne natural), comutabil din toolbar și din
   chat („pune textul în justify”).
 - În chat (butonul Chat din toolbar) vezi starea modelului local
@@ -531,7 +531,7 @@ Byzantine Music (Mănăstirea Sf. Antonie), textul grecesc GFS Didot
 // Aceleași glife și reguli de afișare ca în editorul web (neumes.ts):
 // semnele temporale roșii aliniate la componenta purtătoare (gorgon
 // deasupra, klasma/apli/dipli în partea lor), vareia deasupra spre
-// stânga, diesis stânga, yfesis dreapta, 2 mm de la o neumă la alta.
+// stânga, diesis stânga, yfesis dreapta, −0,75 mm de la o neumă la alta.
 
 function standaloneHtml(data: WorkspaceData): string {
   const glyphData = {
@@ -644,11 +644,13 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
 #score h2 { text-align:center; margin:0 0 2px; font-size:22px; }
 #score .author { text-align:center; margin:0 0 18px; font-size:16px; }
 .line { display:flex; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px;
-  column-gap:var(--neume-gap, 2mm); row-gap:4px; }
+  row-gap:4px; }
+.line .cell { margin-right:var(--neume-gap, -0.75mm); }
+.line .cell:last-child { margin-right:0; }
 /* Justify real: randul complet se intinde uniform pana la marginea
-   dreapta; spatiul dintre casute creste egal peste minimul de 2 mm.
+   dreapta; spatiul dintre casute creste egal peste standardul de −0,75 mm.
    Ultimul rand scurt al frazei ramane natural (fara clasa). */
-.line.justify { justify-content:space-between; }
+.line.justify { justify-content:flex-start; }
 .cell { flex:0 0 auto; position:relative; display:inline-flex; flex-direction:column;
   align-items:center; justify-content:flex-end; background:none;
   min-width:calc(var(--neume-size) * 1.05); border-radius:6px; cursor:pointer;
@@ -801,7 +803,7 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
     <button type="button" data-neume-size="30" aria-label="Neume mari (30 pt)">Mare</button>
   </span>
   <button id="tbJustify" type="button" aria-pressed="true"
-    title="Justify: rândurile complete se întind uniform până la marginea dreaptă (minim 2 mm între căsuțe); ultimul rând scurt rămâne natural">Justify</button>
+    title="Justify: rândurile complete se întind uniform până la marginea dreaptă (standard −0,75 mm între căsuțe); ultimul rând scurt rămâne natural">Justify</button>
   <button id="tbChat" type="button"
     title="Chatul cu modelul local: conversație, profil Administrator/Student și evoluția automată">Chat</button>
   <button id="tbActualizari" type="button"
@@ -820,7 +822,7 @@ Student) și vezi evoluția automată: corecțiile tale intră singure în
 învățare, iar actualizarea se aplică doar dacă evaluarea pe setul-test
 nu scade. Documentele noi din <strong>documente-noi/</strong> sunt
 preluate automat la deschiderea Kratima. Fiecare element stă în căsuța
-lui, minim 2 mm între căsuțe; la tipărire căsuțele nu se văd. Salvarea e
+lui, standard −0,75 mm între căsuțe; la tipărire căsuțele nu se văd. Salvarea e
 automată în browser.</p>
 <main>
   <aside id="palette" aria-label="Scriere: paleta de neume">
@@ -835,6 +837,7 @@ automată în browser.</p>
       <button id="writePrev" type="button" aria-label="Cursorul la elementul anterior">‹</button>
       <button id="writeNext" type="button" aria-label="Cursorul la elementul următor">›</button>
       <button id="writeDelete" type="button" aria-label="Șterge elementul selectat">Șterge</button>
+      <button id="writeMartyria" type="button" aria-label="Martirie pe sunetul calculat (tasta Y)" title="Martirie pe sunetul calculat, ca tasta Y">Martirie</button>
       <button id="writeUndo" type="button" aria-label="Anulează ultima schimbare (Undo)">Undo</button>
       <button id="writeRedo" type="button" aria-label="Refă schimbarea anulată (Redo)">Redo</button>
     </div>
@@ -875,7 +878,7 @@ automată în browser.</p>
       <button id="boxesBtn" type="button" aria-pressed="true"
         title="Fiecare element în căsuța lui, vizibilă discret în editor; la tipărire căsuțele nu se văd">Căsuțe pornite</button>
       <button id="cleanSheetBtn" type="button" aria-pressed="false"
-        title="Pagină curată, fără elemente inutile, număr de pagină discret, 2 mm între căsuțe">Pagină curată</button>
+        title="Pagină curată, fără elemente inutile, număr de pagină discret, −0,75 mm între căsuțe">Pagină curată</button>
       <button id="deleteDoc" type="button">Șterge documentul</button>
     </div>
     <div id="issueBar" aria-label="Fereastra de sugestii galbene"></div>
@@ -1338,7 +1341,9 @@ function cellHtml(el, index) {
       mkGlyph = '<span class="stack font-neanes rubric" style="font-size:30px">' +
         ((G.MARTYRIA_NOTE_GLYPH || {})[el.note || "Pa"] || "") +
         '<span class="overlay" style="left:70%">' +
-        ((G.MARTYRIA_ROOT_GLYPH || {})[normalizeRootLocal(el.rootSign)] || "") + "</span></span> ";
+        ((G.MARTYRIA_ROOT_GLYPH || {})[normalizeRootLocal(el.rootSign)] || "") + "</span>" +
+        (el.fthora ? '<span class="overlay" style="left:50%">' +
+          fthoraGlyph(el.fthora) + "</span>" : "") + "</span> ";
     }
     return '<div class="fullrow"><button type="button" class="cell' + sel +
       '" data-index="' + index + '" style="width:100%;padding:6px 8px">' + flagMark + '' + mkGlyph +
@@ -1382,7 +1387,9 @@ function cellHtml(el, index) {
       (martyriaBad ? " — de verificat: nu cade pe sunetul calculat" : "") + '">' + flagMark +
       '<span class="stack font-neanes rubric" style="font-size:var(--neume-size);' +
       offsetStyle(el, "base") + '">' +
-      mg.note + '<span class="overlay" style="left:70%">' + rootGlyph + "</span></span>" +
+      mg.note + '<span class="overlay" style="left:70%">' + rootGlyph + "</span>" +
+      (el.fthora ? '<span class="overlay" style="left:50%">' +
+        fthoraGlyph(el.fthora) + "</span>" : "") + "</span>" +
       '<span class="lyrics"></span></button>';
   }
   var M = G.MODIFIER_GLYPH;
@@ -1455,8 +1462,11 @@ function renderScore() {
   var boxes = pageSetupOf(d).boxesChosen === true && pageSetupOf(d).showElementBoxes === true;
   var gapMm = Number(pageSetupOf(d).neumeGapMm);
   var scoreEl = document.getElementById("score");
-  scoreEl.style.setProperty("--neume-gap",
-    (isFinite(gapMm) && gapMm >= 2 ? gapMm : 2) + "mm");
+  var gapChosenLocal = pageSetupOf(d).gapChosen === true;
+  var gapStdLocal = -0.75;
+  if (!isFinite(gapMm) || (!gapChosenLocal && gapMm >= 0)) gapMm = gapStdLocal;
+  gapMm = Math.max(-2, Math.min(4, gapMm));
+  scoreEl.style.setProperty("--neume-gap", gapMm + "mm");
   scoreEl.classList.toggle("boxes", boxes);
   var btn = document.getElementById("cleanSheetBtn");
   if (btn) btn.setAttribute("aria-pressed", String(clean));
@@ -1473,7 +1483,7 @@ function renderScore() {
     html += "<p class='author font-greek'>" + esc(d.author) + "</p>";
   // Paginatia ca in Neanes (ca in web): randurile se calculeaza din
   // setarile de pagina ale fisierului (format, margini, marimea
-  // neumelor), minim 2 mm intre casute; randurile pline justify la
+  // neumelor), standard −0,75 mm intre casute; randurile pline justify la
   // marginea dreapta, ultimul rand al paragrafului natural. Capetele
   // manuale de rand/pagina se respecta; titlul si martiria initiala
   // au rand propriu, majuscula decorativa incepe paragraf nou.
@@ -1500,11 +1510,12 @@ function renderScore() {
   var neumeLocal = setupNumLocal(setupLocal.neumeSize, 24);
   // Impachetare dupa latimea reala a glifelor (avansurile fontului
   // Neanes, em), ca in aplicatia web: rand plin justify la marginea
-  // dreapta, minim 2 mm, ultimul rand natural, fara orfan.
+  // dreapta, standard −0,75 mm, ultimul rand natural, fara orfan.
   var ADV_LOCAL = {"Ison":1.524,"Oligon":1.515,"OligonPlusKentima":1.794,"OligonPlusKentimaBelow":1.515,"OligonPlusKentimaAbove":1.515,"OligonPlusHypsiliRight":1.515,"OligonPlusHypsiliLeft":1.515,"OligonPlusKentimaPlusHypsiliRight":1.515,"OligonPlusKentimaPlusHypsiliMiddle":1.515,"OligonPlusDoubleHypsili":1.515,"OligonPlusKentemataPlusDoubleHypsili":1.596,"OligonPlusKentimaPlusDoubleHypsiliRight":1.577,"OligonPlusKentimaPlusDoubleHypsiliLeft":1.517,"OligonPlusTripleHypsili":1.58,"OligonPlusKentemataPlusTripleHypsili":1.58,"OligonPlusKentimaPlusTripleHypsili":1.58,"OligonPlusIson":1.515,"OligonPlusApostrophos":1.515,"OligonPlusHyporoe":1.515,"OligonPlusElaphron":1.519,"OligonPlusElaphronPlusApostrophos":1.515,"OligonPlusHamili":1.515,"IsonPlusApostrophos":1.277,"Apostrophos":0.703,"DoubleApostrophos":1.177,"Hyporoe":0.4,"Elaphron":1.243,"RunningElaphron":1.752,"ElaphronPlusApostrophos":1.243,"Hamili":1.113,"HamiliPlusApostrophos":1.113,"HamiliPlusElaphron":1.24,"HamiliPlusElaphronPlusApostrophos":1.243,"DoubleHamili":1.107,"DoubleHamiliPlusApostrophos":1.107,"DoubleHamiliPlusElaphron":1.174,"DoubleHamiliPlusElaphronPlusApostrophos":1.174,"TripleHamili":1.006,"PetastiWithIson":1.318,"Petasti":1.243,"PetastiPlusOligon":1.367,"PetastiPlusKentimaAbove":1.236,"PetastiPlusHypsiliRight":1.236,"PetastiPlusHypsiliLeft":1.236,"PetastiPlusKentimaPlusHypsiliRight":1.234,"PetastiPlusKentimaPlusHypsiliMiddle":1.236,"PetastiPlusDoubleHypsili":1.232,"PetastiPlusKentemataPlusDoubleHypsili":1.439,"PetastiPlusKentimaPlusDoubleHypsiliRight":1.313,"PetastiPlusKentimaPlusDoubleHypsiliLeft":1.236,"PetastiPlusTripleHypsili":1.36,"PetastiPlusKentemataPlusTripleHypsili":1.439,"PetastiPlusKentimaPlusTripleHypsili":1.439,"PetastiPlusApostrophos":1.236,"PetastiPlusHyporoe":1.164,"PetastiPlusElaphron":1.242,"PetastiPlusRunningElaphron":1.514,"PetastiPlusElaphronPlusApostrophos":1.243,"PetastiHamili":1.236,"PetastiPlusHamiliPlusApostrophos":1.236,"PetastiPlusHamiliPlusElaphron":1.236,"PetastiPlusHamiliPlusElaphronPlusApostrophos":1.236,"PetastiPlusDoubleHamili":1.236,"PetastiPlusDoubleHamiliPlusApostrophos":1.236,"Kentima":0.279,"Kentemata":0.738,"OligonPlusKentemata":1.515,"KentemataPlusOligon":1.465,"OligonPlusIsonPlusKentemata":1.964,"OligonPlusKentimaPlusKentemata":1.744,"OligonPlusHypsiliRightPlusKentemata":1.532,"OligonPlusHypsiliLeftPlusKentemata":1.515,"OligonPlusApostrophosPlusKentemata":1.627,"OligonPlusHyporoePlusKentemata":1.627,"OligonPlusElaphronPlusKentemata":2.077,"OligonPlusRunningElaphronPlusKentemata":2.201,"OligonPlusElaphronPlusApostrophosPlusKentemata":2.077,"OligonPlusHamiliPlusKentemata":1.995,"Cross":0.457,"Breath":0.214,"PetastiPlusIson":1.318,"PetastiPlusHamili":1.236,"PetastiPlusKentima":1.236,"OligonPlusHypsiliPlusKentimaHorizontal":1.515,"ApostrophosPlusSyndesmos":1.177};
   var emLocal = neumeLocal * 1.15 / 760 * pageWLocal;
   var lineEmLocal = contentLocal / emLocal * 0.99;
-  var gapEmLocal = Math.max(2, isFinite(gapMm) ? gapMm : 2) / emLocal;
+  var gapEmLocal = gapMm / emLocal;
+  var shrinkEmLocal = 0.3 / emLocal;
   function widthEmLocal(el) {
     if (el.type === "note") {
       var a = ADV_LOCAL[el.q] || 1.3;
@@ -1527,7 +1538,8 @@ function renderScore() {
       var needed = current.length === 0 ? w : width + gapEmLocal + w;
       var rest = cell.el.type === "note"
         && (cell.el.q === "Cross" || cell.el.q === "Breath");
-      if (current.length > 0 && needed > lineEmLocal
+      if (current.length > 0
+        && needed > lineEmLocal + current.length * shrinkEmLocal
         && !(rest && needed <= lineEmLocal + 0.7)) {
         packed.push(current); current = [cell]; width = w;
       } else { current.push(cell); width = needed; }
@@ -1572,7 +1584,16 @@ function renderScore() {
     }
     var justify = justifyOn(d) && !line.paragraphEnd &&
       line.cells.length >= 4;
-    html += '<div class="line' + (justify ? " justify" : "") + '">' +
+    var cellsEmLocal = line.cells.reduce(function (sum, cell) {
+      return sum + widthEmLocal(cell.el);
+    }, 0);
+    var gapsLocal = Math.max(1, line.cells.length - 1);
+    var stretchLocal = justify
+      ? ((lineEmLocal - cellsEmLocal) * emLocal) / gapsLocal - gapMm : 0;
+    var effGapLocal = justify
+      ? gapMm + Math.max(-0.3, Math.min(1.1, stretchLocal)) : gapMm;
+    html += '<div class="line' + (justify ? " justify" : "") +
+      '" style="--neume-gap:' + effGapLocal.toFixed(3) + 'mm">' +
       line.cells.map(function (cell) {
         return cellHtml(cell.el, cell.index);
       }).join("") + "</div>";
@@ -2138,14 +2159,14 @@ function bindInsertTools() {
 // Fiecare casuta e comparata cu partiturile-model din corpus, cu
 // imaginile de referinta, cu corpusul normativ Theoreticon Mega si cu
 // corectiile confirmate ale lui Stefan, apoi toata partitura e
-// reasezata dupa acele modele, la 2 mm intre casute. Raportul spune
+// reasezata dupa acele modele, la −0,75 mm intre casute. Raportul spune
 // cate casute s-au schimbat si de ce, cu citarea regulii/paginii.
 var corpusUndoLocal = null;
 function placeCorpusLocal() {
   var d = doc();
   var variant = currentVariant();
   var setup = pageSetupOf(d);
-  var gapBefore = isFinite(Number(setup.neumeGapMm)) ? Number(setup.neumeGapMm) : 2;
+  var gapBefore = isFinite(Number(setup.neumeGapMm)) ? Number(setup.neumeGapMm) : -0.75;
   var confirmed = {};
   var confirmedCount = 0;
   (data.placementPresets || []).forEach(function (preset) {
@@ -2282,10 +2303,10 @@ function placeCorpusLocal() {
       : "regulile extrase din imaginile de referință") +
     ", regulile din corpusul normativ Theoreticon Mega" +
     (confirmedCount ? ", corecțiile tale confirmate (" + confirmedCount + ")" : "") + "."];
-  if (gapBefore !== 2) {
-    lines.push("Spațierea dintre căsuțe a revenit la standard: 2 mm (era " + gapBefore + " mm).");
+  if (gapBefore !== -0.75) {
+    lines.push("Spațierea dintre căsuțe a revenit la standard: −0,75 mm (era " + gapBefore + " mm).");
   }
-  if (!changes.length && gapBefore === 2) {
+  if (!changes.length && gapBefore === -0.75) {
     lines.push("Toate căsuțele erau deja așezate conform corpusului — nu am schimbat nimic.");
   } else if (changes.length) {
     var conformCount = d.elements.length - changes.length;
@@ -2309,10 +2330,10 @@ function placeCorpusLocal() {
   recordLearning("asezare_conform_corpusului",
     "Asezare conform corpusului (local): " + d.elements.length +
       " casute comparate, " + changes.length + " reasezate" +
-      (gapBefore !== 2 ? ", spatiere " + gapBefore + " mm -> 2 mm" : ""),
+      (gapBefore !== -0.75 ? ", spatiere " + gapBefore + " mm -> -0,75 mm" : ""),
     { checked: d.elements.length, changes: changes, gapMmBefore: gapBefore,
       corpusTitles: titles, confirmedPresets: confirmedCount }, selection);
-  if (changes.length || gapBefore !== 2) {
+  if (changes.length || gapBefore !== -0.75) {
     var beforePlaced = JSON.stringify(d.elements);
     corpusUndoLocal = { docIndex: docIndex,
       elements: beforePlaced, pageSetupJson: d.pageSetupJson };
@@ -2525,7 +2546,7 @@ function correctScoreLocal() {
     return "Permisiunea „poate corecta partitura” e oprita in chatul " +
       "administratorului, deci nu am schimbat nimic — doar raportez. " +
       "Porneste permisiunea daca vrei sa corectez asezarea semnelor, " +
-      "combinatiile interzise si spatierea de 2 mm conform corpusului " +
+      "combinatiile interzise si spatierea stransa sub 0 mm conform regulii tale " +
       "si Theoreticonului.";
   }
   return "Corectia partiturii — administrator, fidel Theoreticon Mega.\\n" +
@@ -3062,16 +3083,16 @@ var AXION_REPORT_LOCAL = [
   "index": 2,
   "rangeStart": 2,
   "rangeEnd": 39,
-  "label": "Pagina: 2 mm între căsuțe și rânduri justify",
+  "label": "Pagina: −0,75 mm între căsuțe și rânduri justify",
   "messages": [
-   "Regula ta de așezare: 2 mm între căsuțe, rândurile complete întinse până la marginea dreaptă."
+   "Regula ta de așezare: −0,75 mm între căsuțe, rândurile complete întinse până la marginea dreaptă."
   ],
   "proposal": "Setez pagina așa. Se vede imediat; Undo anulează.",
   "confidence": "mare",
   "reportFix": {
    "kind": "settings",
    "beforeLabel": "pagină fără justify / spațiere nestandard",
-   "afterLabel": "2 mm între căsuțe + justify pe rândurile complete"
+   "afterLabel": "−0,75 mm între căsuțe + justify pe rândurile complete"
   }
  },
  {
@@ -4006,7 +4027,7 @@ function runAnalysisLocal(id) {
     });
     var tlines = ["**Semnele temporale și de expresie** — gorgonul deasupra " +
       "(dedesubt doar la oligonul fără sprijin dedesubt), klasma în partea " +
-      "ei, 2 mm între căsuțe [regula din partiturile încărcate].",
+      "ei, −0,75 mm între căsuțe [regula din partiturile încărcate].",
       "Gorgon: " + (countOf(function (el) { return el.gorgon; }) || "niciunul") + ".",
       "Timp (klasma/apli/…): " +
         (countOf(function (el) { return el.time; }) || "niciunul") + ".",
@@ -4134,7 +4155,7 @@ function fixForIssueLocal(issue) {
       var setupNow = pageSetupOf(d);
       if (setupNow.justify && Number(setupNow.neumeGapMm) === 2)
         return null;
-      return { corrected: el, settings: { justify: true, neumeGapMm: 2 },
+      return { corrected: el, settings: { justify: true, neumeGapMm: -0.75 },
         beforeLabel: rfix.beforeLabel, afterLabel: rfix.afterLabel };
     }
     return null;
@@ -4819,7 +4840,7 @@ function setJustifyLocal() {
   var setup = pageSetupOf(d);
   if (setup.justify !== false) {
     return "Textul e deja în justify: fiecare rând complet se întinde " +
-      "uniform până la marginea dreaptă, cu minim 2 mm între căsuțe; " +
+      "uniform până la marginea dreaptă, cu standard −0,75 mm între căsuțe; " +
       "ultimul rând scurt al frazei rămâne natural, iar silabele stau " +
       "centrate sub neumă. Îl poți opri din butonul Justify din toolbar.";
   }
@@ -4833,7 +4854,7 @@ function setJustifyLocal() {
   save(); renderScore();
   return "Gata, am pus textul în justify — instant, în cod, fără model AI. " +
     "Fiecare rând complet se întinde uniform până la marginea dreaptă " +
-    "(spațiul dintre căsuțe crește egal, minim 2 mm), ultimul rând scurt " +
+    "(spațiul dintre căsuțe crește egal, standard −0,75 mm), ultimul rând scurt " +
     "al frazei rămâne natural, iar silabele stau centrate sub neumă. Se " +
     "vede la fel la tipărire și călătorește în fișierul .byzx. Undo " +
     "anulează; comutatorul Justify e în toolbar.";
@@ -4930,7 +4951,7 @@ function runEvolutionLocal(force) {
       " lecții (corecții, mutări, preseturi, cereri). Cele mai frecvente: " +
       topKinds + ". Preseturi confirmate de Stefan: " + confirmed.length +
       ". Așezare de bază: gorgonul deasupra, klasma în partea ei, " +
-      "minim 2 mm între căsuțe, justify pe rândurile complete.",
+      "standard −0,75 mm între căsuțe, justify pe rândurile complete.",
     preferencesJson: JSON.stringify(confirmed.slice(0, 14).map(
       function (preset) {
         return { titlu: preset.baseQ + " + " + preset.signKind,
@@ -5724,7 +5745,7 @@ function askModelLocal(question, profile, isRetry) {
         "profilul invatat, de preseturi si de regulile normative din " +
         "context, citate cu id si pagina. Asezarea: gorgonul deasupra " +
         "(la oligonul fara sprijin dedesubt poate sta sub), klasma in " +
-        "partea ei, fiecare element in casuta lui, minim 2 mm intre " +
+        "partea ei, fiecare element in casuta lui, standard −0,75 mm intre " +
         "casute, justify pe randurile complete. Actiunile deterministe " +
         "(justify, asezare conform corpusului, corectarea partiturii/" +
         "textului, verificarea martiriilor) se executa instant in cod " +
@@ -6800,6 +6821,26 @@ document.querySelectorAll("[data-write-mode]").forEach(function (btn) {
 });
 document.getElementById("writePrev").addEventListener("click", function () { moveCursorLocal(-1); });
 document.getElementById("writeNext").addEventListener("click", function () { moveCursorLocal(1); });
+function computedNoteLocal() {
+  var els = doc().elements;
+  var until = selection != null ? selection : els.length - 1;
+  var step = 0;
+  var noteStepLocal = { Ni: -1, Pa: 0, Vu: 1, Ga: 2, Di: 3, Ke: 4, Zo: 5 };
+  for (var i = 0; i <= until && i < els.length; i++) {
+    var el = els[i];
+    if (el.type === "note") step += (G.INTERVAL || {})[el.q] || 0;
+    if ((el.type === "martyria" || el.type === "modekey") && el.note)
+      step = noteStepLocal[el.note] || 0;
+  }
+  return ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"][((step + 1) % 7 + 7) % 7] || "Pa";
+}
+var writeMartyriaBtn = document.getElementById("writeMartyria");
+if (writeMartyriaBtn) writeMartyriaBtn.addEventListener("click", function () {
+  var note = computedNoteLocal();
+  var variant = currentVariant();
+  insertElementLocal({ id: uid("mart"), type: "martyria", note: note,
+    rootSign: rootForVariant(variant, note), scale: variant.scaleName });
+});
 document.getElementById("writeDelete").addEventListener("click", deleteSelectionLocal);
 document.getElementById("writeUndo").addEventListener("click", undoLocal);
 document.getElementById("writeRedo").addEventListener("click", redoLocal);
@@ -7059,7 +7100,7 @@ document.querySelectorAll("[data-neume-size]").forEach(function (btn) {
       { neumeSize: size }, selection);
     save();
     toastLocal("Neume " + btn.textContent.toLowerCase() + " (" + size +
-      " pt), spațiere 2 mm păstrată.");
+      " pt), spațiere −0,75 mm păstrată.");
   });
 });
 document.getElementById("tbJustify").addEventListener("click", function () {
@@ -8926,7 +8967,7 @@ anterioară element cu element (neume inserate/șterse, semne
 temporale atașate, martirii, silabe, capete de rând) și scrie
 activitatea în memoria activă a subagenților
 (invatare/memorie-activa/) + un raport scurt în rapoarte/.
-Diferențele față de regula ta (gorgon sus, 2 mm, justify) apar ca
+Diferențele față de regula ta (gorgon sus, −0,75 mm, justify) apar ca
 sugestii galbene de aliniere în raport, niciodată corecții
 automate. Nimic nu pleacă de pe calculator; sincronizarea cu
 web/GitHub doar la cererea ta.

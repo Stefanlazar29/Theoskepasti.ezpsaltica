@@ -5,7 +5,7 @@
 // reale, dar mărginite de permisiuni simple, comutabile în
 // Setări > Modelul AI:
 //   - poate corecta partitura (așezarea semnelor, combinațiile interzise,
-//     spațierea 2 mm, căsuțele — conform corpusului și corecțiilor
+//     spațierea strânsă sub 0 mm, căsuțele — conform corpusului și corecțiilor
 //     confirmate);
 //   - poate corecta textul (silabe sub neume, ortografie greacă/română,
 //     aliniere silabă–neumă, glosar + memorie de fraze);
@@ -23,7 +23,8 @@ import {
   martyriaRootFor, martyriaScaleFor, type ModeVariant
 } from "./modes";
 import {
-  INTERVAL, NOTE_GREEK, checkMartyriae, modifierBlockReason, neumeName,
+  INTERVAL, NEUME_GAP_STANDARD_MM, NOTE_GREEK, checkMartyriae,
+  modifierBlockReason, neumeName,
   noteStep, stepName, type ScoreElement,
   isRestNeume,
 } from "./neumes";
@@ -344,7 +345,7 @@ export function correctScoreAdmin(
     presets: options.presets,
     variant: options.variant,
   });
-  const gapChanged = options.gapMm !== 2;
+  const gapChanged = options.gapMm !== NEUME_GAP_STANDARD_MM;
   const placementReport = corpusPlacementReport(result, {
     corpusTitles: options.corpusTitles,
     gapMmBefore: options.gapMm,
@@ -1195,7 +1196,7 @@ export function runAnalysis(
     const lines = [
       "**Semnele temporale și de expresie** — gorgonul deasupra (dedesubt "
       + "doar la oligonul fără sprijin dedesubt), klasma în partea ei, "
-      + "2 mm între căsuțe [regula de așezare din partiturile încărcate].",
+      + "spațiere strânsă sub 0 mm între căsuțe [regula lui Stefan, 26 dec 2026].",
       `Gorgon: ${count((el) => el.gorgon) || "niciunul"}.`,
       `Timp (klasma/apli/…): ${count((el) => el.time) || "niciunul"}.`,
       `Expresie vocală: ${count((el) => el.vocal) || "niciuna"}.`,
@@ -1273,7 +1274,7 @@ export type IssueFix = {
   insertAfter?: ScoreElement;
   // Întreaga partitură după corecție (sugestii pe mai multe elemente).
   elements?: ScoreElement[];
-  // Setări de pagină de aplicat (2 mm + justify din raport).
+  // Setări de pagină de aplicat (standard sub 0 mm + justify).
   settings?: { justify: boolean; neumeGapMm: number };
   // Doar înregistrare a deciziei, fără schimbare în partitură.
   recordOnly?: boolean;
@@ -1361,7 +1362,7 @@ export function fixForIssue(
         return null;
       }
       return {
-        corrected: el, settings: { justify: true, neumeGapMm: 2 },
+        corrected: el, settings: { justify: true, neumeGapMm: NEUME_GAP_STANDARD_MM },
         beforeLabel: fix.beforeLabel, afterLabel: fix.afterLabel,
       };
     }

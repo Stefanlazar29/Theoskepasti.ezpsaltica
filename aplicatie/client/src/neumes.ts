@@ -1,4 +1,7 @@
-import { normalizeRootSignName } from "./modes";
+import {
+  MODE_VARIANTS, martyriaScaleName, normalizeRootSignName,
+  rootSignForScaleNote,
+} from "./modes";
 
 // Proveniența regulilor: comportamentul de scriere (selecție = punct de
 // inserare, moduri Auto/Insert/Single, Delete/Backspace, copiere/lipire,
@@ -10,7 +13,8 @@ import { normalizeRootSignName } from "./modes";
 // 26 decembrie 2026). Neanes e GPL-3.0: codul de aici e Kratima propriu,
 // scris din reguli, fără fișiere Neanes copiate. Regula lui Stefan rămâne
 // peste Neanes unde diferă: gorgonul sus, sub oligon doar fără sprijin
-// dedesubt, 2 mm între neume, justify.
+// dedesubt, spațiere strânsă sub 0 mm între neume (cererea lui
+// Stefan din 26 dec 2026, înlocuiește vechiul standard de 2 mm), justify.
 //
 // Catalog complet de neume: glife SBMuFL (font Neanes), nume românești,
 // intervale, paletă (toate semnele simple și compuse din font), modificatori
@@ -48,6 +52,11 @@ export type ScoreElement = {
   // selectorul Theoreticon Mega (vezi modes.ts).
   scale?: string;
   variant?: string;
+  // Martiria inițială din fișierul Neanes: șablonul (templateId,
+  // ex. 200 = glas 2) și semnul de glas (ModeSign.SoftChromatic2).
+  // Din ele se derivează glasul din conținut, nu din titlu.
+  templateId?: number;
+  martyriaSign?: string;
   content?: string;
   confidence?: number;
   uncertain?: boolean;
@@ -939,6 +948,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
       ...el,
       note: canonicalNoteName(el.note),
       rootSign: normalizeRootSignName(el.rootSign),
+      // Fthora martiriei/martiriei inițiale (modulația scrisă pe
+      // martirie în Neanes) se canonizează ca a neumelor.
+      fthora: canonicalFthora(el.fthora),
       offsets: cleanOffsets(el.offsets),
     };
   }
@@ -952,6 +964,88 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     accidental: canonicalAccidental(el.accidental),
     offsets: cleanOffsets(el.offsets),
   };
+}
+
+// Glasul derivat din conținutul partiturii, nu din titlu și nu din
+// prestabilita glas 1: șablonul martiriei inițiale din fișierul
+// Neanes (templateId 200 = glas 2, 600 = glas 6/plagal 2…), altfel
+// scara + nota martiriei inițiale (SoftChromatic pe Di = glas 2,
+// HardChromatic pe Pa = glas 6), altfel ftoralele cromatice
+// dominante. La Heruvicul glas 2 ftoralele de Di cromatice moi sunt
+// ale glasului 2; cele tari de Di (glas 6) sunt modulații scrise în
+// partitură și rămân ca atare — nu schimbă glasul documentului.
+const TEMPLATE_VARIANT: Record<number, string> = {
+  100: "glas1-argos", 101: "glas1-argos", 102: "glas1-argos",
+  200: "glas2-soft", 201: "glas2-soft",
+  300: "glas3-nana", 301: "glas3-nana", 302: "glas3-nana",
+  303: "glas3-nana", 304: "glas3-nana",
+  400: "glas4-agia", 401: "glas4-agia", 402: "glas4-pa",
+  403: "glas4-legetos", 404: "glas4-legetos",
+  500: "plagal1", 501: "plagal1", 502: "plagal1",
+  600: "plagal2-nenano", 601: "plagal2-nenano", 602: "plagal2-nenano",
+  700: "varys-enarmonic", 701: "varys-diatonic",
+  702: "varys-enarmonic", 703: "varys-diatonic",
+  800: "plagal4", 801: "plagal4", 802: "plagal4",
+};
+
+export function deriveModeVariantId(
+  elements: ScoreElement[],
+): string | undefined {
+  const modekey = elements.find((el) => el.type === "modekey");
+  if (modekey?.templateId && TEMPLATE_VARIANT[modekey.templateId]) {
+    return TEMPLATE_VARIANT[modekey.templateId];
+  }
+  const sign = (modekey?.martyriaSign ?? "").replace(/^ModeSign\./, "");
+  if (sign === "SoftChromatic2") return "glas2-soft";
+  if (sign === "SoftChromatic6") return "plagal2-nenano";
+  if (sign === "Nana") return "glas3-nana";
+  if (sign === "Legetos") return "glas4-legetos";
+  if (modekey?.scale && modekey.note) {
+    const note = canonicalNoteName(modekey.note);
+    if (modekey.scale === "SoftChromatic") return "glas2-soft";
+    if (modekey.scale === "HardChromatic") return "plagal2-nenano";
+    if (modekey.scale === "Enharmonic") {
+      return note === "Zo" ? "varys-enarmonic" : "glas3-nana";
+    }
+    if (modekey.scale === "Diatonic") {
+      if (note === "Ga") return "glas3-nana";
+      if (note === "Di") return "glas4-agia";
+      if (note === "Vu") return "glas4-legetos";
+      if (note === "Ni") return "plagal4";
+      if (note === "Zo") return "varys-diatonic";
+      // Pa diatonic e ambiguu (glas 1 / plagal 1 / glas 4 de la Pa):
+      // fără șablon nu ghicim peste varianta deja aleasă.
+      return modekey.variant;
+    }
+  }
+  if (modekey?.variant) return modekey.variant;
+  // Fără martirie inițială: ftoralele cromatice dominante spun genul.
+  let soft = 0;
+  let hard = 0;
+  for (const el of elements) {
+    if (el.fthora?.includes("SoftChromatic")) soft += 1;
+    if (el.fthora?.includes("HardChromatic")) hard += 1;
+    if (el.type === "martyria" && el.scale === "SoftChromatic") soft += 1;
+    if (el.type === "martyria" && el.scale === "HardChromatic") hard += 1;
+  }
+  if (soft > 0 && soft >= hard) return "glas2-soft";
+  if (hard > 0) return "plagal2-nenano";
+  return undefined;
+}
+
+// Fthora de deasupra notei martiriei inițiale, din șabloanele Neanes
+// văzute în fișierele lui Stefan (glas 1: DiatonicPa, glas 2:
+// SoftChromaticThi/Di, glas 3: DiatonicNiLow). Pentru celelalte
+// glasuri nu inventăm: rămâne ce e scris în fișier.
+export function modekeyFthoraForVariant(
+  variantId: string | undefined,
+): string | undefined {
+  if (variantId === "glas2-soft") return "FthoraSoftChromaticDi_Top";
+  if (variantId === "glas1-argos" || variantId === "glas1-gorgon") {
+    return "FthoraDiatonicPa_Top";
+  }
+  if (variantId === "glas3-nana") return "FthoraDiatonicNi_Top";
+  return undefined;
 }
 
 // Normalizarea întregii partituri la încărcare/import: formele
@@ -990,6 +1084,35 @@ export function normalizeElements(elements: ScoreElement[]): ScoreElement[] {
         ...(offset ? { offsets: { base: offset } } : {}),
       });
     });
+  }
+  // Martiria inițială se completează din conținut: varianta derivată
+  // (șablon/scară/ftorale) înlocuiește o variantă greșită din titlu,
+  // rădăcina și fthora lipsă se pun după glas — altfel glas 2 apărea
+  // cu rădăcină alfa diatonică și fără fthora moale de Di. Neumele și
+  // semnele scrise de Stefan nu se ating.
+  const derivedId = deriveModeVariantId(out);
+  const derived = MODE_VARIANTS.find((v) => v.id === derivedId);
+  for (const el of out) {
+    if (el.type !== "modekey") continue;
+    const current = MODE_VARIANTS.find((v) => v.id === el.variant);
+    if (derived && (!current
+      || current.modeNumber !== derived.modeNumber)) {
+      el.variant = derived.id;
+    }
+    const variant = MODE_VARIANTS.find((v) => v.id === el.variant)
+      ?? derived;
+    if (!el.rootSign) {
+      el.rootSign = variant?.rootSign
+        ?? rootSignForScaleNote(el.scale, el.note ?? "Pa");
+    }
+    if (!el.scale && variant) el.scale = martyriaScaleName(variant);
+    if (!el.fthora) el.fthora = modekeyFthoraForVariant(el.variant);
+    if (!el.templateId && variant) {
+      el.templateId = variant.neanesTemplateId;
+    }
+    if (!el.martyriaSign && variant) {
+      el.martyriaSign = variant.neanesMartyriaSign;
+    }
   }
   return out;
 }
@@ -1196,10 +1319,10 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
       { kind: "fthora", value: "FthoraDiatonicDi_Top", label: "fthora diatonică Di", glyph: cp("E194"), rubric: true },
       { kind: "fthora", value: "FthoraDiatonicKe_Top", label: "fthora diatonică Ke", glyph: cp("E195"), rubric: true },
       { kind: "fthora", value: "FthoraDiatonicZo_Top", label: "fthora diatonică Zo", glyph: cp("E196"), rubric: true },
-      { kind: "fthora", value: "FthoraHardChromaticPa_Top", label: "fthora cromatică tare Pa", glyph: cp("E198"), rubric: true },
-      { kind: "fthora", value: "FthoraHardChromaticDi_Top", label: "fthora cromatică tare Di", glyph: cp("E199"), rubric: true },
-      { kind: "fthora", value: "FthoraSoftChromaticDi_Top", label: "fthora cromatică moale Di", glyph: cp("E19A"), rubric: true },
-      { kind: "fthora", value: "FthoraSoftChromaticKe_Top", label: "fthora cromatică moale Ke", glyph: cp("E19B"), rubric: true },
+      { kind: "fthora", value: "FthoraHardChromaticPa_Top", label: "fthora cromatică tare Pa (glas 6 / plagal 2)", glyph: cp("E198"), rubric: true },
+      { kind: "fthora", value: "FthoraHardChromaticDi_Top", label: "fthora cromatică tare Di (glas 6 / plagal 2)", glyph: cp("E199"), rubric: true },
+      { kind: "fthora", value: "FthoraSoftChromaticDi_Top", label: "fthora cromatică moale Di (glas 2)", glyph: cp("E19A"), rubric: true },
+      { kind: "fthora", value: "FthoraSoftChromaticKe_Top", label: "fthora cromatică moale Ke (glas 2)", glyph: cp("E19B"), rubric: true },
       { kind: "fthora", value: "FthoraEnharmonic_Top", label: "fthora enarmonică", glyph: cp("E19C"), rubric: true },
       { kind: "fthora", value: "ChroaZygos_Top", label: "hroa zigos", glyph: cp("E19D"), rubric: true },
       { kind: "fthora", value: "ChroaKliton_Top", label: "hroa kliton", glyph: cp("E19E"), rubric: true },
@@ -1250,6 +1373,31 @@ export const FTHORA_OPTIONS: ModifierItem[] = (MODIFIER_PALETTE[3]?.items ?? [])
 export const ACCIDENTAL_OPTIONS = MODIFIER_PALETTE[4]?.items ?? [];
 
 // ---- Setări de pagină (editare pagină, coloane, justify, paginație) ----
+// Spațierea laterală dintre neume: standard sub 0 mm, strânsă ca în
+// Neanes (cererea lui Stefan, 26 dec 2026; înlocuiește vechiul
+// standard de 2 mm, care împrăștia neumele). Valoarea e spațiul
+// dintre căsuțele elementelor: negativ înseamnă căsuțe ușor
+// suprapuse — glifele au aer în avansul lor, deci nu se ating.
+// Reglabilă din cursorul din Setări, uniform pe ecran, la tipărire
+// și în .byzx (neumeDefaultSpacing, cu compensarea căsuței).
+export const NEUME_GAP_STANDARD_MM = -0.75;
+export const NEUME_GAP_MIN_MM = -2;
+export const NEUME_GAP_MAX_MM = 4;
+// Căsuța Kratima adaugă padding+chenar (~1,25 mm la mărimea uzuală)
+// peste avansul glifei, pe care Neanes nu-l are: la import/export
+// spațierea Neanes se convertește cu acest offset, ca așezarea
+// vizuală să fie aceeași în ambele aplicații (fișierul Heruvic
+// glas 2 are neumeDefaultSpacing 0,96 px = 0,25 mm → −1 mm aici).
+export const NEANES_SPACING_OFFSET_MM = 1.25;
+export function clampNeumeGapMm(value: number): number {
+  return Math.min(NEUME_GAP_MAX_MM, Math.max(NEUME_GAP_MIN_MM, value));
+}
+export function formatGapMm(value: number): string {
+  return value.toLocaleString("ro-RO", {
+    minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).replace("-", "−");
+}
 export type PageSetup = {
   pageSize: "A4" | "A5" | "Letter";
   orientation: "portrait" | "landscape";
@@ -1259,11 +1407,16 @@ export type PageSetup = {
   marginRight: number;
   columns: number;
   columnGap: number;
-  // Spațiul liber minim de la o neumă la alta, în mm pe pagină (regula
-  // lui Stefan: 2 mm). Cu justify pornit, spațiul dintre căsuțe crește
-  // egal pe rândurile complete, ca rândul să ajungă la marginea dreaptă;
-  // minimul de 2 mm rămâne mereu respectat.
+  // Spațiul de la o neumă la alta, în mm pe pagină, între căsuțe:
+  // standard −0,75 mm (sub 0, strâns ca în Neanes). Cu justify
+  // pornit, spațiul crește egal pe rândurile complete, dar cu plafon,
+  // ca rândul să nu se împrăștie.
   neumeGapMm: number;
+  // Spațierea a fost aleasă explicit de Stefan din cursor: atunci se
+  // păstrează ca atare, inclusiv pozitivă. Fără marcaj, vechile
+  // valori ≥ 0 (standardul vechi de 2 mm impus peste tot) trec la
+  // noul standard sub 0 mm.
+  gapChosen?: boolean;
   // Căsuța proprie a fiecărui element, vizibilă discret doar în editor:
   // fiecare neumă compusă, martirie, bară sau text stă în celula ei, cu
   // părțile așezate înăuntru și spațierea laterală între căsuțe.
@@ -1283,7 +1436,7 @@ export type PageSetup = {
   // Paginație „clean sheet”: pagină curată, fără elemente inutile —
   // fără antet/subsol/notă de sursă, doar titlul, martiria inițială,
   // rândurile curate și numărul de pagină discret, centrat jos.
-  // Spațiul de 2 mm între neume se păstrează.
+  // Spațierea strânsă sub 0 mm între neume se păstrează.
   cleanSheet: boolean;
   headerText: string;
   footerText: string;
@@ -1302,16 +1455,17 @@ export const DEFAULT_PAGE_SETUP: PageSetup = {
   marginRight: 16,
   columns: 1,
   columnGap: 10,
-  neumeGapMm: 2,
+  neumeGapMm: NEUME_GAP_STANDARD_MM,
   showElementBoxes: false,
   // Justify real, implicit pornit: fiecare rând complet se întinde
   // uniform până la marginea dreaptă a coloanei (spațiul dintre căsuțe
-  // crește egal, minim neumeGapMm); ultimul rând scurt al frazei/paginii
-  // rămâne natural. Silabele rămân centrate sub neumă.
+  // crește egal peste neumeGapMm, cu plafon anti-împrăștiere);
+  // ultimul rând scurt al frazei/paginii rămâne natural. Silabele
+  // rămân centrate sub neumă.
   justify: true,
   lineHeight: 15,
   // Neume mai mici, ca în partiturile reale: mai multe pe rând, cu
-  // spațierea de 2 mm păstrată. Reglaj simplu Mic / Mediu / Mare în
+  // spațierea strânsă sub 0 mm. Reglaj simplu Mic / Mediu / Mare în
   // toolbar (NEUME_SIZE_PRESETS); cursorul fin rămâne în Setări.
   neumeSize: 24,
   lyricsSize: 12,
@@ -1347,17 +1501,20 @@ export function pageDimensionsMm(setup: PageSetup): { width: number; height: num
 }
 
 // Spațiul dintre neume ca procent din lățimea coloanei, ca să măsoare
-// exact neumeGapMm milimetri pe pagină la orice mărime de ecran/print.
-export function neumeGapPercent(setup: PageSetup): number {
+// exact milimetri pe pagină la orice mărime de ecran/print. Poate fi
+// negativ (standardul sub 0 mm): randarea îl aplică ca margine
+// negativă a căsuței, fiindcă gap-ul CSS nu acceptă valori negative.
+export function neumeGapPercent(setup: PageSetup, gapMm?: number): number {
   const dims = pageDimensionsMm(setup);
   const contentMm = dims.width - setup.marginLeft - setup.marginRight;
   const columnMm = (contentMm - (setup.columns - 1) * setup.columnGap) / setup.columns;
-  return columnMm > 0 ? (Math.max(2, setup.neumeGapMm) / columnMm) * 100 : 0;
+  const gap = clampNeumeGapMm(gapMm ?? setup.neumeGapMm);
+  return columnMm > 0 ? (gap / columnMm) * 100 : 0;
 }
 
 // Câte căsuțe încap pe un rând, din geometria paginii Neanes: lățimea
 // utilă a coloanei (format − margini − spațiul dintre coloane) împărțită
-// la lățimea unei căsuțe + spațierea minimă de 2 mm. Căsuța randată are
+// la lățimea unei căsuțe + spațierea strânsă sub 0 mm. Căsuța randată are
 // min-width 1,3em (vezi .note-cell), iar glifa cu silaba o lărgește în
 // medie spre ~1,5em (măsurat pe pagina randată); em-ul pe pagină vine din formula de randare
 // (--neume-size = neumeSize × 1,15 / 7,6 cqw, pagina de referință
@@ -1417,17 +1574,21 @@ export function elementWidthEm(el: ScoreElement): number {
   return 1.05;
 }
 
-// Lățimea utilă a rândului și spațiul minim dintre căsuțe, în em de
-// neumă, din setările paginii fișierului (format, margini, coloane,
-// mărimea neumelor, minim 2 mm între căsuțe).
-export function lineWidthEm(setup: PageSetup): { lineEm: number; gapEm: number } {
+// Lățimea utilă a rândului și spațiul dintre căsuțe, în em de neumă,
+// din setările paginii fișierului (format, margini, coloane, mărimea
+// neumelor, spațierea strânsă sub 0 mm). emMm = câți mm măsoară 1 em
+// de neumă pe pagină, pentru conversiile rândului (justify/shrink).
+export function lineWidthEm(setup: PageSetup): {
+  lineEm: number; gapEm: number; emMm: number;
+} {
   const dims = pageDimensionsMm(setup);
   const contentMm = (dims.width - setup.marginLeft - setup.marginRight
     - (setup.columns - 1) * setup.columnGap) / setup.columns;
   const emMm = setup.neumeSize * 1.15 / 760 * dims.width;
   return {
     lineEm: (contentMm / emMm) * 0.99,
-    gapEm: Math.max(2, setup.neumeGapMm) / emMm,
+    gapEm: clampNeumeGapMm(setup.neumeGapMm) / emMm,
+    emMm,
   };
 }
 
@@ -1437,7 +1598,7 @@ export function lineCapacityCells(setup: PageSetup): number {
     - (setup.columns - 1) * setup.columnGap) / setup.columns;
   const emMm = setup.neumeSize * 1.15 / 760 * dims.width;
   const cellMm = emMm * 1.5;
-  const gapMm = Math.max(2, setup.neumeGapMm);
+  const gapMm = clampNeumeGapMm(setup.neumeGapMm);
   return Math.max(4, Math.floor((contentMm + gapMm) / (cellMm + gapMm)));
 }
 
@@ -1480,9 +1641,17 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     marginRight: clampNum(repaired(raw.marginRight), 5, 60, d.marginRight),
     columns: Math.round(clampNum(raw.columns, 1, 3, d.columns)),
     columnGap: clampNum(repaired(raw.columnGap), 2, 30, d.columnGap),
-    // Regula lui Stefan: minim 2 mm de la o neumă la alta, și pe
-    // rândurile justify (spațiul crește egal peste minim).
-    neumeGapMm: clampNum(raw.neumeGapMm, 2, 6, d.neumeGapMm),
+    // Regula lui Stefan (26 dec 2026): spațiere strânsă sub 0 mm.
+    // Documentele vechi, fără alegere explicită, au valoarea impusă
+    // de vechiul standard (2 mm) sau spațierea din fișier ≥ 0: trec
+    // la noul standard. Alegerea explicită din cursor se păstrează.
+    neumeGapMm: raw.gapChosen === true
+      ? clampNum(raw.neumeGapMm, NEUME_GAP_MIN_MM, NEUME_GAP_MAX_MM,
+        d.neumeGapMm)
+      : typeof raw.neumeGapMm === "number" && raw.neumeGapMm < 0
+        ? clampNeumeGapMm(raw.neumeGapMm)
+        : d.neumeGapMm,
+    gapChosen: raw.gapChosen === true,
     // Randare curată ca în Neanes: căsuțele vechi, pornite implicit,
     // se sting; rămân doar dacă Stefan le pornește explicit din Setări.
     showElementBoxes: raw.boxesChosen === true
@@ -1673,6 +1842,13 @@ export function elementsToByzx(
       // RootSign.Zo se scrie „Varys” în Neanes.
       base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
       base.scale = el.scale ?? "Diatonic";
+      // Fthora scrisă pe martirie (modulația) călătorește înapoi în
+      // Neanes, cum a venit din fișier.
+      if (el.fthora) {
+        const bottom = /_Bottom$/.test(el.fthora);
+        const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
+        base.fthora = baseName ? `${baseName}_${bottom ? "Bottom" : "Top"}` : el.fthora;
+      }
     } else if (el.type === "dropcap") {
       base.elementType = "DropCap";
       base.content = el.content ?? "";
@@ -1683,14 +1859,26 @@ export function elementsToByzx(
       // Șablonul martiriei inițiale din Neanes (ModeKeys.ts), primul
       // al fiecărui glas: 100/200/300/400/500/600/700/800.
       const template = MODE_KEY_TEMPLATES[modeNumber] ?? MODE_KEY_TEMPLATES[1]!;
-      base.templateId = template.templateId;
+      // Șablonul din fișierul sursă se păstrează când e al aceluiași
+      // glas (ex. 303 la Heruvicul glas 3, 200 la glas 2).
+      base.templateId = el.templateId
+        && Math.floor(el.templateId / 100) === modeNumber
+        ? el.templateId : template.templateId;
       base.alignment = "center";
       base.mode = modeNumber;
       base.scale = el.scale ?? "Diatonic";
       base.scaleNote = el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa");
       base.rootSign = (el.rootSign ?? "Alpha") === "Zo" ? "Varys" : (el.rootSign ?? "Alpha");
-      base.martyria = `ModeSign.${template.martyriaSign}`;
+      base.martyria = `ModeSign.${el.martyriaSign ?? template.martyriaSign}`;
       base.note = `ModeSign.${el.note === "Vu" ? "Vou" : el.note === "Di" ? "Thi" : (el.note ?? "Pa")}`;
+      if (el.fthora) {
+        const bottom = /_Bottom$/.test(el.fthora);
+        const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
+        const fthoraName = baseName
+          ? `${baseName}_${bottom ? "Bottom" : "Top"}` : el.fthora;
+        if (bottom) base.fthoraBelowNote = fthoraName;
+        else base.fthoraAboveNote = fthoraName;
+      }
       base.content = el.content ?? "";
       if (el.variant) base.kratimaModeVariant = el.variant;
     } else if (el.type === "barline") {
@@ -1732,7 +1920,15 @@ export function elementsToByzx(
       lineHeight: Math.round(pageSetup.lineHeight * mmToPx * 10) / 10,
       neumeDefaultFontFamily: "Neanes",
       neumeDefaultFontSize: Math.round(pageSetup.neumeSize * ptToPx * 100) / 100,
-      neumeDefaultSpacing: Math.round(pageSetup.neumeGapMm * mmToPx * 10) / 10,
+      // Spațierea Neanes = spațiul dintre căsuțe + compensarea
+      // căsuței Kratima, ca așezarea să arate la fel în Neanes
+      // (standardul −0,75 mm → 0,5 mm = 1,9 px, aproape de 0,96 px
+      // din fișierele lui Stefan, nu 7,6 px cât dădea vechiul 2 mm).
+      neumeDefaultSpacing: Math.round(
+        (clampNeumeGapMm(pageSetup.neumeGapMm)
+          + NEANES_SPACING_OFFSET_MM) * mmToPx * 10) / 10,
+      kratimaNeumeGapMm: clampNeumeGapMm(pageSetup.neumeGapMm),
+      kratimaGapChosen: pageSetup.gapChosen === true,
       lyricsDefaultFontSize: Math.round(pageSetup.lyricsSize * ptToPx * 100) / 100,
       showPageNumbers: pageSetup.showPageNumbers,
       kratimaCleanSheet: pageSetup.cleanSheet,
@@ -1921,8 +2117,17 @@ export function parseByzx(text: string): {
       ? (num(ps.neumeDefaultFontSize) ?? 0) * pxToPt
       : num(fontSizes.neume),
     neumeSizeChosen: true,
-    neumeGapMm: num(ps.neumeDefaultSpacing) !== undefined && (num(ps.neumeDefaultSpacing) ?? 0) > 0
-      ? (num(ps.neumeDefaultSpacing) ?? 0) * pxToMm : undefined,
+    // Spațierea din fișier (0 sau 0,96 px la Stefan) devine spațiu
+    // între căsuțe sub 0 mm, cu compensarea căsuței Kratima.
+    neumeGapMm: num(ps.kratimaNeumeGapMm) !== undefined
+      ? num(ps.kratimaNeumeGapMm)
+      : num(ps.neumeDefaultSpacing) !== undefined
+        ? (num(ps.neumeDefaultSpacing) ?? 0) * pxToMm
+          - NEANES_SPACING_OFFSET_MM
+        : undefined,
+    gapChosen: typeof ps.kratimaGapChosen === "boolean"
+      ? ps.kratimaGapChosen
+      : num(ps.neumeDefaultSpacing) !== undefined ? true : undefined,
     lyricsSize: num(ps.lyricsDefaultFontSize) !== undefined
       ? (num(ps.lyricsDefaultFontSize) ?? 0) * pxToPt : undefined,
     showPageNumbers: typeof ps.showPageNumbers === "boolean" ? ps.showPageNumbers : undefined,
@@ -2008,6 +2213,10 @@ export function parseByzx(text: string): {
       el.note = rawNote === "Vou" ? "Vu" : rawNote === "Thi" ? "Di" : rawNote;
       el.rootSign = normalizeRootSignName(String(e.rootSign ?? "Alpha"));
       if (typeof e.scale === "string") el.scale = e.scale;
+      // Fthora martiriei (modulația) nu se mai pierde la import:
+      // la Heruvicul glas 2 sunt 5 (tare Pa ×2, moale Di, diatonică
+      // Pa ×2) și ele spun unde se schimbă genul.
+      if (typeof e.fthora === "string") el.fthora = canonicalFthora(e.fthora);
     } else if (type === "DropCap") {
       el.type = "dropcap";
       el.content = String(e.content ?? "");
@@ -2021,6 +2230,18 @@ export function parseByzx(text: string): {
       }
       if (typeof e.scale === "string") el.scale = e.scale;
       if (typeof e.kratimaModeVariant === "string") el.variant = e.kratimaModeVariant;
+      // Glasul din conținut: șablonul, semnul de glas și fthora de
+      // deasupra notei, cum sunt scrise în fișier (Heruvic glas 2:
+      // templateId 200, SoftChromatic2, SoftChromaticThi_Top).
+      if (typeof e.templateId === "number") el.templateId = e.templateId;
+      if (typeof e.martyria === "string") {
+        el.martyriaSign = e.martyria.replace(/^ModeSign\./, "");
+      }
+      const modeFthora = typeof e.fthoraAboveNote === "string"
+        ? e.fthoraAboveNote
+        : typeof e.fthoraBelowNote === "string" ? e.fthoraBelowNote
+        : typeof e.fthora === "string" ? e.fthora : undefined;
+      if (modeFthora) el.fthora = canonicalFthora(modeFthora);
       el.content = typeof e.content === "string" && e.content
         ? e.content
         : `Ἦχος — ${NOTE_GREEK[el.note] ?? el.note}`;
