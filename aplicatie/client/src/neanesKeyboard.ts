@@ -78,6 +78,10 @@ const FTHORA_BY_KEY: Record<string, [string, string]> = {
   "7": ["ChroaZygos_Top", "hroa zigos"],
   "8": ["ChroaKliton_Top", "hroa kliton"],
   "9": ["ChroaSpathi_Top", "hroa spathi"],
+  // Fthore generale, ca în Neanes: T+[ general flat, T+] general
+  // sharp (poziții fizice BracketLeft/BracketRight, mapate în App).
+  "[": ["YfesisGeniki_Top", "fthora generală yfesis (general flat)"],
+  "]": ["DiesisGeniki_Top", "fthora generală diesis (general sharp)"],
 };
 
 const NOTE_BY_KEY: Record<string, string> = {

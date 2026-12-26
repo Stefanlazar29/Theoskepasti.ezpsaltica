@@ -3314,4 +3314,91 @@ export const Actions = {
       };
     },
   }),
+
+  // Agentul Administrator — codul softului: propunerile de patch
+  // intră în coadă (memoria activă a agentului), ciclul orar le ia pe
+  // ramură, le testează și le măsoară, iar commitul automat vine doar
+  // după verificare; producția nu se modifică netestat. Starea fiecărei
+  // propuneri (in_coada / pe_ramura / testat / commit / respins) se
+  // vede în Dezvoltator și se raportează în chat.
+  proposeCodePatch: defineAction({
+    description: "Pune în coada agentului Administrator o propunere de patch de cod (cerută de Stefan în chat): ciclul orar o implementează pe ramură, o testează și o măsoară, commit automat doar după verificare.",
+    request: z.object({
+      title: z.string().trim().min(3).max(240),
+      body: z.string().trim().min(3).max(4000),
+    }),
+    response: z.object({ id: z.number(), status: z.string(), message: z.string() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const now = new Date();
+      const [inserted] = await db.insert(schema.agentMemory).values({
+        agent: "administrator-cod",
+        kind: "propunere_cod",
+        title: args.title,
+        body: args.body,
+        source: "in_coada",
+        hash: "",
+        createdAt: now,
+        updatedAt: now,
+      }).returning();
+      ctx.invalidateQueries();
+      return {
+        id: inserted?.id ?? 0,
+        status: "in_coada",
+        message: "Propunerea de cod e în coada Administratorului: ramură, teste și măsurare întâi, commit automat doar după verificare.",
+      };
+    },
+  }),
+
+  getCodeProposals: defineAction({
+    description: "Coada de propuneri de cod a agentului Administrator, cu starea fiecăreia (în coadă, pe ramură, testat, commit, respins), pentru Dezvoltator și raportul din chat.",
+    request: z.object({}),
+    response: z.object({
+      proposals: z.array(z.object({
+        id: z.number(), title: z.string(), body: z.string(),
+        status: z.string(), updatedAt: z.string(),
+      })),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "administrator-cod"))
+        .orderBy(desc(schema.agentMemory.updatedAt)).limit(30);
+      return {
+        proposals: rows.filter((row) => row.kind === "propunere_cod")
+          .map((row) => ({
+            id: row.id, title: row.title, body: row.body,
+            status: row.source || "in_coada",
+            updatedAt: row.updatedAt.toISOString(),
+          })),
+      };
+    },
+  }),
+
+  updateCodeProposal: defineAction({
+    description: "Actualizează starea unei propuneri de cod a Administratorului după lucrul pe ramură (pe_ramura, testat, commit cu hash în notă, respins cu motiv), fără a atinge producția netestat.",
+    request: z.object({
+      id: z.number().int().positive(),
+      status: z.enum(["in_coada", "pe_ramura", "testat", "commit", "respins"]),
+      note: z.string().max(1000).default(""),
+    }),
+    response: z.object({ ok: z.boolean(), status: z.string() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.id, args.id)).limit(1);
+      if (!row || row.agent !== "administrator-cod") {
+        return { ok: false, status: "negasit" };
+      }
+      await db.update(schema.agentMemory).set({
+        source: args.status,
+        body: args.note
+          ? `${row.body}\n[${args.status}] ${args.note}`.slice(0, 6000)
+          : row.body,
+        updatedAt: new Date(),
+      }).where(eq(schema.agentMemory.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true, status: args.status };
+    },
+  }),
 } satisfies ActionsModule;

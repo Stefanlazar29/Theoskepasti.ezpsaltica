@@ -64,6 +64,7 @@ import {
   type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
 import { diffNeanesVersions } from "./neanesDiff";
+import { scoreToPdf } from "./pdfExport";
 
 const FIELDS = actionFields<typeof Actions>();
 // Fonturile (Neanes pentru neume, GFS Didot pentru textul grecesc) sunt
@@ -3105,6 +3106,114 @@ function Editor({ state, docData, onSelectDocument }: {
     return result;
   }, [lines, pageSetup]);
 
+  // Agentul Administrator (pe profilul admin existent, în spate):
+  // aliniază/paginează (formatScore, cu scor și Undo), imprimă PDF
+  // randat din partitura curentă, pornește antrenarea acum (ciclurile
+  // simultane de 30 de minute merg automat), raportează starea
+  // modelului local (pipeline Qwen: date, LoRA de noapte, evaluare pe
+  // test, GGUF/llama.cpp — starea și scorurile în Dezvoltator) și
+  // pune propunerile de cod în coadă (ramură → teste → măsurare →
+  // commit automat doar după verificare). Fața rămâne minimalistă:
+  // partitură, paletă, chat; comenzile sunt simple, în chat.
+  const exportPdf = async (): Promise<string> => {
+    try {
+      const blob = await scoreToPdf(pages, pageSetup, title, author, mode);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60) || "partitura"}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      queueLearningEvents([{
+        clientEventId: uid("learn"),
+        kind: "export_pdf_administrator",
+        summary: `PDF exportat de Administrator: ${pages.length} pagini, ${pageSetup.pageSize}, justify ${pageSetup.justify ? "pornit" : "oprit"}, spațiere ${formatGapMm(pageSetup.neumeGapMm)} mm`,
+        detailJson: JSON.stringify({ pages: pages.length }),
+        selectionLabel,
+      }]);
+      return `**PDF gata** — ${pages.length} ${pages.length === 1 ? "pagină" : "pagini"} `
+        + `${pageSetup.pageSize}, randate din partitura curentă cu paginația ca în Neanes `
+        + `(justify ${pageSetup.justify ? "pornit" : "oprit"}, spațiere ${formatGapMm(pageSetup.neumeGapMm)} mm, `
+        + `glas din conținut: ${modeVariant.label}), foaie curată fără căsuțe. `
+        + "Fișierul s-a descărcat; îl poți tipări din el.";
+    } catch {
+      return "Nu am putut genera PDF-ul acum. Partitura nu s-a schimbat; mai încearcă o dată.";
+    }
+  };
+  const trainNow = async (): Promise<string> => {
+    try {
+      const result = await api.runTrainingCycle({
+        trigger: "chat_administrator", maxPages: 4,
+      });
+      void queryClient.invalidateQueries({ queryKey: ["training"] });
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
+      return `**Antrenare pornită acum** (ciclurile simultane la 30 de minute merg automat, `
+        + `cu memorie activă): ${result.message} Piste aplicate ${result.tracksApplied}, `
+        + `parțiale ${result.tracksPartial}, ținute la evaluare ${result.tracksHeld}, `
+        + `eșuate ${result.tracksFailed}; lecții noi ${result.lessonsAdded}, `
+        + `pagini citite ${result.pagesRead}. Starea și scorurile sunt în Dezvoltator.`;
+    } catch {
+      return "Ciclul de antrenare nu a pornit acum; cel automat de 30 de minute rămâne programat. Starea e în Dezvoltator.";
+    }
+  };
+  const localModelStatus = (): string => {
+    const pipeline = state.pipelineState;
+    const evaluation = pipeline?.lastEvaluation;
+    return "**Modelul local (Qwen)** — pipeline: date verificate → LoRA de noapte → "
+      + "evaluare pe setul-test neatins → GGUF/llama.cpp pe PC, offline după prima descărcare; "
+      + "actualizarea e blocată dacă scorul scade. "
+      + (pipeline
+        ? `Versiunea ${pipeline.version}`
+          + (pipeline.updatedAt ? `, actualizată ${pipeline.updatedAt.slice(0, 10)}` : "")
+          + (evaluation
+            ? `; ultima evaluare obiectivă (${evaluation.testItems} documente-test): `
+              + `neume ${evaluation.neumePercent ?? "nemăsurat"}%, martirii `
+              + `${evaluation.martyriaPercent ?? "nemăsurat"}%, silabe `
+              + `${evaluation.syllablePercent ?? "nemăsurat"}%`
+              + (evaluation.blocked ? ` — actualizare blocată: ${evaluation.reason}` : "")
+            : "; fără evaluare obiectivă încă")
+          + ". "
+        : "Fără stare de pipeline încă. ")
+      + "Starea și scorurile complete sunt în Dezvoltator; pachetul local se descarcă din toolbar.";
+  };
+  const proposeCode = async (request: string): Promise<string> => {
+    const clean = request.trim();
+    if (clean.length < 3) {
+      return "Scrie ce să schimbe codul, de pildă: „propune cod: buton de repetare a frazei”. "
+        + "Propunerea intră în coadă: ramură, teste și măsurare întâi, commit automat doar după verificare.";
+    }
+    try {
+      const result = await api.proposeCodePatch({
+        title: clean.slice(0, 240), body: clean,
+      });
+      void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
+      return `**Propunere de cod în coadă** (#${result.id}): „${clean.slice(0, 160)}”. `
+        + "Administratorul o implementează pe ramură la ciclul orar, o testează și o măsoară; "
+        + "commitul automat vine doar după verificare — producția nu se modifică netestat. "
+        + "Starea se vede în Dezvoltator.";
+    } catch {
+      return "Nu am putut pune propunerea de cod în coadă acum; mai încearcă o dată.";
+    }
+  };
+  const adminAgentStatus = async (): Promise<string> => {
+    let proposalsText = "";
+    try {
+      const { proposals } = await api.getCodeProposals({});
+      const queued = proposals.filter((item) => item.status === "in_coada").length;
+      proposalsText = proposals.length
+        ? ` Propuneri de cod: ${proposals.length} (${queued} în coadă; ultima: „${proposals[0]?.title}” — ${proposals[0]?.status}).`
+        : " Nicio propunere de cod în coadă încă.";
+    } catch { proposalsText = ""; }
+    return "**Agentul Administrator** lucrează în spate, pe profilul "
+      + `${modelProfileLabel(modelProfile)}: scrie codul softului pe ramură (teste + măsurare, `
+      + "commit automat doar după verificare), aliniază și paginează, imprimă PDF, "
+      + "se antrenează (cicluri simultane la 30 de minute, memorie activă) și antrenează "
+      + "modelul local Qwen (date, LoRA de noapte, evaluare pe test, GGUF/llama.cpp)."
+      + proposalsText
+      + " Comenzi simple aici: „aliniază”, „paginează”, „gata de tipar”, „imprimă PDF”, "
+      + "„antrenează”, „model local”, „propune cod: …”.";
+  };
+
   const scrollScoreBy = (direction: 1 | -1) => {
     const container = scoreScrollRef.current;
     if (container && container.scrollHeight > container.clientHeight + 4) {
@@ -5460,6 +5569,11 @@ function Editor({ state, docData, onSelectDocument }: {
                 onOpenFigurine={() => { setRightTab("figurine"); setShowTools(true); }}
                 onSetJustify={() => setJustifyFromChat()}
                 onFormatScore={formatScore}
+                onExportPdf={exportPdf}
+                onTrainNow={trainNow}
+                onLocalModelStatus={localModelStatus}
+                onProposeCode={proposeCode}
+                onAdminAgentStatus={adminAgentStatus}
                 onCorrectScore={correctScoreAsAdmin}
                 onCorrectText={correctTextAsAdmin}
                 martyriaProposalCount={martyriaProposals.length}
@@ -5876,7 +5990,7 @@ function TranscribeProgress() {
 // martirii, preseturi, corecții de reguli) se execută instant în cod,
 // fără să treacă prin model — modelul doar explică. Răspunsurile lungi
 // arată progresul pe etape, cu procent, până la 100%.
-function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onFormatScore, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
+function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onFormatScore, onExportPdf, onTrainNow, onLocalModelStatus, onProposeCode, onAdminAgentStatus, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
   docId: number;
   docTitle: string;
   initialChat: DocData["chat"];
@@ -5910,6 +6024,11 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   onOpenFigurine: () => void;
   onSetJustify: () => string;
   onFormatScore: (forPrint: boolean) => string;
+  onExportPdf: () => Promise<string>;
+  onTrainNow: () => Promise<string>;
+  onLocalModelStatus: () => string;
+  onProposeCode: (request: string) => Promise<string>;
+  onAdminAgentStatus: () => Promise<string>;
   onCorrectScore: () => string;
   onCorrectText: () => string;
   martyriaProposalCount: number;
@@ -6231,7 +6350,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   const runStaged = async (
     actionLabel: string,
     stages: [string, string, string],
-    run: () => string,
+    run: () => string | Promise<string>,
   ) => {
     onExpand();
     // Setările se închid la pornirea acțiunii: progresul și raportul
@@ -6247,7 +6366,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
     await paint();
     setStaged({ percent: 60, stageLabel: stages[1] });
     await paint();
-    const result = run();
+    const result = await run();
     setStaged({ percent: 100, stageLabel: stages[2] });
     await paint();
     setStaged(null);
@@ -6330,7 +6449,9 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
     if (plain.includes("formateaza pagina")
       || plain.includes("formateaza partitura")
       || plain.includes("aseaza ca in neanes")
-      || plain.includes("gata de tipar")) {
+      || plain.includes("gata de tipar")
+      || plain === "aliniaza" || plain.startsWith("aliniaza ")
+      || plain === "pagineaza" || plain.startsWith("pagineaza ")) {
       setInput("");
       const forPrint = plain.includes("gata de tipar");
       void runStaged(trimmed,
@@ -6338,6 +6459,51 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
          "Așez neumele conform corpusului și verific randarea",
          "Raportez scorul de calitate"],
         () => onFormatScore(forPrint));
+      return;
+    }
+    // Agentul Administrator, comenzi simple: PDF, antrenare, model
+    // local, propuneri de cod, stare. Fără butoane noi în față.
+    if (plain.includes("imprima pdf") || plain.includes("exporta pdf")
+      || plain.includes("export pdf") || plain === "pdf"
+      || plain.includes("scoate pdf")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Paginație ca în Neanes, foaie curată", "Randez paginile la 200 dpi", "PDF descărcabil"],
+        onExportPdf);
+      return;
+    }
+    if (plain === "antreneaza" || plain.startsWith("antreneaza ")
+      || plain.includes("porneste antrenarea")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Cele 8 piste pornesc împreună", "Memorie activă și scor pe setul-test", "Raportez starea"],
+        onTrainNow);
+      return;
+    }
+    if (plain.includes("model local") || plain.includes("starea modelului")
+      || plain.includes("qwen")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Citesc pipeline-ul local", "Evaluarea pe setul-test", "Raportez scorurile"],
+        onLocalModelStatus);
+      return;
+    }
+    if (plain.startsWith("propune cod") || plain.startsWith("scrie cod")) {
+      setInput("");
+      const request = trimmed.replace(/^[^:]*:\s*/, "").trim() === trimmed
+        ? trimmed.replace(/^(propune cod|scrie cod(ul)?( pentru)?)\s*/i, "")
+        : trimmed.replace(/^[^:]*:\s*/, "");
+      void runStaged(trimmed,
+        ["Pun propunerea în coada Administratorului", "Ramură, teste și măsurare la ciclul orar", "Commit doar după verificare"],
+        () => onProposeCode(request));
+      return;
+    }
+    if (plain.includes("agent administrator")
+      || plain.includes("ce poate administratorul")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Citesc starea agentului", "Coada de cod și antrenarea", "Raportez comenzile simple"],
+        onAdminAgentStatus);
       return;
     }
     // Justify: determinist, instant, fără model.

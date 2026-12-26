@@ -38,6 +38,11 @@ function statusLabel(status: string): string {
     urmeaza: "urmează la ciclul automat",
     in_curs: "în curs",
     integral: "integral",
+    in_coada: "în coadă",
+    pe_ramura: "pe ramură",
+    testat: "testat",
+    commit: "commit după verificare",
+    respins: "respins",
   }[status] ?? status;
 }
 
@@ -243,6 +248,21 @@ export function TrainingPanel({ onNotice }: {
     void queryClient.invalidateQueries({ queryKey: ["syntax"] });
     void queryClient.invalidateQueries({ queryKey: ["theoreticon-assets"] });
   };
+  const proposals = useQuery({
+    queryKey: ["code-proposals"],
+    queryFn: () => api.getCodeProposals({}),
+  });
+  const trainNow = useMutation({
+    mutationFn: () => api.runTrainingCycle({
+      trigger: "dezvoltator_administrator", maxPages: 4,
+    }),
+    onSuccess: (result) => {
+      onNotice(`Antrenare: ${result.message} Piste aplicate ${result.tracksApplied}, `
+        + `ținute la evaluare ${result.tracksHeld}, lecții noi ${result.lessonsAdded}.`);
+      invalidate();
+    },
+    onError: () => onNotice("Ciclul de antrenare nu a pornit acum; cel automat de 30 de minute rămâne programat."),
+  });
   const refreshArticle = useMutation({
     mutationFn: (article: Article) => api.refreshArticle({
       sourceId: article.sourceId, documentId: article.documentId,
@@ -275,6 +295,47 @@ export function TrainingPanel({ onNotice }: {
             : <RefreshCw size={11} aria-hidden />}
           Reîncarcă starea
         </button>
+      </div>
+      <div className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-2 text-xs"
+        aria-label="Agentul Administrator: cod, aliniere și paginație, PDF, antrenare, model local">
+        <p className="font-semibold">Agentul Administrator — în spate, comenzi simple în chat</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-[var(--dim)]">
+          <li><strong className="text-[var(--text)]">Codul softului:</strong> propuneri pe ramură, testate și măsurate; commit automat doar după verificare, producția nu se modifică netestat. În chat: „propune cod: …”.</li>
+          <li><strong className="text-[var(--text)]">Aliniază și paginează:</strong> „aliniază”, „paginează”, „gata de tipar” — spațiere sub 0 mm, justify, glas din conținut, scor și Undo.</li>
+          <li><strong className="text-[var(--text)]">Imprimă PDF:</strong> „imprimă PDF” — export randat din partitura curentă, foaie curată.</li>
+          <li><strong className="text-[var(--text)]">Se antrenează:</strong> cicluri simultane la 30 de minute, memorie activă; „antrenează” pornește un ciclu acum.</li>
+          <li><strong className="text-[var(--text)]">Antrenează modelul local:</strong> Qwen — date verificate, LoRA de noapte, evaluare pe setul-test, GGUF/llama.cpp; „model local” raportează starea și scorurile.</li>
+        </ul>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <button type="button" disabled={trainNow.isPending}
+            onClick={() => trainNow.mutate()}
+            aria-label="Pornește acum un ciclu de antrenare al Administratorului"
+            className="flex items-center gap-1 rounded-full border border-[var(--gold)] px-2.5 py-1 text-[11px] font-semibold disabled:opacity-45">
+            {trainNow.isPending
+              ? <Loader2 size={11} className="animate-spin" aria-hidden />
+              : <Brain size={11} aria-hidden />}
+            Antrenează acum
+          </button>
+          <span className="text-[11px] text-[var(--dim)]" role="status">
+            {proposals.data
+              ? `Propuneri de cod: ${proposals.data.proposals.length}`
+                + ` (${proposals.data.proposals.filter((item) => item.status === "in_coada").length} în coadă)`
+              : "Coada de cod se încarcă…"}
+          </span>
+        </div>
+        {proposals.data && proposals.data.proposals.length > 0 && (
+          <ul className="mt-1.5 space-y-1" aria-label="Coada de propuneri de cod">
+            {proposals.data.proposals.slice(0, 6).map((proposal) => (
+              <li key={proposal.id} className="flex flex-wrap items-baseline gap-x-2 text-[11px] leading-snug">
+                <strong>#{proposal.id}</strong>
+                <span className="min-w-0 flex-1 break-words">{proposal.title}</span>
+                <span className="rounded-full border border-[var(--gold)] px-1.5 py-0.5 font-semibold">
+                  {statusLabel(proposal.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
         La fiecare 30 de minute cele 8 piste pornesc împreună, fără

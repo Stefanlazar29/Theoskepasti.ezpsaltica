@@ -523,6 +523,21 @@ const FTHORA_ABOVE_HEX: Record<string, string> = {
   Enharmonic: "E19C", Zygos: "E19D", Kliton: "E19E", Spathi: "E19F",
 };
 
+// Fthorele generale (general flat / general sharp din Neanes, T+[ /
+// T+]): în cmap-ul fontului Neanes.otf încorporat sunt
+// yfesisGenikiAbove U+E204 / yfesisGenikiBelow U+E205 și
+// diesisGenikiAbove U+E1F4 / diesisGenikiBelow U+E1F5 — varianta
+// dedesubt e +1, nu +0x30 ca la fthorele de mai sus. Numele .byzx
+// Neanes: YfesisGeniki_Top/_Bottom, DiesisGeniki_Top/_Bottom
+// (YfesisGeniki_Top apare deja într-un fișier Neanes al lui Stefan,
+// în seed; diesis e perechea lui simetrică din font).
+const FTHORA_GENIKI_HEX: Record<string, { above: string; below: string }> = {
+  YfesisGeniki: { above: "E204", below: "E205" },
+  GeneralFlat: { above: "E204", below: "E205" },
+  DiesisGeniki: { above: "E1F4", below: "E1F5" },
+  GeneralSharp: { above: "E1F4", below: "E1F5" },
+};
+
 export function fthoraBase(fthora: string | undefined): string {
   if (!fthora) return "";
   return fthora
@@ -533,9 +548,11 @@ export function fthoraBase(fthora: string | undefined): string {
 
 export function fthoraGlyph(fthora: string | undefined): string {
   if (!fthora) return "";
+  const below = /_Bottom/.test(fthora);
+  const geniki = FTHORA_GENIKI_HEX[fthoraBase(fthora)];
+  if (geniki) return cp(below ? geniki.below : geniki.above);
   const hex = FTHORA_ABOVE_HEX[fthoraBase(fthora)];
   if (!hex) return "";
-  const below = /_Bottom/.test(fthora);
   return cp((parseInt(hex, 16) + (below ? 0x30 : 0)).toString(16).toUpperCase());
 }
 
@@ -959,6 +976,9 @@ const FTHORA_CANONICAL: Record<string, string> = {
   SoftChromaticPa: "FthoraSoftChromaticKe", SoftChromaticKe: "FthoraSoftChromaticKe",
   Enharmonic: "FthoraEnharmonic",
   Zygos: "ChroaZygos", Kliton: "ChroaKliton", Spathi: "ChroaSpathi",
+  // Fthore generale: forma canonică e chiar numele Neanes .byzx.
+  YfesisGeniki: "YfesisGeniki", GeneralFlat: "YfesisGeniki",
+  DiesisGeniki: "DiesisGeniki", GeneralSharp: "DiesisGeniki",
 };
 
 export function canonicalFthora(value: string | undefined): string | undefined {
@@ -1208,6 +1228,7 @@ const FTHORA_TO_BYZX: Record<string, string> = {
   FthoraSoftChromaticDi: "SoftChromaticThi", FthoraSoftChromaticKe: "SoftChromaticPa",
   FthoraEnharmonic: "Enharmonic",
   ChroaZygos: "Zygos", ChroaKliton: "Kliton", ChroaSpathi: "Spathi",
+  YfesisGeniki: "YfesisGeniki", DiesisGeniki: "DiesisGeniki",
 };
 
 export const BARLINE_GLYPH: Record<string, string> = {
@@ -1395,6 +1416,8 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
       { kind: "fthora", value: "ChroaZygos_Top", label: "hroa zigos", glyph: cp("E19D"), rubric: true },
       { kind: "fthora", value: "ChroaKliton_Top", label: "hroa kliton", glyph: cp("E19E"), rubric: true },
       { kind: "fthora", value: "ChroaSpathi_Top", label: "hroa spathi", glyph: cp("E19F"), rubric: true },
+      { kind: "fthora", value: "YfesisGeniki_Top", label: "fthora generală yfesis (general flat)", glyph: cp("E204"), rubric: true },
+      { kind: "fthora", value: "DiesisGeniki_Top", label: "fthora generală diesis (general sharp)", glyph: cp("E1F4"), rubric: true },
     ],
   },
   {

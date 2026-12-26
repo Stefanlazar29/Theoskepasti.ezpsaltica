@@ -1106,13 +1106,22 @@ var FTHORA_HEX = { DiatonicNi:"E190", DiatonicNiLow:"E190", DiatonicPa:"E191",
   SoftChromaticDi:"E19A", SoftChromaticThi:"E19A", SoftChromaticKe:"E19B",
   SoftChromaticPa:"E19B", Enharmonic:"E19C", Zygos:"E19D", Kliton:"E19E",
   Spathi:"E19F" };
+// Fthore generale (general flat/sharp, T+[/T+]): yfesisGeniki
+// U+E204/E205, diesisGeniki U+E1F4/E1F5 in cmap-ul Neanes.otf;
+// dedesubt e +1, nu +0x30.
+var FTHORA_GENIKI = { YfesisGeniki:["E204","E205"],
+  GeneralFlat:["E204","E205"], DiesisGeniki:["E1F4","E1F5"],
+  GeneralSharp:["E1F4","E1F5"] };
 function fthoraGlyph(v) {
   if (!v) return "";
   var base = v.replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "")
     .replace(/^Fthora/, "").replace(/^Chroa/, "");
+  var below = /_Bottom/.test(v);
+  var geniki = FTHORA_GENIKI[base];
+  if (geniki) return String.fromCodePoint(parseInt(geniki[below ? 1 : 0], 16));
   var hex = FTHORA_HEX[base];
   if (!hex) return "";
-  var code = parseInt(hex, 16) + (/_Bottom/.test(v) ? 0x30 : 0);
+  var code = parseInt(hex, 16) + (below ? 0x30 : 0);
   return String.fromCodePoint(code);
 }
 function accidentalGlyph(v) {
@@ -6883,7 +6892,8 @@ var KEY_CAT_LOCAL = {
       n:["fthora","FthoraSoftChromaticDi_Top"], m:["fthora","FthoraSoftChromaticKe_Top"],
       ",":["fthora","FthoraHardChromaticPa_Top"], ".":["fthora","FthoraHardChromaticDi_Top"],
       p:["fthora","FthoraEnharmonic_Top"], "7":["fthora","ChroaZygos_Top"],
-      "8":["fthora","ChroaKliton_Top"], "9":["fthora","ChroaSpathi_Top"] },
+      "8":["fthora","ChroaKliton_Top"], "9":["fthora","ChroaSpathi_Top"],
+      "[":["fthora","YfesisGeniki_Top"], "]":["fthora","DiesisGeniki_Top"] },
   e:{ j:["accidental","Yfesis2"], k:["accidental","Yfesis4"],
       l:["accidental","Yfesis6"], ";":["accidental","Yfesis8"],
       u:["accidental","Diesis2"], i:["accidental","Diesis4"],

@@ -458,3 +458,21 @@ verificate de Stefan, și e etichetată distinct (`scoreKind`).
   fișierele lui Stefan (791 note, 9,0%, cu ≥2 auxiliare; ison +
   klasma sus 206, apostrofos + gorgon sus 136) — aceleași 10 semne,
   doar ordinea, fără aglomerare în față. Paritate în copia locală.
+
+## Fthore generale + agent Administrator (26 decembrie 2026)
+
+- Glifele fthorelor generale verificate în cmap-ul fontului încorporat
+  `client/src/assets/Neanes.otf` (fontTools): yfesisGenikiAbove U+E204 /
+  yfesisGenikiBelow U+E205, diesisGenikiAbove U+E1F4 / diesisGenikiBelow
+  U+E1F5 (dedesubt = +1, nu +0x30 ca fthorele E19x→E1Cx). Numele .byzx
+  Neanes: `YfesisGeniki_Top/_Bottom`, `DiesisGeniki_Top/_Bottom`;
+  `YfesisGeniki_Top` apare deja într-un fișier Neanes al lui Stefan din
+  `server/src/neanes-seed.json`. Tastatura T+[/T+] din documentația
+  oficială Neanes (Neume Keyboard, Fthoras), citată în cererea ciclului.
+- Agentul Administrator: coada de propuneri de cod stă în `agent_memory`
+  (agent `administrator-cod`, fără migrare); execuția pe ramură cu teste,
+  măsurare și commit după verificare o face ciclul orar
+  `kratima-lucru-orar` (actualizat), antrenarea ciclurile de 30 de minute
+  `kratima-antrenare-subagenti`, iar modelul local Qwen pipeline-ul de
+  noapte `kratima-qwen-noapte`. PDF-ul se generează client-side pe canvas
+  (200 dpi) din paginația curentă, fără sursă externă.
