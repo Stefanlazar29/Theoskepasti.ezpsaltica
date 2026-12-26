@@ -6425,6 +6425,7 @@ function exportByzx() {
       if (el.lyrics) base.lyrics = el.lyrics;
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
+      if (el.acceptsLyrics) base.acceptsLyrics = el.acceptsLyrics;
       if (el.ison) base.ison = "Ison." +
         (el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison);
       if (el.gorgon) base.gorgonNeume = gorgonMap[el.gorgon] || el.gorgon;

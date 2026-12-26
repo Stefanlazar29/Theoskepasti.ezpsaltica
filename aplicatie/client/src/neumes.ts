@@ -37,6 +37,12 @@ export type ScoreElement = {
   breath?: boolean;
   melisma?: boolean;
   hyphen?: boolean;
+  // Acceptarea silabei (Neanes, acceptsLyrics): suprascrierea explicită
+  // a comportamentului implicit, pusă cu Shift+7 (Yes), Shift+8
+  // (MelismaOnly) sau Shift+0 (No); Shift+9 (Default) o șterge, deci
+  // lipsa câmpului = Default, ca în fișierele .byzx (Neanes nu scrie
+  // Default) și în documentele vechi, fără câmp.
+  acceptsLyrics?: AcceptsLyrics;
   // Capătul rândului din sursă (transcriere) sau al frazei: marcaj de
   // structură, NU rupe rândul în paginație — ca în Neanes, rândurile se
   // calculează din setările de pagină și curg continuu.
@@ -73,6 +79,64 @@ export type ScoreElement = {
 export type OffsetTarget =
   | "base" | "gorgon" | "time" | "fthora" | "vocal"
   | "accidental" | "ison" | "vareia" | "stavros" | "breath";
+
+// Acceptarea silabei, valorile Neanes (AcceptsLyricsOption). Default
+// nu se stochează: e lipsa suprascrierii. Implicitul, ca în Neanes
+// (LyricService.getDefaultAcceptsLyrics): stavros/respirație și
+// vareia cu puncte nu primesc silabă (No), kentimata și neuma de după
+// un ifen (tie) primesc doar continuare de melismă (MelismaOnly),
+// restul primesc silabă nouă (Yes). Suprascrierea explicită câștigă
+// întotdeauna: Yes forțează acceptarea și pe kentimata.
+export type AcceptsLyrics = "Yes" | "No" | "MelismaOnly";
+
+export const ACCEPTS_LYRICS_LABEL: Record<AcceptsLyrics, string> = {
+  Yes: "acceptă silaba",
+  MelismaOnly: "doar melismă",
+  No: "fără silabă",
+};
+
+export function cleanAcceptsLyrics(
+  value: unknown,
+): AcceptsLyrics | undefined {
+  return value === "Yes" || value === "No" || value === "MelismaOnly"
+    ? value : undefined;
+}
+
+export function effectiveAcceptsLyrics(
+  elements: ScoreElement[], index: number,
+): AcceptsLyrics {
+  const el = elements[index];
+  if (!el || el.type !== "note") return "No";
+  if (el.acceptsLyrics) return el.acceptsLyrics;
+  if (el.q === "Cross" || el.q === "Breath"
+    || (el.q?.startsWith("VareiaDotted") ?? false)) return "No";
+  if (el.q === "Kentemata") return "MelismaOnly";
+  // Neuma de după un ifen (tie în Neanes) continuă silaba, nu începe
+  // una nouă. Se caută neuma precedentă, peste martirii, ca în Neanes.
+  for (let i = index - 1; i >= 0; i -= 1) {
+    const prev = elements[i];
+    if (!prev) break;
+    if (prev.type === "note") {
+      return prev.vocal === "Yfen_Top" || prev.vocal === "Yfen_Bottom"
+        ? "MelismaOnly" : "Yes";
+    }
+    if (prev.type !== "martyria") break;
+  }
+  return "Yes";
+}
+
+// Următoarea neumă care primește o silabă nouă după poziția dată, în
+// fluxul de scriere a silabelor: cele cu No și cele doar-melismă se
+// sar. -1 = nu mai e niciuna, fluxul ajunge la sfârșitul partiturii.
+export function nextSyllableIndex(
+  elements: ScoreElement[], fromIndex: number,
+): number {
+  for (let i = fromIndex + 1; i < elements.length; i += 1) {
+    if (elements[i]?.type === "note"
+      && effectiveAcceptsLyrics(elements, i) === "Yes") return i;
+  }
+  return -1;
+}
 
 export const OFFSET_TARGETS: Array<{ key: OffsetTarget; label: string }> = [
   { key: "base", label: "semnul bazic" },
@@ -946,6 +1010,7 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
   if (el.type !== "note") {
     return {
       ...el,
+      acceptsLyrics: undefined,
       note: canonicalNoteName(el.note),
       rootSign: normalizeRootSignName(el.rootSign),
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
@@ -956,6 +1021,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
   }
   return {
     ...el,
+    // Doar valorile Neanes rămân; Default/valori străine = fără
+    // suprascriere, ca documentele vechi să nu se strice.
+    acceptsLyrics: cleanAcceptsLyrics(el.acceptsLyrics),
     ison: canonicalNoteName(el.ison),
     gorgon: canonicalGorgon(el.gorgon),
     time: canonicalTime(el.time),
@@ -1813,6 +1881,9 @@ export function elementsToByzx(
       if (el.lyrics) base.lyrics = el.lyrics;
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
+      // Acceptarea silabei, câmpul Neanes: se scrie doar suprascrierea
+      // (Yes/MelismaOnly/No); Default lipsește, ca în Neanes.
+      if (el.acceptsLyrics) base.acceptsLyrics = el.acceptsLyrics;
       if (el.ison) base.ison = `Ison.${el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison}`;
       if (el.gorgon) base.gorgonNeume = GORGON_TO_BYZX[el.gorgon] ?? el.gorgon;
       if (el.time) base.timeNeume = TIME_TO_BYZX[el.time] ?? el.time;
@@ -2024,6 +2095,8 @@ function byztexToStaff(data: Record<string, unknown>): {
           const lyrics = typeof raw.lyrics === "string" ? raw.lyrics : "";
           if (lyrics) el.lyrics = lyrics;
           else el.isMelisma = true;
+          const accepts = cleanAcceptsLyrics(raw.acceptsLyrics);
+          if (accepts) el.acceptsLyrics = accepts;
           const gorgon = String(raw.gorgon ?? "");
           if (gorgon) {
             el.gorgonNeume = /^gorgonBelow/.test(gorgon) ? "Gorgon_Bottom"
@@ -2207,6 +2280,9 @@ export function parseByzx(text: string): {
       if (e.breath) el.breath = true;
       if (e.isMelisma) el.melisma = true;
       if (e.isHyphen) el.hyphen = true;
+      // Suprascrierea acceptării silabei din fișier (Yes/MelismaOnly/
+      // No); Default sau lipsa ei = comportamentul implicit.
+      el.acceptsLyrics = cleanAcceptsLyrics(e.acceptsLyrics);
     } else if (type === "Martyria") {
       el.type = "martyria";
       const rawNote = String(e.note ?? "Pa");

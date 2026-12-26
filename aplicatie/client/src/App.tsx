@@ -59,6 +59,8 @@ import {
   deriveModeVariantId, formatGapMm, modekeyFthoraForVariant,
   presentOffsetTargets, signPlacement,
   stepFrequency, timeGlyph, vocalGlyph, INTERVAL, noteStep,
+  ACCEPTS_LYRICS_LABEL, effectiveAcceptsLyrics, nextSyllableIndex,
+  type AcceptsLyrics,
   type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
 import { diffNeanesVersions } from "./neanesDiff";
@@ -327,6 +329,7 @@ const FIELD_LABELS: Record<string, string> = {
   accidental: "diesis/yfesis", vareia: "vareia", stavros: "stavrosul",
   breath: "respirația", lineBreak: "capătul de rând", melisma: "melisma",
   hyphen: "cratima", uncertain: "marcajul nesigur", note: "nota",
+  acceptsLyrics: "acceptarea silabei",
   content: "conținutul", rootSign: "semnul de rădăcină",
 };
 const SIGN_FIELDS = new Set([
@@ -335,11 +338,16 @@ const SIGN_FIELDS = new Set([
 ]);
 
 function fieldValueText(field: string, value: unknown): string {
+  if (field === "acceptsLyrics"
+    && (value === undefined || value === null)) return "implicit";
   if (value === undefined || value === null || value === "" || value === false) {
     return "—";
   }
   if (value === true) return "pus";
   if (field === "q") return neumeName(String(value));
+  if (field === "acceptsLyrics") {
+    return ACCEPTS_LYRICS_LABEL[value as AcceptsLyrics] ?? String(value);
+  }
   return String(value);
 }
 
@@ -1046,8 +1054,13 @@ function Editor({ state, docData, onSelectDocument }: {
     .map((i) => ({ index: i, el: elements[i] }))
     .filter((x): x is { index: number; el: ScoreElement } => !!x.el && x.el.type === "note");
   const selectionLyrics = selectedNotes.map(({ el }) => el.lyrics ?? "").join("");
+  // Acceptarea silabei, discret, doar pentru neuma selectată și doar
+  // când e suprascrisă (Shift+7/8/0): partitura rămâne curată, fără
+  // butoane noi; implicitul nu se anunță.
+  const singleAccepts = selection && selection.start === selection.end
+    ? elements[selection.start]?.acceptsLyrics : undefined;
   const selectionLabel = selection
-    ? `Selecție: ${selectedNotes.length} neume${selectionLyrics ? ` — «${selectionLyrics}»` : ""}`
+    ? `Selecție: ${selectedNotes.length} neume${selectionLyrics ? ` — «${selectionLyrics}»` : ""}${singleAccepts ? ` · silabă: ${ACCEPTS_LYRICS_LABEL[singleAccepts]}` : ""}`
     : "";
   const selectionDetail = selectedNotes
     .map(({ el }) => `${neumeName(el.q)}${el.lyrics ? `:${el.lyrics}` : ""}${el.ison ? ` (ison ${el.ison})` : ""}${el.gorgon ? " +gorgon" : ""}${el.time ? " +klasma" : ""}${el.uncertain ? " [nesigur]" : ""}`)
@@ -1839,6 +1852,38 @@ function Editor({ state, docData, onSelectDocument }: {
       // Neumă nouă → semnele ajutătoare sunt repoziționate după reguli.
       return patch.q ? normalizeNoteModifiers(merged) : merged;
     }));
+  };
+
+  // Acceptarea silabei pe neuma selectată, ca în Neanes (Neume
+  // Keyboard, Lyric acceptance): Shift+7 = Yes, Shift+8 = MelismaOnly,
+  // Shift+9 = Default (șterge suprascrierea), Shift+0 = No. Editare
+  // normală: intră în Undo/Redo, se salvează în document și călătorește
+  // în .byzx (acceptsLyrics). Setarea controlează doar silabele noi:
+  // o silabă deja scrisă pe neumă nu se șterge, ca în Neanes.
+  const applyAcceptsLyrics = (value: AcceptsLyrics | undefined) => {
+    if (!selection || selection.start !== selection.end
+      || elements[selection.start]?.type !== "note") {
+      setNotice("Selectează mai întâi o singură neumă, apoi Shift+7 (acceptă silaba), Shift+8 (doar melismă), Shift+9 (implicit) sau Shift+0 (fără silabă).");
+      return;
+    }
+    const index = selection.start;
+    const el = elements[index];
+    if (!el) return;
+    if (el.acceptsLyrics === value) {
+      setNotice(value
+        ? `Neuma e deja setată: ${ACCEPTS_LYRICS_LABEL[value]}.`
+        : "Neuma e deja pe implicit (fără suprascriere).");
+      return;
+    }
+    updateElements(elements.map((item, i) => i === index
+      ? { ...item, acceptsLyrics: value } : item));
+    setNotice(value === "Yes"
+      ? "Neuma acceptă silaba (Shift+7) — fluxul silabelor se oprește pe ea, chiar dacă implicitul n-ar accepta. Undo anulează."
+      : value === "MelismaOnly"
+        ? "Neuma primește doar melismă (Shift+8) — fluxul silabelor o sare pentru silaba nouă și o lasă continuare (‾). Undo anulează."
+        : value === "No"
+          ? "Neuma nu acceptă silabă (Shift+0) — fluxul silabelor o sare. Undo anulează."
+          : "Acceptarea silabei a revenit la implicit (Shift+9). Undo anulează.");
   };
 
   // Ștergerea, ca în Neanes: Delete/butonul Șterge scot elementul (sau
@@ -3228,7 +3273,10 @@ function Editor({ state, docData, onSelectDocument }: {
     };
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      // În chat, în câmpul de silabă și în orice câmp de text
+      // tastatura scrie text, nu comenzi de partitură.
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+        || target.isContentEditable)) return;
       const key = codeKey(event);
       const mod = event.ctrlKey || event.metaKey;
       if (mod && key === "z") {
@@ -3273,6 +3321,20 @@ function Editor({ state, docData, onSelectDocument }: {
         return;
       }
       if (mod) return;
+      // Acceptarea silabei (Neanes): Shift+7/8/9/0 pe pozițiile fizice
+      // ale tastelor (Digit7…Digit0), ca să meargă și pe tastatura
+      // românească, unde Shift+7 nu e „&” ca pe cea engleză.
+      if (event.shiftKey && !event.altKey && !event.isComposing) {
+        const acceptsByCode: Record<string, AcceptsLyrics | undefined> = {
+          Digit7: "Yes", Digit8: "MelismaOnly",
+          Digit9: undefined, Digit0: "No",
+        };
+        if (event.code in acceptsByCode) {
+          event.preventDefault();
+          applyAcceptsLyrics(acceptsByCode[event.code]);
+          return;
+        }
+      }
       if (event.key === "Escape") {
         setSelection(null); setExtendMode(false);
         setLineEndPrompt(null); stopLineEndCountdown();
@@ -3529,33 +3591,81 @@ function Editor({ state, docData, onSelectDocument }: {
     setNotice(`Am scris ${label}. Cursorul a avansat; Undo anulează.`);
     scrollToElement(at + inserted.length - 1);
   };
+  // Fluxul silabelor (Enter/Space/Tab/Următoarea): silaba se scrie pe
+  // neuma selectată, apoi cursorul sare la următoarea neumă care
+  // acceptă o silabă nouă. Cele cu No (Shift+0, implicit stavros/
+  // respirație) se sar neatins, cele doar-melismă (Shift+8, implicit
+  // kentimata și neuma de după ifen) se sar ca continuare de melismă
+  // (‾, fără silabă nouă), iar Yes (Shift+7) forțează oprirea chiar
+  // unde implicitul ar sări. „_” sau „-” singur = continuare de
+  // melismă, ca în Neanes. O singură editare, un singur Undo.
   const commitSyllable = (advance: boolean) => {
     if (!selection || selection.start !== selection.end) return;
     const index = selection.start;
     const el = elements[index];
     if (!el || el.type !== "note") return;
     const raw = syllableDraft.trim();
-    const hyphen = raw.endsWith("-");
-    const lyrics = hyphen ? raw.slice(0, -1) : raw;
-    if (lyrics !== (el.lyrics ?? "") || hyphen !== !!el.hyphen) {
-      updateElements(elements.map((item, i) => i === index
-        ? { ...item, lyrics: lyrics || undefined,
-            hyphen: hyphen && !!lyrics, melisma: !lyrics, uncertain: false }
-        : item));
+    const continuation = raw === "_" || raw === "‾" || raw === "-";
+    const hyphen = !continuation && raw.endsWith("-");
+    const lyrics = continuation ? "" : hyphen ? raw.slice(0, -1) : raw;
+    const effective = effectiveAcceptsLyrics(elements, index);
+    // Silaba deja scrisă, neschimbată, trece mai departe fără blocare;
+    // doar o silabă nouă pe o neumă care n-o acceptă e refuzată.
+    if (lyrics && effective !== "Yes" && lyrics !== (el.lyrics ?? "")) {
+      setNotice(effective === "No"
+        ? "Neuma e setată să nu accepte silabă (Shift+0) — silaba nu s-a scris pe ea. Shift+7 o face să accepte, Shift+9 revine la implicit."
+        : "Neuma primește doar melismă (Shift+8 sau implicit) — scrie „_” pentru continuare, ori Shift+7 ca să accepte silaba nouă.");
+      return;
     }
-    if (advance) {
-      let next = index + 1;
-      while (next < elements.length
-        && !(elements[next]?.type === "note"
-          && elements[next]?.q !== "Cross" && elements[next]?.q !== "Breath")) {
-        next += 1;
+    const nextIndex = advance ? nextSyllableIndex(elements, index) : -1;
+    const until = advance
+      ? (nextIndex >= 0 ? nextIndex : elements.length) : index + 1;
+    let skipped = 0;
+    let changed = false;
+    const next = elements.map((item, i) => {
+      if (i === index) {
+        const updated = continuation
+          ? { ...item, lyrics: undefined, hyphen: false,
+              melisma: true, uncertain: false }
+          : effective !== "Yes"
+            // No / doar-melismă fără silabă nouă: ce e scris rămâne;
+            // fără silabă, doar-melismă se marchează continuare.
+            ? (item.lyrics || effective === "No" ? item
+              : { ...item, hyphen: false, melisma: true })
+            : { ...item, lyrics: lyrics || undefined,
+                hyphen: hyphen && !!lyrics, melisma: !lyrics,
+                uncertain: false };
+        if (JSON.stringify(updated) !== JSON.stringify(item)) changed = true;
+        return updated;
       }
-      if (next < elements.length) {
-        setSelection({ start: next, end: next });
-        scrollToElement(next);
+      if (advance && i > index && i < until && item.type === "note") {
+        const kind = effectiveAcceptsLyrics(elements, i);
+        if (kind === "MelismaOnly") {
+          skipped += 1;
+          // Continuarea de melismă se marchează doar unde nu e deja o
+          // silabă scrisă — trecerea prin flux nu șterge text.
+          if (item.lyrics) return item;
+          const updated = { ...item, hyphen: false, melisma: true };
+          if (JSON.stringify(updated) !== JSON.stringify(item)) changed = true;
+          return updated;
+        }
+        if (kind === "No" && item.q !== "Cross" && item.q !== "Breath") {
+          skipped += 1;
+        }
+      }
+      return item;
+    });
+    if (changed) updateElements(next);
+    if (advance) {
+      if (nextIndex >= 0) {
+        setSelection({ start: nextIndex, end: nextIndex });
+        scrollToElement(nextIndex);
       } else {
         setSelection(null);
         setEntryPoint("end");
+      }
+      if (skipped > 0) {
+        setNotice(`Am sărit peste ${skipped} ${skipped === 1 ? "neumă care nu primește" : "neume care nu primesc"} silabă nouă (doar melismă sau fără silabă) — Shift+7 forțează acceptarea pe neuma selectată.`);
       }
     }
   };
@@ -3715,10 +3825,12 @@ function Editor({ state, docData, onSelectDocument }: {
                     onChange={(e) => setSyllableDraft(e.target.value)}
                     onBlur={() => commitSyllable(false)}
                     onKeyDown={(e) => {
-                      if (e.key === "Tab") { e.preventDefault(); commitSyllable(true); }
+                      if (e.key === "Tab" || e.key === " ") {
+                        e.preventDefault(); commitSyllable(true);
+                      }
                     }}
-                    placeholder="scrie silaba, Enter = următoarea neumă"
-                    aria-label="Silaba de sub neuma selectată; Enter trece la următoarea neumă"
+                    placeholder="scrie silaba, Enter/Space = următoarea neumă"
+                    aria-label="Silaba de sub neuma selectată; Enter sau Space trece la următoarea neumă care acceptă silabă"
                     className="font-greek min-w-0 flex-1 bg-transparent text-[15px] text-[var(--paper-ink)] outline-none" />
                 </label>
                 <button type="submit"
@@ -7995,6 +8107,12 @@ function LearningPanel({ state, martyriaReport, onVerify, currentDocumentId, onS
           învățare adaugă preferințele tale concrete: unde miști neumele, cum le așezi și ce ceri.
           Reglajul fin sus/jos se salvează în document, în exportul .byzx (câmpul kratimaOffsets)
           și în editorul local din workspace.
+        </p>
+        <p className="mt-1">
+          Acceptarea silabei pe neuma selectată, ca în Neanes: Shift+7 acceptă silaba,
+          Shift+8 doar melismă, Shift+9 implicit, Shift+0 fără silabă. Fluxul silabelor
+          (Enter/Space în câmpul Silabă) sare neumele care nu primesc silabă nouă;
+          setarea se salvează în document și în .byzx (acceptsLyrics).
         </p>
       </section>
     </div>
