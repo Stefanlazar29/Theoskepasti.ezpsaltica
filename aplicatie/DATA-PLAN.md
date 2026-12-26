@@ -476,3 +476,34 @@ verificate de Stefan, și e etichetată distinct (`scoreKind`).
   `kratima-antrenare-subagenti`, iar modelul local Qwen pipeline-ul de
   noapte `kratima-qwen-noapte`. PDF-ul se generează client-side pe canvas
   (200 dpi) din paginația curentă, fără sursă externă.
+
+## Numere de măsură + curriculum programare + acordul creatorului (26 decembrie 2026)
+
+- Numerele de măsură verificate în documentația oficială Neanes
+  (https://neanes.github.io/neanes/guide/writing-music.html — controlul
+  Measure Number lângă bară, deasupra muzicii, aceeași alegere îl scoate;
+  https://neanes.github.io/neanes/guide/keyboard.html — Measure Numbers
+  2–8 pe tastele 2–8) și în sursa oficială github.com/neanes/neanes
+  (citită ca text): enum `MeasureNumber` Two…Twelve, câmpul .byzx
+  `measureNumber` pe Note + `measureNumberOffsetX/Y`; tastatura actuală
+  are și 9 (Digit9) și 10/11/12 (Digit1 ciclat) — implementat ca în
+  sursă, nu doar 2–8 ca în documentație. Glifele din cmap-ul fontului
+  încorporat (fontTools): measureNumber2–8 = U+E220–U+E226, avans zero,
+  cerneală x ±0,10em, y 0,65–0,96em; 9–12 fără glifă → text, cum face
+  Neanes actual (beat numbers sunt text). Niciun număr de măsură în
+  fișierele .byzx ale lui Stefan din seed (verificat) — importul păstrează
+  valorile cunoscute și brute necunoscute, editabile în Properties.
+- Curriculum de programare pentru modelul local (cererea lui Stefan):
+  10 limbaje în `server/src/codeCurriculum.ts`, concepte + exemplu din
+  codul Kratima + exerciții cu evaluare deterministă măsurată per limbaj;
+  lecțiile subsetului de noapte (2 limbaje/noapte, rotație) intră prin
+  ciclul de antrenare în `agent_memory` (agent `programare-model-local`),
+  de unde călătoresc în copia locală `invatare/memorie-activa/`.
+- Acces controlat la cod: propunerile (model local / Stefan din chat, cu
+  contextul selecției/partiturii) stau în coada Administratorului cu
+  diff, teste, scor înainte/după; aplicarea cere acordul creatorului
+  verificat (`ctx.viewer.isOwner`, Aprobă/Respinge în Dezvoltator);
+  aprobat → raport de aprobare + commit automat cu SHA înregistrat de
+  ciclul orar în librăria de patch-uri (`getPatchLibrary`, vizibilă în
+  Dezvoltator, răspuns în chat la „rezultat cod”); respins → lecție în
+  memoria activă. Mașina de stări nu permite ocolirea acordului.

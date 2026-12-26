@@ -60,6 +60,8 @@ import {
   presentOffsetTargets, signPlacement,
   stepFrequency, timeGlyph, vocalGlyph, INTERVAL, noteStep,
   ACCEPTS_LYRICS_LABEL, effectiveAcceptsLyrics, nextSyllableIndex,
+  MEASURE_NUMBERS, measureNumberGlyph, measureNumberLabel,
+  measureNumberText, nextMeasureNumber,
   type AcceptsLyrics,
   type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
@@ -280,7 +282,7 @@ function presetDescriptorFor(
 function elementLabel(el: ScoreElement | undefined): string {
   if (!el) return "—";
   if (el.type === "note") {
-    return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""}`;
+    return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""}${el.measureNumber ? ` (${measureNumberLabel(el.measureNumber)})` : ""}`;
   }
   if (el.type === "martyria") return `martirie ${el.note ?? "Pa"}`;
   if (el.type === "modekey") return `martirie inițială ${el.content ?? ""}`;
@@ -331,6 +333,7 @@ const FIELD_LABELS: Record<string, string> = {
   breath: "respirația", lineBreak: "capătul de rând", melisma: "melisma",
   hyphen: "cratima", uncertain: "marcajul nesigur", note: "nota",
   acceptsLyrics: "acceptarea silabei",
+  measureNumber: "numărul de măsură",
   content: "conținutul", rootSign: "semnul de rădăcină",
 };
 const SIGN_FIELDS = new Set([
@@ -348,6 +351,9 @@ function fieldValueText(field: string, value: unknown): string {
   if (field === "q") return neumeName(String(value));
   if (field === "acceptsLyrics") {
     return ACCEPTS_LYRICS_LABEL[value as AcceptsLyrics] ?? String(value);
+  }
+  if (field === "measureNumber") {
+    return measureNumberText(String(value));
   }
   return String(value);
 }
@@ -1060,8 +1066,10 @@ function Editor({ state, docData, onSelectDocument }: {
   // butoane noi; implicitul nu se anunță.
   const singleAccepts = selection && selection.start === selection.end
     ? elements[selection.start]?.acceptsLyrics : undefined;
+  const singleMeasure = selection && selection.start === selection.end
+    ? elements[selection.start]?.measureNumber : undefined;
   const selectionLabel = selection
-    ? `Selecție: ${selectedNotes.length} neume${selectionLyrics ? ` — «${selectionLyrics}»` : ""}${singleAccepts ? ` · silabă: ${ACCEPTS_LYRICS_LABEL[singleAccepts]}` : ""}`
+    ? `Selecție: ${selectedNotes.length} neume${selectionLyrics ? ` — «${selectionLyrics}»` : ""}${singleAccepts ? ` · silabă: ${ACCEPTS_LYRICS_LABEL[singleAccepts]}` : ""}${singleMeasure ? ` · ${measureNumberLabel(singleMeasure)}` : ""}`
     : "";
   const selectionDetail = selectedNotes
     .map(({ el }) => `${neumeName(el.q)}${el.lyrics ? `:${el.lyrics}` : ""}${el.ison ? ` (ison ${el.ison})` : ""}${el.gorgon ? " +gorgon" : ""}${el.time ? " +klasma" : ""}${el.uncertain ? " [nesigur]" : ""}`)
@@ -1885,6 +1893,29 @@ function Editor({ state, docData, onSelectDocument }: {
         : value === "No"
           ? "Neuma nu acceptă silabă (Shift+0) — fluxul silabelor o sare. Undo anulează."
           : "Acceptarea silabei a revenit la implicit (Shift+9). Undo anulează.");
+  };
+
+  // Numărul de măsură pe neuma selectată, ca în Neanes: cifra simplă
+  // 2–9 pune numărul deasupra neumei, aceeași cifră îl scoate, altă
+  // cifră îl înlocuiește; 1 ciclează 10→11→12→scos. Editare normală:
+  // Undo/Redo, salvare în document, .byzx (measureNumber), PDF și
+  // copia locală. Fără butoane noi în față: din Properties (în spate)
+  // se alege/scoate și se reglează deplasarea.
+  const applyMeasureNumber = (digit: string) => {
+    if (!selection || selection.start !== selection.end
+      || elements[selection.start]?.type !== "note") {
+      setNotice("Selectează mai întâi o singură neumă, apoi apasă cifra 2–9 pentru numărul de măsură deasupra ei (1 pentru 10/11/12; aceeași cifră îl scoate).");
+      return;
+    }
+    const index = selection.start;
+    const el = elements[index];
+    if (!el) return;
+    const next = nextMeasureNumber(el.measureNumber, digit);
+    updateElements(elements.map((item, i) => i === index
+      ? { ...item, measureNumber: next } : item));
+    setNotice(next
+      ? `${measureNumberLabel(next)[0]?.toUpperCase()}${measureNumberLabel(next).slice(1)} deasupra neumei selectate. Aceeași cifră îl scoate; Undo anulează.`
+      : "Numărul de măsură a fost scos. Undo îl aduce înapoi.");
   };
 
   // Ștergerea, ca în Neanes: Delete/butonul Șterge scot elementul (sau
@@ -3180,17 +3211,18 @@ function Editor({ state, docData, onSelectDocument }: {
     const clean = request.trim();
     if (clean.length < 3) {
       return "Scrie ce să schimbe codul, de pildă: „propune cod: buton de repetare a frazei”. "
-        + "Propunerea intră în coadă: ramură, teste și măsurare întâi, commit automat doar după verificare.";
+        + "Propunerea intră în coada Administratorului cu diff, teste și scor; aplicarea cere acordul creatorului (Aprobă/Respinge în Dezvoltator), nimic nu se aplică singur.";
     }
     try {
       const result = await api.proposeCodePatch({
-        title: clean.slice(0, 240), body: clean,
+        title: clean.slice(0, 240), body: clean, origin: "stefan",
+        context: `Document: ${title}; glas: ${modeVariant.label}; ${selectionLabel || "fără selecție"}${selectionDetail ? `; selecție: ${selectionDetail.slice(0, 500)}` : ""}`,
       });
       void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
-      return `**Propunere de cod în coadă** (#${result.id}): „${clean.slice(0, 160)}”. `
-        + "Administratorul o implementează pe ramură la ciclul orar, o testează și o măsoară; "
-        + "commitul automat vine doar după verificare — producția nu se modifică netestat. "
-        + "Starea se vede în Dezvoltator.";
+      return `**Cerere de programare înregistrată** (#${result.id}): „${clean.slice(0, 160)}”, cu contextul selecției/partiturii. `
+        + "Da, mă conectez la librăria de patch-uri: cererea e în coada Administratorului, așteaptă acordul creatorului în Dezvoltator (diff, teste și scor înainte/după); "
+        + "aprobat, ciclul orar corectează codul, testează, măsoară și face commit automat cu raport (SHA) în librărie. "
+        + "Întreabă „rezultat cod” pentru starea și rezultatul. Corecțiile pe partitură rămân sugestii galbene cu confirmarea ta.";
     } catch {
       return "Nu am putut pune propunerea de cod în coadă acum; mai încearcă o dată.";
     }
@@ -3199,21 +3231,36 @@ function Editor({ state, docData, onSelectDocument }: {
     let proposalsText = "";
     try {
       const { proposals } = await api.getCodeProposals({});
-      const queued = proposals.filter((item) => item.status === "in_coada").length;
+      const queued = proposals.filter((item) => item.status === "in_coada" || item.status === "asteapta_acord").length;
       proposalsText = proposals.length
         ? ` Propuneri de cod: ${proposals.length} (${queued} în coadă; ultima: „${proposals[0]?.title}” — ${proposals[0]?.status}).`
         : " Nicio propunere de cod în coadă încă.";
     } catch { proposalsText = ""; }
     return "**Agentul Administrator** lucrează în spate, pe profilul "
-      + `${modelProfileLabel(modelProfile)}: scrie codul softului pe ramură (teste + măsurare, `
-      + "commit automat doar după verificare), aliniază și paginează, imprimă PDF, "
+      + `${modelProfileLabel(modelProfile)}: propune cod cu diff, teste și scor înainte/după, `
+      + "aplicat doar cu acordul creatorului (Aprobă/Respinge în Dezvoltator), aliniază și paginează, imprimă PDF, "
       + "se antrenează (cicluri simultane la 30 de minute, memorie activă) și antrenează "
-      + "modelul local Qwen (date, LoRA de noapte, evaluare pe test, GGUF/llama.cpp)."
+      + "modelul local Qwen (date, LoRA de noapte, evaluare pe test, GGUF/llama.cpp) și îl învață programare (10 limbaje, subseturi de noapte, exerciții măsurate)."
       + proposalsText
       + " Comenzi simple aici: „aliniază”, „paginează”, „gata de tipar”, „imprimă PDF”, "
       + "„antrenează”, „model local”, „propune cod: …”.";
   };
 
+  const patchLibraryStatus = async (): Promise<string> => {
+    try {
+      const library = await api.getPatchLibrary({});
+      const lines = library.entries.slice(0, 5).map((entry) =>
+        `• #${entry.id} „${entry.title.slice(0, 90)}” — ${entry.status}`
+        + `${entry.sha ? `, commit ${entry.sha.slice(0, 12)}` : ""}`
+        + `${entry.scoreBefore !== null || entry.scoreAfter !== null ? `, scor ${entry.scoreBefore ?? "nemăsurat"}% → ${entry.scoreAfter ?? "nemăsurat"}%` : ""}`
+        + `${entry.report ? ` — ${entry.report.slice(0, 160)}` : ""}`);
+      return `**${library.summary}**`
+        + (lines.length ? `\n${lines.join("\n")}` : "")
+        + "\nIstoricul complet (cerere, context, diff, teste, scor, aprobare, SHA) e în Dezvoltator, în librăria de patch-uri.";
+    } catch {
+      return "Nu am putut citi librăria de patch-uri acum; coada rămâne în Dezvoltator.";
+    }
+  };
   const scrollScoreBy = (direction: 1 | -1) => {
     const container = scoreScrollRef.current;
     if (container && container.scrollHeight > container.clientHeight + 4) {
@@ -3330,7 +3377,9 @@ function Editor({ state, docData, onSelectDocument }: {
       const byCode: Record<string, string> = {
         Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/",
         Equal: "=", BracketLeft: "[", BracketRight: "]",
-        Digit7: "7", Digit8: "8", Digit9: "9",
+        Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4",
+        Digit5: "5", Digit6: "6", Digit7: "7", Digit8: "8",
+        Digit9: "9", Digit0: "0",
       };
       return byCode[event.code] ?? event.key.toLowerCase();
     };
@@ -3358,6 +3407,9 @@ function Editor({ state, docData, onSelectDocument }: {
           } else setNotice("Selectează mai întâi o neumă, apoi apasă G pentru gorgon.");
           return;
         }
+        case "measureNumber":
+          applyMeasureNumber(action.digit);
+          return;
         case "ison":
           if (single?.type === "note") {
             patchSelected({ ison: action.note ?? undefined });
@@ -5572,7 +5624,7 @@ function Editor({ state, docData, onSelectDocument }: {
                 onExportPdf={exportPdf}
                 onTrainNow={trainNow}
                 onLocalModelStatus={localModelStatus}
-                onProposeCode={proposeCode}
+                onProposeCode={proposeCode} onPatchLibrary={patchLibraryStatus}
                 onAdminAgentStatus={adminAgentStatus}
                 onCorrectScore={correctScoreAsAdmin}
                 onCorrectText={correctTextAsAdmin}
@@ -5662,6 +5714,37 @@ function Editor({ state, docData, onSelectDocument }: {
 function MartyriaRootOnly({ rootSign }: { rootSign: string }) {
   const normalized = normalizeRootSignName(rootSign) ?? "Alpha";
   return <>{MARTYRIA_ROOT_GLYPH[normalized] ?? MARTYRIA_ROOT_GLYPH.Alpha}</>;
+}
+
+// Numărul de măsură deasupra neumei, ca în Neanes: glifa fontului
+// pentru 2–8 (avans zero, cerneală 0,65–0,96em), text pentru 9–12
+// și pentru valorile brute din fișier. Stă sus-stânga, lângă bară,
+// ca să nu acopere gorgonul/fthora de pe componenta purtătoare;
+// deplasarea manuală Neanes (em) se respectă.
+function MeasureNumberMark({ el }: { el: ScoreElement }) {
+  if (!el.measureNumber) return null;
+  const glyph = measureNumberGlyph(el.measureNumber);
+  const dx = el.measureNumberOffsetX ?? 0;
+  const dy = el.measureNumberOffsetY ?? 0;
+  const transform = dx || dy
+    ? `translate(calc(var(--neume-size, 34px) * ${dx}), calc(var(--neume-size, 34px) * ${dy}))`
+    : undefined;
+  return (
+    <span className="neume-overlay text-black" aria-hidden
+      style={{ left: "14%", transform }}>
+      {glyph ?? (
+        <span className="font-ui font-bold"
+          style={{
+            fontSize: "calc(var(--neume-size, 34px) * 0.42)",
+            lineHeight: 1,
+            display: "inline-block",
+            transform: "translate(-50%, -2.05em)",
+          }}>
+          {measureNumberText(el.measureNumber)}
+        </span>
+      )}
+    </span>
+  );
 }
 
 const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, martyriaBad, flagged, issueBad, showSuggestions, proposedSyllable, onTap, onHover, onHoverEnd }: {
@@ -5843,6 +5926,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
             transform: offsetTransform(el.offsets?.base),
           }}>
           {GLYPH[el.q ?? ""] ?? "?"}
+          <MeasureNumberMark el={el} />
         </span>
         <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
       </button>
@@ -5860,7 +5944,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") onHover?.(index); }}
       onPointerLeave={() => onHoverEnd?.()}
-      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
+      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.measureNumber ? `, ${measureNumberLabel(el.measureNumber)}` : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
       title={`${neumeName(el.q)}${el.uncertain ? " — nesigur, de verificat" : ""}${flagged ? " — steguleț galben: sugestie, selectează și opțiunile apar în chat" : ""}`}
       className={`note-cell${boxed} ${selected ? "selected" : ""}${bad} ${showSuggestions && el.uncertain ? "uncertain" : ""} ${proposedSyllable !== undefined ? "proposed" : ""}`}>
       {flagMark}
@@ -5883,6 +5967,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           style={{ transform: offsetTransform(el.offsets?.base) }}>
           {GLYPH[el.q ?? ""] ?? "?"}
         </span>
+        <MeasureNumberMark el={el} />
         {el.ison && (
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
             style={{ transform: lift(el.offsets?.ison, place.isonLiftEm) }}>
@@ -5990,7 +6075,7 @@ function TranscribeProgress() {
 // martirii, preseturi, corecții de reguli) se execută instant în cod,
 // fără să treacă prin model — modelul doar explică. Răspunsurile lungi
 // arată progresul pe etape, cu procent, până la 100%.
-function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onFormatScore, onExportPdf, onTrainNow, onLocalModelStatus, onProposeCode, onAdminAgentStatus, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
+function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDetail, selectionLyrics, selectedNotes, mode, modeLabel, computedNoteName, expanded, onExpand, canNudge, onNudge, onApplyWholeScore, onPlaceCorpus, corpusCount, theoryRules, confirmedPresets, onOpenLocalModel, onVerifyMartyriae, adminPerms, onAdminPermsChange, modelProfile, onModelProfileChange, showChatSettings, onCloseChatSettings, learningEventsCount, pendingStudentLabel, onApplyStudentProposal, onOpenFigurine, onSetJustify, onFormatScore, onExportPdf, onTrainNow, onLocalModelStatus, onProposeCode, onPatchLibrary, onAdminAgentStatus, onCorrectScore, onCorrectText, martyriaProposalCount, onApplyMartyriae, analysisSuggestions, onRunAnalysis, onOpenIssues, chatNotice, correctionSuggestions, suggestionsOpen, onToggleSuggestions, selectedIndex, onCorrectAll, onOpenChatSettings, onApplySuggestion, onSelectSuggestion, onStartVideo, canUndo, onUndo, onProposal, onNotice }: {
   docId: number;
   docTitle: string;
   initialChat: DocData["chat"];
@@ -6028,6 +6113,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   onTrainNow: () => Promise<string>;
   onLocalModelStatus: () => string;
   onProposeCode: (request: string) => Promise<string>;
+  onPatchLibrary: () => Promise<string>;
   onAdminAgentStatus: () => Promise<string>;
   onCorrectScore: () => string;
   onCorrectText: () => string;
@@ -6494,8 +6580,17 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         ? trimmed.replace(/^(propune cod|scrie cod(ul)?( pentru)?)\s*/i, "")
         : trimmed.replace(/^[^:]*:\s*/, "");
       void runStaged(trimmed,
-        ["Pun propunerea în coada Administratorului", "Ramură, teste și măsurare la ciclul orar", "Commit doar după verificare"],
+        ["Pun propunerea în coada Administratorului", "Diff, teste și scor înainte/după", "Aplicare doar cu acordul creatorului"],
         () => onProposeCode(request));
+      return;
+    }
+    if (plain.includes("rezultat cod") || plain.includes("librarie patch")
+      || plain.includes("libraria de patch") || plain.includes("stare cod")
+      || plain.includes("patch-uri") || plain.includes("patchuri")) {
+      setInput("");
+      void runStaged(trimmed,
+        ["Citesc librăria de patch-uri", "Cereri, aprobări, commituri și scoruri", "Raportez rezultatul"],
+        onPatchLibrary);
       return;
     }
     if (plain.includes("agent administrator")
@@ -8280,6 +8375,12 @@ function LearningPanel({ state, martyriaReport, onVerify, currentDocumentId, onS
           (Enter/Space în câmpul Silabă) sare neumele care nu primesc silabă nouă;
           setarea se salvează în document și în .byzx (acceptsLyrics).
         </p>
+        <p className="mt-1">
+          Numărul de măsură deasupra neumei selectate, ca în Neanes: cifrele 2–9 îl pun,
+          aceeași cifră îl scoate, 1 ciclează 10/11/12. Se salvează în document și în
+          .byzx (measureNumber, cu deplasările measureNumberOffsetX/Y) și apare în PDF;
+          din Properties (în spate) se alege și se reglează.
+        </p>
       </section>
     </div>
   );
@@ -8365,6 +8466,38 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                   </select>
                 </label>
               ))}
+            <label className="text-xs">Număr de măsură (deasupra neumei, ca în Neanes; tastele 2–9, 1 pentru 10/11/12)
+              <select aria-label="Numărul de măsură (Properties)" value={el.measureNumber ?? ""}
+                onChange={(e) => onPatch(start, { measureNumber: e.target.value || undefined })}
+                className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                <option value="">— niciunul —</option>
+                {MEASURE_NUMBERS.map((item) => (
+                  <option key={item.value} value={item.value}>{item.beats}</option>
+                ))}
+                {el.measureNumber && !MEASURE_NUMBERS.some((item) => item.value === el.measureNumber) && (
+                  <option value={el.measureNumber}>{el.measureNumber} (valoare din fișier, păstrată brut)</option>
+                )}
+              </select>
+            </label>
+            {el.measureNumber && (
+              <div className="grid grid-cols-2 gap-1 text-xs">
+                {([
+                  ["Deplasare număr X (em)", "measureNumberOffsetX", el.measureNumberOffsetX],
+                  ["Deplasare număr Y (em)", "measureNumberOffsetY", el.measureNumberOffsetY],
+                ] as Array<[string, "measureNumberOffsetX" | "measureNumberOffsetY", number | undefined]>)
+                  .map(([label, field, value]) => (
+                    <label key={field}>{label}
+                      <input aria-label={`${label} (Properties)`} type="number" step="0.05" min="-2" max="2"
+                        value={value ?? ""}
+                        placeholder="automat"
+                        onChange={(e) => onPatch(start, {
+                          [field]: e.target.value === "" ? undefined : Number(e.target.value),
+                        } as Partial<ScoreElement>)}
+                        className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5" />
+                    </label>
+                  ))}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-1 text-xs">
               {([
                 ["Vareia", !!el.vareia, { vareia: !el.vareia }],

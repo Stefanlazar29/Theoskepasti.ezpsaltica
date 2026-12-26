@@ -43,6 +43,21 @@ export type ScoreElement = {
   // lipsa câmpului = Default, ca în fișierele .byzx (Neanes nu scrie
   // Default) și în documentele vechi, fără câmp.
   acceptsLyrics?: AcceptsLyrics;
+  // Numărul de măsură (beat number) deasupra neumei, ca în Neanes:
+  // câmpul .byzx e `measureNumber` pe elementul Note, cu valorile
+  // "Two"…"Twelve" (enum MeasureNumber din sursa Neanes). Documentația
+  // publică listează 2–8 (tastele 2–8); sursa actuală are și 9 (tasta
+  // 9) și 10/11/12 (tasta 1, ciclată). Fontul încorporat are glifele
+  // measureNumber2–8 (U+E220–U+E226, avans zero, cerneală
+  // y 0,65–0,96em, x ±0,10em — măsurat în cmap/hmtx/CFF); 9–12 se
+  // desenează ca text, cum face Neanes actual (beat numbers sunt
+  // text). O valoare necunoscută din fișier se păstrează brut, ca să
+  // nu se piardă la dus-întors, și se arată/editază în Properties.
+  measureNumber?: string;
+  // Deplasarea manuală a numărului, în em, ca în Neanes
+  // (measureNumberOffsetX/Y în .byzx). Lipsa = poziția automată.
+  measureNumberOffsetX?: number;
+  measureNumberOffsetY?: number;
   // Capătul rândului din sursă (transcriere) sau al frazei: marcaj de
   // structură, NU rupe rândul în paginație — ca în Neanes, rândurile se
   // calculează din setările de pagină și curg continuu.
@@ -100,6 +115,78 @@ export function cleanAcceptsLyrics(
 ): AcceptsLyrics | undefined {
   return value === "Yes" || value === "No" || value === "MelismaOnly"
     ? value : undefined;
+}
+
+// Numerele de măsură Neanes: numele din .byzx → cifra arătată.
+// Ordinea e cea din meniul Neanes (toolbar, lângă bară).
+export const MEASURE_NUMBERS: Array<{ value: string; beats: number }> = [
+  { value: "Two", beats: 2 }, { value: "Three", beats: 3 },
+  { value: "Four", beats: 4 }, { value: "Five", beats: 5 },
+  { value: "Six", beats: 6 }, { value: "Seven", beats: 7 },
+  { value: "Eight", beats: 8 }, { value: "Nine", beats: 9 },
+  { value: "Ten", beats: 10 }, { value: "Eleven", beats: 11 },
+  { value: "Twelve", beats: 12 },
+];
+
+export function measureNumberBeats(
+  value: string | undefined,
+): number | undefined {
+  return MEASURE_NUMBERS.find((item) => item.value === value)?.beats;
+}
+
+// Eticheta românească; valoarea brută necunoscută se arată ca atare.
+export function measureNumberLabel(value: string | undefined): string {
+  const beats = measureNumberBeats(value);
+  return beats ? `număr de măsură ${beats}` : `număr de măsură „${value ?? ""}”`;
+}
+
+// Glifa din fontul Neanes încorporat pentru 2–8 (measureNumber2–8,
+// U+E220–U+E226); 9–12 și valorile brute nu au glifă → text.
+export function measureNumberGlyph(
+  value: string | undefined,
+): string | undefined {
+  const beats = measureNumberBeats(value);
+  return beats && beats >= 2 && beats <= 8
+    ? String.fromCodePoint(0xe220 + beats - 2) : undefined;
+}
+
+// Textul desenat când nu e glifă: cifra (9–12) sau valoarea brută.
+export function measureNumberText(value: string | undefined): string {
+  const beats = measureNumberBeats(value);
+  return beats ? String(beats) : (value ?? "");
+}
+
+// Curăță valoarea venită din document/fișier: numele Neanes rămân,
+// orice alt șir nevid se păstrează brut (fallback editabil), restul
+// dispare. Nu se inventează numere.
+export function cleanMeasureNumber(
+  value: unknown,
+): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, 40) : undefined;
+}
+
+export function cleanMeasureOffset(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.min(2, Math.max(-2, value)) : undefined;
+}
+
+// Apăsarea tastei de număr, ca în Neanes: aceeași cifră scoate
+// numărul, altă cifră îl înlocuiește; tasta 1 ciclează 10→11→12→scos.
+export function nextMeasureNumber(
+  current: string | undefined, digit: string,
+): string | undefined {
+  if (digit === "1") {
+    if (current === "Ten") return "Eleven";
+    if (current === "Eleven") return "Twelve";
+    if (current === "Twelve") return undefined;
+    return "Ten";
+  }
+  const target = MEASURE_NUMBERS.find(
+    (item) => String(item.beats) === digit)?.value;
+  if (!target) return current;
+  return current === target ? undefined : target;
 }
 
 export function effectiveAcceptsLyrics(
@@ -1031,6 +1118,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     return {
       ...el,
       acceptsLyrics: undefined,
+      measureNumber: undefined,
+      measureNumberOffsetX: undefined,
+      measureNumberOffsetY: undefined,
       note: canonicalNoteName(el.note),
       rootSign: normalizeRootSignName(el.rootSign),
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
@@ -1044,6 +1134,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     // Doar valorile Neanes rămân; Default/valori străine = fără
     // suprascriere, ca documentele vechi să nu se strice.
     acceptsLyrics: cleanAcceptsLyrics(el.acceptsLyrics),
+    measureNumber: cleanMeasureNumber(el.measureNumber),
+    measureNumberOffsetX: cleanMeasureOffset(el.measureNumberOffsetX),
+    measureNumberOffsetY: cleanMeasureOffset(el.measureNumberOffsetY),
     ison: canonicalNoteName(el.ison),
     gorgon: canonicalGorgon(el.gorgon),
     time: canonicalTime(el.time),
@@ -1655,7 +1748,15 @@ export function elementWidthEm(el: ScoreElement): number {
       return Math.max(advance + 0.22, 0.6);
     }
     const syllable = (el.lyrics ?? "").length * 0.3;
-    return Math.max(advance + 0.22, 1.05, syllable);
+    // Numărul de măsură: glifa 2–8 are avans zero și cerneală
+    // ±0,10em în jurul originii; textul 9–12/brut e mai lat.
+    // Lățimea reală a cernelii intră în paginație, fără a lărgi
+    // căsuța peste minimul ei când numărul încape înăuntru.
+    const measureInk = el.measureNumber
+      ? (measureNumberGlyph(el.measureNumber)
+        ? 0.2 : measureNumberText(el.measureNumber).length * 0.22) + 0.22
+      : 0;
+    return Math.max(advance + 0.22, 1.05, syllable, measureInk);
   }
   if (el.type === "martyria") return 0.85;
   if (el.type === "barline") return 0.62;
@@ -1907,6 +2008,14 @@ export function elementsToByzx(
       // Acceptarea silabei, câmpul Neanes: se scrie doar suprascrierea
       // (Yes/MelismaOnly/No); Default lipsește, ca în Neanes.
       if (el.acceptsLyrics) base.acceptsLyrics = el.acceptsLyrics;
+      // Numărul de măsură, câmpurile Neanes exacte pe Note.
+      if (el.measureNumber) base.measureNumber = el.measureNumber;
+      if (el.measureNumberOffsetX !== undefined) {
+        base.measureNumberOffsetX = el.measureNumberOffsetX;
+      }
+      if (el.measureNumberOffsetY !== undefined) {
+        base.measureNumberOffsetY = el.measureNumberOffsetY;
+      }
       if (el.ison) base.ison = `Ison.${el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison}`;
       if (el.gorgon) base.gorgonNeume = GORGON_TO_BYZX[el.gorgon] ?? el.gorgon;
       if (el.time) base.timeNeume = TIME_TO_BYZX[el.time] ?? el.time;
@@ -2120,6 +2229,8 @@ function byztexToStaff(data: Record<string, unknown>): {
           else el.isMelisma = true;
           const accepts = cleanAcceptsLyrics(raw.acceptsLyrics);
           if (accepts) el.acceptsLyrics = accepts;
+          const measure = cleanMeasureNumber(raw.measureNumber);
+          if (measure) el.measureNumber = measure;
           const gorgon = String(raw.gorgon ?? "");
           if (gorgon) {
             el.gorgonNeume = /^gorgonBelow/.test(gorgon) ? "Gorgon_Bottom"
@@ -2306,6 +2417,11 @@ export function parseByzx(text: string): {
       // Suprascrierea acceptării silabei din fișier (Yes/MelismaOnly/
       // No); Default sau lipsa ei = comportamentul implicit.
       el.acceptsLyrics = cleanAcceptsLyrics(e.acceptsLyrics);
+      // Numărul de măsură din fișier (Two…Twelve sau brut necunoscut,
+      // păstrat ca să nu se piardă), cu deplasările lui Neanes.
+      el.measureNumber = cleanMeasureNumber(e.measureNumber);
+      el.measureNumberOffsetX = cleanMeasureOffset(e.measureNumberOffsetX);
+      el.measureNumberOffsetY = cleanMeasureOffset(e.measureNumberOffsetY);
     } else if (type === "Martyria") {
       el.type = "martyria";
       const rawNote = String(e.note ?? "Pa");

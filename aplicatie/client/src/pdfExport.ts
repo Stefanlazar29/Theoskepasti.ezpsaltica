@@ -7,7 +7,8 @@
 import {
   BARLINE_GLYPH, GLYPH, ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH,
   SYMBOL_GLYPH, accidentalGlyph, elementWidthEm, fthoraGlyph,
-  gorgonGlyph, lineWidthEm, pageDimensionsMm, signPlacement, timeGlyph,
+  gorgonGlyph, lineWidthEm, measureNumberGlyph, measureNumberText,
+  pageDimensionsMm, signPlacement, timeGlyph,
   vocalGlyph,
   type PageSetup, type ScoreElement,
 } from "./neumes";
@@ -166,6 +167,21 @@ async function pageJpeg(
           if (vocal) {
             drawGlyph(vocal, at(place.vocalX), baseline,
               el.vocal?.startsWith("Heteron") ? RUBRIC : INK);
+          }
+          // Numărul de măsură, ca pe ecran: glifa 2–8 sus-stânga,
+          // text pentru 9–12/brut, cu deplasarea Neanes (em).
+          if (el.measureNumber) {
+            const mx = at(14) + emPx * (el.measureNumberOffsetX ?? 0);
+            const my = baseline + emPx * (el.measureNumberOffsetY ?? 0);
+            const measureGlyph = measureNumberGlyph(el.measureNumber);
+            if (measureGlyph) {
+              drawGlyph(measureGlyph, mx, my, INK);
+            } else {
+              ctx.fillStyle = INK;
+              ctx.font = `bold ${Math.round(emPx * 0.42)}px Georgia, serif`;
+              ctx.textAlign = "center";
+              ctx.fillText(measureNumberText(el.measureNumber), mx, my - emPx * 0.65);
+            }
           }
           if (el.breath) drawGlyph(MODIFIER_GLYPH.breath, glyphX + emPx * 0.95, baseline, INK);
           if (el.stavros) drawGlyph(MODIFIER_GLYPH.stavros, glyphX + emPx * 0.95, baseline, INK);

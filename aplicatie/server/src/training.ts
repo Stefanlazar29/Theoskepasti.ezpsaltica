@@ -43,6 +43,7 @@ import familySvgData3 from "./family-svg-data-3.json";
 import familySvgData4 from "./family-svg-data-4.json";
 import readingDatasetData from "./reading-dataset-data.json";
 import { pdfContracts } from "@space/privileged";
+import { ensureCodeCurriculum } from "./codeCurriculum";
 
 export const AGENT_ROSTER = [
   // Scriere / eficiență — servesc direct paleta și sugestiile discrete.
@@ -3227,6 +3228,9 @@ async function runTrainingCycleNow(
   readingDataset: ReadingDatasetImportResult;
 }> {
   await installTrainingSources(ctx);
+  // Curriculumul de programare al modelului local intră în același
+  // ciclu, pe subsetul nopții (2 din 10 limbaje, rotație), idempotent.
+  await ensureCodeCurriculum(ctx).catch(() => 0);
   await evaluateAgents(ctx);
   // Cele patru familii intră în același ciclu, fără aprobare, înaintea
   // snapshotului: pistele văd paginile/articolele/scorurile deja la zi.

@@ -18,6 +18,7 @@ export type KeyboardAction =
   | { kind: "symbol"; content: string }
   | { kind: "barline"; content: string }
   | { kind: "martyriaScale"; scale: string }
+  | { kind: "measureNumber"; digit: string }
   | { kind: "klasma" }
   | { kind: "gorgon" }
   | { kind: "repeat" };
@@ -111,6 +112,14 @@ export function keyboardAction(
     // în cele 8.814 note Neanes ale lui Stefan).
     if (k === "q" && !shift) return { kind: "repeat" };
     if (k === "b" && !shift) return mod("time", "Apli", "apli (dedesubt)");
+    // Numerele de măsură, ca în Neanes (Measure Numbers): cifrele
+    // simple 2–9 pun/scot numărul deasupra neumei selectate, 1
+    // ciclează 10→11→12→scos (sursa Neanes actuală; documentația
+    // publică listează 2–8). Poziții fizice Digit1–Digit9, mapate
+    // în App. Shift+cifră rămâne acceptarea silabei (Shift+7…0).
+    if (!shift && /^[1-9]$/.test(k)) {
+      return { kind: "measureNumber", digit: k };
+    }
     const q = shift ? BASE_SHIFT[k] : BASE[k];
     return q ? neume(q) : null;
   }

@@ -19,6 +19,9 @@ import {
   importLiturgyExamples, importLiturgyBatch,
   importTheoreticonAssets, theoreticonAssets,
 } from "./training";
+import {
+  CODE_CURRICULUM, ensureCodeCurriculum, scoreExercise, tonightSubset,
+} from "./codeCurriculum";
 
 // Toate cele 78 de semne cantitative simple și compuse (ca în paleta
 // editorului), plus stavrosul și respirația ca neume separate
@@ -3321,22 +3324,48 @@ export const Actions = {
   // după verificare; producția nu se modifică netestat. Starea fiecărei
   // propuneri (in_coada / pe_ramura / testat / commit / respins) se
   // vede în Dezvoltator și se raportează în chat.
+  // Agentul Administrator — codul softului, cu acordul creatorului
+  // (cererea lui Stefan, 26 dec 2026): modelul local (și Stefan, din
+  // chat) propune patch-uri în coadă, cu diff vizibil, teste și scor
+  // înainte/după; NIMIC nu se aplică singur în producție. Aplicarea
+  // cere acordul creatorului: butoanele Aprobă/Respinge din
+  // Dezvoltator (decideCodeProposal). Aprobat → intră în coada de
+  // commit a ciclului orar (commit automat + raport, starea se
+  // actualizează prin updateCodeProposal); respins → lecție în
+  // memoria activă, ca modelul să nu mai propună la fel.
   proposeCodePatch: defineAction({
-    description: "Pune în coada agentului Administrator o propunere de patch de cod (cerută de Stefan în chat): ciclul orar o implementează pe ramură, o testează și o măsoară, commit automat doar după verificare.",
+    description: "Pune în coada Administratorului o propunere de patch de cod (de la modelul local sau de la Stefan), cu diff, teste și scor înainte/după; aplicarea cere acordul creatorului, nimic nu se aplică singur.",
     request: z.object({
       title: z.string().trim().min(3).max(240),
       body: z.string().trim().min(3).max(4000),
+      diff: z.string().max(20000).default(""),
+      language: z.string().trim().max(40).default(""),
+      files: z.array(z.string().trim().max(200)).max(30).default([]),
+      testReport: z.string().max(4000).default(""),
+      scoreBefore: z.number().min(0).max(100).nullable().default(null),
+      scoreAfter: z.number().min(0).max(100).nullable().default(null),
+      origin: z.enum(["stefan", "model-local", "administrator"])
+        .default("stefan"),
+      // Contextul cererii din chat: documentul, selecția și glasul,
+      // ca ciclul orar să corecteze codul pe cazul concret.
+      context: z.string().max(2000).default(""),
     }),
     response: z.object({ id: z.number(), status: z.string(), message: z.string() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const now = new Date();
+      const payload = JSON.stringify({
+        body: args.body, diff: args.diff, language: args.language,
+        files: args.files, testReport: args.testReport,
+        scoreBefore: args.scoreBefore, scoreAfter: args.scoreAfter,
+        origin: args.origin, context: args.context,
+      });
       const [inserted] = await db.insert(schema.agentMemory).values({
         agent: "administrator-cod",
         kind: "propunere_cod",
         title: args.title,
-        body: args.body,
-        source: "in_coada",
+        body: payload.slice(0, 30000),
+        source: "asteapta_acord",
         hash: "",
         createdAt: now,
         updatedAt: now,
@@ -3344,18 +3373,24 @@ export const Actions = {
       ctx.invalidateQueries();
       return {
         id: inserted?.id ?? 0,
-        status: "in_coada",
-        message: "Propunerea de cod e în coada Administratorului: ramură, teste și măsurare întâi, commit automat doar după verificare.",
+        status: "asteapta_acord",
+        message: "Propunerea de cod așteaptă acordul creatorului în Dezvoltator (diff, teste și scor vizibile). Nimic nu se aplică singur; aprobat, intră la commit automat cu raport la ciclul orar.",
       };
     },
   }),
 
   getCodeProposals: defineAction({
-    description: "Coada de propuneri de cod a agentului Administrator, cu starea fiecăreia (în coadă, pe ramură, testat, commit, respins), pentru Dezvoltator și raportul din chat.",
+    description: "Coada de propuneri de cod a Administratorului, cu diff, teste, scor înainte/după și starea acordului creatorului, pentru Dezvoltator și raportul din chat.",
     request: z.object({}),
     response: z.object({
       proposals: z.array(z.object({
         id: z.number(), title: z.string(), body: z.string(),
+        diff: z.string(), language: z.string(),
+        files: z.array(z.string()), testReport: z.string(),
+        scoreBefore: z.number().nullable(),
+        scoreAfter: z.number().nullable(),
+        origin: z.string(), context: z.string(),
+        sha: z.string(), decision: z.string(),
         status: z.string(), updatedAt: z.string(),
       })),
     }),
@@ -3366,39 +3401,367 @@ export const Actions = {
         .orderBy(desc(schema.agentMemory.updatedAt)).limit(30);
       return {
         proposals: rows.filter((row) => row.kind === "propunere_cod")
-          .map((row) => ({
-            id: row.id, title: row.title, body: row.body,
-            status: row.source || "in_coada",
-            updatedAt: row.updatedAt.toISOString(),
-          })),
+          .map((row) => {
+            let parsed: Record<string, unknown> = {};
+            try {
+              const value = JSON.parse(row.body) as unknown;
+              if (value && typeof value === "object") {
+                parsed = value as Record<string, unknown>;
+              }
+            } catch { parsed = {}; }
+            const text = (key: string) =>
+              typeof parsed[key] === "string" ? parsed[key] as string : "";
+            const num = (key: string) =>
+              typeof parsed[key] === "number" ? parsed[key] as number : null;
+            return {
+              id: row.id, title: row.title,
+              body: text("body") || row.body,
+              diff: text("diff"), language: text("language"),
+              files: Array.isArray(parsed.files)
+                ? parsed.files.filter((f): f is string =>
+                  typeof f === "string") : [],
+              testReport: text("testReport"),
+              scoreBefore: num("scoreBefore"),
+              scoreAfter: num("scoreAfter"),
+              origin: text("origin") || "stefan",
+              context: text("context"),
+              sha: text("sha"),
+              decision: text("decision"),
+              status: row.source || "asteapta_acord",
+              updatedAt: row.updatedAt.toISOString(),
+            };
+          }),
+      };
+    },
+  }),
+
+  // Acordul creatorului: singura poartă spre aplicare. Doar
+  // propunerile în așteptare pot fi decise; decizia se înregistrează,
+  // respingerea devine lecție în memoria activă a modelului.
+  decideCodeProposal: defineAction({
+    description: "Acordul creatorului (Stefan) pe o propunere de cod: Aprobă o trimite la commit automat cu raport la ciclul orar, Respinge o închide și o scrie ca lecție în memoria activă a modelului local.",
+    request: z.object({
+      id: z.number().int().positive(),
+      decision: z.enum(["aprobat", "respins"]),
+      note: z.string().trim().max(1000).default(""),
+    }),
+    response: z.object({
+      ok: z.boolean(), status: z.string(), message: z.string(),
+    }),
+    async handler(ctx, args) {
+      // Doar creatorul verificat (Stefan, proprietarul spațiului)
+      // poate da acordul; modelul, subagenții și apelurile fără
+      // identitate verificată nu pot aproba în locul lui.
+      if (!ctx.viewer?.isOwner) {
+        return { ok: false, status: "fara_acord",
+          message: "Acordul poate fi dat doar de creator (Stefan), din contul lui. Propunerea rămâne în așteptare." };
+      }
+      const db = ctx.db<typeof schema>();
+      const [row] = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.id, args.id)).limit(1);
+      if (!row || row.agent !== "administrator-cod"
+        || row.kind !== "propunere_cod") {
+        return { ok: false, status: "negasit",
+          message: "Propunerea nu a fost găsită în coadă." };
+      }
+      if (!["asteapta_acord", "in_coada", "pe_ramura", "testat"]
+        .includes(row.source)) {
+        return { ok: false, status: row.source,
+          message: `Propunerea e deja decisă (${row.source}); nu se mai schimbă de aici.` };
+      }
+      const now = new Date();
+      const status = args.decision === "aprobat"
+        ? "aprobat_creator" : "respins";
+      let body = row.body;
+      try {
+        const parsed = JSON.parse(row.body) as Record<string, unknown>;
+        parsed.decision = args.decision;
+        parsed.decisionNote = args.note;
+        parsed.decidedAt = now.toISOString();
+        body = JSON.stringify(parsed).slice(0, 30000);
+      } catch {
+        body = `${row.body}\n[${status}] ${args.note}`.slice(0, 30000);
+      }
+      await db.update(schema.agentMemory).set({
+        source: status, body, updatedAt: now,
+      }).where(eq(schema.agentMemory.id, args.id));
+      if (args.decision === "aprobat") {
+        // Raportul aprobării, verificabil în coadă: ciclul orar ia
+        // propunerea aprobată, o aplică pe ramură, rulează testele,
+        // face commit automat și scrie hash-ul înapoi prin
+        // updateCodeProposal (status commit). Până atunci starea e
+        // aprobat_creator — commitul nu e prezentat ca realizat.
+        await db.insert(schema.agentMemory).values({
+          agent: "administrator-cod",
+          kind: "raport_aprobare_cod",
+          title: `Aprobat de creator: ${row.title}`.slice(0, 240),
+          body: `Propunerea #${row.id} a primit acordul creatorului (Stefan)${args.note ? `: ${args.note}` : ""}. Următorul pas, la ciclul orar: aplicare pe ramură, teste, commit automat și raport cu hash în coadă. Dacă testele cad, propunerea revine cu raport de eșec, fără commit.`,
+          source: "acordul creatorului",
+          hash: `aprobare:${row.id}`,
+          createdAt: now, updatedAt: now,
+        });
+      }
+      if (args.decision === "respins") {
+        await db.insert(schema.agentMemory).values({
+          agent: "programare-model-local",
+          kind: "lectie_respingere_cod",
+          title: `Respins de creator: ${row.title}`.slice(0, 240),
+          body: `Propunerea #${row.id} a fost respinsă de Stefan (creatorul)${args.note ? `: ${args.note}` : ""}. Nu mai propune aceeași schimbare la fel; învață din motiv și propune altfel, cu diff, teste și scor înainte/după.`,
+          source: "acordul creatorului",
+          hash: `respingere:${row.id}`,
+          createdAt: now, updatedAt: now,
+        });
+      }
+      ctx.invalidateQueries();
+      return {
+        ok: true, status,
+        message: args.decision === "aprobat"
+          ? "Aprobat de creator: raportul aprobării e în coadă; ciclul orar aplică pe ramură, testează, face commit automat și scrie hash-ul înapoi. Până la acel commit, producția nu s-a schimbat."
+          : "Respins de creator: propunerea e închisă și motivul a intrat ca lecție în memoria activă a modelului local.",
       };
     },
   }),
 
   updateCodeProposal: defineAction({
-    description: "Actualizează starea unei propuneri de cod a Administratorului după lucrul pe ramură (pe_ramura, testat, commit cu hash în notă, respins cu motiv), fără a atinge producția netestat.",
+    description: "Actualizează starea unei propuneri de cod aprobate de creator după lucrul ciclului orar (pe_ramura, testat, commit cu hash în notă), fără a ocoli acordul creatorului.",
     request: z.object({
       id: z.number().int().positive(),
       status: z.enum(["in_coada", "pe_ramura", "testat", "commit", "respins"]),
       note: z.string().max(1000).default(""),
+      sha: z.string().trim().max(64).default(""),
+      testReport: z.string().max(4000).default(""),
+      scoreAfter: z.number().min(0).max(100).nullable().default(null),
     }),
     response: z.object({ ok: z.boolean(), status: z.string() }),
     async handler(ctx, args) {
+      // Tranzițiile de stare (pe_ramura/testat/commit) sunt ale
+      // creatorului verificat sau ale procesului intern de încredere
+      // (ciclul orar acționează ca proprietar); altcineva nu poate
+      // mișca o propunere spre commit, nici după aprobare. Împreună cu
+      // mașina de stări de mai jos, commit e atins doar din stări
+      // accesibile exclusiv după acordul creatorului.
+      if (!ctx.viewer?.isOwner) {
+        return { ok: false, status: "doar_creatorul" };
+      }
       const db = ctx.db<typeof schema>();
       const [row] = await db.select().from(schema.agentMemory)
         .where(eq(schema.agentMemory.id, args.id)).limit(1);
       if (!row || row.agent !== "administrator-cod") {
         return { ok: false, status: "negasit" };
       }
+      // Poarta acordului, ca mașină de stări: din așteptare nu se
+      // poate ieși decât prin decideCodeProposal (creator verificat).
+      // Stările pe_ramura/testat/commit sunt atinse doar după
+      // aprobare, deci nu pot fi folosite ca ocolire.
+      const allowed: Record<string, string[]> = {
+        aprobat_creator: ["pe_ramura", "testat", "commit", "respins"],
+        pe_ramura: ["testat", "commit", "respins"],
+        testat: ["commit", "respins"],
+      };
+      if (!(allowed[row.source] ?? []).includes(args.status)) {
+        return { ok: false, status: row.source };
+      }
+      let body = row.body;
+      try {
+        const parsed = JSON.parse(row.body) as Record<string, unknown>;
+        if (args.sha) parsed.sha = args.sha;
+        if (args.testReport) parsed.testReport = args.testReport;
+        if (args.scoreAfter !== null) parsed.scoreAfter = args.scoreAfter;
+        if (args.note) parsed.report = args.note;
+        body = JSON.stringify(parsed).slice(0, 30000);
+      } catch {
+        body = args.note
+          ? `${row.body}\n[${args.status}] ${args.note}`.slice(0, 30000)
+          : row.body;
+      }
       await db.update(schema.agentMemory).set({
-        source: args.status,
-        body: args.note
-          ? `${row.body}\n[${args.status}] ${args.note}`.slice(0, 6000)
-          : row.body,
-        updatedAt: new Date(),
+        source: args.status, body, updatedAt: new Date(),
       }).where(eq(schema.agentMemory.id, args.id));
       ctx.invalidateQueries();
       return { ok: true, status: args.status };
+    },
+  }),
+
+  // Librăria de patch-uri: istoricul complet al modificărilor de
+  // programare cerute în chat — cerere cu context, diff, teste, scor
+  // înainte/după, aprobarea creatorului, SHA-ul commitului și
+  // raportul ciclului orar. Vizibilă în Dezvoltator; chatul răspunde
+  // cu rezultatul la „rezultat cod” / „librărie patch-uri”.
+  getPatchLibrary: defineAction({
+    description: "Librăria de patch-uri: istoricul modificărilor de programare (cerere, context, diff, teste, scor, aprobarea creatorului, SHA, raport), pentru Dezvoltator și răspunsul din chat.",
+    request: z.object({}),
+    response: z.object({
+      entries: z.array(z.object({
+        id: z.number(), title: z.string(), status: z.string(),
+        origin: z.string(), context: z.string(), language: z.string(),
+        files: z.array(z.string()), diffLines: z.number(),
+        testReport: z.string(),
+        scoreBefore: z.number().nullable(),
+        scoreAfter: z.number().nullable(),
+        decision: z.string(), sha: z.string(), report: z.string(),
+        updatedAt: z.string(),
+      })),
+      summary: z.string(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "administrator-cod"))
+        .orderBy(desc(schema.agentMemory.updatedAt)).limit(60);
+      const entries = rows
+        .filter((row) => row.kind === "propunere_cod")
+        .map((row) => {
+          let parsed: Record<string, unknown> = {};
+          try {
+            const value = JSON.parse(row.body) as unknown;
+            if (value && typeof value === "object") {
+              parsed = value as Record<string, unknown>;
+            }
+          } catch { parsed = {}; }
+          const text = (key: string) =>
+            typeof parsed[key] === "string" ? parsed[key] as string : "";
+          const num = (key: string) =>
+            typeof parsed[key] === "number" ? parsed[key] as number : null;
+          return {
+            id: row.id, title: row.title, status: row.source,
+            origin: text("origin") || "stefan",
+            context: text("context"), language: text("language"),
+            files: Array.isArray(parsed.files)
+              ? parsed.files.filter((f): f is string =>
+                typeof f === "string") : [],
+            diffLines: text("diff")
+              ? text("diff").split("\n").length : 0,
+            testReport: text("testReport"),
+            scoreBefore: num("scoreBefore"),
+            scoreAfter: num("scoreAfter"),
+            decision: text("decision"), sha: text("sha"),
+            report: text("report"),
+            updatedAt: row.updatedAt.toISOString(),
+          };
+        });
+      const waiting = entries.filter((e) =>
+        e.status === "asteapta_acord" || e.status === "in_coada").length;
+      const approved = entries.filter((e) =>
+        e.status === "aprobat_creator" || e.status === "pe_ramura"
+        || e.status === "testat").length;
+      const committed = entries.filter((e) => e.status === "commit").length;
+      const rejected = entries.filter((e) => e.status === "respins").length;
+      return {
+        entries,
+        summary: `Librăria de patch-uri: ${entries.length} cereri de programare — ${waiting} așteaptă acordul creatorului, ${approved} aprobate (la ciclul orar: ramură, teste, commit automat cu raport), ${committed} cu commit înregistrat, ${rejected} respinse (lecții în memoria activă).`,
+      };
+    },
+  }),
+
+  // Curriculumul de programare al modelului local: 10 limbaje,
+  // concepte, exemplu din codul Kratima, exerciții și scorul măsurat
+  // per limbaj (din răspunsurile trimise; fără răspuns = nemăsurat),
+  // plus subsetul de noapte curent.
+  getCodeCurriculum: defineAction({
+    description: "Curriculumul de programare al modelului local Qwen: 10 limbaje cu concepte, exemplu din codul Kratima, exerciții, scor măsurat per limbaj și subsetul de antrenare de noapte.",
+    request: z.object({}),
+    response: z.object({
+      tonight: z.array(z.string()),
+      languages: z.array(z.object({
+        id: z.string(), name: z.string(), why: z.string(),
+        concepts: z.array(z.string()),
+        exampleFile: z.string(), exampleLesson: z.string(),
+        exercises: z.array(z.object({
+          id: z.string(), prompt: z.string(),
+          bestScore: z.number().nullable(),
+          attempts: z.number(),
+        })),
+        score: z.number().nullable(),
+      })),
+    }),
+    async handler(ctx) {
+      await ensureCodeCurriculum(ctx).catch(() => 0);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "programare-model-local"));
+      const attempts = new Map<string, { best: number; count: number }>();
+      for (const row of rows) {
+        if (row.kind !== "exercitiu_cod") continue;
+        try {
+          const parsed = JSON.parse(row.body) as {
+            languageId?: string; exerciseId?: string; score?: number;
+          };
+          if (!parsed.languageId || !parsed.exerciseId
+            || typeof parsed.score !== "number") continue;
+          const key = `${parsed.languageId}/${parsed.exerciseId}`;
+          const current = attempts.get(key) ?? { best: 0, count: 0 };
+          current.best = Math.max(current.best, parsed.score);
+          current.count += 1;
+          attempts.set(key, current);
+        } catch { /* rând vechi, ignorat */ }
+      }
+      return {
+        tonight: tonightSubset().map((language) => language.name),
+        languages: CODE_CURRICULUM.map((language) => {
+          const exercises = language.exercises.map((exercise) => {
+            const attempt = attempts.get(`${language.id}/${exercise.id}`);
+            return {
+              id: exercise.id, prompt: exercise.prompt,
+              bestScore: attempt ? attempt.best : null,
+              attempts: attempt ? attempt.count : 0,
+            };
+          });
+          const scored = exercises.filter((e) => e.bestScore !== null);
+          return {
+            id: language.id, name: language.name, why: language.why,
+            concepts: language.concepts,
+            exampleFile: language.kratimaExample.file,
+            exampleLesson: language.kratimaExample.lesson,
+            exercises,
+            score: scored.length
+              ? Math.round(scored.reduce(
+                (sum, e) => sum + (e.bestScore ?? 0), 0) / scored.length)
+              : null,
+          };
+        }),
+      };
+    },
+  }),
+
+  submitCodeExercise: defineAction({
+    description: "Trimite răspunsul modelului local la un exercițiu de programare și îl evaluează măsurat (verificări deterministe), cu scor per limbaj în Dezvoltator.",
+    request: z.object({
+      languageId: z.string().trim().min(1).max(40),
+      exerciseId: z.string().trim().min(1).max(60),
+      answer: z.string().trim().min(1).max(8000),
+    }),
+    response: z.object({
+      ok: z.boolean(), score: z.number().nullable(),
+      passed: z.number(), total: z.number(), message: z.string(),
+    }),
+    async handler(ctx, args) {
+      const result = scoreExercise(
+        args.languageId, args.exerciseId, args.answer);
+      if (!result) {
+        return { ok: false, score: null, passed: 0, total: 0,
+          message: "Exercițiul nu există în curriculum." };
+      }
+      const now = new Date();
+      const db = ctx.db<typeof schema>();
+      await db.insert(schema.agentMemory).values({
+        agent: "programare-model-local",
+        kind: "exercitiu_cod",
+        title: `Exercițiu ${args.languageId}/${args.exerciseId}: ${result.score}%`,
+        body: JSON.stringify({
+          languageId: args.languageId, exerciseId: args.exerciseId,
+          score: result.score, passed: result.passed,
+          total: result.total, answer: args.answer.slice(0, 4000),
+        }),
+        source: "evaluare măsurată curriculum",
+        hash: "",
+        createdAt: now, updatedAt: now,
+      });
+      ctx.invalidateQueries();
+      return {
+        ok: true, score: result.score,
+        passed: result.passed, total: result.total,
+        message: `Evaluat măsurat: ${result.passed}/${result.total} verificări trecute (${result.score}%).`,
+      };
     },
   }),
 } satisfies ActionsModule;

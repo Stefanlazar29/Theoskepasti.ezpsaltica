@@ -35,6 +35,7 @@ import {
   QUANTITATIVE_NAMES, temporalOffsetPercent,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
   SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS, elementsToByzx, parsePageSetup,
+  MEASURE_NUMBERS, measureNumberGlyph,
   argonAllowed, gorgonAllowed, gorgonBottomAllowed, klasmaPlacement,
   modifierBlockReason,
   type ScoreElement,
@@ -405,6 +406,15 @@ CUM LUCRĂM DE AICI
   deterministe (justify, așezare, martirii) se execută instant în
   cod, fără model; răspunsurile modelului vin în streaming, cu
   procentul din tokenii primiți.
+- Modelul local învață programare (curriculum în 10 limbaje, lecțiile
+  în invatare/memorie-activa/programare-model-local.json, subseturi
+  de noapte, exerciții măsurate) și poate propune patch-uri de cod cu
+  diff, teste și scor înainte/după — dar aplicarea cere acordul
+  creatorului (Stefan): Aprobă/Respinge în Dezvoltator (web), nimic
+  nu se aplică singur în producție; respinsul devine lecție.
+- Numărul de măsură deasupra neumei selectate, ca în Neanes/web:
+  cifrele 2–9 îl pun, aceeași cifră îl scoate, 1 ciclează 10/11/12;
+  călătorește în .byzx (measureNumber).
 - Salvarea e automată, în browser, pe acest calculator. La redeschidere
   găsești datele așa cum le-ai lăsat.
 - IMPORTANT: datele locale stau în browser. Înainte să ștergi datele
@@ -536,6 +546,10 @@ Byzantine Music (Mănăstirea Sf. Antonie), textul grecesc GFS Didot
 function standaloneHtml(data: WorkspaceData): string {
   const glyphData = {
     GLYPH, ISON_GLYPH, MARTYRIA_GLYPH, BARLINE_GLYPH, SYMBOL_GLYPH, INTERVAL,
+    MEASURE_GLYPH: Object.fromEntries(MEASURE_NUMBERS
+      .map((item) => [item.value, measureNumberGlyph(item.value) ?? ""])),
+    MEASURE_BEATS: Object.fromEntries(MEASURE_NUMBERS
+      .map((item) => [item.value, item.beats])),
     MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
     GORGON_OPTIONS: GORGON_OPTIONS.map(({ value, label }) => ({ value, label })),
     TIME_OPTIONS: TIME_OPTIONS.map(({ value, label }) => ({ value, label })),
@@ -1409,6 +1423,20 @@ function cellHtml(el, index) {
   var fthoraTop = !!el.fthora && el.fthora.indexOf("_Bottom") < 0;
   var yfenTop = !!el.vocal && /yfen/i.test(el.vocal) && !/below|bottom/i.test(el.vocal);
   var koronis = !!el.time && /koronis/i.test(el.time);
+  if (el.measureNumber) {
+    var measureGlyph = (G.MEASURE_GLYPH || {})[el.measureNumber] || "";
+    var measureText = (G.MEASURE_BEATS || {})[el.measureNumber] ||
+      el.measureNumber;
+    var mdx = Number(el.measureNumberOffsetX) || 0;
+    var mdy = Number(el.measureNumberOffsetY) || 0;
+    overlays += '<span class="overlay" style="left:14%;' +
+      ((mdx || mdy) ? "transform:translate(calc(var(--neume-size) * " +
+        mdx + "),calc(var(--neume-size) * " + mdy + "));" : "") + '">' +
+      (measureGlyph || ('<span style="font-family:system-ui,sans-serif;' +
+        'font-weight:700;font-size:calc(var(--neume-size) * 0.42);' +
+        'display:inline-block;transform:translate(-50%,-2.05em)">' +
+        esc(String(measureText)) + "</span>")) + "</span>";
+  }
   if (el.vareia) overlays += '<span class="before" style="top:-0.14em;' +
     offsetStyle(el, "vareia") + '">' + M.vareia + "</span>";
   var isonLift = (gorgonTop || koronis || yfenTop) ? -0.34 : 0;
@@ -6435,6 +6463,11 @@ function exportByzx() {
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
       if (el.acceptsLyrics) base.acceptsLyrics = el.acceptsLyrics;
+      if (el.measureNumber) base.measureNumber = el.measureNumber;
+      if (el.measureNumberOffsetX != null)
+        base.measureNumberOffsetX = el.measureNumberOffsetX;
+      if (el.measureNumberOffsetY != null)
+        base.measureNumberOffsetY = el.measureNumberOffsetY;
       if (el.ison) base.ison = "Ison." +
         (el.ison === "Vu" ? "Vou" : el.ison === "Di" ? "Thi" : el.ison);
       if (el.gorgon) base.gorgonNeume = gorgonMap[el.gorgon] || el.gorgon;
@@ -6957,7 +6990,9 @@ document.addEventListener("keydown", function (ev) {
   var target = ev.target;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].indexOf(target.tagName) >= 0) return;
   var byCode = { Semicolon:";", Quote:"'", Comma:",", Period:".", Slash:"/",
-    Equal:"=", BracketLeft:"[", BracketRight:"]", Digit7:"7", Digit8:"8", Digit9:"9" };
+    Equal:"=", BracketLeft:"[", BracketRight:"]",
+    Digit1:"1", Digit2:"2", Digit3:"3", Digit4:"4", Digit5:"5",
+    Digit6:"6", Digit7:"7", Digit8:"8", Digit9:"9", Digit0:"0" };
   var key = byCode[ev.code] || ev.key.toLowerCase();
   var mod = ev.ctrlKey || ev.metaKey;
   if (mod && key === "z") { ev.preventDefault(); if (ev.shiftKey) redoLocal(); else undoLocal(); return; }
@@ -6989,6 +7024,25 @@ document.addEventListener("keydown", function (ev) {
   if (heldCategoryLocal && key !== heldCategoryLocal) {
     var action = (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
     if (action) { ev.preventDefault(); heldUsedLocal = true; runKeyActionLocal(action); }
+    return;
+  }
+  // Numărul de măsură, ca în Neanes/web: cifra simplă 2-9 pe neuma
+  // selectată (aceeași cifră îl scoate), 1 ciclează 10/11/12.
+  if (!ev.shiftKey && /^[1-9]$/.test(key)) {
+    ev.preventDefault();
+    var mel2 = selection != null ? doc().elements[selection] : null;
+    if (mel2 && mel2.type === "note") {
+      var names = { "2":"Two", "3":"Three", "4":"Four", "5":"Five",
+        "6":"Six", "7":"Seven", "8":"Eight", "9":"Nine" };
+      var nextMeasure = key === "1"
+        ? (mel2.measureNumber === "Ten" ? "Eleven"
+          : mel2.measureNumber === "Eleven" ? "Twelve"
+          : mel2.measureNumber === "Twelve" ? undefined : "Ten")
+        : (mel2.measureNumber === names[key] ? undefined : names[key]);
+      pushHistoryLocal();
+      mel2.measureNumber = nextMeasure;
+      save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    }
     return;
   }
   if (key === "=") { ev.preventDefault(); applyPalette(ev.shiftKey ? "Cross" : "Breath"); return; }
@@ -8322,6 +8376,10 @@ function Convert-ByzxElements($byzx) {
           fthora = if ($el.fthora) { $el.fthora } else { "" }
           vocal = if ($el.vocalExpressionNeume) {
             $el.vocalExpressionNeume } else { "" }
+          measureNumber = if ($el.measureNumber) {
+            $el.measureNumber } else { "" }
+          measureNumberOffsetX = $el.measureNumberOffsetX
+          measureNumberOffsetY = $el.measureNumberOffsetY
           uncertain = $true
         }
       }

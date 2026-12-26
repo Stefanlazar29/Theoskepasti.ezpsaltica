@@ -408,6 +408,15 @@
    propriu când crește; corpul cu neumele derulează separat și
    păstrează mereu o fâșie vizibilă (silaba / primul grup). */
 @media (max-width: 1023px) {
+  /* Pagina nu împinge interfața lateral pe telefon: rândul justify
+     rămâne în pagină, celula îngustă de la capăt nu iese din ecran. */
+  .score-page { max-width: 100%; box-sizing: border-box; }
+  .score-line { max-width: 100%; }
+  /* Estimarea lățimii rândului justify poate depăși cu câțiva px pe
+     telefon; fiecare spațiu dintre căsuțe pierde 1px, rândul încape
+     întreg fără tăierea ultimei neume și fără strivirea glifelor. */
+  .score-line > .note-cell { margin-right: calc(var(--neume-gap, 0px) - 1px); }
+  .score-line > .note-cell:last-child { margin-right: 0; }
   .writing-dock-inner {
     height: min(21.5dvh, 184px);
     max-height: min(21.5dvh, 184px);

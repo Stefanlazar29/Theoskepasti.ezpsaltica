@@ -39,6 +39,8 @@ function statusLabel(status: string): string {
     in_curs: "în curs",
     integral: "integral",
     in_coada: "în coadă",
+    asteapta_acord: "așteaptă acordul creatorului",
+    aprobat_creator: "aprobat de creator — la commit cu raport",
     pe_ramura: "pe ramură",
     testat: "testat",
     commit: "commit după verificare",
@@ -252,6 +254,27 @@ export function TrainingPanel({ onNotice }: {
     queryKey: ["code-proposals"],
     queryFn: () => api.getCodeProposals({}),
   });
+  const patchLibrary = useQuery({
+    queryKey: ["patch-library"],
+    queryFn: () => api.getPatchLibrary({}),
+  });
+  const curriculum = useQuery({
+    queryKey: ["code-curriculum"],
+    queryFn: () => api.getCodeCurriculum({}),
+  });
+  // Acordul creatorului: singura poartă spre aplicarea codului
+  // propus de modelul local. Aprobat → commit automat cu raport la
+  // ciclul orar; respins → lecție în memoria activă a modelului.
+  const decideProposal = useMutation({
+    mutationFn: (args: { id: number; decision: "aprobat" | "respins" }) =>
+      api.decideCodeProposal({ ...args, note: "" }),
+    onSuccess: (result) => {
+      onNotice(result.message);
+      void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
+      void queryClient.invalidateQueries({ queryKey: ["patch-library"] });
+    },
+    onError: () => onNotice("Decizia nu a putut fi înregistrată acum; propunerea rămâne în așteptare."),
+  });
   const trainNow = useMutation({
     mutationFn: () => api.runTrainingCycle({
       trigger: "dezvoltator_administrator", maxPages: 4,
@@ -300,7 +323,8 @@ export function TrainingPanel({ onNotice }: {
         aria-label="Agentul Administrator: cod, aliniere și paginație, PDF, antrenare, model local">
         <p className="font-semibold">Agentul Administrator — în spate, comenzi simple în chat</p>
         <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-[var(--dim)]">
-          <li><strong className="text-[var(--text)]">Codul softului:</strong> propuneri pe ramură, testate și măsurate; commit automat doar după verificare, producția nu se modifică netestat. În chat: „propune cod: …”.</li>
+          <li><strong className="text-[var(--text)]">Codul softului, cu acordul creatorului:</strong> modelul local propune patch-uri cu diff, teste și scor înainte/după; nimic nu se aplică singur în producție. Aprobă → commit automat cu raport la ciclul orar; Respinge → lecție în memoria activă a modelului. În chat: „propune cod: …”.</li>
+          <li><strong className="text-[var(--text)]">Programare pentru modelul local:</strong> curriculum în 10 limbaje (TypeScript, JavaScript, Python, Rust, Go, C++, C#, Java, SQL, Bash/PowerShell), exemple din codul Kratima, exerciții cu evaluare măsurată per limbaj, în antrenarea de noapte pe subseturi (2 limbaje pe noapte).</li>
           <li><strong className="text-[var(--text)]">Aliniază și paginează:</strong> „aliniază”, „paginează”, „gata de tipar” — spațiere sub 0 mm, justify, glas din conținut, scor și Undo.</li>
           <li><strong className="text-[var(--text)]">Imprimă PDF:</strong> „imprimă PDF” — export randat din partitura curentă, foaie curată.</li>
           <li><strong className="text-[var(--text)]">Se antrenează:</strong> cicluri simultane la 30 de minute, memorie activă; „antrenează” pornește un ciclu acum.</li>
@@ -319,22 +343,126 @@ export function TrainingPanel({ onNotice }: {
           <span className="text-[11px] text-[var(--dim)]" role="status">
             {proposals.data
               ? `Propuneri de cod: ${proposals.data.proposals.length}`
-                + ` (${proposals.data.proposals.filter((item) => item.status === "in_coada").length} în coadă)`
+                + ` (${proposals.data.proposals.filter((item) => item.status === "asteapta_acord" || item.status === "in_coada").length} așteaptă acordul creatorului)`
               : "Coada de cod se încarcă…"}
           </span>
         </div>
         {proposals.data && proposals.data.proposals.length > 0 && (
-          <ul className="mt-1.5 space-y-1" aria-label="Coada de propuneri de cod">
-            {proposals.data.proposals.slice(0, 6).map((proposal) => (
-              <li key={proposal.id} className="flex flex-wrap items-baseline gap-x-2 text-[11px] leading-snug">
-                <strong>#{proposal.id}</strong>
-                <span className="min-w-0 flex-1 break-words">{proposal.title}</span>
-                <span className="rounded-full border border-[var(--gold)] px-1.5 py-0.5 font-semibold">
-                  {statusLabel(proposal.status)}
-                </span>
-              </li>
-            ))}
+          <ul className="mt-1.5 space-y-1.5" aria-label="Coada de propuneri de cod, cu acordul creatorului">
+            {proposals.data.proposals.slice(0, 6).map((proposal) => {
+              const waiting = proposal.status === "asteapta_acord"
+                || proposal.status === "in_coada"
+                || proposal.status === "pe_ramura"
+                || proposal.status === "testat";
+              return (
+                <li key={proposal.id}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] leading-snug">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <strong>#{proposal.id}</strong>
+                    <span className="min-w-0 flex-1 break-words font-semibold">{proposal.title}</span>
+                    <span className="rounded-full border border-[var(--gold)] px-1.5 py-0.5 font-semibold">
+                      {statusLabel(proposal.status)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 break-words text-[var(--dim)]">
+                    {proposal.origin === "model-local" ? "Propus de modelul local" : proposal.origin === "administrator" ? "Propus de Administrator" : "Propus de Stefan"}
+                    {proposal.language ? ` · ${proposal.language}` : ""}
+                    {proposal.files.length ? ` · fișiere: ${proposal.files.join(", ")}` : ""}
+                    {proposal.scoreBefore !== null || proposal.scoreAfter !== null
+                      ? ` · scor ${proposal.scoreBefore ?? "nemăsurat"}% → ${proposal.scoreAfter ?? "nemăsurat"}%`
+                      : " · scor nemăsurat"}
+                  </p>
+                  {proposal.body && proposal.body !== proposal.title && (
+                    <p className="mt-0.5 break-words">{proposal.body.slice(0, 600)}</p>
+                  )}
+                  {proposal.testReport && (
+                    <p className="mt-0.5 break-words text-[var(--dim)]">
+                      Teste: {proposal.testReport.slice(0, 600)}
+                    </p>
+                  )}
+                  {proposal.diff && (
+                    <details className="mt-1">
+                      <summary className="cursor-pointer font-semibold">
+                        Diff propus ({proposal.diff.split("\n").length} linii)
+                      </summary>
+                      <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-[var(--surface)] p-2 font-mono text-[10px] leading-snug">{proposal.diff.slice(0, 8000)}</pre>
+                    </details>
+                  )}
+                  {waiting && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <button type="button" disabled={decideProposal.isPending}
+                        aria-label={`Aprobă propunerea de cod ${proposal.id} (acordul creatorului)`}
+                        onClick={() => decideProposal.mutate({ id: proposal.id, decision: "aprobat" })}
+                        className="rounded-full bg-[var(--accent)] px-3 py-1 font-semibold text-[var(--on-accent)] disabled:opacity-45">
+                        Aprobă (acordul creatorului)
+                      </button>
+                      <button type="button" disabled={decideProposal.isPending}
+                        aria-label={`Respinge propunerea de cod ${proposal.id}`}
+                        onClick={() => decideProposal.mutate({ id: proposal.id, decision: "respins" })}
+                        className="rounded-full border border-[var(--accent)] px-3 py-1 font-semibold text-[var(--accent)] disabled:opacity-45">
+                        Respinge
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
+        )}
+        {patchLibrary.data && patchLibrary.data.entries.length > 0 && (
+          <div className="mt-2" aria-label="Librăria de patch-uri">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+              Librăria de patch-uri — istoric cerere → aprobare → commit
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">
+              {patchLibrary.data.summary}
+            </p>
+            <ul className="mt-1 space-y-1">
+              {patchLibrary.data.entries.slice(0, 8).map((entry) => (
+                <li key={entry.id}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] leading-snug">
+                  <strong>#{entry.id}</strong>{" "}
+                  <span className="font-semibold">{entry.title}</span>
+                  {" · "}{statusLabel(entry.status)}
+                  {entry.sha ? ` · commit ${entry.sha.slice(0, 12)}` : ""}
+                  {entry.decision ? ` · decizie creator: ${entry.decision}` : ""}
+                  <span className="block break-words text-[var(--dim)]">
+                    {entry.context ? `Context: ${entry.context.slice(0, 220)} · ` : ""}
+                    {entry.diffLines ? `diff ${entry.diffLines} linii · ` : ""}
+                    {entry.testReport ? `teste: ${entry.testReport.slice(0, 220)} · ` : ""}
+                    scor {entry.scoreBefore ?? "nemăsurat"}% → {entry.scoreAfter ?? "nemăsurat"}%
+                    {entry.report ? ` · raport: ${entry.report.slice(0, 220)}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {curriculum.data && (
+          <div className="mt-2" aria-label="Curriculum de programare al modelului local">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+              Curriculum programare — modelul local · subsetul de noapte: {curriculum.data.tonight.join(" + ")}
+            </p>
+            <ul className="mt-1 grid gap-1 lg:grid-cols-2">
+              {curriculum.data.languages.map((language) => (
+                <li key={language.id}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] leading-snug">
+                  <span className="font-semibold">{language.name}</span>
+                  {" · "}
+                  <span role="status">
+                    {language.score === null
+                      ? "scor nemăsurat (niciun exercițiu evaluat încă)"
+                      : `scor măsurat ${language.score}%`}
+                  </span>
+                  <span className="block break-words text-[var(--dim)]">
+                    {language.why} Exemplu Kratima: {language.exampleFile}.{" "}
+                    Exerciții: {language.exercises.map((exercise) =>
+                      `${exercise.id} (${exercise.bestScore === null ? "nemăsurat" : `${exercise.bestScore}%`}, ${exercise.attempts} încercări)`).join("; ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
       <p className="mt-1 text-xs leading-snug text-[var(--dim)]">
