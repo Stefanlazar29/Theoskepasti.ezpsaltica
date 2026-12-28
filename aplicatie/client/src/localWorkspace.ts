@@ -968,6 +968,40 @@ function normalize(data) {
     try { doc.elements = normalizeLocalElements(JSON.parse(doc.elementsJson || "[]")); }
     catch (e) { doc.elements = []; }
     if (!Array.isArray(doc.elements)) doc.elements = [];
+    // Identitatea kentemata: documentul cu sensul vechi (fara
+    // marcajul qIdentityVersion: 2) se converteste o singura data,
+    // pastrand forma desenata; marcajul se scrie in pageSetupJson.
+    var setupQ = {};
+    try { setupQ = JSON.parse(doc.pageSetupJson || "{}"); } catch (e) {}
+    if (!(typeof setupQ.qIdentityVersion === "number" &&
+        setupQ.qIdentityVersion >= 2)) {
+      var legacyQ = {
+        OligonPlusKentemata: "KentemataPlusOligon",
+        KentemataPlusOligon: "OligonPlusKentemata",
+        OligonPlusKentemataBelow: "KentemataPlusOligon",
+        OligonPlusKentimaPlusHypsiliRight:
+          "OligonPlusHypsiliPlusKentimaHorizontal",
+        OligonPlusKentimaPlusHypsiliMiddle:
+          "OligonPlusHypsiliPlusKentimaVertical",
+        PetastiPlusKentimaPlusHypsiliRight:
+          "PetastiPlusHypsiliPlusKentimaHorizontal",
+        PetastiPlusKentimaPlusHypsiliMiddle:
+          "PetastiPlusHypsiliPlusKentimaVertical",
+        OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+        OligonPlusHypsiliRightPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliRight",
+        OligonPlusHypsiliLeftPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliLeft"
+      };
+      doc.elements.forEach(function (el) {
+        if (el && legacyQ[el.q]) el.q = legacyQ[el.q];
+        if (el && legacyQ[el.martyriaNeume])
+          el.martyriaNeume = legacyQ[el.martyriaNeume];
+      });
+      setupQ.qIdentityVersion = 2;
+      doc.pageSetupJson = JSON.stringify(setupQ);
+      doc.elementsJson = JSON.stringify(doc.elements);
+    }
   });
   return data;
 }
@@ -1664,7 +1698,10 @@ function cellHtml(el, index) {
     var glyph = el.type === "barline"
       ? (G.BARLINE_GLYPH[el.content || "single"] || G.BARLINE_GLYPH.single)
       : ((G.SYMBOL_GLYPH[el.content || ""] || {}).glyph || "?");
-    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size)">' + glyph +
+    var aboveStyle = el.type === "barline" && /Above$/.test(el.content || "")
+      ? ";display:inline-block;transform:translateX(calc(var(--neume-size) * 0.22))"
+      : "";
+    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size)' + aboveStyle + '">' + glyph +
       '</span><span class="lyrics"></span></button>';
   }
   if (el.type === "martyria") {
@@ -6882,7 +6919,23 @@ function exportByzx() {
       base.kratimaOffsets = el.offsets;
     if (el.type === "note") {
       base.elementType = "Note";
-      base.quantitativeNeume = el.q || "Ison";
+      // Doar enum-ul Neanes exact la export.
+      base.quantitativeNeume = ({
+        OligonPlusKentemataBelow: "KentemataPlusOligon",
+        OligonPlusKentimaPlusHypsiliRight:
+          "OligonPlusHypsiliPlusKentimaHorizontal",
+        OligonPlusKentimaPlusHypsiliMiddle:
+          "OligonPlusHypsiliPlusKentimaVertical",
+        PetastiPlusKentimaPlusHypsiliRight:
+          "PetastiPlusHypsiliPlusKentimaHorizontal",
+        PetastiPlusKentimaPlusHypsiliMiddle:
+          "PetastiPlusHypsiliPlusKentimaVertical",
+        OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+        OligonPlusHypsiliRightPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliRight",
+        OligonPlusHypsiliLeftPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliLeft"
+      })[el.q] || el.q || "Ison";
       if (el.lyrics) base.lyrics = el.lyrics;
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
@@ -7336,14 +7389,14 @@ document.getElementById("writePasteLyrics").addEventListener("click", function (
 // oficiala): mana dreapta scrie, mana stanga tine categoria.
 var KEY_BASE_LOCAL = { j:"Ison", k:"Oligon", l:"OligonPlusKentimaBelow",
   ";":"OligonPlusKentimaAbove", "'":"OligonPlusHypsiliRight",
-  u:"OligonPlusHypsiliLeft", i:"OligonPlusKentimaPlusHypsiliMiddle",
-  o:"OligonPlusKentimaPlusHypsiliRight", p:"OligonPlusDoubleHypsili",
+  u:"OligonPlusHypsiliLeft", i:"OligonPlusHypsiliPlusKentimaHorizontal",
+  o:"OligonPlusHypsiliPlusKentimaVertical", p:"OligonPlusDoubleHypsili",
   n:"Apostrophos", m:"Elaphron", ",":"ElaphronPlusApostrophos",
   ".":"Hamili", "/":"HamiliPlusApostrophos" };
 var KEY_SHIFT_LOCAL = { j:"PetastiWithIson", k:"Petasti", l:"PetastiPlusOligon",
   ";":"PetastiPlusKentimaAbove", "'":"PetastiPlusHypsiliRight",
-  u:"PetastiPlusHypsiliLeft", i:"PetastiPlusKentimaPlusHypsiliMiddle",
-  o:"PetastiPlusKentimaPlusHypsiliRight", p:"PetastiPlusDoubleHypsili",
+  u:"PetastiPlusHypsiliLeft", i:"PetastiPlusHypsiliPlusKentimaHorizontal",
+  o:"PetastiPlusHypsiliPlusKentimaVertical", p:"PetastiPlusDoubleHypsili",
   n:"PetastiPlusApostrophos", m:"PetastiPlusElaphron",
   ",":"PetastiPlusElaphronPlusApostrophos" };
 var KEY_CAT_LOCAL = {
@@ -7352,9 +7405,9 @@ var KEY_CAT_LOCAL = {
   d:{ m:["neume","Hyporoe"], "/":["neume","HamiliPlusElaphronPlusApostrophos"] },
   f:{ m:["neume","RunningElaphron"], "/":["neume","DoubleHamili"] },
   r:{ ";":["neume","Kentemata"], j:["neume","OligonPlusIsonPlusKentemata"],
-      k:["neume","OligonPlusKentemata"], l:["neume","OligonPlusKentimaPlusKentemata"],
-      "'":["neume","OligonPlusHypsiliRightPlusKentemata"],
-      u:["neume","OligonPlusHypsiliLeftPlusKentemata"],
+      k:["neume","OligonPlusKentemata"], l:["neume","OligonKentimaMiddleKentimata"],
+      "'":["neume","OligonPlusKentemataPlusHypsiliRight"],
+      u:["neume","OligonPlusKentemataPlusHypsiliLeft"],
       n:["neume","OligonPlusApostrophosPlusKentemata"],
       m:["neume","OligonPlusElaphronPlusKentemata"],
       ",":["neume","OligonPlusElaphronPlusApostrophosPlusKentemata"],
@@ -7407,6 +7460,19 @@ var KEY_CAT_LOCAL = {
   z:{ j:["scale","Diatonic"], k:["scale","SoftChromatic"],
       l:["scale","HardChromatic"], ";":["scale","Enharmonic"] }
 };
+// Combinatiile cu Shift pe categorie, ca in Neanes: Shift+R+K =
+// kentimata jos, Shift+R+M = elafron alergator + kentemata,
+// Shift+F+J/N/M/,/. si Shift+D+/ = oligon de sprijin.
+var KEY_CAT_SHIFT_LOCAL = {
+  r:{ k:["neume","KentemataPlusOligon"],
+      m:["neume","OligonPlusRunningElaphronPlusKentemata"] },
+  f:{ j:["neume","OligonPlusIson"], n:["neume","OligonPlusApostrophos"],
+      m:["neume","OligonPlusElaphron"],
+      ",":["neume","OligonPlusElaphronPlusApostrophos"],
+      ".":["neume","OligonPlusHamili"] },
+  d:{ "/":["neume","OligonPlusHyporoe"], m:["neume","PetastiPlusHyporoe"] },
+  s:{ m:["neume","PetastiPlusRunningElaphron"] }
+};
 function runKeyActionLocal(action, shift) {
   if (!action) return;
   var kind = action[0], value = action[1];
@@ -7434,7 +7500,12 @@ function runKeyActionLocal(action, shift) {
   } else if (kind === "symbol") {
     insertElementLocal({ id: uid("sym"), type: "symbol", content: value });
   } else if (kind === "barline") {
-    insertElementLocal({ id: uid("bar"), type: "barline", content: value });
+    // Ca în Neanes: Shift+W+J/K/L = bara scurtă (simplă/dublă/teză).
+    var barValue = shift
+      ? ({ single: "shortSingle", double: "shortDouble",
+           theseos: "shortTheseos" }[value] || value)
+      : value;
+    insertElementLocal({ id: uid("bar"), type: "barline", content: barValue });
   } else if (kind === "ison") {
     var el = selection != null ? doc().elements[selection] : null;
     if (el && el.type === "note") {
@@ -7485,7 +7556,9 @@ document.addEventListener("keydown", function (ev) {
     heldCategoryLocal = key; heldUsedLocal = false; return;
   }
   if (heldCategoryLocal && key !== heldCategoryLocal) {
-    var action = (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
+    var action = (ev.shiftKey &&
+        (KEY_CAT_SHIFT_LOCAL[heldCategoryLocal] || {})[key]) ||
+      (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
     if (action) {
       ev.preventDefault(); heldUsedLocal = true;
       runKeyActionLocal(action, ev.shiftKey);

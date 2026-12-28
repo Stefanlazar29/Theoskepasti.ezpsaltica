@@ -36,7 +36,8 @@ const RULES = {
   diesisYfesis: cite("TM-121-066", "135", "119", "§270"),
 };
 
-const isKentemataBearing = (q: string) => q.includes("Kentemata");
+const isKentemataBearing = (q: string) =>
+  q.includes("Kentemata") || q.includes("Kentimata");
 const isPetasti = (q: string) => q.startsWith("Petasti");
 const isDescending = (q: string) =>
   ["Apostrophos", "DoubleApostrophos", "Hyporoe", "Elaphron", "RunningElaphron",

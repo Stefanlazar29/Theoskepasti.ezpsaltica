@@ -589,3 +589,53 @@ verificate de Stefan, și e etichetată distinct (`scoreKind`).
   numele Neanes; punctatele, Secondary și necunoscutele trec identice
   la dus-întors .byzx și la import .byztex (camelCase). Niciun cod
   Neanes copiat.
+
+## 28 decembrie 2026 — identitatea kentemata + compusele oligon/ipsili
+
+**Sursa**: copia locală Neanes (`docs/guide/keyboard.md`,
+`src/models/Neumes.ts`, `src/models/NeumeValues.ts`,
+`src/services/NeumeMappingService.ts`), verificată în cod, fără cod
+copiat (Neanes e GPL-3.0).
+
+- `OligonPlusKentemata` = oligonKentimataAbove, E083, forma de sus
+  (R+K); `KentemataPlusOligon` = oligonKentimataBelow, E082, forma
+  de jos (Shift+R+K). Înainte glifele/etichetele/importul .byztex
+  erau inversate, iar varianta inventată `OligonPlusKentemataBelow`
+  se exporta ca `OligonPlusKentemata` cu `kratimaQ` separat — retrasă
+  (alias de citire → `KentemataPlusOligon`). Avansurile urmează
+  glifa (E083 = 1,465em, E082 = 1,515em): lățimea totală măsurată
+  pe cele 16 documente seed e identică înainte/după, deci
+  paginația verificată nu se mișcă.
+- Migrarea documentelor stocate o singură dată la încărcare, cu
+  marcajul `qIdentityVersion: 2` în setările paginii: schimbul celor
+  două nume + below → `KentemataPlusOligon` păstrează forma
+  desenată. Importurile noi .byzx/.byztex poartă marcajul și nu se
+  întorc a doua oară (testat separat pe document vechi și pe .byzx
+  nou, inclusiv exportul vechi cu `kratimaQ`).
+- Oligonul de sprijin: Shift+F+J/N/M/,/. = E010/E011/E013/E014/E015,
+  Shift+D+/ = E012 (înainte tastele dădeau compusele cu kentemata).
+  Ipsili+kentima: I = Horizontal E007, O = Vertical E008,
+  Shift+I/O = petasti Horizontal E046 / Vertical E047. R+L =
+  `OligonKentimaMiddleKentimata` E085, R+' =
+  `OligonPlusKentemataPlusHypsiliRight` E086, R+U =
+  `OligonPlusKentemataPlusHypsiliLeft` E087. Exportul .byzx scrie
+  doar enum-ul Neanes; importul acceptă numele inventate vechi ca
+  alias. Aceeași tastatură și migrare în editorul local Windows
+  (`localWorkspace.ts`), copia regenerată cu
+  `scripts/generate-source-snapshot.py`.
+- Intervale ca NeumeValues: ambele forme kentemata 2 (înainte
+  forma de jos avea 1). Glasul derivat din conținut neschimbat pe
+  cele 16 documente (Heruvic glas 2 rămâne glas2-soft cu
+  modulațiile tari de Di). Sugestii galbene (verifyScoreTheory) pe
+  documentele seed: 748 → 711 total; două documente cresc cu câte
+  1 avertisment de martirie din intervalul corectat (socoteală
+  orientativă, ftoralele schimbă scara) — raportat, nu ascuns.
+- Măsurat: tastatura 15 combinații verificate (nume + codepoint),
+  înainte 13 nume greșite + cele 2 kentemata cu glifa inversată,
+  după 0 greșite. Dus-întors pe cele 7 fișiere ale lui Stefan
+  (8.814 note): import → export .byzx → reimport, multiset-ul
+  `quantitativeNeume` identic cu sursa la fișierele .byz și identic
+  import/export la .byztex. Butonul prioritar își păstrează locul,
+  glifa E083 și procentul 2,8%, devine `OligonPlusKentemata`;
+  tranzițiile syntaxSuggest remapate mecanic. Ancorele GPOS
+  regenerate (`scripts/generate-neume-anchors.py`, 112 baze).

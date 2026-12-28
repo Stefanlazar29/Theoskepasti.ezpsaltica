@@ -57,12 +57,24 @@ for name, hexcode in re.findall(r'\["([A-Za-z]+)", "(E[0-9A-F]{3})",', text):
     bases[name] = int(hexcode, 16)
 aliases = {
     "RunningElafron": "RunningElaphron",
-    "OligonPlusKentemataBelow": "OligonPlusKentemata",
+    # Numele inventate vechi, pe aceeași glifă ca enum-ul Neanes.
+    "OligonPlusKentemataBelow": "KentemataPlusOligon",
+    "OligonPlusKentimaPlusHypsiliRight":
+        "OligonPlusHypsiliPlusKentimaHorizontal",
+    "OligonPlusKentimaPlusHypsiliMiddle":
+        "OligonPlusHypsiliPlusKentimaVertical",
+    "PetastiPlusKentimaPlusHypsiliRight":
+        "PetastiPlusHypsiliPlusKentimaHorizontal",
+    "PetastiPlusKentimaPlusHypsiliMiddle":
+        "PetastiPlusHypsiliPlusKentimaVertical",
+    "OligonPlusKentimaPlusKentemata": "OligonKentimaMiddleKentimata",
+    "OligonPlusHypsiliRightPlusKentemata":
+        "OligonPlusKentemataPlusHypsiliRight",
+    "OligonPlusHypsiliLeftPlusKentemata":
+        "OligonPlusKentemataPlusHypsiliLeft",
     "PetastiPlusIson": "PetastiWithIson",
     "PetastiPlusHamili": "PetastiHamili",
     "PetastiPlusKentima": "PetastiPlusKentimaAbove",
-    "OligonPlusHypsiliPlusKentimaHorizontal": "OligonPlusKentimaPlusHypsiliMiddle",
-    "OligonPlusHypsiliPlusKentimaVertical": "OligonPlusKentimaPlusHypsiliRight",
     "ApostrophosPlusSyndesmos": "DoubleApostrophos",
     "Cross": None,
     "Breath": None,

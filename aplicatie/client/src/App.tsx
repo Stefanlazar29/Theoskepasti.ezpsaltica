@@ -51,7 +51,8 @@ import {
   useStagedProgress,
 } from "./progress";
 import {
-  ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
+  ACCIDENTAL_OPTIONS, BARLINE_GLYPH, BARLINE_OPTIONS, FTHORA_OPTIONS,
+  GLYPH, GORGON_OPTIONS, barlineLabel, isBarlineAbove,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK,
   OFFSET_TARGETS, PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
   accidentalGlyph, isRestNeume,
@@ -59,6 +60,7 @@ import {
   klasmaPlacement,
   elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
+  migrateLegacyQIdentity, Q_IDENTITY_VERSION,
   offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
   parsePageSetup, NEUME_SIZE_MAX, NEUME_SIZE_MIN, NEUME_SIZE_PRESETS,
   NEUME_GAP_STANDARD_MM, NEUME_GAP_MIN_MM, NEUME_GAP_MAX_MM,
@@ -298,7 +300,7 @@ function elementLabel(el: ScoreElement | undefined): string {
   if (el.type === "modekey") return `martirie inițială ${el.content ?? ""}`;
   if (el.type === "text") return `text «${(el.content ?? "").slice(0, 40)}»`;
   if (el.type === "dropcap") return `inițială ${el.content ?? ""}`;
-  if (el.type === "barline") return "bară";
+  if (el.type === "barline") return barlineLabel(el.content);
   if (el.type === "pagebreak") return "rupere de pagină";
   if (el.type === "symbol") return SYMBOL_GLYPH[el.content ?? ""]?.label ?? "semn";
   return el.type;
@@ -558,13 +560,24 @@ function Editor({ state, docData, onSelectDocument }: {
   const doc = docData.document;
   const [title, setTitle] = useState(doc.title);
   const [author, setAuthor] = useState(doc.author);
+  // Identitatea kentemata: documentul salvat cu sensul vechi (fără
+  // marcajul qIdentityVersion) se convertește o singură dată la
+  // încărcare, păstrând forma desenată; marcajul se salvează cu
+  // documentul, ca importurile noi să nu fie întoarse a doua oară.
+  const initialSetup = parsePageSetup(doc.pageSetupJson);
+  const needsQMigration =
+    (initialSetup.qIdentityVersion ?? 0) < Q_IDENTITY_VERSION;
+  const loadStoredElements = (elementsJson: string): ScoreElement[] => {
+    const parsed = JSON.parse(elementsJson) as ScoreElement[];
+    return normalizeElements(needsQMigration
+      ? migrateLegacyQIdentity(parsed) : parsed);
+  };
   const [mode, setMode] = useState(() => {
     if (doc.mode) return doc.mode;
     // Glasul afișat vine din conținutul partiturii (martiria
     // inițială/scară/ftorale), nu rămâne gol sau din titlu.
     try {
-      const els = normalizeElements(
-        JSON.parse(doc.elementsJson) as ScoreElement[]);
+      const els = loadStoredElements(doc.elementsJson);
       const derivedId = deriveModeVariantId(els);
       return MODE_VARIANTS.find((v) => v.id === derivedId)?.label ?? "";
     } catch { return ""; }
@@ -576,11 +589,12 @@ function Editor({ state, docData, onSelectDocument }: {
       // Valorile vechi ale semnelor ajutătoare sunt aduse la forma
       // canonică, rădăcinile martiriilor la numele Neanes, iar
       // stavrosul/respirația sunt separate ca neume de sine stătătoare.
-      return normalizeElements(
-        JSON.parse(doc.elementsJson) as ScoreElement[]);
+      return loadStoredElements(doc.elementsJson);
     } catch { return []; }
   });
-  const [pageSetup, setPageSetup] = useState<PageSetup>(() => parsePageSetup(doc.pageSetupJson));
+  const [pageSetup, setPageSetup] = useState<PageSetup>(() => ({
+    ...initialSetup, qIdentityVersion: Q_IDENTITY_VERSION,
+  }));
   const [offsetTarget, setOffsetTarget] = useState<OffsetTarget>("base");
   // Varianta de glas curentă: derivată din conținutul partiturii
   // (șablonul/scară/ftoralele martiriei inițiale), nu din titlu —
@@ -625,7 +639,7 @@ function Editor({ state, docData, onSelectDocument }: {
   const [notice, setNotice] = useState("");
   const [presetDialog, setPresetDialog] =
     useState<PresetPropagationRequest | null>(null);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(needsQMigration);
   const PAGE_SETUP_LABELS: Partial<Record<keyof PageSetup, string>> = {
     pageSize: "formatul paginii", orientation: "orientarea",
     marginTop: "marginea sus (mm)", marginBottom: "marginea jos (mm)",
@@ -806,10 +820,16 @@ function Editor({ state, docData, onSelectDocument }: {
         setMode(fresh.document.mode);
         setLanguage(fresh.document.language);
         setStatus(fresh.document.status);
+        const freshSetup = parsePageSetup(fresh.document.pageSetupJson);
+        const freshParsed = JSON.parse(
+          fresh.document.elementsJson) as ScoreElement[];
         setElements(normalizeElements(
-          JSON.parse(fresh.document.elementsJson) as ScoreElement[]));
-        setPageSetup(parsePageSetup(fresh.document.pageSetupJson));
-        setDirty(false);
+          (freshSetup.qIdentityVersion ?? 0) < Q_IDENTITY_VERSION
+            ? migrateLegacyQIdentity(freshParsed) : freshParsed));
+        setPageSetup({
+          ...freshSetup, qIdentityVersion: Q_IDENTITY_VERSION,
+        });
+        setDirty((freshSetup.qIdentityVersion ?? 0) < Q_IDENTITY_VERSION);
       } catch { /* documentul rămâne cum era pe pagină */ }
       setNotice(
         `Import din workspace-ul local gata: ${result.documentsUpdated} documente actualizate, ` +
@@ -3093,7 +3113,12 @@ function Editor({ state, docData, onSelectDocument }: {
     if (previous) {
       try {
         const full = await api.getDocument({ id: previous.id });
-        beforeElements = JSON.parse(full.document.elementsJson) as ScoreElement[];
+        const prevSetup = parsePageSetup(full.document.pageSetupJson);
+        const prevParsed = JSON.parse(
+          full.document.elementsJson) as ScoreElement[];
+        beforeElements = (prevSetup.qIdentityVersion ?? 0)
+          < Q_IDENTITY_VERSION
+          ? migrateLegacyQIdentity(prevParsed) : prevParsed;
       } catch { beforeElements = []; }
     }
     // Fișierele mari (Anastasimatar) se împart pe lucrări, la cheile
@@ -3982,14 +4007,14 @@ function Editor({ state, docData, onSelectDocument }: {
   // primele 10 neume = 82,5% din scriere, dintr-o apăsare.
   // Ordinea măsurată: apostrofos, ison, oligon, yporroi,
   // oligon+kentima jos, kentimata, oligon+kentimata SUS
-  // (KentemataPlusOligon, 2,76% — varianta jos, 1,82%, rămâne în
-  // paleta completă și la import/export, distinctă), petasti,
+  // (OligonPlusKentemata, E083, 2,76% — varianta jos
+  // KentemataPlusOligon, 1,82%, rămâne în paleta completă), petasti,
   // elafron alergător, elafron. Procentele afișate sunt doar cele
   // măsurate (primele trei, chip-ul 7 și totalul rândului, 82,5%).
   const PRIORITY_NEUMES: Array<[string, string]> = [
     ["Apostrophos", "28,6%"], ["Ison", "18,5%"], ["Oligon", "14,9%"],
     ["Hyporoe", ""], ["OligonPlusKentimaBelow", ""],
-    ["Kentemata", ""], ["KentemataPlusOligon", "2,8%"],
+    ["Kentemata", ""], ["OligonPlusKentemata", "2,8%"],
     ["Petasti", ""], ["RunningElaphron", ""], ["Elaphron", ""],
   ];
   // „Repetă”: inserează aceeași neumă cantitativă ca precedenta
@@ -4805,21 +4830,15 @@ function Editor({ state, docData, onSelectDocument }: {
                 onClick={() => applyModeVariant(modeVariant)}>
                 Martirie inițială a glasului
               </button>
-              <button type="button" aria-label="Inserează bară simplă"
-                className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
-                onClick={() => insertElement({ id: uid("bar"), type: "barline", content: "single" })}>
-                <span className="font-neanes text-[20px]">{BARLINE_GLYPH.single}</span>
-              </button>
-              <button type="button" aria-label="Inserează bară dublă"
-                className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
-                onClick={() => insertElement({ id: uid("bar"), type: "barline", content: "double" })}>
-                <span className="font-neanes text-[20px]">{BARLINE_GLYPH.double}</span>
-              </button>
-              <button type="button" aria-label="Inserează bară de teză"
-                className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
-                onClick={() => insertElement({ id: uid("bar"), type: "barline", content: "theseos" })}>
-                <span className="font-neanes text-[20px]">{BARLINE_GLYPH.theseos}</span>
-              </button>
+              {BARLINE_OPTIONS.slice(0, 6).map((option) => (
+                <button key={option.value} type="button"
+                  aria-label={`Inserează ${option.label}`}
+                  title={`${option.label} (${option.keys})`}
+                  className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
+                  onClick={() => insertElement({ id: uid("bar"), type: "barline", content: option.value })}>
+                  <span className="font-neanes text-[20px]">{BARLINE_GLYPH[option.value]}</span>
+                </button>
+              ))}
               {["leimma1", "leimma2", "leimma3", "leimma4", "agogiArgi", "agogiMetria", "agogiGorgi"].map((key) => (
                 <button key={key} type="button" aria-label={`Inserează ${SYMBOL_GLYPH[key]?.label ?? key}`}
                   title={SYMBOL_GLYPH[key]?.label}
@@ -6182,11 +6201,20 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
   if (el.type === "barline") {
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
-        aria-label={`Bară ${el.content === "double" ? "dublă" : el.content === "theseos" ? "de teză" : "simplă"}${flagLabel}`}
+        aria-label={`${barlineLabel(el.content)}${flagLabel}`}
+        title={barlineLabel(el.content)}
         style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
-        <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
+        {/* Glifa scurtă e scurtă din font (cerneala sus); varianta
+            deasupra are avans zero și originea în centrul cernelii,
+            deci originea se aduce în centrul căsuței. */}
+        <span className="font-neanes" style={{
+          fontSize: "var(--neume-size, 34px)",
+          ...(isBarlineAbove(el.content)
+            ? { transform: "translateX(calc(var(--neume-size, 34px) * 0.22))" }
+            : {}),
+        }}>
           {BARLINE_GLYPH[el.content ?? "single"] ?? BARLINE_GLYPH.single}
         </span>
         <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
@@ -8824,7 +8852,7 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
           <dt className="text-[var(--dim)]">Element</dt>
           <dd>{start + 1}{end > start ? `–${end + 1}` : ""} din {elements.length}</dd>
           <dt className="text-[var(--dim)]">Tip</dt>
-          <dd>{el?.type === "note" ? `neumă (${neumeName(el.q)})` : el?.type === "martyria" ? `martirie ${noteLabelRo(el.note)}` : el?.type === "modekey" ? `martirie inițială ${noteLabelRo(el.note)}` : el?.type}</dd>
+          <dd>{el?.type === "note" ? `neumă (${neumeName(el.q)})` : el?.type === "martyria" ? `martirie ${noteLabelRo(el.note)}` : el?.type === "modekey" ? `martirie inițială ${noteLabelRo(el.note)}` : el?.type === "barline" ? barlineLabel(el.content) : el?.type}</dd>
           <dt className="text-[var(--dim)]">Nota calculată</dt>
           <dd className="font-semibold text-[var(--rubric)]">{noteLabelRo(computedNoteName)}</dd>
           {el?.ison && (<><dt className="text-[var(--dim)]">Ison</dt><dd>{noteLabelRo(el.ison)}</dd></>)}
@@ -8936,6 +8964,26 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
               })}
             </div>
           </div>
+        )}
+        {el?.type === "barline" && (
+          <label className="mt-2 block text-xs">Tipul barei de măsură (W+J/K/L, cu Shift bara scurtă)
+            <select aria-label="Tipul barei de măsură (Properties)"
+              value={el.content ?? "single"}
+              onChange={(e) => onPatch(start, { content: e.target.value })}
+              className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+              {BARLINE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}{option.keys ? ` (${option.keys})` : ""}
+                </option>
+              ))}
+              {el.content
+                && !BARLINE_OPTIONS.some((option) => option.value === el.content) && (
+                <option value={el.content}>
+                  {el.content} (valoare din fișier, păstrată brut)
+                </option>
+              )}
+            </select>
+          </label>
         )}
         {el && (el.type === "martyria" || el.type === "modekey") && (
           <div className="mt-2 flex flex-col gap-1.5">

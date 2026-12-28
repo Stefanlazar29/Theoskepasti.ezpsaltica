@@ -359,8 +359,8 @@ const QUANTITATIVE_TABLE: Array<[string, string, number]> = [
   ["OligonPlusKentimaAbove", "E004", 3],
   ["OligonPlusHypsiliRight", "E005", 5],
   ["OligonPlusHypsiliLeft", "E006", 5],
-  ["OligonPlusKentimaPlusHypsiliRight", "E007", 6],
-  ["OligonPlusKentimaPlusHypsiliMiddle", "E008", 6],
+  ["OligonPlusHypsiliPlusKentimaHorizontal", "E007", 6],
+  ["OligonPlusHypsiliPlusKentimaVertical", "E008", 7],
   ["OligonPlusDoubleHypsili", "E009", 7],
   ["OligonPlusKentemataPlusDoubleHypsili", "E00A", 8],
   ["OligonPlusKentimaPlusDoubleHypsiliRight", "E00B", 9],
@@ -398,8 +398,8 @@ const QUANTITATIVE_TABLE: Array<[string, string, number]> = [
   ["PetastiPlusKentimaAbove", "E043", 3],
   ["PetastiPlusHypsiliRight", "E044", 5],
   ["PetastiPlusHypsiliLeft", "E045", 5],
-  ["PetastiPlusKentimaPlusHypsiliRight", "E046", 6],
-  ["PetastiPlusKentimaPlusHypsiliMiddle", "E047", 6],
+  ["PetastiPlusHypsiliPlusKentimaHorizontal", "E046", 6],
+  ["PetastiPlusHypsiliPlusKentimaVertical", "E047", 7],
   ["PetastiPlusDoubleHypsili", "E048", 7],
   ["PetastiPlusKentemataPlusDoubleHypsili", "E049", 8],
   ["PetastiPlusKentimaPlusDoubleHypsiliRight", "E04A", 9],
@@ -422,12 +422,12 @@ const QUANTITATIVE_TABLE: Array<[string, string, number]> = [
   // Kentima / kentemata și compusele lor (E080–E08D)
   ["Kentima", "E080", 1],
   ["Kentemata", "E081", 1],
-  ["OligonPlusKentemata", "E082", 1],
-  ["KentemataPlusOligon", "E083", 2],
+  ["KentemataPlusOligon", "E082", 2],
+  ["OligonPlusKentemata", "E083", 2],
   ["OligonPlusIsonPlusKentemata", "E084", 1],
-  ["OligonPlusKentimaPlusKentemata", "E085", 3],
-  ["OligonPlusHypsiliRightPlusKentemata", "E086", 6],
-  ["OligonPlusHypsiliLeftPlusKentemata", "E087", 6],
+  ["OligonKentimaMiddleKentimata", "E085", 3],
+  ["OligonPlusKentemataPlusHypsiliRight", "E086", 5],
+  ["OligonPlusKentemataPlusHypsiliLeft", "E087", 6],
   ["OligonPlusApostrophosPlusKentemata", "E088", 1],
   ["OligonPlusHyporoePlusKentemata", "E089", 0],
   ["OligonPlusElaphronPlusKentemata", "E08A", 0],
@@ -441,18 +441,24 @@ export const GLYPH: Record<string, string> = Object.fromEntries(
 );
 // Aliasuri pentru nume întâlnite în fișiere .byzx / versiuni mai vechi.
 GLYPH.RunningElafron = cp("E025");
-// Oligonul cu kentimata: în font, E082 = oligonKentimataBelow
-// (kentimata sub arc, OligonPlusKentemata) și E083 =
-// oligonKentimataAbove (kentimata deasupra arcului,
-// KentemataPlusOligon — forma mai frecventă în fișierele lui Stefan,
-// 2,76% față de 1,82% varianta jos). Varianta below din .byztex
-// (oligonKentimataBelow) are aceeași glifă E082, dar identitate
-// distinctă pentru predicția măsurată și dus-întors fără pierdere.
+// Oligonul cu kentimata, identitatea exact Neanes
+// (NeumeMappingService): OligonPlusKentemata =
+// oligonKentimataAbove, E083, kentimata deasupra arcului (forma
+// frecventă, R+K); KentemataPlusOligon = oligonKentimataBelow,
+// E082, kentimata sub arc (Shift+R+K). Numele inventate vechi din
+// documentele existente rămân aliasuri de citire pe aceeași glifă;
+// la export se scrie doar enum-ul Neanes.
 GLYPH.OligonPlusKentemataBelow = cp("E082");
+GLYPH.OligonPlusKentimaPlusHypsiliRight = cp("E007");
+GLYPH.OligonPlusKentimaPlusHypsiliMiddle = cp("E008");
+GLYPH.PetastiPlusKentimaPlusHypsiliRight = cp("E046");
+GLYPH.PetastiPlusKentimaPlusHypsiliMiddle = cp("E047");
+GLYPH.OligonPlusKentimaPlusKentemata = cp("E085");
+GLYPH.OligonPlusHypsiliRightPlusKentemata = cp("E086");
+GLYPH.OligonPlusHypsiliLeftPlusKentemata = cp("E087");
 GLYPH.PetastiPlusIson = cp("E040");
 GLYPH.PetastiPlusHamili = cp("E065");
 GLYPH.PetastiPlusKentima = cp("E043");
-GLYPH.OligonPlusHypsiliPlusKentimaHorizontal = cp("E008");
 GLYPH.ApostrophosPlusSyndesmos = cp("E022");
 // Stavrosul și respirația sunt neume cantitative separate, ca în
 // Neanes (QuantitativeNeume.Cross / .Breath, src/models/Neumes.ts):
@@ -489,11 +495,17 @@ export const QUANTITATIVE_NAMES = QUANTITATIVE_TABLE.map(([name]) => name);
 export const INTERVAL: Record<string, number> = Object.fromEntries(
   QUANTITATIVE_TABLE.map(([name, , interval]) => [name, interval]),
 );
-INTERVAL.OligonPlusKentemataBelow = 1;
+INTERVAL.OligonPlusKentemataBelow = 2;
+INTERVAL.OligonPlusKentimaPlusHypsiliRight = 6;
+INTERVAL.OligonPlusKentimaPlusHypsiliMiddle = 7;
+INTERVAL.PetastiPlusKentimaPlusHypsiliRight = 6;
+INTERVAL.PetastiPlusKentimaPlusHypsiliMiddle = 7;
+INTERVAL.OligonPlusKentimaPlusKentemata = 3;
+INTERVAL.OligonPlusHypsiliRightPlusKentemata = 5;
+INTERVAL.OligonPlusHypsiliLeftPlusKentemata = 6;
 INTERVAL.PetastiPlusIson = 1;
 INTERVAL.PetastiPlusHamili = -3;
 INTERVAL.PetastiPlusKentima = 3;
-INTERVAL.OligonPlusHypsiliPlusKentimaHorizontal = 6;
 INTERVAL.ApostrophosPlusSyndesmos = -2;
 INTERVAL.Cross = 0;
 INTERVAL.Breath = 0;
@@ -512,7 +524,7 @@ const NAME_TOKEN_RO: Record<string, string> = {
   Kentima: "kentima", Kentemata: "kentemata", Hypsili: "ipsili",
   Double: "dublu", Triple: "triplu", Below: "jos", Above: "sus",
   Middle: "mijloc", Right: "dreapta", Left: "stânga", With: "cu",
-  Syndesmos: "sindesmos", Horizontal: "orizontal",
+  Syndesmos: "sindesmos", Horizontal: "orizontal", Vertical: "vertical",
 };
 
 const NAME_OVERRIDE_RO: Record<string, string> = {
@@ -523,9 +535,10 @@ const NAME_OVERRIDE_RO: Record<string, string> = {
   TripleHamili: "hamili triplu",
   RunningElaphron: "elafron alergător",
   OligonPlusKentima: "oligon + kentima (mijloc)",
-  KentemataPlusOligon: "oligon + kentimata sus",
-  OligonPlusKentemata: "oligon + kentimata jos",
-  OligonPlusKentemataBelow: "oligon + kentimata jos (variantă below)",
+  OligonPlusKentemata: "oligon + kentimata sus",
+  KentemataPlusOligon: "oligon + kentimata jos",
+  OligonPlusKentemataBelow: "oligon + kentimata jos (variantă veche)",
+  OligonKentimaMiddleKentimata: "oligon + kentima mijloc + kentimata",
   VareiaDotted: "vareia punctată (pauză)",
   VareiaDotted2: "vareia punctată 2 (pauză)",
   VareiaDotted3: "vareia punctată 3 (pauză)",
@@ -782,7 +795,7 @@ export function accidentalSide(accidental: string | undefined): "left" | "right"
 // Axion Filanthidis și Theodosopoulos glas 2 — semne extrase exact din PDF,
 // plus Axionul Stanitsas): gorgonul simplu stă DEASUPRA (212 sus față de 76
 // jos în cele patru PDF-uri; pe apostrof 87 sus/27 jos, pe oligon 19/6, pe
-// kentemata+oligon 23/0, pe oligon+kentemata 17/0), iar dedesubt apare mai
+// oligon+kentimata sus 23/0, pe oligon+kentimata jos 17/0), iar dedesubt apare mai
 // ales pe kentemata singură (31 jos/1 sus). Regula lui Stefan: gorgonul sus;
 // după caz, la oligonul fără sprijin dedesubt (fără kentemata/kentima sau
 // semn descendent sub arc), poate sta și sub. Klasma: deasupra pe semnele
@@ -790,29 +803,76 @@ export function accidentalSide(accidental: string | undefined): "left" | "right"
 // și compusele înalte (oligon+kentima sus, petasti+kentima) — listele de
 // combinații permise/interzise sunt cele din Neanes, rescrise pe numele
 // din catalogul nostru. Petasti (excepție petasti+iporoi) nu ia gorgon;
-// argonul stă pe oligonul cu kentemata dedesubt (6 în partituri, cum cere
-// și Theoreticon Mega §126) sau pe kentemata+oligon. Apăsarea repetată
+// argonul stă pe oligonul cu kentemata (6 în partituri, cum cere
+// și Theoreticon Mega §126). Apăsarea repetată
 // comută partea, apoi scoate semnul.
 
+// Numele inventate vechi → enum-ul Neanes exact, pe aceeași glifă.
+// Importul le acceptă în continuare (documente existente, kratimaQ
+// vechi); exportul .byzx scrie doar numele Neanes.
+export const LEGACY_Q_TO_NEANES: Record<string, string> = {
+  OligonPlusKentemataBelow: "KentemataPlusOligon",
+  OligonPlusKentimaPlusHypsiliRight:
+    "OligonPlusHypsiliPlusKentimaHorizontal",
+  OligonPlusKentimaPlusHypsiliMiddle:
+    "OligonPlusHypsiliPlusKentimaVertical",
+  PetastiPlusKentimaPlusHypsiliRight:
+    "PetastiPlusHypsiliPlusKentimaHorizontal",
+  PetastiPlusKentimaPlusHypsiliMiddle:
+    "PetastiPlusHypsiliPlusKentimaVertical",
+  OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+  OligonPlusHypsiliRightPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliRight",
+  OligonPlusHypsiliLeftPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliLeft",
+};
+export function neanesQName(q: string | undefined): string {
+  return LEGACY_Q_TO_NEANES[q ?? ""] ?? q ?? "Ison";
+}
+
+// Migrarea identității kentemata (o singură dată, cu marcajul
+// qIdentityVersion din setările paginii): documentele salvate cu
+// sensul vechi au q-ul inversat față de glifa desenată —
+// OligonPlusKentemata însemna forma de jos (E082) și
+// KentemataPlusOligon forma de sus (E083). Schimbul celor două
+// nume + varianta inventată below → KentemataPlusOligon păstrează
+// exact forma desenată și avansul ei, deci paginația nu se mișcă;
+// exportul dă de acum forma desenată. Importurile noi .byzx/.byztex
+// au deja identitatea corectă și poartă marcajul, deci nu se întorc
+// a doua oară.
+export const Q_IDENTITY_VERSION = 2;
+export function migrateLegacyQIdentity(
+  elements: ScoreElement[],
+): ScoreElement[] {
+  const swap = (q: string | undefined): string | undefined => {
+    if (q === "OligonPlusKentemata") return "KentemataPlusOligon";
+    if (q === "KentemataPlusOligon") return "OligonPlusKentemata";
+    return LEGACY_Q_TO_NEANES[q ?? ""] ?? q;
+  };
+  return elements.map((el) => {
+    const q = swap(el.q);
+    const martyriaNeume = swap(el.martyriaNeume);
+    return q === el.q && martyriaNeume === el.martyriaNeume
+      ? el : { ...el, q, martyriaNeume };
+  });
+}
+
 const Q_ALIAS: Record<string, string> = {
-  // Regulile de așezare ale variantei below sunt ale formei de bază;
-  // identitatea distinctă rămâne în q, pentru predicție.
-  OligonPlusKentemataBelow: "OligonPlusKentemata",
+  ...LEGACY_Q_TO_NEANES,
   RunningElafron: "RunningElaphron",
   PetastiPlusIson: "PetastiWithIson",
   PetastiPlusHamili: "PetastiHamili",
   PetastiPlusKentima: "PetastiPlusKentimaAbove",
-  OligonPlusHypsiliPlusKentimaHorizontal: "OligonPlusKentimaPlusHypsiliMiddle",
-  OligonPlusHypsiliPlusKentimaVertical: "OligonPlusKentimaPlusHypsiliRight",
 };
 const canonQ = (q: string | undefined): string => Q_ALIAS[q ?? ""] ?? q ?? "";
 const isPetasti = (q: string) => q.startsWith("Petasti");
 
-// Kentemata compuse (fără KentemataPlusOligon, care e caz separat).
+// Kentemata compuse (fără OligonPlusKentemata, forma de sus, care
+// e caz separat; forma de jos KentemataPlusOligon e în listă).
 const KENTEMATA_COMPOUNDS = new Set([
-  "Kentemata", "OligonPlusKentemata", "OligonPlusIsonPlusKentemata",
-  "OligonPlusKentimaPlusKentemata", "OligonPlusHypsiliRightPlusKentemata",
-  "OligonPlusHypsiliLeftPlusKentemata", "OligonPlusApostrophosPlusKentemata",
+  "Kentemata", "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
+  "OligonKentimaMiddleKentimata", "OligonPlusKentemataPlusHypsiliRight",
+  "OligonPlusKentemataPlusHypsiliLeft", "OligonPlusApostrophosPlusKentemata",
   "OligonPlusHyporoePlusKentemata", "OligonPlusElaphronPlusKentemata",
   "OligonPlusRunningElaphronPlusKentemata",
   "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
@@ -845,11 +905,11 @@ export function klasmaPlacement(q: string | undefined): KlasmaPlacement {
   if (isPetasti(name) || OLIGON_HIGH.has(name)) return "bottom";
   if (OLIGON_DESCENDING.has(name)) return name === "OligonPlusHyporoe" ? "none" : "bottom";
   // Deasupra obligatoriu: ison, oligon simplu/cu kentima jos/mijloc,
-  // oligon+ipsili dreapta, kentemata+oligon și descendentele simple.
+  // oligon+ipsili dreapta, oligon+kentimata sus și descendentele simple.
   if (
     name === "Ison" || name === "Oligon" || name === "OligonPlusKentima" ||
     name === "OligonPlusKentimaBelow" || name === "OligonPlusHypsiliRight" ||
-    name === "KentemataPlusOligon" || name === "Apostrophos" ||
+    name === "OligonPlusKentemata" || name === "Apostrophos" ||
     name === "Elaphron" || name === "ElaphronPlusApostrophos" ||
     name === "RunningElaphron" || HAMILI_FAMILY.has(name)
   ) return "top";
@@ -870,7 +930,8 @@ export function klasmaPlacement(q: string | undefined): KlasmaPlacement {
 const OLIGON_NO_SUPPORT_BELOW = new Set([
   "Oligon", "OligonPlusKentima", "OligonPlusKentimaAbove",
   "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
-  "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
+  "OligonPlusHypsiliPlusKentimaHorizontal",
+  "OligonPlusHypsiliPlusKentimaVertical",
   "OligonPlusDoubleHypsili",
   "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
   "OligonPlusTripleHypsili", "OligonPlusKentimaPlusTripleHypsili",
@@ -1122,9 +1183,9 @@ export function gorgonAllowed(q: string | undefined): boolean {
   return !isPetasti(name) || name === "PetastiPlusHyporoe";
 }
 
-// Argon/diargon/triargon: pe oligonul cu kentemata dedesubt (cum se vede
-// în partiturile încărcate și cum cere Theoreticon Mega §126) sau pe
-// kentemata+oligon.
+// Argon/diargon/triargon: pe oligonul cu kentemata (sus sau jos,
+// cum se vede în partiturile încărcate și cum cere Theoreticon
+// Mega §126).
 export function argonAllowed(q: string | undefined): boolean {
   const name = canonQ(q);
   return name === "OligonPlusKentemata" || name === "KentemataPlusOligon";
@@ -1212,7 +1273,7 @@ export function modifierBlockReason(
     if (v.startsWith("dipli") || v.startsWith("tripli") || v.startsWith("tetrapli")) {
       const label = v.startsWith("dipli") ? "dipli" : v.startsWith("tripli") ? "tripli" : "tetrapli";
       return KENTEMATA_COMPOUNDS.has(name) || isPetasti(name) ||
-        name === "KentemataPlusOligon" || name === "OligonPlusKentimaBelow" ||
+        name === "OligonPlusKentemata" || name === "OligonPlusKentimaBelow" ||
         OLIGON_DESCENDING.has(name)
         ? `Pe ${neumeName(q)} nu se pune ${label} (ca în Neanes).` : null;
     }
@@ -1247,15 +1308,15 @@ export function modifierBlockReason(
         name === "OligonPlusHypsiliLeft" || name === "OligonPlusHypsiliRight" ||
         name === "OligonPlusKentima" || name === "OligonPlusKentimaAbove" ||
         name === "OligonPlusKentimaBelow" ||
-        name === "OligonPlusKentimaPlusHypsiliRight" ||
-        name === "OligonPlusKentimaPlusHypsiliMiddle";
+        name === "OligonPlusHypsiliPlusKentimaHorizontal" ||
+        name === "OligonPlusHypsiliPlusKentimaVertical";
       return allowed ? null : `Heteronul stă doar pe ison/oligon (nu pe ${neumeName(q)}).`;
     }
     return null;
   }
   if (kind === "flag" && value === "vareia") {
-    const kentemataNoOmalon = KENTEMATA_COMPOUNDS.has(name) && name !== "OligonPlusKentemata";
-    return kentemataNoOmalon || name === "KentemataPlusOligon" ||
+    const kentemataNoOmalon = KENTEMATA_COMPOUNDS.has(name) && name !== "KentemataPlusOligon";
+    return kentemataNoOmalon || name === "OligonPlusKentemata" ||
       name === "RunningElaphron" || name === "Hyporoe" || OLIGON_DESCENDING.has(name)
       ? `Pe ${neumeName(q)} nu se pune vareia (ca în Neanes).` : null;
   }
@@ -1440,7 +1501,7 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
         ? el.auto : undefined,
       martyriaNeume: el.type === "martyria"
         && typeof el.martyriaNeume === "string" && el.martyriaNeume.trim()
-        ? el.martyriaNeume.trim().slice(0, 60) : undefined,
+        ? neanesQName(el.martyriaNeume.trim().slice(0, 60)) : undefined,
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
       // martirie în Neanes) se canonizează ca a neumelor.
       fthora: canonicalFthora(el.fthora),
@@ -1449,6 +1510,10 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
   }
   return {
     ...el,
+    // Numele inventate vechi trec la enum-ul Neanes, pe aceeași
+    // glifă; schimbul kentemata sus/jos e migrarea cu marcaj de
+    // versiune (migrateLegacyQIdentity), nu canonizarea.
+    q: el.q ? neanesQName(el.q) : el.q,
     // Doar valorile Neanes rămân; Default/valori străine = fără
     // suprascriere, ca documentele vechi să nu se strice.
     acceptsLyrics: cleanAcceptsLyrics(el.acceptsLyrics),
@@ -1697,10 +1762,90 @@ const FTHORA_TO_BYZX: Record<string, string> = {
   YfesisGeniki: "YfesisGeniki", DiesisGeniki: "DiesisGeniki",
 };
 
+// Familia barelor de măsură W, ca în Neanes (docs/guide/keyboard.md,
+// „Bar Types"; enum MeasureBar; measureBarKeyboardMap): W+J simplă,
+// Shift+W+J simplă scurtă, W+K dublă, Shift+W+K dublă scurtă,
+// W+L de teză, Shift+W+L de teză scurtă. Glifele scurte (E213–E215)
+// au cerneala în jumătatea de sus a rândului (măsurat în fontul
+// livrat: y 589–989 din 1000, față de 4–812 la cele întregi), deci
+// se randează scurte la aceeași mărime, fără întindere. Variantele
+// Above (E216–E21B) au avans zero și cerneala centrată pe origine:
+// în Neanes stau deasupra neumei dinainte; aici rămân element
+// separat, distinct, cu originea adusă în centrul căsuței.
 export const BARLINE_GLYPH: Record<string, string> = {
   single: cp("E210"), double: cp("E211"), theseos: cp("E212"),
   shortSingle: cp("E213"), shortDouble: cp("E214"),
+  shortTheseos: cp("E215"),
+  singleAbove: cp("E216"), doubleAbove: cp("E217"),
+  theseosAbove: cp("E218"), shortSingleAbove: cp("E219"),
+  shortDoubleAbove: cp("E21A"), shortTheseosAbove: cp("E21B"),
 };
+
+export const BARLINE_OPTIONS: Array<{
+  value: string; label: string; keys?: string;
+}> = [
+  { value: "single", label: "bară simplă", keys: "W+J" },
+  { value: "shortSingle", label: "bară simplă scurtă", keys: "Shift+W+J" },
+  { value: "double", label: "bară dublă", keys: "W+K" },
+  { value: "shortDouble", label: "bară dublă scurtă", keys: "Shift+W+K" },
+  { value: "theseos", label: "bară de teză", keys: "W+L" },
+  { value: "shortTheseos", label: "bară de teză scurtă", keys: "Shift+W+L" },
+  { value: "singleAbove", label: "bară simplă deasupra" },
+  { value: "shortSingleAbove", label: "bară simplă scurtă deasupra" },
+  { value: "doubleAbove", label: "bară dublă deasupra" },
+  { value: "shortDoubleAbove", label: "bară dublă scurtă deasupra" },
+  { value: "theseosAbove", label: "bară de teză deasupra" },
+  { value: "shortTheseosAbove", label: "bară de teză scurtă deasupra" },
+];
+
+export function barlineLabel(content: string | undefined): string {
+  const value = (content ?? "").trim();
+  if (!value) return "bară simplă";
+  return BARLINE_OPTIONS.find((option) => option.value === value)?.label
+    ?? `bară „${value}” (valoare din fișier, păstrată brut)`;
+}
+
+export function isBarlineAbove(content: string | undefined): boolean {
+  const value = (content ?? "").trim();
+  return value.endsWith("Above") && value in BARLINE_GLYPH;
+}
+
+// Valoarea internă a unei bare, din orice formă scrisă: internă
+// Kratima (single/shortTheseos/…Above — trece identică, dus-întorsul
+// .byzx nu-și schimbă înțelesul), camelCase .byztex
+// (barlineShortTheseos → shortTheseos, fără prăbușire în varianta
+// întreagă) sau enumul Neanes (MeasureBarShortTheseos). Necunoscutul
+// trece brut, neprăbușit în „single"; doar lipsa valorii e „single".
+export function canonicalBarlineType(raw: unknown): string {
+  const value = String(raw ?? "").trim();
+  if (!value) return "single";
+  if (value in BARLINE_GLYPH) return value;
+  const byztex: Record<string, string> = {
+    barlineSingle: "single", barlineShortSingle: "shortSingle",
+    barlineDouble: "double", barlineShortDouble: "shortDouble",
+    barlineTheseos: "theseos", barlineShortTheseos: "shortTheseos",
+    barlineSingleAbove: "singleAbove",
+    barlineShortSingleAbove: "shortSingleAbove",
+    barlineDoubleAbove: "doubleAbove",
+    barlineShortDoubleAbove: "shortDoubleAbove",
+    barlineTheseosAbove: "theseosAbove",
+    barlineShortTheseosAbove: "shortTheseosAbove",
+  };
+  if (byztex[value]) return byztex[value];
+  const neanes: Record<string, string> = {
+    MeasureBarRight: "single", MeasureBarTop: "shortSingle",
+    MeasureBarDouble: "double", MeasureBarShortDouble: "shortDouble",
+    MeasureBarTheseos: "theseos",
+    MeasureBarShortTheseos: "shortTheseos",
+    MeasureBarRightAbove: "singleAbove",
+    MeasureBarTopAbove: "shortSingleAbove",
+    MeasureBarDoubleAbove: "doubleAbove",
+    MeasureBarShortDoubleAbove: "shortDoubleAbove",
+    MeasureBarTheseosAbove: "theseosAbove",
+    MeasureBarShortTheseosAbove: "shortTheseosAbove",
+  };
+  return neanes[value] ?? value;
+}
 
 // Semne de sine stătătoare inserabile în pagină (pauze, agogi/tempo).
 export const SYMBOL_GLYPH: Record<string, { glyph: string; label: string }> = {
@@ -1838,7 +1983,8 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
   paletteGroup("Compuse — oligon", [
     "OligonPlusKentima", "OligonPlusKentimaBelow", "OligonPlusKentimaAbove",
     "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
-    "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
+    "OligonPlusHypsiliPlusKentimaHorizontal",
+    "OligonPlusHypsiliPlusKentimaVertical",
     "OligonPlusDoubleHypsili", "OligonPlusKentemataPlusDoubleHypsili",
     "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
     "OligonPlusTripleHypsili", "OligonPlusKentemataPlusTripleHypsili",
@@ -1849,7 +1995,8 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
   paletteGroup("Compuse — petasti ↑", [
     "PetastiWithIson", "PetastiPlusOligon", "PetastiPlusKentimaAbove",
     "PetastiPlusHypsiliRight", "PetastiPlusHypsiliLeft",
-    "PetastiPlusKentimaPlusHypsiliRight", "PetastiPlusKentimaPlusHypsiliMiddle",
+    "PetastiPlusHypsiliPlusKentimaHorizontal",
+    "PetastiPlusHypsiliPlusKentimaVertical",
     "PetastiPlusDoubleHypsili", "PetastiPlusKentemataPlusDoubleHypsili",
     "PetastiPlusKentimaPlusDoubleHypsiliRight", "PetastiPlusKentimaPlusDoubleHypsiliLeft",
     "PetastiPlusTripleHypsili", "PetastiPlusKentemataPlusTripleHypsili",
@@ -1869,10 +2016,11 @@ export const PALETTE: Array<{ category: string; items: PaletteItem[] }> = [
     "PetastiPlusDoubleHamili", "PetastiPlusDoubleHamiliPlusApostrophos",
   ]),
   paletteGroup("Compuse — kentemata", [
-    "KentemataPlusOligon", "OligonPlusKentemata",
-    "OligonPlusKentemataBelow", "OligonPlusIsonPlusKentemata",
-    "OligonPlusKentimaPlusKentemata",
-    "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
+    "OligonPlusKentemata", "KentemataPlusOligon",
+    "OligonPlusIsonPlusKentemata",
+    "OligonKentimaMiddleKentimata",
+    "OligonPlusKentemataPlusHypsiliRight",
+    "OligonPlusKentemataPlusHypsiliLeft",
     "OligonPlusApostrophosPlusKentemata", "OligonPlusHyporoePlusKentemata",
     "OligonPlusElaphronPlusKentemata", "OligonPlusRunningElaphronPlusKentemata",
     "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
@@ -2091,6 +2239,12 @@ export type PageSetup = {
   // fără el, valorile fracționare din documentele importate cu unitatea
   // greșită (px citiți ca pt) se readuc o singură dată la scara Neanes.
   unitsMm?: boolean;
+  // Marcajul identității kentemata: 2 = q-urile sunt în sensul
+  // Neanes (OligonPlusKentemata sus E083, KentemataPlusOligon jos
+  // E082). Lipsa lui = document salvat cu sensul vechi, care se
+  // convertește o singură dată la încărcare
+  // (migrateLegacyQIdentity) și se salvează cu marcajul.
+  qIdentityVersion?: number;
 };
 
 export const DEFAULT_PAGE_SETUP: PageSetup = {
@@ -2120,6 +2274,7 @@ export const DEFAULT_PAGE_SETUP: PageSetup = {
   cleanSheet: false,
   headerText: "",
   footerText: "",
+  qIdentityVersion: Q_IDENTITY_VERSION,
 };
 
 // Mărimile simple ale neumelor (pt), pentru reglajul Mic / Mediu / Mare
@@ -2175,8 +2330,9 @@ export function neumeGapPercent(setup: PageSetup, gapMm?: number): number {
 // rândurile pe dinăuntru și împrăștie restul justify.
 export const GLYPH_ADVANCE_EM: Record<string, number> = {
   Ison: 1.524, Oligon: 1.515, OligonPlusKentima: 1.794, OligonPlusKentimaBelow: 1.515,
-  OligonPlusKentimaAbove: 1.515, OligonPlusHypsiliRight: 1.515, OligonPlusHypsiliLeft: 1.515, OligonPlusKentimaPlusHypsiliRight: 1.515,
-  OligonPlusKentimaPlusHypsiliMiddle: 1.515, OligonPlusDoubleHypsili: 1.515, OligonPlusKentemataPlusDoubleHypsili: 1.596, OligonPlusKentimaPlusDoubleHypsiliRight: 1.577,
+  OligonPlusKentimaAbove: 1.515, OligonPlusHypsiliRight: 1.515, OligonPlusHypsiliLeft: 1.515,
+  OligonPlusHypsiliPlusKentimaHorizontal: 1.515,
+  OligonPlusHypsiliPlusKentimaVertical: 1.515, OligonPlusDoubleHypsili: 1.515, OligonPlusKentemataPlusDoubleHypsili: 1.596, OligonPlusKentimaPlusDoubleHypsiliRight: 1.577,
   OligonPlusKentimaPlusDoubleHypsiliLeft: 1.517, OligonPlusTripleHypsili: 1.58, OligonPlusKentemataPlusTripleHypsili: 1.58, OligonPlusKentimaPlusTripleHypsili: 1.58,
   OligonPlusIson: 1.515, OligonPlusApostrophos: 1.515, OligonPlusHyporoe: 1.515, OligonPlusElaphron: 1.519,
   OligonPlusElaphronPlusApostrophos: 1.515, OligonPlusHamili: 1.515, IsonPlusApostrophos: 1.277, Apostrophos: 0.703,
@@ -2185,16 +2341,27 @@ export const GLYPH_ADVANCE_EM: Record<string, number> = {
   HamiliPlusElaphronPlusApostrophos: 1.243, DoubleHamili: 1.107, DoubleHamiliPlusApostrophos: 1.107, DoubleHamiliPlusElaphron: 1.174,
   DoubleHamiliPlusElaphronPlusApostrophos: 1.174, TripleHamili: 1.006, PetastiWithIson: 1.318, Petasti: 1.243,
   PetastiPlusOligon: 1.367, PetastiPlusKentimaAbove: 1.236, PetastiPlusHypsiliRight: 1.236, PetastiPlusHypsiliLeft: 1.236,
-  PetastiPlusKentimaPlusHypsiliRight: 1.234, PetastiPlusKentimaPlusHypsiliMiddle: 1.236, PetastiPlusDoubleHypsili: 1.232, PetastiPlusKentemataPlusDoubleHypsili: 1.439,
+  PetastiPlusHypsiliPlusKentimaHorizontal: 1.234,
+  PetastiPlusHypsiliPlusKentimaVertical: 1.236, PetastiPlusDoubleHypsili: 1.232, PetastiPlusKentemataPlusDoubleHypsili: 1.439,
   PetastiPlusKentimaPlusDoubleHypsiliRight: 1.313, PetastiPlusKentimaPlusDoubleHypsiliLeft: 1.236, PetastiPlusTripleHypsili: 1.36, PetastiPlusKentemataPlusTripleHypsili: 1.439,
   PetastiPlusKentimaPlusTripleHypsili: 1.439, PetastiPlusApostrophos: 1.236, PetastiPlusHyporoe: 1.164, PetastiPlusElaphron: 1.242,
   PetastiPlusRunningElaphron: 1.514, PetastiPlusElaphronPlusApostrophos: 1.243, PetastiHamili: 1.236, PetastiPlusHamiliPlusApostrophos: 1.236,
   PetastiPlusHamiliPlusElaphron: 1.236, PetastiPlusHamiliPlusElaphronPlusApostrophos: 1.236, PetastiPlusDoubleHamili: 1.236, PetastiPlusDoubleHamiliPlusApostrophos: 1.236,
-  Kentima: 0.279, Kentemata: 0.738, OligonPlusKentemata: 1.515, OligonPlusKentemataBelow: 1.515, KentemataPlusOligon: 1.465,
-  OligonPlusIsonPlusKentemata: 1.964, OligonPlusKentimaPlusKentemata: 1.744, OligonPlusHypsiliRightPlusKentemata: 1.532, OligonPlusHypsiliLeftPlusKentemata: 1.515,
+  Kentima: 0.279, Kentemata: 0.738, OligonPlusKentemata: 1.465,
+  KentemataPlusOligon: 1.515, OligonPlusKentemataBelow: 1.515,
+  OligonPlusIsonPlusKentemata: 1.964, OligonKentimaMiddleKentimata: 1.744,
+  OligonPlusKentemataPlusHypsiliRight: 1.532,
+  OligonPlusKentemataPlusHypsiliLeft: 1.515,
   OligonPlusApostrophosPlusKentemata: 1.627, OligonPlusHyporoePlusKentemata: 1.627, OligonPlusElaphronPlusKentemata: 2.077, OligonPlusRunningElaphronPlusKentemata: 2.201,
   OligonPlusElaphronPlusApostrophosPlusKentemata: 2.077, OligonPlusHamiliPlusKentemata: 1.995, Cross: 0.457, Breath: 0.214,
-  PetastiPlusIson: 1.318, PetastiPlusHamili: 1.236, PetastiPlusKentima: 1.236, OligonPlusHypsiliPlusKentimaHorizontal: 1.515,
+  PetastiPlusIson: 1.318, PetastiPlusHamili: 1.236, PetastiPlusKentima: 1.236,
+  OligonPlusKentimaPlusHypsiliRight: 1.515,
+  OligonPlusKentimaPlusHypsiliMiddle: 1.515,
+  PetastiPlusKentimaPlusHypsiliRight: 1.234,
+  PetastiPlusKentimaPlusHypsiliMiddle: 1.236,
+  OligonPlusKentimaPlusKentemata: 1.744,
+  OligonPlusHypsiliRightPlusKentemata: 1.532,
+  OligonPlusHypsiliLeftPlusKentemata: 1.515,
   ApostrophosPlusSyndesmos: 1.177,
   Leimma1: 0.61, Leimma2: 0.781, Leimma3: 0.976, Leimma4: 1.166,
   VareiaDotted: 0.781, VareiaDotted2: 0.976, VareiaDotted3: 1.166,
@@ -2355,6 +2522,8 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     headerText: typeof raw.headerText === "string" ? raw.headerText.slice(0, 160) : "",
     footerText: typeof raw.footerText === "string" ? raw.footerText.slice(0, 160) : "",
     unitsMm: true,
+    qIdentityVersion: typeof raw.qIdentityVersion === "number"
+      ? raw.qIdentityVersion : undefined,
   };
 }
 
@@ -2498,11 +2667,9 @@ export function elementsToByzx(
     }
     if (el.type === "note") {
       base.elementType = "Note";
-      // Varianta below călătorește ca forma de bază Neanes, cu
-      // identitatea Kratima în câmp separat (Neanes îl ignoră).
-      base.quantitativeNeume = el.q === "OligonPlusKentemataBelow"
-        ? "OligonPlusKentemata" : el.q ?? "Ison";
-      if (el.q === "OligonPlusKentemataBelow") base.kratimaQ = el.q;
+      // Doar enum-ul Neanes exact; numele inventate vechi (inclusiv
+      // varianta below) se traduc pe aceeași glifă, fără kratimaQ.
+      base.quantitativeNeume = neanesQName(el.q);
       if (el.lyrics) base.lyrics = el.lyrics;
       if (el.melisma) base.isMelisma = true;
       if (el.hyphen) base.isHyphen = true;
@@ -2555,7 +2722,7 @@ export function elementsToByzx(
       // true, iar martiria scrisă de mână nu trebuie recalculată
       // peste nota lui Stefan la deschiderea în Neanes.
       if (typeof el.auto === "boolean") base.auto = el.auto;
-      if (el.martyriaNeume) base.quantitativeNeume = el.martyriaNeume;
+      if (el.martyriaNeume) base.quantitativeNeume = neanesQName(el.martyriaNeume);
       // Fthora scrisă pe martirie (modulația) călătorește înapoi în
       // Neanes, cum a venit din fișier.
       if (el.fthora) {
@@ -2599,7 +2766,9 @@ export function elementsToByzx(
       if (el.variant) base.kratimaModeVariant = el.variant;
     } else if (el.type === "barline") {
       base.elementType = "Barline";
-      base.barlineType = el.content ?? "single";
+      // Valoarea internă exactă (shortTheseos, variantele Above și
+      // necunoscutele păstrate brut); doar lipsa ei devine „single".
+      base.barlineType = el.content?.trim() ? el.content : "single";
     } else if (el.type === "symbol") {
       base.elementType = "Symbol";
       base.symbol = el.content ?? "";
@@ -2671,17 +2840,22 @@ function byztexToStaff(data: Record<string, unknown>): {
     kentimata: "Kentemata", kentima: "Kentima",
     oligonKentimaBelow: "OligonPlusKentimaBelow",
     oligonKentimaAbove: "OligonPlusKentimaAbove",
-    oligonKentimataBelow: "OligonPlusKentemataBelow",
-    oligonKentimataAbove: "KentemataPlusOligon",
+    oligonKentimataBelow: "KentemataPlusOligon",
+    oligonKentimataAbove: "OligonPlusKentemata",
     oligonApostrofosKentimata: "OligonPlusApostrophosPlusKentemata",
     oligonIsonKentimata: "OligonPlusIsonPlusKentemata",
     petastiOligon: "PetastiPlusOligon",
     oligonYporroiKentimata: "OligonPlusHyporoePlusKentemata",
     elafron: "Elaphron", elafronApostrofos: "ElaphronPlusApostrophos",
-    oligonKentimaMiddleKentimata: "OligonPlusKentimaPlusKentemata",
+    oligonKentimaMiddleKentimata: "OligonKentimaMiddleKentimata",
     oligonKentimaMiddle: "OligonPlusKentima",
     oligonYpsiliRight: "OligonPlusHypsiliRight",
-    oligonYpsiliRightKentimata: "OligonPlusHypsiliRightPlusKentemata",
+    oligonYpsiliRightKentimata: "OligonPlusKentemataPlusHypsiliRight",
+    oligonYpsiliLeftKentimata: "OligonPlusKentemataPlusHypsiliLeft",
+    oligonKentimaYpsiliRight: "OligonPlusHypsiliPlusKentimaHorizontal",
+    oligonKentimaYpsiliMiddle: "OligonPlusHypsiliPlusKentimaVertical",
+    petastiKentimaYpsiliRight: "PetastiPlusHypsiliPlusKentimaHorizontal",
+    petastiKentimaYpsiliMiddle: "PetastiPlusHypsiliPlusKentimaVertical",
     petastiKentima: "PetastiPlusKentima",
     petastiApostrofos: "PetastiPlusApostrophos",
     oligonRunningElafronKentimata: "OligonPlusElaphronPlusKentemata",
@@ -2705,11 +2879,44 @@ function byztexToStaff(data: Record<string, unknown>): {
   let title = "";
   let author = "";
   const sections = Array.isArray(data.sections) ? data.sections : [];
+  // Lista plată, pentru bara de după element (measureBarRight):
+  // când elementul următor poartă aceeași bară la stânga
+  // (measureBarLeft), e aceeași bară scrisă de două ori de Neanes
+  // (adesea cu measureBarRightIsTransferred) și intră o singură
+  // dată; altfel bara din dreapta e o bară reală și nu se pierde.
+  const flatRaw: Array<Record<string, unknown>> = [];
   for (const section of sections as Array<Record<string, unknown>>) {
     const lines = Array.isArray(section.lines) ? section.lines : [];
     for (const line of lines as Array<Record<string, unknown>>) {
       const els = Array.isArray(line.elements) ? line.elements : [];
       for (const raw of els as Array<Record<string, unknown>>) {
+        flatRaw.push(raw);
+      }
+    }
+  }
+  let rawIndex = 0;
+  const pushBar = (value: unknown) => {
+    out.push({
+      elementType: "Barline",
+      barlineType: canonicalBarlineType(value),
+    });
+  };
+  const pushRightBar = (
+    raw: Record<string, unknown>,
+    nextRaw: Record<string, unknown> | undefined,
+  ) => {
+    const right = String(raw.measureBarRight ?? "");
+    if (!right) return;
+    if (String(nextRaw?.measureBarLeft ?? "") === right) return;
+    pushBar(right);
+  };
+  for (const section of sections as Array<Record<string, unknown>>) {
+    const lines = Array.isArray(section.lines) ? section.lines : [];
+    for (const line of lines as Array<Record<string, unknown>>) {
+      const els = Array.isArray(line.elements) ? line.elements : [];
+      for (const raw of els as Array<Record<string, unknown>>) {
+        const nextRaw = flatRaw[rawIndex + 1];
+        rawIndex += 1;
         const type = String(raw.type ?? "");
         if (type === "textbox") {
           const content = String(raw.content ?? "").trim();
@@ -2733,6 +2940,11 @@ function byztexToStaff(data: Record<string, unknown>): {
         } else if (type === "dropcap") {
           out.push({ elementType: "DropCap", content: String(raw.content ?? "") });
         } else if (type === "martyria") {
+          // Bara dinaintea martiriei (measureBarLeft, adesea varianta
+          // scurtă deasupra) nu se mai pierde la import.
+          if (String(raw.measureBarLeft ?? "")) {
+            pushBar(raw.measureBarLeft);
+          }
           out.push({
             elementType: "Martyria", note: noteName(raw.note),
             rootSign: rootName(raw.rootSign),
@@ -2745,14 +2957,12 @@ function byztexToStaff(data: Record<string, unknown>): {
               ? `${pascal(raw.fthora.replace(/Above$|Below$/, ""))}_${/Below$/.test(raw.fthora) ? "Bottom" : "Top"}`
               : undefined,
           });
+          pushRightBar(raw, nextRaw);
         } else if (type === "note") {
-          const bar = String(raw.measureBarLeft ?? "");
-          if (bar) {
-            out.push({
-              elementType: "Barline",
-              barlineType: /Double/.test(bar) ? "double"
-                : /Theseos/.test(bar) ? "theseos" : "single",
-            });
+          // Bara dinaintea neumei, fidel: scurtă rămâne scurtă,
+          // deasupra rămâne deasupra (canonicalBarlineType).
+          if (String(raw.measureBarLeft ?? "")) {
+            pushBar(raw.measureBarLeft);
           }
           const el: Record<string, unknown> = {
             elementType: "Note",
@@ -2825,6 +3035,7 @@ function byztexToStaff(data: Record<string, unknown>): {
             el.vocalExpressionNeume = "Koronis";
           }
           out.push(el);
+          pushRightBar(raw, nextRaw);
         }
       }
       const last = out[out.length - 1];
@@ -2905,6 +3116,9 @@ export function parseByzx(text: string): {
     footerText: typeof ps.footerText === "string" ? ps.footerText : undefined,
     unitsMm: true,
   }));
+  // Importul din Neanes are deja identitatea corectă: marcajul
+  // oprește migrarea documentelor vechi să-l întoarcă a doua oară.
+  pageSetup.qIdentityVersion = Q_IDENTITY_VERSION;
   const raw = byztex ? byztex.elements : (data.staff?.elements ?? []);
   const elements: ScoreElement[] = [];
   raw.forEach((e, i) => {
@@ -2925,16 +3139,15 @@ export function parseByzx(text: string): {
       el.type = "note";
       // Numele cantitative din Neanes actual → numele din catalogul nostru.
       const Q_FROM_BYZX: Record<string, string> = {
-        OligonPlusHypsiliPlusKentimaHorizontal: "OligonPlusKentimaPlusHypsiliMiddle",
-        OligonPlusHypsiliPlusKentimaVertical: "OligonPlusKentimaPlusHypsiliRight",
+        // Numele inventate vechi din documente/exporturi Kratima
+        // vechi → enum-ul Neanes, pe aceeași glifă.
+        ...LEGACY_Q_TO_NEANES,
         OligonKentimataDoubleYpsili: "OligonPlusKentemataPlusDoubleHypsili",
         OligonKentimaDoubleYpsiliRight: "OligonPlusKentimaPlusDoubleHypsiliRight",
         OligonKentimaDoubleYpsiliLeft: "OligonPlusKentimaPlusDoubleHypsiliLeft",
         OligonTripleYpsili: "OligonPlusTripleHypsili",
         OligonKentimataTripleYpsili: "OligonPlusKentemataPlusTripleHypsili",
         OligonKentimaTripleYpsili: "OligonPlusKentimaPlusTripleHypsili",
-        PetastiPlusHypsiliPlusKentimaHorizontal: "PetastiPlusKentimaPlusHypsiliMiddle",
-        PetastiPlusHypsiliPlusKentimaVertical: "PetastiPlusKentimaPlusHypsiliRight",
         PetastiKentimataDoubleYpsili: "PetastiPlusKentemataPlusDoubleHypsili",
         PetastiKentimaDoubleYpsiliRight: "PetastiPlusKentimaPlusDoubleHypsiliRight",
         PetastiKentimaDoubleYpsiliLeft: "PetastiPlusKentimaPlusDoubleHypsiliLeft",
@@ -2949,13 +3162,13 @@ export function parseByzx(text: string): {
         PetastiHamiliElafronApostrofos: "PetastiPlusHamiliPlusElaphronPlusApostrophos",
         PetastiDoubleHamili: "PetastiPlusDoubleHamili",
         PetastiDoubleHamiliApostrofos: "PetastiPlusDoubleHamiliPlusApostrophos",
-        OligonKentimaMiddleKentimata: "OligonPlusKentimaPlusKentemata",
-        OligonPlusKentemataPlusHypsiliLeft: "OligonPlusHypsiliLeftPlusKentemata",
-        OligonPlusKentemataPlusHypsiliRight: "OligonPlusHypsiliRightPlusKentemata",
       };
       const rawQ = String(e.quantitativeNeume ?? "Ison");
+      // Exportul vechi scria varianta below ca OligonPlusKentemata
+      // + kratimaQ separat: kratimaQ spune forma desenată (jos) și
+      // câștigă, tradus la KentemataPlusOligon.
       el.q = typeof e.kratimaQ === "string" && e.kratimaQ
-        ? e.kratimaQ : Q_FROM_BYZX[rawQ] ?? rawQ;
+        ? neanesQName(e.kratimaQ) : Q_FROM_BYZX[rawQ] ?? rawQ;
       if (typeof e.lyrics === "string" && e.lyrics) el.lyrics = e.lyrics;
       if (typeof e.ison === "string") {
         el.ison = canonicalNoteName(e.ison.replace(/^Ison\./, ""));
@@ -2993,7 +3206,8 @@ export function parseByzx(text: string): {
       if (typeof e.auto === "boolean") el.auto = e.auto;
       if (typeof e.quantitativeNeume === "string"
         && e.quantitativeNeume.trim()) {
-        el.martyriaNeume = e.quantitativeNeume.trim().slice(0, 60);
+        el.martyriaNeume = neanesQName(
+          e.quantitativeNeume.trim().slice(0, 60));
       }
       // Fthora martiriei (modulația) nu se mai pierde la import:
       // la Heruvicul glas 2 sunt 5 (tare Pa ×2, moale Di, diatonică
@@ -3027,7 +3241,9 @@ export function parseByzx(text: string): {
         : `Ἦχος — ${NOTE_GREEK[el.note ?? "Pa"] ?? el.note}`;
     } else if (type === "Barline") {
       el.type = "barline";
-      el.content = String(e.barlineType ?? "single");
+      // Dus-întors identic pentru valorile interne; formele .byztex /
+      // enum Neanes se canonizează, necunoscutul trece brut.
+      el.content = canonicalBarlineType(e.barlineType ?? "single");
     } else if (type === "Symbol") {
       el.type = "symbol";
       el.content = String(e.symbol ?? "");

@@ -3525,6 +3525,40 @@ export async function syntaxModel(ctx: Ctx): Promise<{
       const parsed = JSON.parse(doc.elementsJson) as unknown;
       if (Array.isArray(parsed)) elements = parsed as ScoreEl[];
     } catch { continue; }
+    // Identitatea kentemata: documentul salvat cu sensul vechi
+    // (fără marcajul qIdentityVersion: 2) intră în model cu numele
+    // schimbate, ca tranzițiile să urmeze forma desenată și
+    // sugestiile să scrie enum-ul Neanes corect.
+    let qVersion = 0;
+    try {
+      const raw = JSON.parse(doc.pageSetupJson || "{}") as
+        Record<string, unknown>;
+      if (typeof raw.qIdentityVersion === "number") {
+        qVersion = raw.qIdentityVersion;
+      }
+    } catch { qVersion = 0; }
+    if (qVersion < 2) {
+      const legacy: Record<string, string> = {
+        OligonPlusKentemata: "KentemataPlusOligon",
+        KentemataPlusOligon: "OligonPlusKentemata",
+        OligonPlusKentemataBelow: "KentemataPlusOligon",
+        OligonPlusKentimaPlusHypsiliRight:
+          "OligonPlusHypsiliPlusKentimaHorizontal",
+        OligonPlusKentimaPlusHypsiliMiddle:
+          "OligonPlusHypsiliPlusKentimaVertical",
+        PetastiPlusKentimaPlusHypsiliRight:
+          "PetastiPlusHypsiliPlusKentimaHorizontal",
+        PetastiPlusKentimaPlusHypsiliMiddle:
+          "PetastiPlusHypsiliPlusKentimaVertical",
+        OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+        OligonPlusHypsiliRightPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliRight",
+        OligonPlusHypsiliLeftPlusKentemata:
+          "OligonPlusKentemataPlusHypsiliLeft",
+      };
+      elements = elements.map((el) => el.q && legacy[el.q]
+        ? { ...el, q: legacy[el.q] } : el);
+    }
     const phrases: string[][] = [];
     let phrase: ScoreEl[] = [];
     const flush = () => {

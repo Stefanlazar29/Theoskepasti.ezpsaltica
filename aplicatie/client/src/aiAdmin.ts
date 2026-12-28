@@ -23,7 +23,7 @@ import {
   martyriaRootFor, martyriaScaleFor, type ModeVariant
 } from "./modes";
 import {
-  INTERVAL, NEUME_GAP_STANDARD_MM, NOTE_GREEK, baseNoteName,
+  INTERVAL, NEUME_GAP_STANDARD_MM, NOTE_GREEK, barlineLabel, baseNoteName,
   checkMartyriae, isKnownNoteName, modifierBlockReason, neumeName,
   noteLabelRo, noteStep, stepName, type ScoreElement,
   isRestNeume,
@@ -1307,7 +1307,7 @@ export function describeElement(el: ScoreElement | undefined): string {
   }
   if (el.type === "martyria") return `martirie ${el.note ?? "Pa"}`;
   if (el.type === "modekey") return `martirie inițială ${el.note ?? "Pa"}`;
-  if (el.type === "barline") return "bară";
+  if (el.type === "barline") return barlineLabel(el.content);
   return el.type;
 }
 

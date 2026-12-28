@@ -13,13 +13,12 @@ export type SyntaxModel = ApiResponse<typeof api, "getSyntaxModel">;
 // note): neuma curentă → cele mai probabile 3 următoare. Validare pe
 // fișier scos din antrenare: top-3 prinde 57,2% — atât, nu mai mult.
 // Numele din măsurătoare (camelCase byztex) sunt traduse aici în
-// numele canonice Kratima: kentimata = Kentemata,
-// oligonKentimataAbove = KentemataPlusOligon (forma frecventă,
-// 2,76%), oligonKentimataBelow = OligonPlusKentemataBelow (variantă
-// distinctă, 1,82%; aceeași glifă E082 ca OligonPlusKentemata, care
-// primește aceleași continuări măsurate), runningElafron =
-// RunningElaphron. Rândul kentemata din măsurătoare cade pe aceeași
-// glifă ca kentimata, deci rămâne rândul formei frecvente.
+// enum-ul Neanes: kentimata = Kentemata, oligonKentimataAbove =
+// OligonPlusKentemata (forma de sus, frecventă, 2,76%),
+// oligonKentimataBelow = KentemataPlusOligon (forma de jos,
+// 1,82%), runningElafron = RunningElaphron. Rândul kentemata din
+// măsurătoare cade pe aceeași glifă ca kentimata, deci rămâne
+// rândul formei frecvente.
 const MEASURED_NEXT: Record<string, [string, string, string]> = {
   Apostrophos: ["Apostrophos", "Ison", "Oligon"],
   Ison: ["Ison", "Apostrophos", "Oligon"],
@@ -27,12 +26,11 @@ const MEASURED_NEXT: Record<string, [string, string, string]> = {
   Hyporoe: ["Oligon", "Apostrophos", "Kentemata"],
   OligonPlusKentimaBelow: ["Apostrophos", "Hyporoe", "Ison"],
   Kentemata: ["Ison", "Oligon", "OligonPlusKentimaBelow"],
-  KentemataPlusOligon: ["Apostrophos", "Ison", "Elaphron"],
-  OligonPlusKentemata: ["Apostrophos", "Ison", "OligonPlusKentimaBelow"],
-  OligonPlusKentemataBelow: ["Apostrophos", "Ison", "OligonPlusKentimaBelow"],
+  OligonPlusKentemata: ["Apostrophos", "Ison", "Elaphron"],
+  KentemataPlusOligon: ["Apostrophos", "Ison", "OligonPlusKentimaBelow"],
   Petasti: ["Apostrophos", "Hyporoe", "Elaphron"],
   RunningElaphron: ["Oligon", "Ison", "Apostrophos"],
-  Elaphron: ["Oligon", "Ison", "KentemataPlusOligon"],
+  Elaphron: ["Oligon", "Ison", "OligonPlusKentemata"],
   OligonPlusApostrophosPlusKentemata: ["Apostrophos", "Ison", "Elaphron"],
   OligonPlusIsonPlusKentemata: [
     "Ison", "Apostrophos", "OligonPlusApostrophosPlusKentemata",
@@ -45,6 +43,20 @@ const MEASURED_FALLBACK: [string, string, string] = [
 ];
 
 const Q_CANON: Record<string, string> = {
+  OligonPlusKentemataBelow: "KentemataPlusOligon",
+  OligonPlusKentimaPlusHypsiliRight:
+    "OligonPlusHypsiliPlusKentimaHorizontal",
+  OligonPlusKentimaPlusHypsiliMiddle:
+    "OligonPlusHypsiliPlusKentimaVertical",
+  PetastiPlusKentimaPlusHypsiliRight:
+    "PetastiPlusHypsiliPlusKentimaHorizontal",
+  PetastiPlusKentimaPlusHypsiliMiddle:
+    "PetastiPlusHypsiliPlusKentimaVertical",
+  OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+  OligonPlusHypsiliRightPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliRight",
+  OligonPlusHypsiliLeftPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliLeft",
   RunningElafron: "RunningElaphron",
   PetastiPlusIson: "PetastiWithIson",
   PetastiIson: "PetastiWithIson",

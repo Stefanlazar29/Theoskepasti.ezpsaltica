@@ -41,8 +41,9 @@ const mod = (
 const BASE: Record<string, string> = {
   j: "Ison", k: "Oligon", l: "OligonPlusKentimaBelow",
   ";": "OligonPlusKentimaAbove", "'": "OligonPlusHypsiliRight",
-  u: "OligonPlusHypsiliLeft", i: "OligonPlusKentimaPlusHypsiliMiddle",
-  o: "OligonPlusKentimaPlusHypsiliRight", p: "OligonPlusDoubleHypsili",
+  u: "OligonPlusHypsiliLeft",
+  i: "OligonPlusHypsiliPlusKentimaHorizontal",
+  o: "OligonPlusHypsiliPlusKentimaVertical", p: "OligonPlusDoubleHypsili",
   n: "Apostrophos", m: "Elaphron", ",": "ElaphronPlusApostrophos",
   ".": "Hamili", "/": "HamiliPlusApostrophos",
 };
@@ -50,8 +51,9 @@ const BASE: Record<string, string> = {
 const BASE_SHIFT: Record<string, string> = {
   j: "PetastiWithIson", k: "Petasti", l: "PetastiPlusOligon",
   ";": "PetastiPlusKentimaAbove", "'": "PetastiPlusHypsiliRight",
-  u: "PetastiPlusHypsiliLeft", i: "PetastiPlusKentimaPlusHypsiliMiddle",
-  o: "PetastiPlusKentimaPlusHypsiliRight", p: "PetastiPlusDoubleHypsili",
+  u: "PetastiPlusHypsiliLeft",
+  i: "PetastiPlusHypsiliPlusKentimaHorizontal",
+  o: "PetastiPlusHypsiliPlusKentimaVertical", p: "PetastiPlusDoubleHypsili",
   n: "PetastiPlusApostrophos", m: "PetastiPlusElaphron",
   ",": "PetastiPlusElaphronPlusApostrophos",
 };
@@ -141,27 +143,33 @@ export function keyboardAction(
       }[k] ?? null;
     case "d":
       if (shift && k === "m") return neume("PetastiPlusHyporoe");
-      if (shift && k === "/") {
-        return neume("OligonPlusHyporoePlusKentemata");
-      }
+      // Oligon de sprijin (keyboard.md): Shift+D+/ = iporoi cu
+      // oligon de sprijin E012, nu compusul cu kentemata E089.
+      if (shift && k === "/") return neume("OligonPlusHyporoe");
       return {
         m: neume("Hyporoe"),
         "/": neume("HamiliPlusElaphronPlusApostrophos"),
       }[k] ?? null;
     case "f":
+      // Oligon de sprijin (keyboard.md): Shift+F+J/N/M/,/. =
+      // ison/apostrof/elafron/elafron+apostrof/hamili cu oligon de
+      // sprijin (E010/E011/E013/E014/E015), nu compusele cu
+      // kentemata (acelea sunt pe R).
       if (shift) {
         return {
-          j: neume("OligonPlusIsonPlusKentemata"),
-          n: neume("OligonPlusApostrophosPlusKentemata"),
-          m: neume("OligonPlusElaphronPlusKentemata"),
-          ",": neume("OligonPlusElaphronPlusApostrophosPlusKentemata"),
-          ".": neume("OligonPlusHamiliPlusKentemata"),
+          j: neume("OligonPlusIson"),
+          n: neume("OligonPlusApostrophos"),
+          m: neume("OligonPlusElaphron"),
+          ",": neume("OligonPlusElaphronPlusApostrophos"),
+          ".": neume("OligonPlusHamili"),
         }[k] ?? null;
       }
       return {
         m: neume("RunningElaphron"), "/": neume("DoubleHamili"),
       }[k] ?? null;
     case "r":
+      // R+K = oligon+kentimata sus (E083), Shift+R+K = kentimata
+      // jos + oligon (E082), identitatea exact Neanes.
       if (shift && k === "k") return neume("KentemataPlusOligon");
       if (shift && k === "m") {
         return neume("OligonPlusRunningElaphronPlusKentemata");
@@ -169,9 +177,9 @@ export function keyboardAction(
       return {
         ";": neume("Kentemata"), j: neume("OligonPlusIsonPlusKentemata"),
         k: neume("OligonPlusKentemata"),
-        l: neume("OligonPlusKentimaPlusKentemata"),
-        "'": neume("OligonPlusHypsiliRightPlusKentemata"),
-        u: neume("OligonPlusHypsiliLeftPlusKentemata"),
+        l: neume("OligonKentimaMiddleKentimata"),
+        "'": neume("OligonPlusKentemataPlusHypsiliRight"),
+        u: neume("OligonPlusKentemataPlusHypsiliLeft"),
         n: neume("OligonPlusApostrophosPlusKentemata"),
         m: neume("OligonPlusElaphronPlusKentemata"),
         ",": neume("OligonPlusElaphronPlusApostrophosPlusKentemata"),
@@ -260,7 +268,7 @@ export function keyboardAction(
       return {
         j: { kind: "barline", content: shift ? "shortSingle" : "single" },
         k: { kind: "barline", content: shift ? "shortDouble" : "double" },
-        l: { kind: "barline", content: "theseos" },
+        l: { kind: "barline", content: shift ? "shortTheseos" : "theseos" },
       }[k] as KeyboardAction | undefined ?? null;
     case "z":
       return {

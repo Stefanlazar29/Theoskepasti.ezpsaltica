@@ -6,6 +6,7 @@
 // curată: fără căsuțe, fără selecție, fără stegulețe — ca la tipărire.
 import {
   BARLINE_GLYPH, GLYPH, GLYPH_ADVANCE_EM, ISON_GLYPH, MARTYRIA_GLYPH,
+  isBarlineAbove,
   MODIFIER_GLYPH, SYMBOL_GLYPH, accidentalGlyph, canonicalNoteName,
   elementWidthEm, fthoraGlyph, gorgonGlyph, isKnownNoteName,
   lineWidthEm, measureNumberGlyph, measureNumberText,
@@ -273,8 +274,12 @@ async function pageJpeg(
             ctx.fillText(el.note, x + attachedW + emPx * 0.04, baseline);
           }
         } else if (el.type === "barline") {
+          // Aceeași glifă ca în partitură: scurtă = scurtă din font;
+          // deasupra = avans zero, originea în centrul căsuței.
           drawGlyph(BARLINE_GLYPH[el.content ?? "single"] ?? BARLINE_GLYPH.single ?? "",
-            x + cellW / 2 - emPx * 0.1, baseline, INK);
+            isBarlineAbove(el.content)
+              ? x + cellW / 2
+              : x + cellW / 2 - emPx * 0.1, baseline, INK);
         } else if (el.type === "symbol") {
           drawGlyph(SYMBOL_GLYPH[el.content ?? ""]?.glyph ?? "?",
             x + emPx * 0.06, baseline, RUBRIC);

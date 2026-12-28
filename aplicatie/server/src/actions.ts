@@ -39,8 +39,8 @@ import {
 // (Cross/Breath, ca în Neanes QuantitativeNeume).
 const QUANTITATIVE = [
   "Ison", "Oligon", "OligonPlusKentima", "OligonPlusKentimaBelow",
-  "OligonPlusKentimaAbove", "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft", "OligonPlusKentimaPlusHypsiliRight",
-  "OligonPlusKentimaPlusHypsiliMiddle", "OligonPlusDoubleHypsili", "OligonPlusKentemataPlusDoubleHypsili", "OligonPlusKentimaPlusDoubleHypsiliRight",
+  "OligonPlusKentimaAbove", "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft", "OligonPlusHypsiliPlusKentimaHorizontal",
+  "OligonPlusHypsiliPlusKentimaVertical", "OligonPlusDoubleHypsili", "OligonPlusKentemataPlusDoubleHypsili", "OligonPlusKentimaPlusDoubleHypsiliRight",
   "OligonPlusKentimaPlusDoubleHypsiliLeft", "OligonPlusTripleHypsili", "OligonPlusKentemataPlusTripleHypsili", "OligonPlusKentimaPlusTripleHypsili",
   "OligonPlusIson", "OligonPlusApostrophos", "OligonPlusHyporoe", "OligonPlusElaphron",
   "OligonPlusElaphronPlusApostrophos", "OligonPlusHamili", "IsonPlusApostrophos", "Apostrophos",
@@ -49,13 +49,15 @@ const QUANTITATIVE = [
   "HamiliPlusElaphronPlusApostrophos", "DoubleHamili", "DoubleHamiliPlusApostrophos", "DoubleHamiliPlusElaphron",
   "DoubleHamiliPlusElaphronPlusApostrophos", "TripleHamili", "PetastiWithIson", "Petasti",
   "PetastiPlusOligon", "PetastiPlusKentimaAbove", "PetastiPlusHypsiliRight", "PetastiPlusHypsiliLeft",
-  "PetastiPlusKentimaPlusHypsiliRight", "PetastiPlusKentimaPlusHypsiliMiddle", "PetastiPlusDoubleHypsili", "PetastiPlusKentemataPlusDoubleHypsili",
+  "PetastiPlusHypsiliPlusKentimaHorizontal",
+  "PetastiPlusHypsiliPlusKentimaVertical", "PetastiPlusDoubleHypsili", "PetastiPlusKentemataPlusDoubleHypsili",
   "PetastiPlusKentimaPlusDoubleHypsiliRight", "PetastiPlusKentimaPlusDoubleHypsiliLeft", "PetastiPlusTripleHypsili", "PetastiPlusKentemataPlusTripleHypsili",
   "PetastiPlusKentimaPlusTripleHypsili", "PetastiPlusApostrophos", "PetastiPlusHyporoe", "PetastiPlusElaphron",
   "PetastiPlusRunningElaphron", "PetastiPlusElaphronPlusApostrophos", "PetastiHamili", "PetastiPlusHamiliPlusApostrophos",
   "PetastiPlusHamiliPlusElaphron", "PetastiPlusHamiliPlusElaphronPlusApostrophos", "PetastiPlusDoubleHamili", "PetastiPlusDoubleHamiliPlusApostrophos",
-  "Kentima", "Kentemata", "OligonPlusKentemata", "KentemataPlusOligon",
-  "OligonPlusIsonPlusKentemata", "OligonPlusKentimaPlusKentemata", "OligonPlusHypsiliRightPlusKentemata", "OligonPlusHypsiliLeftPlusKentemata",
+  "Kentima", "Kentemata", "KentemataPlusOligon", "OligonPlusKentemata",
+  "OligonPlusIsonPlusKentemata", "OligonKentimaMiddleKentimata",
+  "OligonPlusKentemataPlusHypsiliRight", "OligonPlusKentemataPlusHypsiliLeft",
   "OligonPlusApostrophosPlusKentemata", "OligonPlusHyporoePlusKentemata", "OligonPlusElaphronPlusKentemata", "OligonPlusRunningElaphronPlusKentemata",
   "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
   "Cross", "Breath",
@@ -438,7 +440,7 @@ const transcribeSchema = z.object({
 // dedesubt (poate sta sub) și la kentemata singură; deloc pe petasti
 // (excepție petasti+iporoi) și ison+apostrof. Klasma dedesubt pe
 // petasti, oligonul înalt și oligonul descendent, deasupra pe ison,
-// oligon, apostrof, elafron, hamili și kentemata+oligon, deloc pe
+// oligon, apostrof, elafron, hamili și oligon+kentimata sus, deloc pe
 // kentemata compuse/iporoi.
 const OLIGON_HIGH = new Set([
   "OligonPlusDoubleHypsili", "OligonPlusKentemataPlusDoubleHypsili",
@@ -451,9 +453,9 @@ const OLIGON_DESCENDING = new Set([
   "OligonPlusHyporoe", "OligonPlusElaphronPlusApostrophos", "OligonPlusHamili",
 ]);
 const KENTEMATA_COMPOUNDS = new Set([
-  "Kentemata", "OligonPlusKentemata", "OligonPlusIsonPlusKentemata",
-  "OligonPlusKentimaPlusKentemata", "OligonPlusHypsiliRightPlusKentemata",
-  "OligonPlusHypsiliLeftPlusKentemata", "OligonPlusApostrophosPlusKentemata",
+  "Kentemata", "KentemataPlusOligon", "OligonPlusIsonPlusKentemata",
+  "OligonKentimaMiddleKentimata", "OligonPlusKentemataPlusHypsiliRight",
+  "OligonPlusKentemataPlusHypsiliLeft", "OligonPlusApostrophosPlusKentemata",
   "OligonPlusHyporoePlusKentemata", "OligonPlusElaphronPlusKentemata",
   "OligonPlusRunningElaphronPlusKentemata",
   "OligonPlusElaphronPlusApostrophosPlusKentemata", "OligonPlusHamiliPlusKentemata",
@@ -464,7 +466,8 @@ const GORGON_BOTTOM_ALLOWED = new Set([
   "Kentemata",
   "Oligon", "OligonPlusKentima", "OligonPlusKentimaAbove",
   "OligonPlusHypsiliRight", "OligonPlusHypsiliLeft",
-  "OligonPlusKentimaPlusHypsiliRight", "OligonPlusKentimaPlusHypsiliMiddle",
+  "OligonPlusHypsiliPlusKentimaHorizontal",
+  "OligonPlusHypsiliPlusKentimaVertical",
   "OligonPlusDoubleHypsili",
   "OligonPlusKentimaPlusDoubleHypsiliRight", "OligonPlusKentimaPlusDoubleHypsiliLeft",
   "OligonPlusTripleHypsili", "OligonPlusKentimaPlusTripleHypsili",
@@ -477,7 +480,7 @@ function defaultKlasma(q: string): string | undefined {
     q === "DoubleApostrophos" || q === "IsonPlusApostrophos") return undefined;
   if (q === "Ison" || q === "Oligon" || q === "OligonPlusKentima" ||
     q === "OligonPlusKentimaBelow" || q === "OligonPlusHypsiliRight" ||
-    q === "KentemataPlusOligon" || q === "Apostrophos" || q === "Elaphron" ||
+    q === "OligonPlusKentemata" || q === "Apostrophos" || q === "Elaphron" ||
     q === "ElaphronPlusApostrophos" || q === "RunningElaphron" ||
     q.startsWith("Hamili") || q.startsWith("DoubleHamili") || q === "TripleHamili") {
     return "Klasma_Top";
@@ -528,6 +531,51 @@ const LEGACY_ROOT_SIGN: Record<string, string> = {
   SoftChromaticDi: "SoftChromaticSquiggle",
   SoftChromaticKe: "SoftChromaticPaRootSign", Varys: "Zo",
 };
+// Identitatea kentemata (ca în client/src/neumes.ts): documentele
+// salvate cu sensul vechi (fără marcajul qIdentityVersion: 2 în
+// pageSetupJson) au cele două nume inversate față de glifa
+// desenată; conversia o singură dată păstrează forma desenată.
+const LEGACY_Q_TO_NEANES: Record<string, string> = {
+  OligonPlusKentemataBelow: "KentemataPlusOligon",
+  OligonPlusKentimaPlusHypsiliRight:
+    "OligonPlusHypsiliPlusKentimaHorizontal",
+  OligonPlusKentimaPlusHypsiliMiddle:
+    "OligonPlusHypsiliPlusKentimaVertical",
+  PetastiPlusKentimaPlusHypsiliRight:
+    "PetastiPlusHypsiliPlusKentimaHorizontal",
+  PetastiPlusKentimaPlusHypsiliMiddle:
+    "PetastiPlusHypsiliPlusKentimaVertical",
+  OligonPlusKentimaPlusKentemata: "OligonKentimaMiddleKentimata",
+  OligonPlusHypsiliRightPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliRight",
+  OligonPlusHypsiliLeftPlusKentemata:
+    "OligonPlusKentemataPlusHypsiliLeft",
+};
+export function qIdentityVersionOf(pageSetupJson: string): number {
+  try {
+    const raw = JSON.parse(pageSetupJson || "{}") as Record<string, unknown>;
+    return typeof raw.qIdentityVersion === "number"
+      ? raw.qIdentityVersion : 0;
+  } catch { return 0; }
+}
+export function migrateLegacyQIdentityStored(
+  elements: Array<Record<string, unknown>>,
+): number {
+  let changed = 0;
+  const swap = (q: unknown): unknown => {
+    if (q === "OligonPlusKentemata") return "KentemataPlusOligon";
+    if (q === "KentemataPlusOligon") return "OligonPlusKentemata";
+    return typeof q === "string" ? LEGACY_Q_TO_NEANES[q] ?? q : q;
+  };
+  for (const el of elements) {
+    const q = swap(el.q);
+    if (q !== el.q) { el.q = q; changed += 1; }
+    const m = swap(el.martyriaNeume);
+    if (m !== el.martyriaNeume) { el.martyriaNeume = m; changed += 1; }
+  }
+  return changed;
+}
+
 function normalizeStoredElements(
   elements: Array<Record<string, unknown>>,
 ): { elements: Array<Record<string, unknown>>; changed: number } {
@@ -657,9 +705,9 @@ async function createTranscribedDocument(
     for (const el of allElements) {
       if (el.type !== "note" || typeof el.q !== "string") continue;
       const q = el.q;
-      const kentemataBearing = q.includes("Kentemata");
+      const kentemataBearing = q.includes("Kentemata") || q.includes("Kentimata");
       if ((!seenNote && kentemataBearing) || (prevQ.startsWith("Petasti") && kentemataBearing) ||
-          (!seenNote && q === "Hyporoe") || (prevQ.includes("Kentemata") && q === "Hyporoe")) {
+          (!seenNote && q === "Hyporoe") || ((prevQ.includes("Kentemata") || prevQ.includes("Kentimata")) && q === "Hyporoe")) {
         el.uncertain = true;
         if (typeof el.confidence === "number") el.confidence = Math.min(el.confidence, 0.5);
       }
@@ -686,6 +734,7 @@ async function createTranscribedDocument(
     title: title || filename.replace(/\.[^.]+$/, "") || "Transcriere din imagine",
     author, mode, language: "el", status: "ai-draft",
     elementsJson: JSON.stringify(allElements),
+    pageSetupJson: JSON.stringify({ qIdentityVersion: 2 }),
     sourceImageKey,
     sourceLabel: `Transcriere AI din ${filename} — versiune de lucru, de verificat. ${notes.join(" ")}`.slice(0, 900),
   }).returning();
@@ -1181,7 +1230,7 @@ export const Actions = {
   }),
 
   repositionSigns: defineAction({
-    description: "Așază semnele din documentele existente după reguli (gorgonul deasupra, klasma în partea ei), separă stavrosul/respirația ca neume de sine stătătoare (Cross/Breath) și aduce rădăcinile martiriilor la numele Neanes.",
+    description: "Așază semnele din documentele existente după reguli (gorgonul deasupra, klasma în partea ei), separă stavrosul/respirația ca neume de sine stătătoare (Cross/Breath), aduce rădăcinile martiriilor la numele Neanes și convertește o singură dată identitatea kentemata veche (cu marcaj de versiune).",
     request: z.object({}),
     response: z.object({ documents: z.number(), changed: z.number() }),
     async handler(ctx) {
@@ -1195,11 +1244,28 @@ export const Actions = {
           elements = JSON.parse(row.elementsJson) as Array<Record<string, unknown>>;
         } catch { continue; }
         if (!Array.isArray(elements)) continue;
+        const needsQMigration = qIdentityVersionOf(row.pageSetupJson) < 2;
+        const migrated = needsQMigration
+          ? migrateLegacyQIdentityStored(elements) : 0;
         const normalized = normalizeStoredElements(elements);
-        const count = normalized.changed;
-        if (count > 0) {
+        const count = normalized.changed + migrated;
+        if (count > 0 || needsQMigration) {
+          let pageSetupJson = row.pageSetupJson;
+          if (needsQMigration) {
+            try {
+              const raw = JSON.parse(pageSetupJson || "{}") as
+                Record<string, unknown>;
+              pageSetupJson = JSON.stringify(
+                { ...raw, qIdentityVersion: 2 });
+            } catch {
+              pageSetupJson = JSON.stringify({ qIdentityVersion: 2 });
+            }
+          }
           await db.update(schema.documents)
-            .set({ elementsJson: JSON.stringify(normalized.elements), updatedAt: new Date() })
+            .set({
+              elementsJson: JSON.stringify(normalized.elements),
+              pageSetupJson, updatedAt: new Date(),
+            })
             .where(eq(schema.documents.id, row.id));
           changed += count;
           documents += 1;
