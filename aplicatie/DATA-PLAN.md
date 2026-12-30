@@ -639,3 +639,88 @@ copiat (Neanes e GPL-3.0).
   glifa E083 și procentul 2,8%, devine `OligonPlusKentemata`;
   tranzițiile syntaxSuggest remapate mecanic. Ancorele GPOS
   regenerate (`scripts/generate-neume-anchors.py`, 112 baze).
+
+## Ciclu 28 decembrie 2026, 12:02 — variantele cu Shift ale categoriilor X și V
+
+- Sursa: copia locală a sursei Neanes (`~/workspace/axion-stanitsas/tools/neanes-src/`):
+  `docs/guide/keyboard.md` (Tempo Above a Martyria; Psifiston slanted
+  Shift+V+K; Connecting Heteron long Shift+V+M),
+  `src/models/Neumes.ts` (enum `TempoSign` cu variantele `*Above`;
+  `VocalExpressionNeume.PsifistonSlanted`, `HeteronConnectingLong`),
+  `src/services/NeumeKeyboard.ts` (`initMartyriaTempoKeyboardMap`),
+  `src/models/Element.ts` (`MartyriaElement.tempoLeft/tempo/tempoRight`,
+  mutual exclusive la scriere) și `src/services/NeumeMappingService.ts`
+  (enum ↔ nume SBMuFL, ex. `QuickAbove` ↔ `agogiGorgiAbove`).
+- Fontul înglobat `client/src/assets/Neanes.otf` verificat direct
+  (fontTools, 28 decembrie 2026): U+F006 `psifiston.salt01` și
+  U+F007 `heteronConnecting.salt01` au glife reale distincte de
+  U+E0A1/U+E0A6; U+E128–U+E12F `agogi*Above` au glife reale, avans 0.
+  Ancorele GPOS regenerate cu cele 10 semne (112 baze, 8.381 ancore).
+- Măsurat înainte în cele 7 fișiere Neanes ale lui Stefan (8.814
+  note): 9 martirii cu `tempo` în forma veche (`agogiGorgiAbove` ×3,
+  `agogiGorgoteriAbove` ×4, `agogiMesiAbove` ×1, `agogiMetriaAbove`
+  ×1) și 1 `vocalExpression: "psifiston.salt01"`; seed-ul curent nu
+  le mai conținea (pierdute la importul vechi), deci recuperarea se
+  face la importul fidel al formelor sursă, fără rescrierea
+  documentelor existente. Dus-întors `.byzx`/`.byztex` identic pe
+  cele 10 variante; pe cele 16 documente seed (8.814 note, 457
+  martirii) dus-întorsul păstrează notele/martiriile, cu o singură
+  diferență preexistentă de canonizare (gorgon `DiArgon` →
+  `Hemiolion`, 1 element, neatinsă de acest ciclu). Sugestii galbene
+  (aceeași metodă relativă, fără preseturi/glosar/fraze): 1.097
+  înainte → 1.097 după; cu cele 10 variante injectate pe elemente
+  valide, niciun semnal fals nou.
+
+## Ciclu 28 decembrie 2026, 23:25 — familia barelor de măsură, ciclul Neanes
+
+- Sursa: copia locală a sursei Neanes
+  (`~/workspace/axion-stanitsas/tools/neanes-src/`):
+  `docs/guide/keyboard.md` „Bars/Bar Types”,
+  `docs/guide/writing-music.md` „Add barlines”,
+  `src/services/NeumeKeyboard.ts` `initMeasureBarKeyboardMap`
+  (W+J/K/L, Shift = scurtă), `src/services/BarEditing.ts`
+  (`cycleBarType`: înainte → după → scoasă; `cycleBar`: Ctrl+B după
+  → deasupra pe gazda cu punct de despărțire → scoasă;
+  `toggleBarBefore`: Ctrl+Alt+B) și
+  `src/models/NeumeReplacements.ts` `measureBarAboveNeumes`
+  (Hyporoe, KentemataPlusOligon, OligonPlusHyporoePlusKentemata,
+  OligonPlusRunningElaphronPlusKentemata, OligonPlusHyporoe,
+  PetastiPlusHyporoe, PetastiPlusRunningElaphron, RunningElaphron).
+  Cod Kratima propriu (`applyBarlineAction` în `client/src/neumes.ts`),
+  pe modelul existent: element `barline` separat, cele 12 valori
+  interne nemodificate, identitatea/glifele/importul/dus-întorsul
+  `.byzx` neatinse; varianta `*Above` = element imediat înaintea
+  gazdei, aceeași formă ca la import.
+- Măsurat în cele 7 fișiere Neanes ale lui Stefan (din brief): 501
+  bare, 25 Above scurte (barlineShortSingleAbove ×14,
+  barlineShortDoubleAbove ×9, barlineShortTheseosAbove ×2; gazde
+  martirie ×15, Hyporoe ×5, RunningElaphron ×4,
+  KentemataPlusOligon ×1).
+- Eficiență înainte → după: bara Above ~5 acțiuni (Properties
+  dropdown + mutare) → 1 acord/clic; bara înainte imposibilă direct
+  → 1 acord (W sau Ctrl+Alt+B); schimbarea tipului 3 clicuri → 1
+  acord; scoaterea selecție+Delete → repetarea acordului; dublarea
+  accidentală la apăsare repetată eliminată (ciclul mută/scoate).
+- Verificat tehnic: teste unitare pe logica pură (ciclu, Above pe
+  martirie și pe cele 8 neume cu punct de despărțire, alt tip,
+  ambele părți, bară selectată, fără gazdă, Ctrl+B/Alt/Shift);
+  dus-întors `.byzx` identic pe cele 12 variante; import `.byztex`
+  păstrează cele 25 Above (14/9/2); probe în interfață (clic în
+  rândul contextual înainte → după → scoasă, Ctrl+B, Ctrl+Alt+B);
+  fără erori de consolă, fără overflow pe telefon. Randarea,
+  oglinda PDF și copia locală foloseau deja cele 12 glife
+  (E210–E21B), caseta îngustă separată pentru Above, neschimbate.
+  Neconfirmat vizual de Stefan: rândul contextual în corpul paletei
+  și senzația ciclului la scrierea reală.
+
+## Edit 30 decembrie 2026 — sidebar de sarcini cu sheet-uri și dezvoltare autonomă
+
+**Request**: Stefan: „Crează un sidebar unde să văd cum rezolvă sarcini cu sheet-uri în chat de cod și dezvoltare autonomă.” Precizare: bară laterală deschizibilă dintr-un singur buton, fără aglomerarea feței (partitură + paletă + chat rămân); lista sarcinilor din coada Administratorului/chatul de cod, fiecare cu sheet-ul ei (cererea, pașii de rezolvare în ordine, codul scris vizibil cu diff, testele și scorul, starea în așteptare/în lucru/testat/așteaptă acordul creatorului/aprobat/respins, commitul cu SHA când există); dezvoltarea autonomă Diez (antrenare, scoruri, librării, modelul fără bucle când e disponibil); Aprobă/Respinge cu acordul creatorului, vizibil în sidebar; pe telefon sidebar-ul se deschide peste, fără să acopere permanent partitura; date reale din coada/librăria existentă, starea goală cinstită.
+
+**Processing**: componentă nouă `client/src/TaskSidebar.tsx`, deschisă din butonul „Sarcini” din bara de sus; sertar lateral din dreapta peste editor (fundal, X, Escape), file „Sarcini” și „Dezvoltare autonomă”. Sarcinile vin din coada reală `getCodeProposals` (extinsă cu `createdAt`, `decisionNote`, `decidedAt`, `report` din același payload al propunerii) + rezumatul `getPatchLibrary`; filtre după stare (așteaptă acordul/în lucru/încheiate), fiecare sarcină expandabilă în sheet: cererea + contextul din chat, cei 6 pași derivați din starea înregistrată (cerere → cod vizibil/diff → teste și scor → acordul creatorului → ramură/testare → commit cu SHA), diff colorat +/-/@@, teste/scor, SHA și raport când există. Aprobă/Respinge cu notă opțională doar pe sarcinile în așteptare, prin `decideCodeProposal` (creator verificat pe server). Sarcină nouă direct din sidebar prin `proposeCodePatch` (aceeași coadă ca „propune cod:” din chat). Fila autonomă: `getDiezStatus` (lecții, memorii, compuneri, scor de îngrijire, subagenți, surse, reguli, librării, lecții recente), pistele și scorurile din `getTraining`, curriculumul de programare din `getCodeCurriculum`. Modelul de gândire fără bucle: rezultatele raportate la 30 decembrie 2026 din rularea locală Kratima-model (`~/workspace/kratima-model/repo/RAPORT.md`: KD64 64 de octeți, 173.270 tensori de antrenare + 21.280 de test locali, 15 modele rulate, Diez Aciclic 91,46% toate părțile / 84,26% non-bază / 99,11% top-3 față de baseline 92,04%, 32/32 sarcini Python fără bucle rulate OK, clasificator de concept 67,5%, vizualizare neuroni/matrici; commitul în repo-ul public blocat 403, repo neselectat în instalarea GitHub) sunt afișate în fila autonomă ca raport datat, etichetat ca atare, nu ca măsurare live în Kratima. Snapshot-ul de cod regenerat, cu `TaskSidebar.tsx` în pachetul workspace-ului local.
+
+## Edit 31 decembrie 2026 — neuronul live în sidebar
+
+**Request**: Stefan: „Pune neuronul live în sidebar-ul Kratima”, după imaginea trimisă de el (neuron biologic vs artificial, valori x 1,29/−0,79/0,94/1,29/−0,94, w +0,85/−0,60/+0,70/+0,45/−0,50, b +0,20, z = 3,480 din termenii rotunjiți, ieșire 0,970). Precizare: în sidebar-ul „Sarcini și dezvoltare”, fila Dezvoltare autonomă; dendrite=intrări, sinapse=greutăți, corp celular=sumă ponderată, prag=sigmoid, axon cu mielină și terminale, puls animat cu viteză după rata de descărcare, spike-uri, curba sigmoid cu punctul curent, derivata σ′(z); glisoare x/w/b cu recalculare instant și pauză/pornire; legătură cinstită cu Diez Aciclic, fără prezentarea valorilor de demonstrație ca greutăți antrenate; doar în sidebar, fără overflow pe telefon.
+
+**Processing**: componentă nouă `client/src/LiveNeuron.tsx`, prima secțiune din fila Dezvoltare autonomă a `TaskSidebar.tsx`. Demonstrația interactivă e etichetată ca atare (valorile din imagine; z exact din valorile afișate = 3,479, diferența față de 3,480 explicată ca rotunjire a termenilor în imagine). Instantaneul real Diez Aciclic: recalculat la 31 decembrie 2026 din `~/workspace/kratima-model/date-locale/diez-aciclic-greutati.npz` + `pozitionare-test.npy` (3.831 exemple) cu codarea din `repo/diez_aciclic.py` — greutățile reproduc exact 91,46% / top-3 99,11%; neuronul ascuns #25 din 96 (cel cu norma ieșirilor cea mai mare): 650 de intrări, bias +0,146, activare tanh medie −0,085, σ 0,808, ieșiri spre „dedesubt” −1,249 / „nespecificat” −0,595 / „dreapta-sus” +0,595 / „stânga-dedesubt” +0,483, cele mai mari greutăți de intrare +1,162/+0,842/+0,829/−0,797/+0,777. Afișat ca instantaneu raportat, nu live; precizat că Diez folosește tanh + softmax, nu sigmoidul demonstrației. Nicio dată nouă pe server.

@@ -20,6 +20,7 @@ export type KeyboardAction =
   | { kind: "symbol"; content: string }
   | { kind: "barline"; content: string }
   | { kind: "martyriaScale"; scale: string }
+  | { kind: "martyriaTempo"; tempo: string }
   | { kind: "measureNumber"; digit: string }
   | { kind: "klasma" }
   | { kind: "gorgon" }
@@ -106,6 +107,16 @@ const TEMPO_BY_KEY: Record<string, string> = {
   j: "agogiMesi", k: "agogiGorgi", l: "agogiGorgoteri",
   ";": "agogiPoliGorgi", n: "agogiMetria", m: "agogiArgi",
   ",": "agogiArgoteri", ".": "agogiPoliArgi",
+};
+
+// Tempo deasupra martiriei (Neanes initMartyriaTempoKeyboardMap,
+// docs/guide/keyboard.md „Tempo Above a Martyria”): aceleași taste
+// ca tempo de sine stătător, cu Shift ținut, pe martiria selectată.
+// Valorile sunt enumul Neanes TempoSign cu variantele *Above.
+const MARTYRIA_TEMPO_BY_KEY: Record<string, string> = {
+  j: "MediumAbove", k: "QuickAbove", l: "QuickerAbove",
+  ";": "VeryQuickAbove", n: "ModerateAbove", m: "SlowAbove",
+  ",": "SlowerAbove", ".": "VerySlowAbove",
 };
 
 // Rezolvă o apăsare: categoria ținută (sau null) + tasta + Shift.
@@ -202,6 +213,16 @@ export function keyboardAction(
         p: mod("accidental", "Diesis8", "diesis 8"),
       }[k] ?? null;
     case "v":
+      // Variantele cu Shift, exact ca în Neanes: Shift+V+K =
+      // psifiston înclinat, Shift+V+M = heteron legat lung. Alt
+      // Shift+V+tastă nu scrie nimic (nu aplatizează în semnul de
+      // bază); V fără Shift rămâne ca înainte.
+      if (shift) {
+        return {
+          k: mod("vocal", "PsifistonSlanted", "psifiston înclinat"),
+          m: mod("vocal", "HeteronConnectingLong", "heteron legat lung (dedesubt)"),
+        }[k] ?? null;
+      }
       return {
         j: mod("flag", "vareia", "vareia (înaintea neumei)"),
         k: mod("vocal", "Psifiston", "psifiston"),
@@ -261,6 +282,12 @@ export function keyboardAction(
         : null;
     }
     case "x": {
+      // Shift+X+tastă = tempo deasupra martiriei selectate, nu
+      // tempo de sine stătător; X fără Shift rămâne semnul separat.
+      if (shift) {
+        const above = MARTYRIA_TEMPO_BY_KEY[k];
+        return above ? { kind: "martyriaTempo", tempo: above } : null;
+      }
       const tempo = TEMPO_BY_KEY[k];
       return tempo ? { kind: "symbol", content: tempo } : null;
     }

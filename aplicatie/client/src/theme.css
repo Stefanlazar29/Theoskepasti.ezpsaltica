@@ -271,6 +271,24 @@
   body { background: #fff; }
 }
 
+/* Sidebar-ul de sarcini: sertar lateral din dreapta, peste partitură
+   (pe telefon nu acoperă permanent pagina; se închide cu X, Escape
+   sau atingerea fundalului). Intrare lină, oprită la
+   prefers-reduced-motion. */
+@keyframes task-sidebar-in {
+  from { transform: translateX(24px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.task-sidebar {
+  animation: task-sidebar-in 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-sidebar { animation: none; }
+}
+@media print {
+  .task-sidebar { display: none !important; }
+}
+
 /* Chatul e mereu vizibil: fixat jos pe telefon (deasupra barei de
    selecție, prin --chat-bottom), iar pe desktop coloană înaltă în
    dreapta partiturii, pe toată înălțimea ecranului, cu conversația

@@ -36,6 +36,7 @@ import {
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
   SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS, elementsToByzx, parsePageSetup,
   GLYPH_ADVANCE_EM, MARTYRIA_ADVANCE_EM, MEASURE_NUMBERS, measureNumberGlyph,
+  TEMPO_ABOVE_OPTIONS, TEMPO_ADVANCE_EM, TEMPO_GLYPH, TEMPO_SIDE_OPTIONS,
   argonAllowed, gorgonAllowed, gorgonBottomAllowed, klasmaPlacement,
   modifierBlockReason,
   type ScoreElement,
@@ -55,7 +56,7 @@ import {
   NEANES_KEYBOARD_SOURCE, NEUMES_SOURCE, PROGRESS_SOURCE, SCHEMA_SOURCE, THEORY_PANEL_SOURCE, THEORY_SOURCE,
   THEORY_VERIFY_SOURCE, THEME_SOURCE, TRAINING_PANEL_SOURCE,
   SYNTAX_SUGGEST_SOURCE, NEANES_DIFF_SOURCE, TRAINING_SOURCE,
-  NEUME_ANCHORS_SOURCE, PDF_EXPORT_SOURCE,
+  NEUME_ANCHORS_SOURCE, PDF_EXPORT_SOURCE, TASK_SIDEBAR_SOURCE,
 } from "./sourceSnapshot";
 
 export type WorkspaceData = {
@@ -553,6 +554,8 @@ function standaloneHtml(data: WorkspaceData): string {
     MEASURE_BEATS: Object.fromEntries(MEASURE_NUMBERS
       .map((item) => [item.value, item.beats])),
     MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
+    TEMPO_GLYPH, TEMPO_ADVANCE: TEMPO_ADVANCE_EM,
+    TEMPO_ABOVE_OPTIONS, TEMPO_SIDE_OPTIONS,
     GORGON_OPTIONS: GORGON_OPTIONS.map(({ value, label }) => ({ value, label })),
     TIME_OPTIONS: TIME_OPTIONS.map(({ value, label }) => ({ value, label })),
     VOCAL_OPTIONS: VOCAL_OPTIONS.map(({ value, label }) => ({ value, label })),
@@ -1166,12 +1169,17 @@ function timeGlyph(v) {
 function vocalGlyph(v) {
   if (!v) return "";
   var t = v.toLowerCase(), M = G.MODIFIER_GLYPH;
-  if (t.indexOf("psifiston") >= 0) return M.psifiston;
+  if (t.indexOf("psifiston") >= 0)
+    return (t.indexOf("slanted") >= 0 || t.indexOf("salt01") >= 0)
+      ? M.psifistonSlanted : M.psifiston;
   if (t.indexOf("antikenoma") >= 0) return M.antikenoma;
   if (t.indexOf("omalon") >= 0 || t.indexOf("homalon") >= 0)
     return t.indexOf("connecting") >= 0 ? M.omalonConnecting : M.omalon;
-  if (t.indexOf("heteron") >= 0)
+  if (t.indexOf("heteron") >= 0) {
+    if (t.indexOf("connectinglong") >= 0 || t.indexOf("salt01") >= 0)
+      return M.heteronConnectingLong;
     return t.indexOf("connecting") >= 0 ? M.heteronConnecting : M.heteron;
+  }
   if (t.indexOf("endofonon") >= 0) return M.endofonon;
   if (t.indexOf("vareia") >= 0) return M.vareia;
   if (t.indexOf("yfen") >= 0)
@@ -1274,7 +1282,9 @@ function notePartsLocal(el) {
         { x: carrier, y: /_Bottom/.test(el.fthora || "") ? 0.12 : 0.25 }) },
     { glyph: vocal,
       offset: at(vocal, { x: carrier, y: -0.05 }),
-      capRight: /connecting/i.test(el.vocal || "") ? 0.18
+      capRight: /heteron/i.test(el.vocal || "") &&
+        /connectinglong|salt01/i.test(el.vocal || "") ? 0.27
+        : /connecting/i.test(el.vocal || "") ? 0.18
         : /yfen/i.test(el.vocal || "") ? 0.3 : undefined },
   ];
   if (el.vareia) parts.push({ glyph: G.MODIFIER_GLYPH.vareia,
@@ -1285,7 +1295,19 @@ function notePartsLocal(el) {
     offset: { x: advance + 0.03, y: 0 } });
   return { advance: advance, reserves: inkReservesLocal(advance, parts) };
 }
-function martyriaPlaceLocal(note, rootGlyph, fthora) {
+function tempoGlyphLocal(v) {
+  if (!v) return "";
+  var legacy = { agogiPoliArgi:"VerySlow", agogiArgoteri:"Slower",
+    agogiArgi:"Slow", agogiMetria:"Moderate", agogiMesi:"Medium",
+    agogiGorgi:"Quick", agogiGorgoteri:"Quicker",
+    agogiPoliGorgi:"VeryQuick", agogiPoliArgiAbove:"VerySlowAbove",
+    agogiArgoteriAbove:"SlowerAbove", agogiArgiAbove:"SlowAbove",
+    agogiMetriaAbove:"ModerateAbove", agogiMesiAbove:"MediumAbove",
+    agogiGorgiAbove:"QuickAbove", agogiGorgoteriAbove:"QuickerAbove",
+    agogiPoliGorgiAbove:"VeryQuickAbove" };
+  return (G.TEMPO_GLYPH || {})[legacy[v] || v] || "";
+}
+function martyriaPlaceLocal(note, rootGlyph, fthora, tempo) {
   var canonical = canonicalNoteLocal(note) || "Pa";
   var advance = (G.MARTYRIA_ADVANCE || {})[canonical] || 0.74;
   var baseKey = "Martyria" + canonical;
@@ -1294,11 +1316,17 @@ function martyriaPlaceLocal(note, rootGlyph, fthora) {
   var fthoraOffset = fthora
     ? (anchorOffsetLocal(baseKey, fthoraGlyph(fthora)) ||
       { x: 0.54, y: 0.15 }) : null;
+  var tempoGlyph = tempoGlyphLocal(tempo);
+  var tempoOffset = tempoGlyph
+    ? (anchorOffsetLocal(baseKey, tempoGlyph) ||
+      { x: advance * 0.7, y: -0.65 }) : null;
   return {
     advance: advance, root: root, fthora: fthoraOffset,
+    tempo: tempoOffset,
     reserves: inkReservesLocal(advance, [
       { glyph: rootGlyph, offset: root },
       { glyph: fthoraGlyph(fthora), offset: fthoraOffset },
+      { glyph: tempoGlyph, offset: tempoOffset, capRight: 0.14 },
     ]),
   };
 }
@@ -1318,9 +1346,14 @@ function widthEmLocalGlobal(el) {
       G.MARTYRIA_GLYPH.Pa;
     var rootGlyph = (G.MARTYRIA_ROOT_GLYPH || {})[
       normalizeRootLocal(el.rootSign)] || mg.root;
-    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora);
-    var attached = el.martyriaNeume
-      ? ((G.ADVANCE || {})[el.martyriaNeume] || 1.3) + 0.1 : 0;
+    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora, el.tempo);
+    var sideTempo = 0;
+    [el.tempoLeft, el.tempoRight].forEach(function (value) {
+      if (value) sideTempo +=
+        ((G.TEMPO_ADVANCE || {})[value] || 0.74) + 0.06;
+    });
+    var attached = (el.martyriaNeume
+      ? ((G.ADVANCE || {})[el.martyriaNeume] || 1.3) + 0.1 : 0) + sideTempo;
     var rawLabel = isKnownNoteLocal(el.note)
       ? 0 : String(el.note || "").length * 0.24 + 0.3;
     return Math.max(attached + mp.advance + mp.reserves.left +
@@ -1713,7 +1746,13 @@ function cellHtml(el, index) {
     var martyriaBad = (issuesActiveLocal &&
       typeof martyriaBadLocal !== "undefined" &&
       martyriaBadLocal[index]) ? "outline:2px solid #d9a400;background:rgba(250,204,21,.22);" : "";
-    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora);
+    var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora, el.tempo);
+    var tempoLeftHtml = el.tempoLeft && tempoGlyphLocal(el.tempoLeft)
+      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size)">' +
+        tempoGlyphLocal(el.tempoLeft) + "</span>" : "";
+    var tempoRightHtml = el.tempoRight && tempoGlyphLocal(el.tempoRight)
+      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size)">' +
+        tempoGlyphLocal(el.tempoRight) + "</span>" : "";
     var attachedHtml = el.martyriaNeume
       ? '<span class="font-neanes" style="font-size:var(--neume-size)">' +
         ((G.GLYPH || {})[el.martyriaNeume] ||
@@ -1732,7 +1771,12 @@ function cellHtml(el, index) {
           ? '<span class="overlay" style="left:calc(var(--neume-size) * ' +
             mp.fthora.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
             mp.fthora.y.toFixed(3) + ')">' +
-            fthoraGlyph(el.fthora) + "</span>" : "") + "</span>"
+            fthoraGlyph(el.fthora) + "</span>" : "") +
+        (el.tempo && mp.tempo
+          ? '<span class="overlay" style="left:calc(var(--neume-size) * ' +
+            mp.tempo.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
+            mp.tempo.y.toFixed(3) + ')">' +
+            tempoGlyphLocal(el.tempo) + "</span>" : "") + "</span>"
       : '<span style="font-family:system-ui;font-weight:700;' +
         'font-size:calc(var(--neume-size) * 0.42);color:var(--rubric)">' +
         esc(el.note || "?") + "</span>";
@@ -1743,7 +1787,8 @@ function cellHtml(el, index) {
       (el.auto ? " (auto)" : "") +
       (martyriaBad ? " — de verificat: nu cade pe sunetul calculat" : "") + '">' + flagMark +
       '<span style="display:flex;align-items:flex-end;' + alignStyle +
-      offsetStyle(el, "base") + '">' + attachedHtml + noteHtml + "</span>" +
+      offsetStyle(el, "base") + '">' + tempoLeftHtml + attachedHtml +
+      noteHtml + tempoRightHtml + "</span>" +
       '<span class="lyrics"></span></button>';
   }
   var M = G.MODIFIER_GLYPH;
@@ -2197,6 +2242,140 @@ function applyModifierLocal(kind, value) {
   applyConfirmedPresetsLocal(el);
   save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
 }
+function applyMartyriaTempoLocal(tempo) {
+  var el = selection != null ? doc().elements[selection] : null;
+  if (!el || el.type !== "martyria") return;
+  pushHistoryLocal();
+  if (el.tempo === tempo) delete el.tempo; else el.tempo = tempo;
+  delete el.tempoLeft; delete el.tempoRight;
+  save(); renderScore(); renderSelected(); renderPalette();
+  updateWritingHeaderLocal();
+}
+// Barele de masura, ciclul Neanes ca in web (applyBarlineAction):
+// W+J/K/L cicleaza inainte -> dupa -> scoasa pe gazda selectata
+// (neuma/martirie), selectia ramane pe gazda; bara scurta inaintea
+// martiriei sau a unei neume cu punct de despartire se scrie
+// varianta *Above imediat inaintea gazdei; alt tip schimba bara de
+// dupa, altfel pe cea dinainte, pastrand pozitia deasupra; pe bara
+// selectata schimba tipul pe loc. Ctrl+B dupa (din nou deasupra pe
+// martirie, apoi scoasa), Ctrl+Alt+B inainte (scurta deasupra
+// martiriei/gazdei cu punct de despartire), Ctrl+Shift+B teza dupa,
+// +Alt inainte. Fara gazda nu se scrie nimic.
+var MEASURE_BAR_ABOVE_LOCAL = ["Hyporoe", "KentemataPlusOligon",
+  "OligonPlusHyporoePlusKentemata",
+  "OligonPlusRunningElaphronPlusKentemata", "OligonPlusHyporoe",
+  "PetastiPlusHyporoe", "PetastiPlusRunningElaphron", "RunningElaphron"];
+function barBaseLocal(content) {
+  var value = content || "single";
+  return /Above$/.test(value) ? value.slice(0, -5) : value;
+}
+function barAboveLocal(content) { return /Above$/.test(content || ""); }
+function barHoldsAboveLocal(host, type) {
+  if (host.type === "martyria" || host.type === "modekey") return true;
+  return host.type === "note" && type.indexOf("short") === 0 &&
+    MEASURE_BAR_ABOVE_LOCAL.indexOf(host.q) >= 0;
+}
+function barHoldsShortAboveLocal(host) {
+  return host.type === "martyria" || host.type === "modekey" ||
+    (host.type === "note" &&
+      MEASURE_BAR_ABOVE_LOCAL.indexOf(host.q) >= 0);
+}
+function applyBarlineLocal(type, entry) {
+  var els = doc().elements;
+  var index = selection;
+  var sel = index != null ? els[index] : null;
+  if (!sel) return;
+  function done(nextSelection) {
+    selection = nextSelection;
+    save(); renderScore(); renderSelected(); renderPalette();
+    updateWritingHeaderLocal();
+  }
+  if (sel.type === "barline") {
+    if (entry !== "cycle") return;
+    pushHistoryLocal();
+    if (barBaseLocal(sel.content) === type) {
+      els.splice(index, 1);
+      done(els.length ? Math.min(index, els.length - 1) : null);
+    } else {
+      sel.content = barAboveLocal(sel.content) ? type + "Above" : type;
+      done(index);
+    }
+    return;
+  }
+  if (sel.type !== "note" && sel.type !== "martyria" &&
+      sel.type !== "modekey") return;
+  var beforeEl = els[index - 1] && els[index - 1].type === "barline"
+    ? els[index - 1] : null;
+  var afterEl = els[index + 1] && els[index + 1].type === "barline" &&
+    !barAboveLocal(els[index + 1].content) ? els[index + 1] : null;
+  pushHistoryLocal();
+  if (entry === "cycle") {
+    if (afterEl) {
+      if (barBaseLocal(afterEl.content) === type) {
+        els.splice(index + 1, 1);
+      } else afterEl.content = type;
+      done(index);
+    } else if (beforeEl) {
+      if (barBaseLocal(beforeEl.content) === type) {
+        els.splice(index - 1, 1);
+        beforeEl.content = type;
+        els.splice(index, 0, beforeEl);
+        done(index - 1);
+      } else {
+        beforeEl.content = barAboveLocal(beforeEl.content) ||
+          barHoldsAboveLocal(sel, type) ? type + "Above" : type;
+        done(index);
+      }
+    } else {
+      els.splice(index, 0, { id: uid("bar"), type: "barline",
+        content: barHoldsAboveLocal(sel, type) ? type + "Above" : type });
+      done(index + 1);
+    }
+    return;
+  }
+  if (entry === "after") {
+    if (afterEl) {
+      if (barBaseLocal(afterEl.content) !== type) {
+        afterEl.content = type;
+        done(index);
+      } else if (!beforeEl && barHoldsAboveLocal(sel, type)) {
+        els.splice(index + 1, 1);
+        afterEl.content = type + "Above";
+        els.splice(index, 0, afterEl);
+        done(index + 1);
+      } else {
+        els.splice(index + 1, 1);
+        done(index);
+      }
+    } else if (beforeEl && barAboveLocal(beforeEl.content) &&
+        barBaseLocal(beforeEl.content) === type) {
+      els.splice(index - 1, 1);
+      done(index - 1);
+    } else {
+      els.splice(index + 1, 0,
+        { id: uid("bar"), type: "barline", content: type });
+      done(index);
+    }
+    return;
+  }
+  var target = type === "single" && barHoldsShortAboveLocal(sel)
+    ? "shortSingleAbove" : type;
+  if (beforeEl) {
+    if (barBaseLocal(beforeEl.content) === type ||
+        beforeEl.content === target) {
+      els.splice(index - 1, 1);
+      done(index - 1);
+    } else {
+      beforeEl.content = target === "shortSingleAbove" ? target
+        : barAboveLocal(beforeEl.content) ? type + "Above" : type;
+      done(index);
+    }
+  } else {
+    els.splice(index, 0,
+      { id: uid("bar"), type: "barline", content: target });
+    done(index + 1);
+  }
+}
 function renderPalette() {
   var query = document.getElementById("paletteSearch").value.toLowerCase();
   var selectedNote = selection != null ? doc().elements[selection] : null;
@@ -2229,6 +2408,20 @@ function renderPalette() {
     btn.addEventListener("click", function () { applyPalette(btn.getAttribute("data-q")); });
   });
   var mhtml = "";
+  if (!query && selectedNote && selectedNote.type === "martyria") {
+    mhtml += "<h2>Pentru martiria selectată — tempo deasupra " +
+      "(Shift+X+tastă)</h2><div class=\"grid\">";
+    (G.TEMPO_ABOVE_OPTIONS || []).forEach(function (option) {
+      mhtml += '<button type="button" data-tempo="' + esc(option.value) +
+        '" title="' + esc(option.label) + " (" + esc(option.keys) + ')"' +
+        ' aria-label="Tempo ' + esc(option.label) +
+        ' pe martiria selectată (' + esc(option.keys) + ')"' +
+        ' aria-pressed="' + (selectedNote.tempo === option.value) + '">' +
+        '<span class="font-neanes rubric">' + option.glyph +
+        "</span></button>";
+    });
+    mhtml += "</div>";
+  }
   (G.MODIFIER_PALETTE || []).forEach(function (group) {
     var items = group.items.filter(function (item) {
       if (query && item.label.toLowerCase().indexOf(query) < 0) return false;
@@ -2253,6 +2446,11 @@ function renderPalette() {
     btn.addEventListener("click", function () {
       applyModifierLocal(btn.getAttribute("data-mod-kind"),
         btn.getAttribute("data-mod-value"));
+    });
+  });
+  document.querySelectorAll("#modifierGroups button[data-tempo]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyMartyriaTempoLocal(btn.getAttribute("data-tempo"));
     });
   });
   var row = document.getElementById("martyriaRow");
@@ -2419,6 +2617,20 @@ function renderSelected() {
       html += '<label><input type="checkbox" id="selAuto"' +
         (el.auto ? " checked" : "") +
         "> auto-calculata (C+H)</label>";
+      html += '<label>Tempo deasupra martiriei (Shift+X+tasta)</label>' +
+        '<select id="selTempo">' +
+        optionsHtml((G.TEMPO_ABOVE_OPTIONS || []).map(function (o) {
+          return { value: o.value, label: o.label + " (" + o.keys + ")" };
+        }), el.tempo) +
+        (el.tempo && !(G.TEMPO_ABOVE_OPTIONS || []).some(function (o) {
+            return o.value === el.tempo; })
+          ? '<option value="' + esc(el.tempo) + '" selected>' +
+            esc(el.tempo) + " (valoare din fisier, pastrata brut)</option>"
+          : "") + "</select>";
+      html += '<label>Tempo in stanga</label><select id="selTempoLeft">' +
+        optionsHtml(G.TEMPO_SIDE_OPTIONS || [], el.tempoLeft) + "</select>";
+      html += '<label>Tempo in dreapta</label><select id="selTempoRight">' +
+        optionsHtml(G.TEMPO_SIDE_OPTIONS || [], el.tempoRight) + "</select>";
       html += '<label>Neuma atasata (aliniata la dreapta)</label>' +
         '<select id="selMartyriaNeume">' +
         optionsHtml(Object.keys(G.GLYPH || {}).map(function (q) {
@@ -2568,6 +2780,18 @@ function renderSelected() {
         el.auto = input.checked;
       }
       save(); renderScore(); renderSelected();
+    });
+  });
+  [["selTempo", "tempo"], ["selTempoLeft", "tempoLeft"],
+   ["selTempoRight", "tempoRight"]].forEach(function (pair) {
+    var tempoSelect = document.getElementById(pair[0]);
+    if (tempoSelect) tempoSelect.addEventListener("change", function () {
+      pushHistoryLocal();
+      ["tempo", "tempoLeft", "tempoRight"].forEach(function (field) {
+        delete el[field];
+      });
+      if (tempoSelect.value) el[pair[1]] = tempoSelect.value;
+      save(); renderScore(); renderSelected(); renderPalette();
     });
   });
   var attachedSelect = document.getElementById("selMartyriaNeume");
@@ -6975,6 +7199,9 @@ function exportByzx() {
       if (el.alignRight) base.alignRight = true;
       if (typeof el.auto === "boolean") base.auto = el.auto;
       if (el.martyriaNeume) base.quantitativeNeume = el.martyriaNeume;
+      if (el.tempo) base.tempo = el.tempo;
+      if (el.tempoLeft) base.tempoLeft = el.tempoLeft;
+      if (el.tempoRight) base.tempoRight = el.tempoRight;
       if (el.fthora) base.fthora = el.fthora.replace(/^Fthora/, "")
         .replace("DiatonicVu", "DiatonicVou").replace("DiatonicDi", "DiatonicThi")
         .replace("HardChromaticDi", "HardChromaticThi")
@@ -7464,6 +7691,13 @@ var KEY_CAT_LOCAL = {
 // kentimata jos, Shift+R+M = elafron alergator + kentemata,
 // Shift+F+J/N/M/,/. si Shift+D+/ = oligon de sprijin.
 var KEY_CAT_SHIFT_LOCAL = {
+  // Shift+V+K/M variante vocale distincte; Shift+X+tasta tempo
+  // deasupra martiriei selectate, ca in Neanes.
+  v:{ k:["vocal","PsifistonSlanted"], m:["vocal","HeteronConnectingLong"] },
+  x:{ j:["martyriaTempo","MediumAbove"], k:["martyriaTempo","QuickAbove"],
+      l:["martyriaTempo","QuickerAbove"], ";":["martyriaTempo","VeryQuickAbove"],
+      n:["martyriaTempo","ModerateAbove"], m:["martyriaTempo","SlowAbove"],
+      ",":["martyriaTempo","SlowerAbove"], ".":["martyriaTempo","VerySlowAbove"] },
   r:{ k:["neume","KentemataPlusOligon"],
       m:["neume","OligonPlusRunningElaphronPlusKentemata"] },
   f:{ j:["neume","OligonPlusIson"], n:["neume","OligonPlusApostrophos"],
@@ -7477,6 +7711,12 @@ function runKeyActionLocal(action, shift) {
   if (!action) return;
   var kind = action[0], value = action[1];
   if (kind === "neume") applyPalette(value);
+  else if (kind === "martyriaTempo") {
+    // Fara martirie selectata nu se scrie nimic (nici tempo de sine
+    // statator); cu martirie, aceeasi varianta o scoate, alta o
+    // inlocuieste dintr-o apasare.
+    applyMartyriaTempoLocal(value);
+  }
   else if (kind === "martyria") {
     var variant = currentVariant();
     var martyria = { id: uid("mart"), type: "martyria", note: value,
@@ -7500,12 +7740,13 @@ function runKeyActionLocal(action, shift) {
   } else if (kind === "symbol") {
     insertElementLocal({ id: uid("sym"), type: "symbol", content: value });
   } else if (kind === "barline") {
-    // Ca în Neanes: Shift+W+J/K/L = bara scurtă (simplă/dublă/teză).
+    // Ca în Neanes: Shift+W+J/K/L = bara scurtă (simplă/dublă/teză),
+    // ciclul înainte -> după -> scoasă pe gazda selectată.
     var barValue = shift
       ? ({ single: "shortSingle", double: "shortDouble",
            theseos: "shortTheseos" }[value] || value)
       : value;
-    insertElementLocal({ id: uid("bar"), type: "barline", content: barValue });
+    applyBarlineLocal(barValue, "cycle");
   } else if (kind === "ison") {
     var el = selection != null ? doc().elements[selection] : null;
     if (el && el.type === "note") {
@@ -7529,6 +7770,15 @@ document.addEventListener("keydown", function (ev) {
     Digit6:"6", Digit7:"7", Digit8:"8", Digit9:"9", Digit0:"0" };
   var key = byCode[ev.code] || ev.key.toLowerCase();
   var mod = ev.ctrlKey || ev.metaKey;
+  // Barele Ctrl+B pe pozitia fizica KeyB, inaintea return-urilor pe
+  // mod/Alt: Ctrl+B dupa, Ctrl+Alt+B inainte, Ctrl+Shift+B teza
+  // dupa, +Alt inainte. Fara Ctrl, categoria B ramane neatinsa.
+  if (mod && ev.code === "KeyB") {
+    ev.preventDefault();
+    applyBarlineLocal(ev.shiftKey ? "theseos" : "single",
+      ev.altKey ? "before" : "after");
+    return;
+  }
   if (mod && key === "z") { ev.preventDefault(); if (ev.shiftKey) redoLocal(); else undoLocal(); return; }
   if (mod && key === "y") { ev.preventDefault(); redoLocal(); return; }
   if (mod && (key === "i" || key === "u")) {
@@ -7556,9 +7806,13 @@ document.addEventListener("keydown", function (ev) {
     heldCategoryLocal = key; heldUsedLocal = false; return;
   }
   if (heldCategoryLocal && key !== heldCategoryLocal) {
+    // Shift+V/X fara varianta Neanes nu cade inapoi pe semnul de
+    // baza aplatizat; fara Shift, categoriile raman ca inainte.
     var action = (ev.shiftKey &&
         (KEY_CAT_SHIFT_LOCAL[heldCategoryLocal] || {})[key]) ||
-      (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key];
+      (ev.shiftKey &&
+        (heldCategoryLocal === "v" || heldCategoryLocal === "x")
+        ? null : (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key]);
     if (action) {
       ev.preventDefault(); heldUsedLocal = true;
       runKeyActionLocal(action, ev.shiftKey);
@@ -8915,7 +9169,9 @@ function Convert-ByzxElements($byzx) {
           time = if ($el.timeNeume) { $el.timeNeume } else { "" }
           fthora = if ($el.fthora) { $el.fthora } else { "" }
           vocal = if ($el.vocalExpressionNeume) {
-            $el.vocalExpressionNeume } else { "" }
+            $el.vocalExpressionNeume }
+            elseif ($el.vocalExpression) { $el.vocalExpression }
+            else { "" }
           measureNumber = if ($el.measureNumber) {
             $el.measureNumber } else { "" }
           measureNumberOffsetX = $el.measureNumberOffsetX
@@ -8934,6 +9190,9 @@ function Convert-ByzxElements($byzx) {
           martyriaNeume = if ($el.quantitativeNeume) {
             $el.quantitativeNeume } else { $null }
           fthora = if ($el.fthora) { $el.fthora } else { $null }
+          tempo = if ($el.tempo) { $el.tempo } else { $null }
+          tempoLeft = if ($el.tempoLeft) { $el.tempoLeft } else { $null }
+          tempoRight = if ($el.tempoRight) { $el.tempoRight } else { $null }
         }
       }
       "ModeKey" {
@@ -9892,6 +10151,7 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/dezvoltare/server/src/theory.ts`, content: THEORY_SOURCE },
     { path: `${root}/dezvoltare/server/src/schema.ts`, content: SCHEMA_SOURCE },
     { path: `${root}/dezvoltare/client/src/TrainingPanel.tsx`, content: TRAINING_PANEL_SOURCE },
+    { path: `${root}/dezvoltare/client/src/TaskSidebar.tsx`, content: TASK_SIDEBAR_SOURCE },
     { path: `${root}/dezvoltare/client/src/syntaxSuggest.ts`, content: SYNTAX_SUGGEST_SOURCE },
     { path: `${root}/dezvoltare/client/src/neanesDiff.ts`, content: NEANES_DIFF_SOURCE },
     { path: `${root}/dezvoltare/server/src/training.ts`, content: TRAINING_SOURCE },

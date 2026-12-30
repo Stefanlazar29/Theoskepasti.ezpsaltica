@@ -6,9 +6,11 @@
 // proposeCodePatch creează doar starea asteapta_acord.
 // decideCodeProposal și updateCodeProposal cer amândouă creatorul
 // verificat (ctx.viewer?.isOwner === true); updateCodeProposal mai
-// cere decision="aprobat" înregistrată de decideCodeProposal și
-// permite commit doar din starea testat (atinsă exclusiv din
-// aprobat_creator/pe_ramura, după aprobare), cu sha + raport de
+// cere decision="aprobat" + decidedAt înregistrate de
+// decideCodeProposal, plus raportul de aprobare (hash
+// aprobare:<id>) scris de aceeași acțiune verificată, și permite
+// commit doar din starea testat (atinsă exclusiv din
+// aprobat_creator/pe_ramura, după aprobare), cu sha hex + raport de
 // teste. Importul workspace și rememberAgent nu pot crea intrări
 // administrator-cod/propunere_cod. Nicio altă acțiune nu scrie
 // starea unei propuneri de cod.
@@ -3479,6 +3481,9 @@ export const Actions = {
         files: args.files, testReport: args.testReport,
         scoreBefore: args.scoreBefore, scoreAfter: args.scoreAfter,
         origin: args.origin, context: args.context,
+        // Acordul pornește gol și e scris DOAR de decideCodeProposal
+        // (creator verificat); propunerea nu-și poate purta aprobarea.
+        decision: "", decisionNote: "", decidedAt: "", sha: "",
       });
       const [inserted] = await db.insert(schema.agentMemory).values({
         agent: "administrator-cod",
@@ -3500,7 +3505,7 @@ export const Actions = {
   }),
 
   getCodeProposals: defineAction({
-    description: "Coada de propuneri de cod a Administratorului, cu diff, teste, scor înainte/după și starea acordului creatorului, pentru Dezvoltator și raportul din chat.",
+    description: "Coada de propuneri de cod a Administratorului, cu sheet-ul fiecărei sarcini (cerere, diff, teste, scor înainte/după, starea acordului creatorului, nota deciziei, raport și SHA), pentru sidebar-ul de sarcini, Dezvoltator și raportul din chat.",
     request: z.object({}),
     response: z.object({
       proposals: z.array(z.object({
@@ -3511,7 +3516,9 @@ export const Actions = {
         scoreAfter: z.number().nullable(),
         origin: z.string(), context: z.string(),
         sha: z.string(), decision: z.string(),
-        status: z.string(), updatedAt: z.string(),
+        decisionNote: z.string(), decidedAt: z.string(),
+        report: z.string(),
+        status: z.string(), createdAt: z.string(), updatedAt: z.string(),
       })),
     }),
     async handler(ctx) {
@@ -3547,7 +3554,11 @@ export const Actions = {
               context: text("context"),
               sha: text("sha"),
               decision: text("decision"),
+              decisionNote: text("decisionNote"),
+              decidedAt: text("decidedAt"),
+              report: text("report"),
               status: row.source || "asteapta_acord",
+              createdAt: row.createdAt.toISOString(),
               updatedAt: row.updatedAt.toISOString(),
             };
           }),
@@ -3675,13 +3686,27 @@ export const Actions = {
       // dacă rândul ar purta cumva o stare avansată. Astfel commit
       // e atins exclusiv după aprobarea verificată a creatorului.
       let recordedDecision = "";
+      let recordedDecidedAt = "";
       try {
         const parsed = JSON.parse(row.body) as Record<string, unknown>;
         recordedDecision = typeof parsed.decision === "string"
           ? parsed.decision : "";
-      } catch { recordedDecision = ""; }
-      if (recordedDecision !== "aprobat") {
+        recordedDecidedAt = typeof parsed.decidedAt === "string"
+          ? parsed.decidedAt : "";
+      } catch { recordedDecision = ""; recordedDecidedAt = ""; }
+      if (recordedDecision !== "aprobat" || !recordedDecidedAt) {
         return { ok: false, status: "fara_acord_creator" };
+      }
+      // A doua dovadă, independentă de corpul propunerii: raportul de
+      // aprobare scris de decideCodeProposal (creator verificat) la
+      // momentul acordului, cu hash-ul aprobare:<id>. Fără el, nicio
+      // tranziție — chiar dacă rândul ar purta decision="aprobat".
+      const [approvalReport] = await db.select({ id: schema.agentMemory.id })
+        .from(schema.agentMemory)
+        .where(eq(schema.agentMemory.hash, `aprobare:${args.id}`))
+        .limit(1);
+      if (!approvalReport) {
+        return { ok: false, status: "fara_raport_aprobare" };
       }
       // Poarta acordului, ca mașină de stări: din așteptare nu se
       // poate ieși decât prin decideCodeProposal (creator verificat).
@@ -3694,7 +3719,8 @@ export const Actions = {
       };
       // Commitul cere dovada testării: hash + raport de teste.
       // Fără ele, starea rămâne „testat”, nu avansează.
-      if (args.status === "commit" && (!args.sha || !args.testReport)) {
+      if (args.status === "commit"
+        && (!/^[0-9a-f]{7,64}$/i.test(args.sha) || !args.testReport)) {
         return { ok: false, status: "commit_cere_sha_si_teste" };
       }
       if (!(allowed[row.source] ?? []).includes(args.status)) {

@@ -1,0 +1,115 @@
+{
+  "data": "2026-12-28",
+  "lot": "psaltic",
+  "offset": 0,
+  "exemple_antrenare": 160,
+  "replay_programare": 32,
+  "citari_inventate_inainte": 1,
+  "citari_inventate_dupa": 1,
+  "pasi": 78,
+  "batch": 2,
+  "lr": 8e-05,
+  "gradient_checkpointing": true,
+  "seq_max": 320,
+  "adaptor_pornire": "/home/hatch/workspace/kratima-antrenare/qwen-direct/adaptor-lora-curent",
+  "candidat": "/home/hatch/workspace/kratima-antrenare/qwen-direct/adaptor-candidat-2026-12-28-psaltic",
+  "test_programare_evaluat": 80,
+  "test_psaltic_evaluat": 245,
+  "loss_inainte": {
+    "programare": 1.8153,
+    "psaltic": 2.3568
+  },
+  "ppl_inainte": {
+    "programare": 6.14,
+    "psaltic": 10.56
+  },
+  "loss_dupa": {
+    "programare": 1.8188,
+    "psaltic": 2.2124
+  },
+  "ppl_dupa": {
+    "programare": 6.16,
+    "psaltic": 9.14
+  },
+  "loss_antrenare_primii10": 2.113,
+  "loss_antrenare_ultimii10": 2.1919,
+  "timp_antrenare_sec": 1224,
+  "sec_per_pas_batch2": 15.7,
+  "rss_max_gb": 3.77,
+  "esantioane_inainte": [
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/neumes.ts):\n```ts\nexport function formatGapMm(value: number): string {\n  return value.toLocaleString(\"ro-RO\", {\n    minimumFractionDigits: value % 1 === 0 ? 0 : 2,\n    maximumFractionDigits: 2,\n  }).replace(\"-\", \"−\");\n}\n```",
+      "asteptat": "Formatează spațierea pentru afișare în română: virgulă zecimală (`-0,75`), fără zecimale la valori întregi (`2`, nu `2,00`), cel mult 2 zecimale. `replace(\"-\", \"−\")` schimbă minusul ASCII cu semnul minus tipografic −, mai lizibil lângă neume. Atenție: e doar afișare — valoarea numerică rămâne neschimbată pentru calcul.",
+      "generat": "`toLocaleString` returnează un string cu numărul format cu `localeString` și `minimumFractionDigits` și `maximumFractionDigits`. `replace` face substituție cu",
+      "citari_generate": [],
+      "citari_inventate": []
+    },
+    {
+      "lot": "programare",
+      "intrebare": "Scrie în C++ o clasă Ison cu frecvență, stare pornit/oprit și metode porneste()/opreste() care nu pornesc de două ori.",
+      "asteptat": "Starea se ține într-un bool privat; porneste() verifică întâi dacă e deja pornit.\n\n```cpp\n#include <iostream>\nclass Ison {\n    double frecventa_; bool pornit_ = false;\npublic:\n    explicit Ison(double f) : frecventa_(f) {}\n    void porneste() { if (!pornit_) { pornit_ = true; std::cout << \"pornit \" << frecventa_ << \" Hz\\n\"; } }\n    void opreste() { pornit_ = false; }\n    bool estePornit() const { return pornit_; }\n};\nint main() {\n    Ison ison(196.0); ison.porneste(); ison.porneste();\n    std::cout << ison.estePornit() << \"\\n\"; // 1, o singură pornire\n}\n```",
+      "generat": "```cpp\n#include <iostream>\n#include <cmath>\n#include <stdexcept>\n\nclass Ison {\npublic:\n    Ison(int frecvență, bool stare) : frecvență(frec",
+      "citari_generate": [],
+      "citari_inventate": []
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Intervalul pa:Pa = 1:½?",
+      "asteptat": "În tabelul intervalelor necesare, pa:Pa are raportul 1:½. [TM-081-217, PDF 115, tipărit 99, §§228]",
+      "generat": "Pa:Pa = 1:½, pa:pa = ½:1, pa:pa = 1:½, pa:pa = ½:1. [TM-1",
+      "citari_generate": [
+        "TM-1"
+      ],
+      "citari_inventate": [
+        "TM-1"
+      ]
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce înseamnă termenul psaltic «τόνος μείζων» (tonos meizon; tonos meizōn; tonos mizon)?",
+      "asteptat": "ton mare; ton mai mare: Interval de 12 μονάδες.; Cea mai mare dintre cele trei mărimi de ton diatonic.; Tonul mare, 12 douăsprezecimi (24 în unități de 60/tetracord).; Ton intermediar mai mare (terminologie recurentă). [glosar Theoreticon Mega, PDF 37, 49-50, 122, 161]",
+      "generat": "Tonos meizōn: tonos meizōn; tonos mizon; tonos meizōn; tonos mizon; tonos meizōn; tonos",
+      "citari_generate": [],
+      "citari_inventate": []
+    }
+  ],
+  "esantioane_dupa": [
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/neumes.ts):\n```ts\nexport function formatGapMm(value: number): string {\n  return value.toLocaleString(\"ro-RO\", {\n    minimumFractionDigits: value % 1 === 0 ? 0 : 2,\n    maximumFractionDigits: 2,\n  }).replace(\"-\", \"−\");\n}\n```",
+      "asteptat": "Formatează spațierea pentru afișare în română: virgulă zecimală (`-0,75`), fără zecimale la valori întregi (`2`, nu `2,00`), cel mult 2 zecimale. `replace(\"-\", \"−\")` schimbă minusul ASCII cu semnul minus tipografic −, mai lizibil lângă neume. Atenție: e doar afișare — valoarea numerică rămâne neschimbată pentru calcul.",
+      "generat": "Fragmentul se folosește pentru a converti un număr de milimetre în litere și să fie format cu 2 deci să nu se întâlnească",
+      "citari_generate": [],
+      "citari_inventate": []
+    },
+    {
+      "lot": "programare",
+      "intrebare": "Scrie în C++ o clasă Ison cu frecvență, stare pornit/oprit și metode porneste()/opreste() care nu pornesc de două ori.",
+      "asteptat": "Starea se ține într-un bool privat; porneste() verifică întâi dacă e deja pornit.\n\n```cpp\n#include <iostream>\nclass Ison {\n    double frecventa_; bool pornit_ = false;\npublic:\n    explicit Ison(double f) : frecventa_(f) {}\n    void porneste() { if (!pornit_) { pornit_ = true; std::cout << \"pornit \" << frecventa_ << \" Hz\\n\"; } }\n    void opreste() { pornit_ = false; }\n    bool estePornit() const { return pornit_; }\n};\nint main() {\n    Ison ison(196.0); ison.porneste(); ison.porneste();\n    std::cout << ison.estePornit() << \"\\n\"; // 1, o singură pornire\n}\n```",
+      "generat": "```cpp\n#include <iostream>\n#include <cmath>\n#include <stdexcept>\n\nclass Ison {\npublic:\n    Ison(double frecvență, bool stare) : frecvență(frec",
+      "citari_generate": [],
+      "citari_inventate": []
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Intervalul pa:Pa = 1:½?",
+      "asteptat": "În tabelul intervalelor necesare, pa:Pa are raportul 1:½. [TM-081-217, PDF 115, tipărit 99, §§228]",
+      "generat": "Intervalul pa:Pa = 1:½, adică pa = 1/2 pa. [TM-111-02, PDF 112, tipă",
+      "citari_generate": [
+        "TM-111-02"
+      ],
+      "citari_inventate": [
+        "TM-111-02"
+      ]
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce înseamnă termenul psaltic «τόνος μείζων» (tonos meizon; tonos meizōn; tonos mizon)?",
+      "asteptat": "ton mare; ton mai mare: Interval de 12 μονάδες.; Cea mai mare dintre cele trei mărimi de ton diatonic.; Tonul mare, 12 douăsprezecimi (24 în unități de 60/tetracord).; Ton intermediar mai mare (terminologie recurentă). [glosar Theoreticon Mega, PDF 37, 49-50, 122, 161]",
+      "generat": "tonos meizon: tonos meizōn: tonos mizon: tonos meizōn; tonos mizon; tonos meizōn. [glosar",
+      "citari_generate": [],
+      "citari_inventate": []
+    }
+  ]
+}

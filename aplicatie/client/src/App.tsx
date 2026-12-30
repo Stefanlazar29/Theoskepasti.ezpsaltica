@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste,
   ClipboardType, Copy, Download, Flag,
   FileUp, FolderDown, GraduationCap, History, Library, Loader2,
-  Images, LayoutGrid, ListMusic, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
+  Images, LayoutGrid, ListMusic, ListTodo, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
   Redo2, Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Undo2, Upload, Wrench, X
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -18,6 +18,7 @@ import { canonNeumeQ, measuredNext } from "./syntaxSuggest";
 import { axionReportIssues, AXION_REPORT_SUMMARY } from "./axionReport";
 import { TheoryPanel } from "./TheoryPanel";
 import { TrainingPanel } from "./TrainingPanel";
+import { TaskSidebar } from "./TaskSidebar";
 import { DiezPanel, SignBoard } from "./SignBoard";
 import {
   applyCompositionToElements, applyDiezFixes, checkDiez,
@@ -52,7 +53,8 @@ import {
 } from "./progress";
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, BARLINE_OPTIONS, FTHORA_OPTIONS,
-  GLYPH, GORGON_OPTIONS, barlineLabel, isBarlineAbove,
+  GLYPH, GORGON_OPTIONS, applyBarlineAction, barlineLabel,
+  hostBarlineState, isBarlineAbove,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK,
   OFFSET_TARGETS, PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
   accidentalGlyph, isRestNeume,
@@ -72,7 +74,8 @@ import {
   ACCEPTS_LYRICS_LABEL, effectiveAcceptsLyrics, nextSyllableIndex,
   MEASURE_NUMBERS, measureNumberGlyph, measureNumberLabel,
   measureNumberText, nextMeasureNumber,
-  type AcceptsLyrics,
+  TEMPO_ABOVE_OPTIONS, TEMPO_SIDE_OPTIONS, tempoGlyph, tempoLabelRo,
+  type AcceptsLyrics, type BarlineEntry,
   type ModifierItem, type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
 import { diffNeanesVersions } from "./neanesDiff";
@@ -295,7 +298,8 @@ function elementLabel(el: ScoreElement | undefined): string {
     return `${neumeName(el.q)}${el.lyrics ? ` «${el.lyrics}»` : ""}${el.measureNumber ? ` (${measureNumberLabel(el.measureNumber)})` : ""}`;
   }
   if (el.type === "martyria") {
-    return `martirie ${noteLabelRo(el.note)}${el.alignRight ? " (aliniată la dreapta)" : ""}${el.auto ? " (auto)" : ""}`;
+    const tempo = el.tempo ?? el.tempoLeft ?? el.tempoRight;
+    return `martirie ${noteLabelRo(el.note)}${tempo ? `, ${tempoLabelRo(tempo)}` : ""}${el.alignRight ? " (aliniată la dreapta)" : ""}${el.auto ? " (auto)" : ""}`;
   }
   if (el.type === "modekey") return `martirie inițială ${el.content ?? ""}`;
   if (el.type === "text") return `text «${(el.content ?? "").slice(0, 40)}»`;
@@ -350,6 +354,9 @@ const FIELD_LABELS: Record<string, string> = {
   alignRight: "alinierea la dreapta a martiriei",
   auto: "martiria auto-calculată",
   martyriaNeume: "neuma atașată martiriei",
+  tempo: "tempo deasupra martiriei",
+  tempoLeft: "tempo în stânga martiriei",
+  tempoRight: "tempo în dreapta martiriei",
 };
 const SIGN_FIELDS = new Set([
   "ison", "gorgon", "time", "fthora", "vocal", "accidental",
@@ -627,6 +634,10 @@ function Editor({ state, docData, onSelectDocument }: {
   // Planșa Diez: un singur buton vizibil deschide rânduirea liberă
   // a semnelor cu mouse-ul/degetul; fața rămâne minimalistă.
   const [showBoard, setShowBoard] = useState(false);
+  // Sidebar-ul de sarcini: un singur buton îl deschide peste
+  // partitură (sheet-uri din chatul de cod + dezvoltare autonomă
+  // Diez); fața — partitură, paletă, chat — rămâne neaglomerată.
+  const [showTaskSidebar, setShowTaskSidebar] = useState(false);
   const [showTools, setShowTools] = useState(false);
   // Chatul: pe desktop coloană înaltă în dreapta, pe toată înălțimea
   // ecranului; pe telefon jos, mai înalt și extensibil dintr-o apăsare.
@@ -2293,6 +2304,61 @@ function Editor({ state, docData, onSelectDocument }: {
     noticePresetsApplied(applied);
   };
 
+  // Tempo deasupra martiriei (Shift+X+tastă, ca în Neanes): aceeași
+  // variantă apăsată din nou o scoate, altă variantă o înlocuiește
+  // dintr-o apăsare. Cele trei câmpuri tempo sunt mutual exclusive
+  // în Neanes, deci scrierea centrală le golește pe cele laterale.
+  // Fără martirie selectată nu se scrie nimic greșit (nici tempo de
+  // sine stătător): doar o notă discretă de ce.
+  const applyMartyriaTempo = (tempo: string) => {
+    const target = selection && selection.start === selection.end
+      ? elements[selection.start] : undefined;
+    if (!selection || target?.type !== "martyria") {
+      setNotice(
+        `Tempo deasupra martiriei (${tempoLabelRo(tempo)}) se pune pe `
+        + "martiria selectată: atinge mai întâi o martirie din "
+        + "partitură, apoi Shift+X+tastă. Nu am scris niciun semn.");
+      return;
+    }
+    const removing = target.tempo === tempo;
+    patchSelected({
+      tempo: removing ? undefined : tempo,
+      tempoLeft: undefined,
+      tempoRight: undefined,
+    });
+    setNotice(removing
+      ? `${tempoLabelRo(tempo)} a fost scos de pe martiria ${noteLabelRo(target.note)}.`
+      : `${tempoLabelRo(tempo)} pus pe martiria ${noteLabelRo(target.note)} (Shift+X+tastă; aceeași apăsare îl scoate).`);
+  };
+
+  // Barele de măsură, ciclul Neanes (applyBarlineAction): W+J/K/L și
+  // clicul din paleta contextuală ciclează înainte → după → scoasă
+  // pe gazda selectată, Ctrl+B pune după (din nou deasupra pe
+  // martirie, apoi scoasă), Ctrl+Alt+B înainte. Selecția rămâne pe
+  // gazdă după acțiune (doar pentru bara), ca repetarea să cicleze
+  // fără dublare; fără gazdă nu se scrie nimic, doar nota discretă.
+  const applyBarline = (type: string, entry: BarlineEntry = "cycle") => {
+    if (!selection || selection.start !== selection.end) {
+      setNotice(
+        `${barlineLabel(type)} se pune pe neuma sau martiria `
+        + "selectată: atinge mai întâi gazda în partitură, apoi "
+        + "acordul. Nu am scris niciun semn.");
+      return;
+    }
+    const result = applyBarlineAction(
+      elements, selection.start, type, entry, () => uid("bar"));
+    if (result.changed) {
+      updateElements(result.elements, { suppressOffsetLearning: true });
+    }
+    if (result.selectIndex >= 0) {
+      setSelection({ start: result.selectIndex, end: result.selectIndex });
+      scrollToElement(result.selectIndex);
+    } else {
+      setSelection(null);
+    }
+    setNotice(result.message);
+  };
+
   const insertElement = (el: ScoreElement) => {
     const insertAt = selection
       ? Math.max(selection.start, selection.end) + 1
@@ -3711,11 +3777,14 @@ function Editor({ state, docData, onSelectDocument }: {
               : "Indicatorul de ison a fost scos.");
           } else setNotice("Selectează mai întâi o neumă pentru indicatorul de ison.");
           return;
+        case "martyriaTempo":
+          applyMartyriaTempo(action.tempo);
+          return;
         case "symbol":
           insertElement({ id: uid("sym"), type: "symbol", content: action.content });
           return;
         case "barline":
-          insertElement({ id: uid("bar"), type: "barline", content: action.content });
+          applyBarline(action.content);
           return;
         case "martyriaScale":
           if (single?.type === "martyria" || single?.type === "modekey") {
@@ -3731,8 +3800,25 @@ function Editor({ state, docData, onSelectDocument }: {
       // tastatura scrie text, nu comenzi de partitură.
       if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
         || target.isContentEditable)) return;
+      // Cu sidebar-ul de sarcini deschis, tastatura navighează în
+      // sertar (Tab, Enter, Escape îl închide din TaskSidebar), nu
+      // scrie neume în partitura din spate.
+      if (showTaskSidebar) return;
       const key = codeKey(event);
       const mod = event.ctrlKey || event.metaKey;
+      // Barele Ctrl+B, interceptate pe poziția fizică KeyB înaintea
+      // return-urilor pe mod/Alt de mai jos, ca în Neanes: Ctrl+B
+      // simplă după gazdă (ciclu: deasupra → scoasă), Ctrl+Alt+B
+      // simplă înainte (scurtă deasupra martiriei/gazdei cu punct de
+      // despărțire), Ctrl+Shift+B teză după, +Alt teză înainte.
+      // Fără Ctrl, categoria B (apli/dipli) rămâne neatinsă.
+      if (mod && event.code === "KeyB") {
+        event.preventDefault();
+        applyBarline(
+          event.shiftKey ? "theseos" : "single",
+          event.altKey ? "before" : "after");
+        return;
+      }
       if (mod && key === "z") {
         event.preventDefault();
         if (event.shiftKey) redo(); else undo();
@@ -4235,6 +4321,27 @@ function Editor({ state, docData, onSelectDocument }: {
     && selection.start === lineEndPrompt.index
     && selection.end === lineEndPrompt.index);
   const phoneAuxRow = contextualPalette && !extendMode && !lineEndActive;
+  // Martirie selectată: rândul contextual arată cele 8 tempo
+  // deasupra martiriei (Shift+X+tastă), în locul rândului de
+  // selecție pe telefon — niciun buton permanent nou în față.
+  const martyriaTempoRow = single?.type === "martyria" && !paletteSearch;
+  const phoneTempoRow = martyriaTempoRow && !extendMode && !lineEndActive;
+  // Rândul contextual de bare: la selectarea unei neume/martirii, cele
+  // 6 tipuri (aceleași butoane ca în „Elemente de pagină”), cu starea
+  // apăsată pentru bara existentă înainte/după/deasupra; clicul are
+  // aceeași logică de ciclu ca acordul W. Stă în corpul paletei, nu
+  // în antet, ca banda de scriere pe telefon să nu crească.
+  const barlineHost = !!single && !paletteSearch
+    && (single.type === "note" || single.type === "martyria"
+      || single.type === "modekey");
+  const barlineState = barlineHost && selection
+    ? hostBarlineState(elements, selection.start) : {};
+  const barlineStateText = barlineState.after
+    ? `${barlineLabel(barlineState.after.content)} după`
+    : barlineState.before
+      ? `${barlineLabel(barlineState.before.content)} `
+        + (barlineState.before.above ? "deasupra" : "înainte")
+      : "niciuna · înainte → după → scoasă";
   // Pe telefon încap 8 auxiliare: primele în ordinea măsurată, dar
   // semnul deja pus (care coboară la coadă în ordine, ca al doilea
   // auxiliar probabil să urce) rămâne mereu în rând, marcat apăsat,
@@ -4512,6 +4619,45 @@ function Editor({ state, docData, onSelectDocument }: {
               </div>
             </>
           )}
+          {martyriaTempoRow && (
+            <div aria-label={`Tempo deasupra martiriei ${noteLabelRo(single?.note)} selectate (Shift+X+tastă)`}
+              className="mt-1 grid grid-cols-10 gap-1 lg:mt-1.5 lg:grid-cols-8">
+              {TEMPO_ABOVE_OPTIONS.map((option) => {
+                const active = single?.tempo === option.value;
+                return (
+                  <button key={option.value} type="button"
+                    title={`${option.label} (${option.keys})${active ? " — apăsat; apasă din nou ca să-l scoți" : ""}`}
+                    aria-label={`Tempo ${option.label} pe martiria selectată (${option.keys})`}
+                    aria-pressed={active}
+                    onClick={() => applyMartyriaTempo(option.value)}
+                    className={`flex items-center justify-center overflow-hidden rounded-md border px-0.5 py-1 hover:border-[var(--gold)] ${active ? "border-[var(--gold)] bg-[var(--gold-soft)] shadow-[inset_0_0_0_1px_var(--gold)]" : "border-[var(--gold)] bg-[var(--paper)]"}`}>
+                    <span className="font-neanes text-[20px] leading-none text-[var(--rubric)] lg:text-[22px]">
+                      {option.glyph}
+                    </span>
+                  </button>
+                );
+              })}
+              {phoneTempoRow && (
+                <>
+                  <button type="button" onClick={() => setExtendMode(true)}
+                    aria-pressed={extendMode}
+                    aria-label="Extinde selecția"
+                    title="Extinde selecția: atinge apoi ultima neumă a frazei"
+                    className="flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-0.5 py-1 lg:hidden">
+                    <MoveHorizontal size={15} aria-hidden />
+                  </button>
+                  <button type="button" aria-label="Deselectează"
+                    onClick={() => {
+                      setSelection(null); setExtendMode(false);
+                      setLineEndPrompt(null); stopLineEndCountdown();
+                    }}
+                    className="flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-0.5 py-1 lg:hidden">
+                    <X size={15} aria-hidden />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {(
             <div aria-label="Continuări probabile și Repetă" className="mt-1.5 hidden flex-nowrap items-center gap-1 font-ui text-[11px] lg:flex">
               {predictionChips.length > 0 && (
@@ -4601,7 +4747,7 @@ function Editor({ state, docData, onSelectDocument }: {
           </div>
           {selection && (
             <div aria-label="Acțiuni pentru selecție"
-              className={`mt-1 font-ui text-sm lg:mt-1.5 ${phoneAuxRow ? "max-lg:hidden" : ""}`}>
+              className={`mt-1 font-ui text-sm lg:mt-1.5 ${phoneAuxRow || phoneTempoRow ? "max-lg:hidden" : ""}`}>
             <div className="flex items-center gap-1.5 lg:gap-2">
               <span className="inline-block h-3 w-3 shrink-0 rounded-sm bg-[var(--gold)]" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-xs font-semibold lg:text-sm">{selectionLabel}</span>
@@ -4693,6 +4839,34 @@ function Editor({ state, docData, onSelectDocument }: {
             </button>
           )}
         </label>
+            {barlineHost && (
+              <div aria-label={`Bare de măsură pentru ${single?.type === "note" ? "neuma" : "martiria"} selectată (W+J/K/L, Shift = scurtă; Ctrl+B după, Ctrl+Alt+B înainte)`}
+                className="mb-2">
+                <h3 className="mb-1 font-ui text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+                  Bare de măsură — {barlineStateText}
+                </h3>
+                <div className="grid grid-cols-6 gap-1">
+                  {BARLINE_OPTIONS.slice(0, 6).map((option) => {
+                    const pressed = barlineState.before?.base === option.value
+                      || barlineState.after?.base === option.value;
+                    const where = barlineState.after?.base === option.value
+                      ? "după" : barlineState.before?.above
+                        && barlineState.before.base === option.value
+                        ? "deasupra" : "înainte";
+                    return (
+                      <button key={option.value} type="button"
+                        aria-pressed={pressed}
+                        aria-label={`${option.label} (${option.keys})${pressed ? ` — acum ${where}; apasă ca să ${where === "după" ? "o scoți" : "o muți după"}` : " — apasă ca s-o pui înainte, repetă ca s-o muți după și s-o scoți"}`}
+                        title={`${option.label} (${option.keys})${pressed ? ` — acum ${where}` : ""}`}
+                        className={`flex items-center justify-center rounded-md border px-1 py-1 text-[var(--paper-ink)] hover:border-[var(--gold)] ${pressed ? "border-[var(--gold)] bg-[var(--gold-soft)] shadow-[inset_0_0_0_1px_var(--gold)]" : "border-[var(--border)] bg-[var(--paper)]"}`}
+                        onClick={() => applyBarline(option.value)}>
+                        <span className="font-neanes text-[20px] leading-none">{BARLINE_GLYPH[option.value]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {contextualPalette ? (
               <>
                 <div aria-label="Semne temporale și auxiliare pentru neuma selectată"
@@ -4832,10 +5006,14 @@ function Editor({ state, docData, onSelectDocument }: {
               </button>
               {BARLINE_OPTIONS.slice(0, 6).map((option) => (
                 <button key={option.value} type="button"
-                  aria-label={`Inserează ${option.label}`}
+                  aria-label={barlineHost || single?.type === "barline"
+                    ? `${option.label} pe gazda selectată, ciclu înainte → după → scoasă (${option.keys})`
+                    : `Inserează ${option.label}`}
                   title={`${option.label} (${option.keys})`}
                   className="rounded-md border border-[var(--border)] bg-[var(--paper)] px-2 py-1 text-[var(--paper-ink)]"
-                  onClick={() => insertElement({ id: uid("bar"), type: "barline", content: option.value })}>
+                  onClick={() => (barlineHost || single?.type === "barline"
+                    ? applyBarline(option.value)
+                    : insertElement({ id: uid("bar"), type: "barline", content: option.value }))}>
                   <span className="font-neanes text-[20px]">{BARLINE_GLYPH[option.value]}</span>
                 </button>
               ))}
@@ -4859,7 +5037,15 @@ function Editor({ state, docData, onSelectDocument }: {
           H klasma, G gorgon, Y martirie, Q repetă neuma precedentă;
           ține T/E/V/B/A/C/X/W/Z + tastă
           pentru fthore, alterații, expresie, timp, ison, martirii, tempo,
-          bare și scări. Delete șterge selecția, Backspace elementul
+          bare și scări; Shift+X+tastă pune tempo deasupra martiriei
+          selectate, Shift+V+K psifiston înclinat, Shift+V+M heteron
+          legat lung. Barele: W+J/K/L ciclează pe gazda selectată
+          înainte → după → scoasă (Shift = scurtă; scurtă înaintea
+          martiriei sau a iporoi/elafronului alergător se scrie
+          deasupra), alt tip schimbă bara existentă, Ctrl+B simplă
+          după (din nou deasupra pe martirie, apoi scoasă),
+          Ctrl+Alt+B simplă înainte, Ctrl+Shift+B teză după, +Alt
+          înainte. Delete șterge selecția, Backspace elementul
           dinaintea cursorului.
         </p>
         </div>
@@ -4911,6 +5097,14 @@ function Editor({ state, docData, onSelectDocument }: {
           title="Planșă Diez: selectează forma cu mouse-ul/degetul, trage-o liber, salvează compunerea ca presetare pentru toată partitura"
           className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--gold)] px-2 py-1 font-ui text-sm font-semibold lg:h-auto lg:px-2.5 lg:py-1.5">
           <LayoutGrid size={16} aria-hidden /> Planșă
+        </button>
+        <button type="button" onClick={() => setShowTaskSidebar(true)}
+          aria-expanded={showTaskSidebar}
+          aria-label="Sarcini: sidebar cu sheet-uri din chatul de cod și dezvoltare autonomă"
+          title="Sarcini: cum se rezolvă sarcinile din chatul de cod (sheet per sarcină: cerere, pași, cod cu diff, teste, scor, acordul creatorului, commit) și dezvoltarea autonomă Diez"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--gold)] px-2 py-1 font-ui text-sm font-semibold lg:h-auto lg:px-2.5 lg:py-1.5">
+          <ListTodo size={16} aria-hidden />
+          <span className="hidden min-[480px]:inline">Sarcini</span>
         </button>
         <button type="button" onClick={() => {
             if (issuesActive) { setIssuesActive(false); return; }
@@ -6009,6 +6203,14 @@ function Editor({ state, docData, onSelectDocument }: {
       </div>
       <div aria-hidden className="lg:hidden" style={{ height: Math.max(280, dockHeights.writing + dockHeights.chat + 16) }} />
 
+      {showTaskSidebar && (
+        <TaskSidebar
+          documentContext={`Document deschis: „${title}” (${modeVariant.label})${selectionLabel ? `; selecție: ${selectionLabel}` : ""}`}
+          onClose={() => setShowTaskSidebar(false)}
+          onNotice={setNotice}
+        />
+      )}
+
       {showBoard && (
         <SignBoard
           elements={elements}
@@ -6264,17 +6466,18 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
         ?? MARTYRIA_ROOT_GLYPH.Alpha
       : glyph?.root;
     // Nota e baza; rădăcina stă pe ancora fontului (dedesubt, iar la
-    // nota joasă deasupra ei), fthora lângă grup, fără acoperire.
-    const place = martyriaPlacement(el.note, rootGlyph, el.fthora);
+    // nota joasă deasupra ei), fthora lângă grup, fără acoperire,
+    // tempo deasupra martiriei pe ancora lui (avans zero).
+    const place = martyriaPlacement(el.note, rootGlyph, el.fthora, el.tempo);
     const attachedGlyph = el.martyriaNeume
       ? GLYPH[el.martyriaNeume] : undefined;
     return (
       <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
-        aria-label={`Martirie ${noteLabelRo(el.note)}${el.alignRight ? ", aliniată la dreapta" : ""}${el.auto ? ", auto-calculată" : ""}${martyriaBad ? ", de verificat: nu cade pe sunetul calculat" : ""}${flagLabel}`}
+        aria-label={`Martirie ${noteLabelRo(el.note)}${el.tempo ? `, ${tempoLabelRo(el.tempo)}` : ""}${el.tempoLeft ? `, tempo în stânga: ${tempoLabelRo(el.tempoLeft)}` : ""}${el.tempoRight ? `, tempo în dreapta: ${tempoLabelRo(el.tempoRight)}` : ""}${el.alignRight ? ", aliniată la dreapta" : ""}${el.auto ? ", auto-calculată" : ""}${martyriaBad ? ", de verificat: nu cade pe sunetul calculat" : ""}${flagLabel}`}
         title={martyriaBad
           ? `Martirie ${noteLabelRo(el.note)} de verificat: nu cade pe sunetul calculat din intervale — raportul și corecția propusă sunt în chat (Verifică martiriile)`
           : knownNote
-            ? `Martirie ${noteLabelRo(el.note)} (${NOTE_GREEK[canonicalNote] ?? ""}) — roșie, din Theoreticon${el.alignRight ? "; aliniată la dreapta (C+Y)" : ""}${el.auto ? "; auto-calculată (C+H)" : ""}`
+            ? `Martirie ${noteLabelRo(el.note)} (${NOTE_GREEK[canonicalNote] ?? ""}) — roșie, din Theoreticon${el.tempo ? `; ${tempoLabelRo(el.tempo)} (Shift+X+tastă)` : ""}${el.alignRight ? "; aliniată la dreapta (C+Y)" : ""}${el.auto ? "; auto-calculată (C+H)" : ""}`
             : `Martirie cu valoare necunoscută „${el.note ?? ""}” din fișier — păstrată brut, o poți corecta în Setări > Properties`}
         style={cellWidthStyle(el)}
         className={`note-cell${boxed} ${selected ? "selected" : ""} ${bad}`}>
@@ -6290,6 +6493,12 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
               : undefined,
             transform: offsetTransform(el.offsets?.base),
           }}>
+          {el.tempoLeft && tempoGlyph(el.tempoLeft) && (
+            <span className="font-neanes text-[var(--rubric)]" aria-hidden
+              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              {tempoGlyph(el.tempoLeft)}
+            </span>
+          )}
           {el.martyriaNeume && (
             <span className="font-neanes text-black" aria-hidden
               style={{ fontSize: "var(--neume-size, 34px)" }}>
@@ -6308,11 +6517,22 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
                   {fthoraGlyph(el.fthora)}
                 </span>
               )}
+              {el.tempo && place.tempo && (
+                <span className="neume-overlay" style={markStyle(place.tempo)} aria-hidden>
+                  {tempoGlyph(el.tempo)}
+                </span>
+              )}
             </span>
           ) : (
             <span className="font-ui font-bold text-[var(--rubric)]"
               style={{ fontSize: "calc(var(--neume-size, 34px) * 0.42)" }}>
               {el.note ?? "?"}
+            </span>
+          )}
+          {el.tempoRight && tempoGlyph(el.tempoRight) && (
+            <span className="font-neanes text-[var(--rubric)]" aria-hidden
+              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              {tempoGlyph(el.tempoRight)}
             </span>
           )}
         </span>
@@ -8966,7 +9186,7 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
           </div>
         )}
         {el?.type === "barline" && (
-          <label className="mt-2 block text-xs">Tipul barei de măsură (W+J/K/L, cu Shift bara scurtă)
+          <label className="mt-2 block text-xs">Tipul barei de măsură (W+J/K/L ciclu pe gazdă, Shift = scurtă; Ctrl+B după, Ctrl+Alt+B înainte)
             <select aria-label="Tipul barei de măsură (Properties)"
               value={el.content ?? "single"}
               onChange={(e) => onPatch(start, { content: e.target.value })}
@@ -9057,6 +9277,63 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                 )}
               </select>
             </label>
+            {el.type === "martyria" && (
+              <>
+                <label className="text-xs">Tempo deasupra martiriei (Shift+X+tastă)
+                  <select aria-label="Tempo deasupra martiriei (Properties)"
+                    value={el.tempo ?? ""}
+                    onChange={(e) => onPatch(start, {
+                      tempo: e.target.value || undefined,
+                      tempoLeft: undefined, tempoRight: undefined,
+                    })}
+                    className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                    <option value="">— niciunul —</option>
+                    {TEMPO_ABOVE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label} ({option.keys})
+                      </option>
+                    ))}
+                    {el.tempo
+                      && !TEMPO_ABOVE_OPTIONS.some((o) => o.value === el.tempo) && (
+                      <option value={el.tempo}>
+                        {tempoLabelRo(el.tempo)} ({el.tempo}, valoare din fișier, păstrată brut)
+                      </option>
+                    )}
+                  </select>
+                </label>
+                <div className="grid grid-cols-2 gap-1">
+                  {([
+                    ["Tempo în stânga", "tempoLeft", el.tempoLeft],
+                    ["Tempo în dreapta", "tempoRight", el.tempoRight],
+                  ] as Array<[string, "tempoLeft" | "tempoRight", string | undefined]>)
+                    .map(([label, field, value]) => (
+                      <label key={field} className="text-xs">{label}
+                        <select aria-label={`${label} martiriei (Properties)`}
+                          value={value ?? ""}
+                          onChange={(e) => onPatch(start, {
+                            [field]: e.target.value || undefined,
+                            tempo: undefined,
+                            [field === "tempoLeft" ? "tempoRight" : "tempoLeft"]: undefined,
+                          } as Partial<ScoreElement>)}
+                          className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
+                          <option value="">— niciunul —</option>
+                          {TEMPO_SIDE_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                          {value
+                            && !TEMPO_SIDE_OPTIONS.some((o) => o.value === value) && (
+                            <option value={value}>
+                              {tempoLabelRo(value)} ({value}, valoare din fișier, păstrată brut)
+                            </option>
+                          )}
+                        </select>
+                      </label>
+                    ))}
+                </div>
+              </>
+            )}
             {el.type === "martyria" && (
               <>
                 <div className="grid grid-cols-2 gap-1 text-xs">

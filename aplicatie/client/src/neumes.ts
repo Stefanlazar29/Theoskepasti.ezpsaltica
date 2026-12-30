@@ -82,6 +82,18 @@ export type ScoreElement = {
   // Neanes să nu o recalculeze peste nota lui Stefan).
   alignRight?: boolean;
   auto?: boolean;
+  // Tempo deasupra martiriei (Neanes MartyriaElement.tempo, scris
+  // cu Shift+X+tastă) și variantele lui laterale (tempoLeft /
+  // tempoRight, doar din fișier/Properties — tastatura scrie doar
+  // tempo central). Valorile sunt numele enumului Neanes TempoSign
+  // (MediumAbove…VerySlowAbove deasupra; VerySlow…VeryQuick
+  // lateral); forma veche din fișierele lui Stefan („agogiGorgiAbove”
+  // pe martirie) se mapează la enum la import/canonizare. Cele trei
+  // câmpuri sunt mutual exclusive în Neanes: scrierea unuia le
+  // golește pe celelalte. O valoare necunoscută se păstrează brut.
+  tempo?: string;
+  tempoLeft?: string;
+  tempoRight?: string;
   // Neuma cantitativă atașată martiriei aliniate la dreapta
   // (quantitativeNeume pe Martyria în .byzx): se desenează în stânga
   // martiriei, în aceeași căsuță, și intervalul ei mișcă sunetul
@@ -314,10 +326,10 @@ export function offsetSide(target: OffsetTarget, signValue: string): string {
   const v = signValue.toLowerCase();
   if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
   if (v.endsWith("_top") || v.endsWith("above")) return "sus";
-  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting"]
-    .includes(v)) return "jos";
-  if (["koronis", "psifiston", "antikenoma", "omalon", "omalonconnecting",
-    "endofonon", "vareia"].includes(v)) return "sus";
+  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting",
+    "heteronconnectinglong"].includes(v)) return "jos";
+  if (["koronis", "psifiston", "psifistonslanted", "antikenoma", "omalon",
+    "omalonconnecting", "endofonon", "vareia"].includes(v)) return "sus";
   if (target === "gorgon" || target === "ison") return "sus";
   return "automat";
 }
@@ -591,6 +603,14 @@ export const MODIFIER_GLYPH = {
   vareia: cp("E0A0"), psifiston: cp("E0A1"), antikenoma: cp("E0A2"),
   omalon: cp("E0A3"), omalonConnecting: cp("E0A4"),
   heteron: cp("E0A5"), heteronConnecting: cp("E0A6"), endofonon: cp("E0A7"),
+  // Variantele cu Shift ale categoriei V (Neanes keyboard.md):
+  // psifiston înclinat (Shift+V+K) și heteron legat lung
+  // (Shift+V+M). Verificat în cmap/hmtx/CFF al Neanes.otf încorporat
+  // (28 dec 2026): psifiston.salt01 U+F006 și
+  // heteronConnecting.salt01 U+F007 au glife reale, distincte de
+  // U+E0A1/U+E0A6 (cerneală mai înaltă/lată), avans zero, ancore
+  // GPOS proprii pe aceleași baze.
+  psifistonSlanted: cp("F006"), heteronConnectingLong: cp("F007"),
   yfen: cp("E0B0"), yfenBelow: cp("E0B1"),
   stavros: cp("E0C0"), breath: cp("E0C1"),
   stavrosAbove: cp("E0C8"),
@@ -706,12 +726,22 @@ export function timeGlyph(time: string | undefined): string {
 export function vocalGlyph(vocal: string | undefined): string {
   if (!vocal) return "";
   const v = vocal.toLowerCase();
-  if (v.includes("psifiston")) return MODIFIER_GLYPH.psifiston;
+  // Variantele cu Shift întâi, ca să nu se aplatizeze în baza lor:
+  // psifiston înclinat (PsifistonSlanted / psifiston.salt01) și
+  // heteron legat lung (HeteronConnectingLong /
+  // heteronConnecting.salt01) au glifele lor distincte.
+  if (v.includes("psifiston")) {
+    return v.includes("slanted") || v.includes("salt01")
+      ? MODIFIER_GLYPH.psifistonSlanted : MODIFIER_GLYPH.psifiston;
+  }
   if (v.includes("antikenoma")) return MODIFIER_GLYPH.antikenoma;
   if (v.includes("omalon") || v.includes("homalon")) {
     return v.includes("connecting") ? MODIFIER_GLYPH.omalonConnecting : MODIFIER_GLYPH.omalon;
   }
   if (v.includes("heteron")) {
+    if (v.includes("connectinglong") || v.includes("salt01")) {
+      return MODIFIER_GLYPH.heteronConnectingLong;
+    }
     return v.includes("connecting") ? MODIFIER_GLYPH.heteronConnecting : MODIFIER_GLYPH.heteron;
   }
   if (v.includes("endofonon")) return MODIFIER_GLYPH.endofonon;
@@ -1101,6 +1131,11 @@ export function signPlacement(el: ScoreElement): SignPlacement {
   const breathXEm = advanceEm + 0.03;
   const stavrosXEm = advanceEm + 0.03;
   const connecting = /connecting/i.test(el.vocal ?? "");
+  // Heteronul legat lung (U+F007) are cerneala cu ~0,08 em mai lată
+  // spre dreapta decât cel obișnuit: rezerva crește cu atât, ca să
+  // nu acopere neuma următoare.
+  const connectingLong = /connectinglong|salt01/i.test(el.vocal ?? "")
+    && /heteron/i.test(el.vocal ?? "");
   const yfen = /yfen/i.test(el.vocal ?? "");
   const reserves = inkReserves(advanceEm, [
     { glyph: el.ison ? ISON_GLYPH[el.ison] : undefined, offset: ison },
@@ -1113,7 +1148,7 @@ export function signPlacement(el: ScoreElement): SignPlacement {
     { glyph: el.fthora ? fthoraGlyph(el.fthora) : undefined, offset: fthora },
     {
       glyph: vocalGlyphValue || undefined, offset: vocal,
-      capRight: connecting ? 0.18 : yfen ? 0.3 : undefined,
+      capRight: connectingLong ? 0.27 : connecting ? 0.18 : yfen ? 0.3 : undefined,
     },
     { glyph: measureGlyph, offset: measure },
     ...(el.vareia
@@ -1133,14 +1168,20 @@ export function signPlacement(el: ScoreElement): SignPlacement {
 }
 
 // Martiria parte cu parte: nota e baza, rădăcina stă dedesubt pe
-// ancora ei (nu peste notă), fthora deasupra lângă grup.
+// ancora ei (nu peste notă), fthora deasupra lângă grup, tempo
+// deasupra martiriei pe ancora lui GPOS (centrat pe martirie,
+// avans zero în font: nu împinge rândul; rezerva laterală e
+// plafonată ca la semnele de legătură, ca paginația/justify și
+// spațierea −0,75 mm să nu se miște și rândul să nu iasă din
+// pagină pe telefon).
 export function martyriaPlacement(
   note: string | undefined,
   rootGlyph: string | undefined,
   fthora: string | undefined,
+  tempo?: string,
 ): {
   advanceEm: number; leftReserveEm: number; rightReserveEm: number;
-  root: MarkOffset; fthora?: MarkOffset;
+  root: MarkOffset; fthora?: MarkOffset; tempo?: MarkOffset;
 } {
   const canonical = canonicalNoteName(note) ?? "Pa";
   const advanceEm = MARTYRIA_ADVANCE_EM[canonical] ?? 0.74;
@@ -1154,14 +1195,31 @@ export function martyriaPlacement(
     ? markAnchorOffset(baseKey, fthoraGlyph(fthora))
       ?? { xEm: 0.54, yEm: /_Bottom/.test(fthora) ? 0.18 : 0.15 }
     : undefined;
+  const tempoGlyphValue = tempo ? tempoGlyph(tempo) : "";
+  const tempoOffset = tempoGlyphValue
+    ? markAnchorOffset(baseKey, tempoGlyphValue)
+      ?? { xEm: advanceEm * 0.7, yEm: -0.65 }
+    : undefined;
   const reserves = inkReserves(advanceEm, [
     { glyph: rootGlyph, offset: root },
     {
       glyph: fthora ? fthoraGlyph(fthora) : undefined,
       offset: fthoraOffset,
     },
+    {
+      glyph: tempoGlyphValue || undefined,
+      offset: tempoOffset,
+      // Tempo deasupra are avans 0: cerneala lui (mai ales
+      // VeryQuickAbove) poate trece puțin de avans, dar rezerva
+      // plafonată ține rândul pe loc, fără acoperirea neumei
+      // următoare (stă sus, peste marginea internă a glifei ei).
+      capRight: 0.14,
+    },
   ]);
-  return { advanceEm, ...reserves, root, fthora: fthoraOffset };
+  return {
+    advanceEm, ...reserves, root, fthora: fthoraOffset,
+    tempo: tempoOffset,
+  };
 }
 
 // Avansurile reale din hmtx-ul fontului: notele înalte sunt mai
@@ -1388,7 +1446,29 @@ export function canonicalVocal(value: string | undefined): string | undefined {
   const v = value.replace(/_Top$/, "");
   if (v === "Homalon") return "Omalon";
   if (v === "HomalonConnecting") return "OmalonConnecting";
-  return v;
+  // Variantele cu Shift ale categoriei V, în toate formele scrise:
+  // enumul Neanes actual (PsifistonSlanted/HeteronConnectingLong),
+  // forma veche vocalExpression cu numele glifei
+  // (psifiston.salt01/heteronConnecting.salt01, în fișierele lui
+  // Stefan) și camelCase-ul .byztex. Nu se aplatizează în baza lor.
+  const lower = v.toLowerCase();
+  if (lower === "psifiston.salt01" || lower === "psifistonslanted") {
+    return "PsifistonSlanted";
+  }
+  if (lower === "heteronconnecting.salt01"
+    || lower === "heteronconnectinglong") {
+    return "HeteronConnectingLong";
+  }
+  // Numele camelCase .byztex ale semnelor de bază.
+  const byztex: Record<string, string> = {
+    psifiston: "Psifiston", antikenoma: "Antikenoma",
+    omalon: "Omalon", homalon: "Omalon",
+    omalonconnecting: "OmalonConnecting",
+    homalonconnecting: "OmalonConnecting",
+    heteron: "Heteron", heteronconnecting: "HeteronConnecting",
+    endofonon: "Endofonon", vareia: "Vareia",
+  };
+  return byztex[lower] ?? v;
 }
 
 const FTHORA_CANONICAL: Record<string, string> = {
@@ -1502,6 +1582,14 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
       martyriaNeume: el.type === "martyria"
         && typeof el.martyriaNeume === "string" && el.martyriaNeume.trim()
         ? neanesQName(el.martyriaNeume.trim().slice(0, 60)) : undefined,
+      // Tempo deasupra/lateral al martiriei: forma veche
+      // („agogiGorgiAbove”) devine enumul Neanes, necunoscutul
+      // rămâne brut. Pe alte elemente câmpurile nu au sens.
+      tempo: el.type === "martyria" ? canonicalTempo(el.tempo) : undefined,
+      tempoLeft: el.type === "martyria"
+        ? canonicalTempo(el.tempoLeft) : undefined,
+      tempoRight: el.type === "martyria"
+        ? canonicalTempo(el.tempoRight) : undefined,
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
       // martirie în Neanes) se canonizează ca a neumelor.
       fthora: canonicalFthora(el.fthora),
@@ -1529,6 +1617,9 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     alignRight: undefined,
     auto: undefined,
     martyriaNeume: undefined,
+    tempo: undefined,
+    tempoLeft: undefined,
+    tempoRight: undefined,
     offsets: cleanOffsets(el.offsets),
   };
 }
@@ -1745,9 +1836,12 @@ const TIME_TO_BYZX: Record<string, string> = {
   Tetrapli: "Tetrapli", Koronis: "Koronis",
 };
 const VOCAL_TO_BYZX: Record<string, string> = {
-  Psifiston: "Psifiston", Antikenoma: "Antikenoma", Omalon: "Homalon",
+  Psifiston: "Psifiston", PsifistonSlanted: "PsifistonSlanted",
+  Antikenoma: "Antikenoma", Omalon: "Homalon",
   OmalonConnecting: "HomalonConnecting", Heteron: "Heteron",
-  HeteronConnecting: "HeteronConnecting", Endofonon: "Endofonon",
+  HeteronConnecting: "HeteronConnecting",
+  HeteronConnectingLong: "HeteronConnectingLong",
+  Endofonon: "Endofonon",
   Yfen_Top: "YfenAbove", Yfen_Bottom: "YfenBelow",
 };
 const FTHORA_TO_BYZX: Record<string, string> = {
@@ -1847,6 +1941,304 @@ export function canonicalBarlineType(raw: unknown): string {
   return neanes[value] ?? value;
 }
 
+// Ciclul barelor de măsură, semantica Neanes (docs/guide/keyboard.md
+// „Bars/Bar Types”, writing-music.md „Add barlines”, cycleBarType /
+// cycleBar / toggleBarBefore din sursa locală), adaptată modelului
+// Kratima: bara rămâne element separat, cele 12 valori interne nu se
+// schimbă. W+J/K/L (Shift = scurtă) și clicul din paleta contextuală
+// ciclează pe gazda selectată (neumă/martirie): înainte → după →
+// scoasă, selecția rămânând pe gazdă, ca repetarea să cicleze fără
+// dublare. Alt tip schimbă bara de după gazdă dacă există, altfel pe
+// cea dinainte, păstrând poziția deasupra. Bara scurtă înaintea
+// martiriei sau a unei neume cu punct de despărțire (lista Neanes
+// measureBarAboveNeumes) se scrie direct varianta *Above, element
+// imediat înaintea gazdei, aceeași formă ca la import; pe martirie
+// și tipurile întregi înainte se scriu *Above (singleAbove /
+// doubleAbove / theseosAbove prin ciclu). O bară *Above imediat după
+// gazdă aparține gazdei următoare, nu e bara „de după” a acesteia.
+export const MEASURE_BAR_ABOVE_NEUMES: string[] = [
+  "Hyporoe", "KentemataPlusOligon", "OligonPlusHyporoePlusKentemata",
+  "OligonPlusRunningElaphronPlusKentemata", "OligonPlusHyporoe",
+  "PetastiPlusHyporoe", "PetastiPlusRunningElaphron", "RunningElaphron",
+];
+
+export function barlineBaseType(content: string | undefined): string {
+  const value = (content ?? "").trim() || "single";
+  return isBarlineAbove(value) ? value.slice(0, -"Above".length) : value;
+}
+
+export function isShortBarlineType(type: string): boolean {
+  return type.startsWith("short");
+}
+
+function isBarlineHost(el: ScoreElement | undefined): boolean {
+  return !!el && (el.type === "note" || el.type === "martyria"
+    || el.type === "modekey");
+}
+
+// Gazda ține bara deasupra: martiria (și cea inițială) pentru orice
+// tip, neuma cu punct de despărțire doar pentru bara scurtă.
+function barlineHostHoldsAbove(host: ScoreElement, type: string): boolean {
+  if (host.type === "martyria" || host.type === "modekey") return true;
+  return host.type === "note" && isShortBarlineType(type)
+    && MEASURE_BAR_ABOVE_NEUMES.includes(host.q ?? "");
+}
+
+// Gazda pe care bara simplă dinainte se scrie scurtă deasupra
+// (Ctrl+Alt+B): martirie sau neumă cu punct de despărțire.
+function barlineHostHoldsShortAbove(host: ScoreElement): boolean {
+  return host.type === "martyria" || host.type === "modekey"
+    || (host.type === "note"
+      && MEASURE_BAR_ABOVE_NEUMES.includes(host.q ?? ""));
+}
+
+export type HostBarlineState = {
+  before?: { content: string; base: string; above: boolean };
+  after?: { content: string; base: string; above: boolean };
+};
+
+// Bara existentă înainte/după gazda de la index, pentru starea
+// apăsată din paleta contextuală.
+export function hostBarlineState(
+  elements: ScoreElement[], index: number,
+): HostBarlineState {
+  const state: HostBarlineState = {};
+  const before = elements[index - 1];
+  if (before?.type === "barline") {
+    state.before = {
+      content: before.content ?? "single",
+      base: barlineBaseType(before.content),
+      above: isBarlineAbove(before.content),
+    };
+  }
+  const after = elements[index + 1];
+  if (after?.type === "barline" && !isBarlineAbove(after.content)) {
+    state.after = {
+      content: after.content ?? "single",
+      base: barlineBaseType(after.content),
+      above: false,
+    };
+  }
+  return state;
+}
+
+export type BarlineEntry = "cycle" | "after" | "before";
+
+export type BarlineActionResult = {
+  elements: ScoreElement[];
+  selectIndex: number;
+  message: string;
+  changed: boolean;
+};
+
+// O apăsare de bară: entry "cycle" = W+J/K/L sau clic în paletă
+// (înainte → după → scoasă; pe bara selectată schimbă tipul pe loc,
+// același tip o scoate), "after" = Ctrl/Cmd+B / Ctrl+Shift+B (după →
+// deasupra pe gazda care o ține → scoasă), "before" = Ctrl+Alt+B /
+// Ctrl+Shift+Alt+B (înainte, scurtă deasupra martiriei/gazdei cu
+// punct de despărțire; repetarea o scoate). Fără gazdă selectată nu
+// se scrie nimic, doar mesajul discret.
+export function applyBarlineAction(
+  elements: ScoreElement[],
+  index: number | null,
+  type: string,
+  entry: BarlineEntry,
+  makeId: () => string,
+): BarlineActionResult {
+  const unchanged = (message: string): BarlineActionResult => ({
+    elements, selectIndex: index ?? -1, message, changed: false,
+  });
+  const sel = index === null ? undefined : elements[index];
+  if (!sel || index === null) {
+    return unchanged(
+      `${barlineLabel(type)} se pune pe neuma sau martiria selectată: `
+      + "atinge mai întâi gazda în partitură, apoi acordul. "
+      + "Nu am scris niciun semn.");
+  }
+  if (sel.type === "barline") {
+    if (entry !== "cycle") {
+      return unchanged(
+        "Selectează neuma sau martiria gazdă pentru Ctrl+B; pe bara "
+        + "selectată, W+J/K/L îi schimbă tipul pe loc. "
+        + "Nu am scris niciun semn.");
+    }
+    if (barlineBaseType(sel.content) === type) {
+      const next = elements.filter((_, i) => i !== index);
+      return {
+        elements: next,
+        selectIndex: Math.min(index, next.length - 1),
+        message: `${barlineLabel(sel.content)} a fost scoasă.`,
+        changed: true,
+      };
+    }
+    const content = isBarlineAbove(sel.content) ? `${type}Above` : type;
+    return {
+      elements: elements.map((el, i) => (i === index
+        ? { ...el, content } : el)),
+      selectIndex: index,
+      message: `Bara selectată e acum ${barlineLabel(content)}.`,
+      changed: true,
+    };
+  }
+  if (!isBarlineHost(sel)) {
+    return unchanged(
+      `${barlineLabel(type)} se pune pe neuma sau martiria selectată: `
+      + "atinge mai întâi gazda în partitură, apoi acordul. "
+      + "Nu am scris niciun semn.");
+  }
+  const hostName = sel.type === "note" ? "neuma selectată"
+    : "martiria selectată";
+  const beforeEl = elements[index - 1]?.type === "barline"
+    ? elements[index - 1] : undefined;
+  const afterEl = elements[index + 1]?.type === "barline"
+    && !isBarlineAbove(elements[index + 1]?.content)
+    ? elements[index + 1] : undefined;
+  const bar = (content: string): ScoreElement => ({
+    id: makeId(), type: "barline", content,
+  });
+
+  if (entry === "cycle") {
+    if (afterEl) {
+      if (barlineBaseType(afterEl.content) === type) {
+        return {
+          elements: elements.filter((_, i) => i !== index + 1),
+          selectIndex: index,
+          message: `${barlineLabel(afterEl.content)} de după `
+            + `${hostName} a fost scoasă.`,
+          changed: true,
+        };
+      }
+      return {
+        elements: elements.map((el, i) => (i === index + 1
+          ? { ...el, content: type } : el)),
+        selectIndex: index,
+        message: `Bara de după ${hostName} e acum ${barlineLabel(type)}.`,
+        changed: true,
+      };
+    }
+    if (beforeEl) {
+      if (barlineBaseType(beforeEl.content) === type) {
+        // Înainte → după: același element, mutat după gazdă, tipul
+        // întreg/scurt fără varianta de deasupra.
+        const next = elements.filter((_, i) => i !== index - 1);
+        next.splice(index, 0, { ...beforeEl, content: type });
+        return {
+          elements: next,
+          selectIndex: index - 1,
+          message: `${barlineLabel(type)} mutată după ${hostName}; `
+            + "repetă acordul ca s-o scoți.",
+          changed: true,
+        };
+      }
+      const content = isBarlineAbove(beforeEl.content)
+        || barlineHostHoldsAbove(sel, type) ? `${type}Above` : type;
+      return {
+        elements: elements.map((el, i) => (i === index - 1
+          ? { ...el, content } : el)),
+        selectIndex: index,
+        message: `Bara dinaintea gazdei e acum ${barlineLabel(content)}.`,
+        changed: true,
+      };
+    }
+    const content = barlineHostHoldsAbove(sel, type)
+      ? `${type}Above` : type;
+    const next = [...elements];
+    next.splice(index, 0, bar(content));
+    return {
+      elements: next,
+      selectIndex: index + 1,
+      message: `${barlineLabel(content)} pusă înaintea gazdei; `
+        + "repetă acordul ca s-o muți după, încă o dată ca s-o scoți.",
+      changed: true,
+    };
+  }
+
+  if (entry === "after") {
+    if (afterEl) {
+      if (barlineBaseType(afterEl.content) !== type) {
+        return {
+          elements: elements.map((el, i) => (i === index + 1
+            ? { ...el, content: type } : el)),
+          selectIndex: index,
+          message: `Bara de după ${hostName} e acum ${barlineLabel(type)}.`,
+          changed: true,
+        };
+      }
+      if (!beforeEl && barlineHostHoldsAbove(sel, type)) {
+        const next = elements.filter((_, i) => i !== index + 1);
+        next.splice(index, 0, { ...afterEl, content: `${type}Above` });
+        return {
+          elements: next,
+          selectIndex: index + 1,
+          message: `${barlineLabel(`${type}Above`)} pe ${hostName}; `
+            + "repetă acordul ca s-o scoți.",
+          changed: true,
+        };
+      }
+      return {
+        elements: elements.filter((_, i) => i !== index + 1),
+        selectIndex: index,
+        message: `${barlineLabel(afterEl.content)} de după `
+          + `${hostName} a fost scoasă.`,
+        changed: true,
+      };
+    }
+    if (beforeEl && isBarlineAbove(beforeEl.content)
+      && barlineBaseType(beforeEl.content) === type) {
+      return {
+        elements: elements.filter((_, i) => i !== index - 1),
+        selectIndex: index - 1,
+        message: `${barlineLabel(beforeEl.content)} a fost scoasă.`,
+        changed: true,
+      };
+    }
+    const next = [...elements];
+    next.splice(index + 1, 0, bar(type));
+    return {
+      elements: next,
+      selectIndex: index,
+      message: `${barlineLabel(type)} pusă după ${hostName}.`,
+      changed: true,
+    };
+  }
+
+  // entry === "before": Ctrl+Alt+B simplă înainte (scurtă deasupra
+  // martiriei/gazdei cu punct de despărțire), Ctrl+Shift+Alt+B teză
+  // înainte. Repetarea scoate bara dinainte.
+  const target = type === "single" && barlineHostHoldsShortAbove(sel)
+    ? "shortSingleAbove" : type;
+  if (beforeEl) {
+    if (barlineBaseType(beforeEl.content) === type
+      || beforeEl.content === target) {
+      return {
+        elements: elements.filter((_, i) => i !== index - 1),
+        selectIndex: index - 1,
+        message: `${barlineLabel(beforeEl.content)} dinaintea gazdei `
+          + "a fost scoasă.",
+        changed: true,
+      };
+    }
+    const content = target === "shortSingleAbove" ? target
+      : isBarlineAbove(beforeEl.content) ? `${type}Above` : type;
+    return {
+      elements: elements.map((el, i) => (i === index - 1
+        ? { ...el, content } : el)),
+      selectIndex: index,
+      message: `Bara dinaintea gazdei e acum ${barlineLabel(content)}.`,
+      changed: true,
+    };
+  }
+  const next = [...elements];
+  next.splice(index, 0, bar(target));
+  return {
+    elements: next,
+    selectIndex: index + 1,
+    message: `${barlineLabel(target)} pusă înaintea gazdei; `
+      + "repetă acordul ca s-o scoți.",
+    changed: true,
+  };
+}
+
 // Semne de sine stătătoare inserabile în pagină (pauze, agogi/tempo).
 export const SYMBOL_GLYPH: Record<string, { glyph: string; label: string }> = {
   leimma1: { glyph: cp("E0E0"), label: "leima 1 timp" },
@@ -1862,6 +2254,108 @@ export const SYMBOL_GLYPH: Record<string, { glyph: string; label: string }> = {
   agogiGorgoteri: { glyph: cp("E126"), label: "agogi mai iute" },
   agogiPoliGorgi: { glyph: cp("E127"), label: "agogi foarte iute" },
 };
+
+// Tempo, enumul Neanes TempoSign complet: de sine stătător
+// (VerySlow…VeryQuick, glifele agogi* U+E120–E127, categoria X) și
+// deasupra martiriei (VerySlowAbove…VeryQuickAbove, glifele
+// agogi*Above U+E128–E12F cu avans zero, Shift+X pe martiria
+// selectată). Verificat în cmap/hmtx/CFF al Neanes.otf încorporat
+// (28 dec 2026): toate cele 8 glife Above există, avans 0, ancore
+// GPOS pe bazele de martirie (clasa de ancoră a tempo-ului).
+export const TEMPO_GLYPH: Record<string, string> = {
+  VerySlow: cp("E120"), Slower: cp("E121"), Slow: cp("E122"),
+  Moderate: cp("E123"), Medium: cp("E124"), Quick: cp("E125"),
+  Quicker: cp("E126"), VeryQuick: cp("E127"),
+  VerySlowAbove: cp("E128"), SlowerAbove: cp("E129"),
+  SlowAbove: cp("E12A"), ModerateAbove: cp("E12B"),
+  MediumAbove: cp("E12C"), QuickAbove: cp("E12D"),
+  QuickerAbove: cp("E12E"), VeryQuickAbove: cp("E12F"),
+};
+
+// Avansurile reale (hmtx) ale glifelor tempo de sine stătătoare,
+// pentru tempoLeft/tempoRight din fișier; cele Above au avans 0.
+export const TEMPO_ADVANCE_EM: Record<string, number> = {
+  VerySlow: 0.766, Slower: 0.766, Slow: 0.766, Moderate: 0.608,
+  Medium: 0.709, Quick: 0.618, Quicker: 0.826, VeryQuick: 1.02,
+};
+
+export const TEMPO_LABEL_RO: Record<string, string> = {
+  VerySlow: "agogi foarte rar", Slower: "agogi mai rar",
+  Slow: "agogi rar", Moderate: "agogi potrivit",
+  Medium: "agogi mijlociu", Quick: "agogi iute",
+  Quicker: "agogi mai iute", VeryQuick: "agogi foarte iute",
+  VerySlowAbove: "agogi foarte rar deasupra martiriei",
+  SlowerAbove: "agogi mai rar deasupra martiriei",
+  SlowAbove: "agogi rar deasupra martiriei",
+  ModerateAbove: "agogi potrivit deasupra martiriei",
+  MediumAbove: "agogi mijlociu deasupra martiriei",
+  QuickAbove: "agogi iute deasupra martiriei",
+  QuickerAbove: "agogi mai iute deasupra martiriei",
+  VeryQuickAbove: "agogi foarte iute deasupra martiriei",
+};
+
+// Cele 8 tempo deasupra martiriei, în ordinea tastelor Neanes
+// (Shift+X+J/K/L/;/N/M/,/.), pentru rândul contextual al paletei
+// când e selectată o martirie și pentru Properties.
+export const TEMPO_ABOVE_OPTIONS: Array<{
+  value: string; glyph: string; label: string; keys: string;
+}> = [
+  { value: "MediumAbove", glyph: cp("E12C"), label: TEMPO_LABEL_RO.MediumAbove!, keys: "Shift+X+J" },
+  { value: "QuickAbove", glyph: cp("E12D"), label: TEMPO_LABEL_RO.QuickAbove!, keys: "Shift+X+K" },
+  { value: "QuickerAbove", glyph: cp("E12E"), label: TEMPO_LABEL_RO.QuickerAbove!, keys: "Shift+X+L" },
+  { value: "VeryQuickAbove", glyph: cp("E12F"), label: TEMPO_LABEL_RO.VeryQuickAbove!, keys: "Shift+X+;" },
+  { value: "ModerateAbove", glyph: cp("E12B"), label: TEMPO_LABEL_RO.ModerateAbove!, keys: "Shift+X+N" },
+  { value: "SlowAbove", glyph: cp("E12A"), label: TEMPO_LABEL_RO.SlowAbove!, keys: "Shift+X+M" },
+  { value: "SlowerAbove", glyph: cp("E129"), label: TEMPO_LABEL_RO.SlowerAbove!, keys: "Shift+X+," },
+  { value: "VerySlowAbove", glyph: cp("E128"), label: TEMPO_LABEL_RO.VerySlowAbove!, keys: "Shift+X+." },
+];
+
+// Tempo lateral (tempoLeft/tempoRight din fișier), pentru Properties.
+export const TEMPO_SIDE_OPTIONS: Array<{
+  value: string; glyph: string; label: string;
+}> = [
+  "VerySlow", "Slower", "Slow", "Moderate",
+  "Medium", "Quick", "Quicker", "VeryQuick",
+].map((value) => ({
+  value, glyph: TEMPO_GLYPH[value]!, label: TEMPO_LABEL_RO[value]!,
+}));
+
+// Forma veche din fișierele Neanes ale lui Stefan: numele glifei
+// SBMuFL pe câmpul tempo al martiriei („agogiGorgiAbove” etc.),
+// plus forma .byztex camelCase. Se mapează la enumul Neanes actual;
+// necunoscutul se păstrează brut, neprăbușit în alt tempo.
+const TEMPO_LEGACY_TO_ENUM: Record<string, string> = {
+  agogiPoliArgi: "VerySlow", agogiArgoteri: "Slower",
+  agogiArgi: "Slow", agogiMetria: "Moderate",
+  agogiMesi: "Medium", agogiGorgi: "Quick",
+  agogiGorgoteri: "Quicker", agogiPoliGorgi: "VeryQuick",
+  agogiPoliArgiAbove: "VerySlowAbove",
+  agogiArgoteriAbove: "SlowerAbove", agogiArgiAbove: "SlowAbove",
+  agogiMetriaAbove: "ModerateAbove", agogiMesiAbove: "MediumAbove",
+  agogiGorgiAbove: "QuickAbove",
+  agogiGorgoteriAbove: "QuickerAbove",
+  agogiPoliGorgiAbove: "VeryQuickAbove",
+};
+
+export function canonicalTempo(
+  value: string | undefined | null,
+): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim().replace(/^TempoSign\./, "").slice(0, 60);
+  if (!trimmed) return undefined;
+  return TEMPO_LEGACY_TO_ENUM[trimmed] ?? trimmed;
+}
+
+export function tempoGlyph(value: string | undefined): string {
+  const canonical = canonicalTempo(value);
+  return canonical ? TEMPO_GLYPH[canonical] ?? "" : "";
+}
+
+export function tempoLabelRo(value: string | undefined): string {
+  const canonical = canonicalTempo(value);
+  if (!canonical) return "";
+  return TEMPO_LABEL_RO[canonical] ?? `tempo „${canonical}”`;
+}
 
 export const ISON_GLYPH: Record<string, string> = {
   DiLow: cp("E261"), KeLow: cp("E262"), Zo: cp("E263"),
@@ -2079,9 +2573,13 @@ export const MODIFIER_PALETTE: Array<{ category: string; items: ModifierItem[] }
     items: [
       { kind: "flag", value: "vareia", label: "vareia (înaintea neumei)", glyph: MODIFIER_GLYPH.vareia },
       { kind: "vocal", value: "Psifiston", label: "psifiston", glyph: MODIFIER_GLYPH.psifiston },
+      { kind: "vocal", value: "PsifistonSlanted", label: "psifiston înclinat (Shift+V+K)", glyph: MODIFIER_GLYPH.psifistonSlanted },
       { kind: "vocal", value: "Antikenoma", label: "antikenoma (dedesubt)", glyph: MODIFIER_GLYPH.antikenoma },
       { kind: "vocal", value: "Omalon", label: "omalon (dedesubt)", glyph: MODIFIER_GLYPH.omalon },
+      { kind: "vocal", value: "OmalonConnecting", label: "omalon legat (dedesubt)", glyph: MODIFIER_GLYPH.omalonConnecting },
       { kind: "vocal", value: "Heteron", label: "heteron (dedesubt, doar ison/oligon)", glyph: MODIFIER_GLYPH.heteron },
+      { kind: "vocal", value: "HeteronConnecting", label: "heteron legat (dedesubt)", glyph: MODIFIER_GLYPH.heteronConnecting },
+      { kind: "vocal", value: "HeteronConnectingLong", label: "heteron legat lung (Shift+V+M)", glyph: MODIFIER_GLYPH.heteronConnectingLong },
       { kind: "vocal", value: "Endofonon", label: "endofonon (dedesubt)", glyph: MODIFIER_GLYPH.endofonon },
       { kind: "vocal", value: "Yfen", label: "ifen (jos → sus → scos)", glyph: MODIFIER_GLYPH.yfenBelow },
       { kind: "flag", value: "stavros", label: "stavros + — neumă separată după aceasta (apasă din nou ca să-l scoți)", glyph: MODIFIER_GLYPH.stavros },
@@ -2399,11 +2897,21 @@ export function elementWidthEm(el: ScoreElement): number {
     const rootGlyph = el.rootSign
       ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
       : MARTYRIA_GLYPH[canonicalNoteName(el.note) ?? "Pa"]?.root;
-    const place = martyriaPlacement(el.note, rootGlyph, el.fthora);
+    const place = martyriaPlacement(el.note, rootGlyph, el.fthora, el.tempo);
     // Neuma atașată martiriei aliniate la dreapta stă în aceeași
     // căsuță, în stânga martiriei: lățimea ei reală intră în rând.
-    const attached = el.martyriaNeume
-      ? (GLYPH_ADVANCE_EM[el.martyriaNeume] ?? 1.3) + 0.1 : 0;
+    // La fel tempo lateral din fișier (tempoLeft/tempoRight, glife
+    // cu avans real); tempo deasupra are avans 0 și nu lărgește
+    // căsuța decât cu rezerva plafonată din martyriaPlacement.
+    const sideTempo = [el.tempoLeft, el.tempoRight]
+      .reduce((sum, value) => {
+        const canonical = canonicalTempo(value);
+        return sum + (canonical
+          ? (TEMPO_ADVANCE_EM[canonical] ?? 0.74) + 0.06 : 0);
+      }, 0);
+    const attached = (el.martyriaNeume
+      ? (GLYPH_ADVANCE_EM[el.martyriaNeume] ?? 1.3) + 0.1 : 0)
+      + sideTempo;
     const rawLabel = isKnownNoteName(el.note)
       ? 0 : (el.note ?? "").length * 0.24 + 0.3;
     return Math.max(
@@ -2723,6 +3231,12 @@ export function elementsToByzx(
       // peste nota lui Stefan la deschiderea în Neanes.
       if (typeof el.auto === "boolean") base.auto = el.auto;
       if (el.martyriaNeume) base.quantitativeNeume = neanesQName(el.martyriaNeume);
+      // Tempo deasupra/lateral al martiriei, câmpurile Neanes
+      // actuale cu valorile enumului TempoSign (forma veche
+      // „agogiGorgiAbove” a fost canonizată la import).
+      if (el.tempo) base.tempo = canonicalTempo(el.tempo);
+      if (el.tempoLeft) base.tempoLeft = canonicalTempo(el.tempoLeft);
+      if (el.tempoRight) base.tempoRight = canonicalTempo(el.tempoRight);
       // Fthora scrisă pe martirie (modulația) călătorește înapoi în
       // Neanes, cum a venit din fișier.
       if (el.fthora) {
@@ -2953,6 +3467,14 @@ function byztexToStaff(data: Record<string, unknown>): {
             auto: typeof raw.auto === "boolean" ? raw.auto : undefined,
             quantitativeNeume: typeof raw.quantitativeNeume === "string"
               ? pascal(raw.quantitativeNeume) : undefined,
+            // Tempo deasupra/lateral, forma veche cu numele glifei
+            // („agogiGorgiAbove”) sau enumul nou — canonizarea din
+            // parseByzx le aduce la TempoSign.
+            tempo: typeof raw.tempo === "string" ? raw.tempo : undefined,
+            tempoLeft: typeof raw.tempoLeft === "string"
+              ? raw.tempoLeft : undefined,
+            tempoRight: typeof raw.tempoRight === "string"
+              ? raw.tempoRight : undefined,
             fthora: typeof raw.fthora === "string"
               ? `${pascal(raw.fthora.replace(/Above$|Below$/, ""))}_${/Below$/.test(raw.fthora) ? "Bottom" : "Top"}`
               : undefined,
@@ -3028,7 +3550,11 @@ function byztexToStaff(data: Record<string, unknown>): {
             el.ison = raw.ison.replace(/^isonIndicator/, "");
           }
           if (typeof raw.vocalExpression === "string") {
-            el.vocalExpressionNeume = pascal(raw.vocalExpression);
+            // Brut, nu PascalCase: „psifiston.salt01” și
+            // „heteronConnecting.salt01” trebuie să ajungă întregi
+            // la canonicalVocal, care le mapează la variantele cu
+            // Shift (PsifistonSlanted/HeteronConnectingLong).
+            el.vocalExpressionNeume = raw.vocalExpression;
           }
           if (raw.vareia) el.vareia = true;
           if (raw.koronis && !el.vocalExpressionNeume) {
@@ -3179,6 +3705,10 @@ export function parseByzx(text: string): {
       if (typeof e.vocalExpressionNeume === "string") {
         if (e.vocalExpressionNeume === "Cross_Top") el.stavros = true;
         else el.vocal = canonicalVocal(e.vocalExpressionNeume);
+      } else if (typeof e.vocalExpression === "string") {
+        // Forma veche: „psifiston.salt01” (1 apariție în fișierele
+        // lui Stefan) → PsifistonSlanted, nu psifiston obișnuit.
+        el.vocal = canonicalVocal(e.vocalExpression);
       }
       if (typeof e.tie === "string") el.vocal = canonicalVocal(e.tie);
       if (typeof e.accidental === "string") el.accidental = canonicalAccidental(e.accidental);
@@ -3213,6 +3743,18 @@ export function parseByzx(text: string): {
       // la Heruvicul glas 2 sunt 5 (tare Pa ×2, moale Di, diatonică
       // Pa ×2) și ele spun unde se schimbă genul.
       if (typeof e.fthora === "string") el.fthora = canonicalFthora(e.fthora);
+      // Tempo deasupra martiriei nu se mai pierde la import: în
+      // cele 7 fișiere Neanes ale lui Stefan sunt 9 martirii cu
+      // câmp tempo în forma veche („agogiGorgiAbove” ×3,
+      // „agogiGorgoteriAbove” ×4, „agogiMesiAbove”,
+      // „agogiMetriaAbove”), mapate la enumul Neanes actual;
+      // tempoLeft/tempoRight se păstrează cum au venit.
+      el.tempo = canonicalTempo(
+        typeof e.tempo === "string" ? e.tempo : undefined);
+      el.tempoLeft = canonicalTempo(
+        typeof e.tempoLeft === "string" ? e.tempoLeft : undefined);
+      el.tempoRight = canonicalTempo(
+        typeof e.tempoRight === "string" ? e.tempoRight : undefined);
     } else if (type === "DropCap") {
       el.type = "dropcap";
       el.content = String(e.content ?? "");

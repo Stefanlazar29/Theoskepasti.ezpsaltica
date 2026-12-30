@@ -106,6 +106,8 @@ bases["MartyriaThi"] = bases["MartyriaDi"]
 # Semnele ajutătoare randate peste bază (avans zero în font).
 mark_codepoints = (
     list(range(0xE0A1, 0xE0A8))          # psifiston..endofonon
+    + [0xF006, 0xF007]                   # psifiston înclinat, heteron legat lung
+    + list(range(0xE128, 0xE130))        # tempo deasupra martiriei (agogi*Above)
     + [0xE0B0, 0xE0B1]                   # ifen sus/jos
     + list(range(0xE0D0, 0xE0D7))        # klasma, apli..koronis
     + list(range(0xE0F0, 0xE0FF))        # gorgon..triargon

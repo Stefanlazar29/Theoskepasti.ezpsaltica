@@ -1,0 +1,88 @@
+{
+  "data": "2026-12-27",
+  "lot": "programare",
+  "offset": 0,
+  "exemple_antrenare": 160,
+  "pasi": 80,
+  "batch": 2,
+  "lr": 8e-05,
+  "gradient_checkpointing": true,
+  "seq_max": 320,
+  "adaptor_pornire": "/home/hatch/workspace/kratima-antrenare/qwen-direct/adaptor-lora-partial",
+  "candidat": "/home/hatch/workspace/kratima-antrenare/qwen-direct/adaptor-candidat-2026-12-27-programare",
+  "test_programare_evaluat": 80,
+  "test_psaltic_evaluat": 245,
+  "loss_inainte": {
+    "programare": 2.1521,
+    "psaltic": 2.3334
+  },
+  "ppl_inainte": {
+    "programare": 8.6,
+    "psaltic": 10.31
+  },
+  "loss_dupa": {
+    "programare": 1.8153,
+    "psaltic": 2.3568
+  },
+  "ppl_dupa": {
+    "programare": 6.14,
+    "psaltic": 10.56
+  },
+  "loss_antrenare_primii10": 2.0692,
+  "loss_antrenare_ultimii10": 1.8996,
+  "timp_antrenare_sec": 1339,
+  "sec_per_pas_batch2": 16.73,
+  "rss_max_gb": 3.92,
+  "esantioane_inainte": [
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/neumes.ts):\n```ts\nexport function formatGapMm(value: number): string {\n  return value.toLocaleString(\"ro-RO\", {\n    minimumFractionDigits: value % 1 === 0 ? 0 : 2,\n    maximumFractionDigits: 2,\n  }).replace(\"-\", \"−\");\n}\n```",
+      "asteptat": "Formatează spațierea pentru afișare în română: virgulă zecimală (`-0,75`), fără zecimale la valori întregi (`2`, nu `2,00`), cel mult 2 zecimale. `replace(\"-\", \"−\")` schimbă minusul ASCII cu semnul minus tipografic −, mai lizibil lângă neume. Atenție: e doar afișare — valoarea numerică rămâne neschimbată pentru calcul.",
+      "generat": "Fragmentul se transformă un număr de gap (măsura) într-un string cu un număr de cifre de tipărit. Dacă numărul nu are"
+    },
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/modes.ts), rândul pentru scara diatonică de la Pa:\n```ts\nconst DIATONIC_FROM: Record<\"Pa\"|\"Vu\", { notes: string[]; moriae: number[] }> = {\n  Pa: { notes: [\"Pa\", \"Vu\", \"Ga\", \"Di\", \"Ke\", \"Zo\", \"Ni\", \"Pa\"], moriae: [9, 7, 12, 12, 9, 7, 12] },\n  Vu: { notes: [\"Vu\", \"Ga\", \"Di\", \"Ke\", \"Zo\", \"Ni\", \"Pa\", \"Vu\"], moriae: [7, 12, 12, 9, 7, 12, 9] },\n};\n```",
+      "asteptat": "Fiecare rând e aceeași scară diatonică rotită pe treapta de pornire: 8 sunete (octava inclusă) și 7 intervale în morii între ele. Tiparul de la Pa e 9-7-12-12-9-7-12, suma 68; de la Vu tiparul e rotit cu o poziție, suma rămâne 68. `Record<\"Pa\"|\"Vu\", ...>` obligă tabelul să aibă ambele chei — în codul real sunt toate cele 7 trepte.",
+      "generat": "Fragmentul se referă la scara diatonică de la Pa, cu rândul de scara diatonică de la Pa. [PDF 12-13,"
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Intervalul pa:Pa = 1:½?",
+      "asteptat": "În tabelul intervalelor necesare, pa:Pa are raportul 1:½. [TM-081-217, PDF 115, tipărit 99, §§228]",
+      "generat": "Pa:Pa = 1:½. [TM-101-01, PDF 101, tipărit 101, §§101]"
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Diesis se privesc numai pe coardă?",
+      "asteptat": "Diesis (părțile de ton) se pot privi numai pe coardă (după notă). [TM-081-240, PDF 117, tipărit 101, §§231 nota α]",
+      "generat": "Avertizez și propun corectarea: Diesis se privesc numai pe coardă. [TM-001-002, PDF 10,"
+    }
+  ],
+  "esantioane_dupa": [
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/neumes.ts):\n```ts\nexport function formatGapMm(value: number): string {\n  return value.toLocaleString(\"ro-RO\", {\n    minimumFractionDigits: value % 1 === 0 ? 0 : 2,\n    maximumFractionDigits: 2,\n  }).replace(\"-\", \"−\");\n}\n```",
+      "asteptat": "Formatează spațierea pentru afișare în română: virgulă zecimală (`-0,75`), fără zecimale la valori întregi (`2`, nu `2,00`), cel mult 2 zecimale. `replace(\"-\", \"−\")` schimbă minusul ASCII cu semnul minus tipografic −, mai lizibil lângă neume. Atenție: e doar afișare — valoarea numerică rămâne neschimbată pentru calcul.",
+      "generat": "`toLocaleString` returnează un string cu numărul format cu `localeString` și `minimumFractionDigits` și `maximumFractionDigits`. `replace` face substituție cu"
+    },
+    {
+      "lot": "programare",
+      "intrebare": "Explică fragmentul din Kratima (client/src/modes.ts), rândul pentru scara diatonică de la Pa:\n```ts\nconst DIATONIC_FROM: Record<\"Pa\"|\"Vu\", { notes: string[]; moriae: number[] }> = {\n  Pa: { notes: [\"Pa\", \"Vu\", \"Ga\", \"Di\", \"Ke\", \"Zo\", \"Ni\", \"Pa\"], moriae: [9, 7, 12, 12, 9, 7, 12] },\n  Vu: { notes: [\"Vu\", \"Ga\", \"Di\", \"Ke\", \"Zo\", \"Ni\", \"Pa\", \"Vu\"], moriae: [7, 12, 12, 9, 7, 12, 9] },\n};\n```",
+      "asteptat": "Fiecare rând e aceeași scară diatonică rotită pe treapta de pornire: 8 sunete (octava inclusă) și 7 intervale în morii între ele. Tiparul de la Pa e 9-7-12-12-9-7-12, suma 68; de la Vu tiparul e rotit cu o poziție, suma rămâne 68. `Record<\"Pa\"|\"Vu\", ...>` obligă tabelul să aibă ambele chei — în codul real sunt toate cele 7 trepte.",
+      "generat": "`DIATONIC_FROM` reprezintă scara diatonică de la Pa, cu moriae și scara diatonică. `Pa` și `Vu`"
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Intervalul pa:Pa = 1:½?",
+      "asteptat": "În tabelul intervalelor necesare, pa:Pa are raportul 1:½. [TM-081-217, PDF 115, tipărit 99, §§228]",
+      "generat": "Pa:Pa = 1:½, pa:pa = ½:1, pa:pa = 1:½, pa:pa = ½:1. [TM-1"
+    },
+    {
+      "lot": "psaltic",
+      "intrebare": "Ce spune Theoreticon Mega despre: Diesis se privesc numai pe coardă?",
+      "asteptat": "Diesis (părțile de ton) se pot privi numai pe coardă (după notă). [TM-081-240, PDF 117, tipărit 101, §§231 nota α]",
+      "generat": "Avertizez: Diesis nu se privesc numai pe coardă, ci pe coardă și pe coardă de pe coardă. [TM-00"
+    }
+  ]
+}

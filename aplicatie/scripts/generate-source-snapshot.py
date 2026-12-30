@@ -32,6 +32,7 @@ FILES = {
     "ANALYSIS_SOURCE": "client/src/analysis.ts",
     "PROGRESS_SOURCE": "client/src/progress.tsx",
     "TRAINING_PANEL_SOURCE": "client/src/TrainingPanel.tsx",
+    "TASK_SIDEBAR_SOURCE": "client/src/TaskSidebar.tsx",
     "SYNTAX_SUGGEST_SOURCE": "client/src/syntaxSuggest.ts",
     "NEANES_DIFF_SOURCE": "client/src/neanesDiff.ts",
     "ACTIONS_SOURCE": "server/src/actions.ts",
