@@ -2841,6 +2841,28 @@ function Editor({ state, docData, onSelectDocument }: {
       + `(${notes.length} neume; glife necunoscute ${unknown}, gorgon jos `
       + `nepermis ${gorgonBad}, silabe nealiniate ${unaligned}, `
       + `nesigure ${uncertain}).`;
+    // Spațierea standard sub 0 mm se aplică doar dacă Stefan nu a
+    // ales explicit alta (cursor/Planșă): alegerea lui nu se calcă.
+    const gapMm = pageSetup.gapChosen
+      ? pageSetup.neumeGapMm : NEUME_GAP_STANDARD_MM;
+    const nextSetup = {
+      ...pageSetup,
+      justify: true,
+      neumeGapMm: gapMm,
+      gapChosen: pageSetup.gapChosen === true,
+      ...(forPrint
+        ? { cleanSheet: true, showElementBoxes: false } : {}),
+    };
+    const care = checkDiez(placed.elements, nextSetup, {
+      modeLabel: modeVariant.label, suggestionsOpen: issuesActive,
+    });
+    const reportText = `Glas din conținut (nu din titlu): `
+      + `**${modeVariant.label}**. Spațiere între neume: `
+      + `**${formatGapMm(gapMm)} mm**${pageSetup.gapChosen
+        ? " (aleasă explicit de tine, păstrată)" : " (standard, sub 0 mm)"}, `
+      + `justify pornit. Scor de îngrijire: **${care.scorePercent}%**. `
+      + `Pagini înainte: ${pages.length} (numărul de după se vede în `
+      + `subsolul partiturii, „pagina 1 din N”).`;
     if (modelProfile === "student" && !confirmed) {
       setPendingStudent({ kind: "formatare", label: "formatarea paginii ca în Neanes" });
       queueLearningEvents([{
@@ -2851,37 +2873,31 @@ function Editor({ state, docData, onSelectDocument }: {
         selectionLabel,
       }]);
       return "**Propunere de student** — aș formata pagina ca în Neanes: "
-        + `justify cu standard −0,75 mm, ${placed.changes.length} căsuțe reașezate `
+        + `justify, ${placed.changes.length} căsuțe reașezate `
         + "conform corpusului"
         + (forPrint ? ", foaie curată gata de tipar" : "")
-        + `. ${qualityText} Nu aplic singur: apasă „Aplică totuși”.`;
+        + `. ${reportText} ${qualityText} Nu aplic singur: apasă „Aplică totuși”.`;
     }
     setPendingStudent(null);
     updateElements(placed.elements, {
       explicit: [{
         clientEventId: uid("learn"),
         kind: "formatare_pagina_neanes",
-        summary: `Formatare ca în Neanes${forPrint ? " (gata de tipar)" : ""}: ${placed.changes.length} căsuțe reașezate, justify, −0,75 mm, scor calitate ${quality}%`,
+        summary: `Formatare ca în Neanes${forPrint ? " (gata de tipar)" : ""}: ${placed.changes.length} căsuțe reașezate, justify, ${formatGapMm(gapMm)} mm, scor îngrijire ${care.scorePercent}%, scor calitate ${quality}%`,
         detailJson: JSON.stringify({
-          changes: placed.changes.length, quality, forPrint,
+          changes: placed.changes.length, quality, forPrint, gapMm,
+          careScore: care.scorePercent, pagesBefore: pages.length,
           unknown, gorgonBad, unaligned, uncertain,
         }),
         selectionLabel,
       }],
-      nextPageSetup: {
-        ...pageSetup,
-        justify: true,
-        neumeGapMm: NEUME_GAP_STANDARD_MM,
-        gapChosen: false,
-        ...(forPrint
-          ? { cleanSheet: true, showElementBoxes: false } : {}),
-      },
+      nextPageSetup: nextSetup,
     });
-    setNotice(`Pagina formatată ca în Neanes; scor de calitate ${quality}%. Undo anulează.`);
+    setNotice(`Pagina formatată ca în Neanes; scor de îngrijire ${care.scorePercent}%. Undo anulează.`);
     return `Gata — partitura e formatată ca în Neanes${forPrint ? ", gata de tipar (foaie curată, fără căsuțe)" : ""}: `
-      + "rânduri pline justify la marginea dreaptă cu standard −0,75 mm, ultimul "
+      + "rânduri pline justify la marginea dreaptă, ultimul "
       + `rând natural, ${placed.changes.length} căsuțe reașezate conform `
-      + `corpusului și regulii tale de gorgon. ${qualityText} `
+      + `corpusului și regulii tale de gorgon. ${reportText} ${qualityText} `
       + "Undo anulează; exportul PDF/.byzx păstrează așezarea.";
   };
 
@@ -5270,10 +5286,10 @@ function Editor({ state, docData, onSelectDocument }: {
           aria-pressed={issuesActive}
           aria-label={issuesActive ? "Închide fereastra de sugestii" : "Deschide fereastra de sugestii galbene"}
           title="Sugestii galbene, nu greșeli: flag-urile apar doar cât fereastra e deschisă; la scriere normală partitura rămâne curată, ca în Neanes"
-          className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${issuesActive ? "bg-[#facc15] text-[#422006]" : "border border-[#d9a400] bg-[#fff7cc] text-[#5c4300]"}`}>
-          <Flag size={16} fill="currentColor" />
+          className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${issuesActive ? "bg-[#facc15] text-[#422006]" : "border border-[var(--border)]"}`}>
+          <Flag size={16} fill={issuesActive ? "currentColor" : "none"} />
           <span className="hidden lg:inline">Sugestii</span>
-          {correctionSuggestions.length > 0 ? ` (${correctionSuggestions.length})` : ""}
+          {issuesActive && correctionSuggestions.length > 0 ? ` (${correctionSuggestions.length})` : ""}
         </button>
         <button type="button" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings}
           aria-label="Setări" title="Setări"
@@ -7672,9 +7688,9 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
           <div className={`mt-1.5 flex-wrap gap-1.5 font-ui text-xs ${expanded ? "flex" : "hidden"} lg:flex`} aria-label="Acțiuni separate ale chatului">
             <button type="button" onClick={onToggleSuggestions}
               aria-pressed={suggestionsOpen}
-              className={`flex items-center gap-1 rounded-full px-3 py-1.5 font-semibold ${suggestionsOpen ? "bg-[#facc15] text-[#422006]" : "border border-[#d9a400] bg-[#fff7cc] text-[#5c4300]"}`}>
-              <Flag size={13} fill="currentColor" aria-hidden />
-              Sugestii{pendingSuggestions.length > 0 ? ` (${pendingSuggestions.length})` : ""}
+              className={`flex items-center gap-1 rounded-full px-3 py-1.5 font-semibold ${suggestionsOpen ? "bg-[#facc15] text-[#422006]" : "border border-[var(--border)]"}`}>
+              <Flag size={13} fill={suggestionsOpen ? "currentColor" : "none"} aria-hidden />
+              Sugestii{suggestionsOpen && pendingSuggestions.length > 0 ? ` (${pendingSuggestions.length})` : ""}
             </button>
             {hasSelection && selectionLyrics.trim() && (
               <button type="button" disabled={busy}

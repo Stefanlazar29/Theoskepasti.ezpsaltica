@@ -36,6 +36,16 @@ import {
   CODE_CURRICULUM, ensureCodeCurriculum, scoreExercise, tonightSubset,
 } from "./codeCurriculum";
 
+// Poarta creatorului pentru propunerile de cod: decideCodeProposal
+// (acordul) și updateCodeProposal (tranzițiile pe_ramura/testat/
+// commit) trec amândouă prin acest guard — doar proprietarul
+// verificat al spațiului (Stefan) poate aproba sau mișca o
+// propunere spre commit; apelanții fără identitate de proprietar
+// sunt refuzați înainte de orice scriere.
+function isVerifiedCreator(ctx: Ctx): boolean {
+  return ctx.viewer?.isOwner === true;
+}
+
 // Toate cele 78 de semne cantitative simple și compuse (ca în paleta
 // editorului), plus stavrosul și respirația ca neume separate
 // (Cross/Breath, ca în Neanes QuantitativeNeume).
@@ -3781,7 +3791,7 @@ export const Actions = {
       // Doar creatorul verificat (Stefan, proprietarul spațiului)
       // poate da acordul; modelul, subagenții și apelurile fără
       // identitate verificată nu pot aproba în locul lui.
-      if (!ctx.viewer?.isOwner) {
+      if (!isVerifiedCreator(ctx)) {
         return { ok: false, status: "fara_acord",
           message: "Acordul poate fi dat doar de creator (Stefan), din contul lui. Propunerea rămâne în așteptare." };
       }
@@ -3868,7 +3878,7 @@ export const Actions = {
       // mișca o propunere spre commit, nici după aprobare. Împreună cu
       // mașina de stări de mai jos, commit e atins doar din stări
       // accesibile exclusiv după acordul creatorului.
-      if (!ctx.viewer?.isOwner) {
+      if (!isVerifiedCreator(ctx)) {
         return { ok: false, status: "doar_creatorul" };
       }
       const db = ctx.db<typeof schema>();
@@ -3892,7 +3902,8 @@ export const Actions = {
         recordedDecidedAt = typeof parsed.decidedAt === "string"
           ? parsed.decidedAt : "";
       } catch { recordedDecision = ""; recordedDecidedAt = ""; }
-      if (recordedDecision !== "aprobat" || !recordedDecidedAt) {
+      if (recordedDecision !== "aprobat" || !recordedDecidedAt
+        || Number.isNaN(Date.parse(recordedDecidedAt))) {
         return { ok: false, status: "fara_acord_creator" };
       }
       // A doua dovadă, independentă de corpul propunerii: raportul de
@@ -3904,13 +3915,22 @@ export const Actions = {
         agent: schema.agentMemory.agent,
         kind: schema.agentMemory.kind,
         source: schema.agentMemory.source,
+        body: schema.agentMemory.body,
+        createdAt: schema.agentMemory.createdAt,
       }).from(schema.agentMemory)
         .where(eq(schema.agentMemory.hash, `aprobare:${args.id}`))
         .limit(5);
+      // Raportul trebuie să numească chiar această propunere și să
+      // fie scris la momentul acordului înregistrat (nu înaintea
+      // lui): o intrare cu același hash, dar alt conținut sau din
+      //ainte de decizie, nu deschide poarta.
       const approvalReport = approvalRows.find((entry) =>
         entry.agent === "administrator-cod"
         && entry.kind === "raport_aprobare_cod"
-        && entry.source === "acordul creatorului");
+        && entry.source === "acordul creatorului"
+        && entry.body.includes(`Propunerea #${args.id} `)
+        && entry.createdAt.getTime()
+          >= Date.parse(recordedDecidedAt) - 1000);
       if (!approvalReport) {
         return { ok: false, status: "fara_raport_aprobare" };
       }
