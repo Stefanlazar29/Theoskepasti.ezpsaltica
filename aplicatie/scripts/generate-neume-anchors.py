@@ -111,11 +111,13 @@ mark_codepoints = (
     + [0xE0B0, 0xE0B1]                   # ifen sus/jos
     + list(range(0xE0D0, 0xE0D7))        # klasma, apli..koronis
     + list(range(0xE0F0, 0xE0FF))        # gorgon..triargon
+    + list(range(0xE100, 0xE10B))        # gorgon secundar (componenta a doua)
     + list(range(0xE150, 0xE15C))        # rădăcini de martirie Below
     + list(range(0xE170, 0xE17C))        # rădăcini Above (note joase)
     + list(range(0xE190, 0xE1A0))        # fthore deasupra
+    + list(range(0xE1A0, 0xE1C0))        # fthore secundare + terțiare
     + list(range(0xE1C0, 0xE1D0))        # fthore dedesubt
-    + list(range(0xE1F0, 0xE206))        # diesis/yfesis + geniki
+    + list(range(0xE1F0, 0xE210))        # diesis/yfesis + geniki, secundare/terțiare
     + list(range(0xE220, 0xE227))        # numere de măsură 2-8
     + [0xE261, 0xE262]                   # ison Di jos, Ke jos
     + list(range(0xE263, 0xE26C))        # indicatori de ison + Ga jos

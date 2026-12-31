@@ -33,6 +33,41 @@ export type ScoreElement = {
   fthora?: string;
   vocal?: string;
   accidental?: string;
+  // Semnele pe componentele secundară/terțiară ale unei compuse
+  // (Neanes: secondaryGorgonNeume, secondaryFthora, tertiaryFthora,
+  // secondaryAccidental, tertiaryAccidental pe NoteElement). Se
+  // păstrează verbatim la import — chiar dacă paleta/tastatura nu le
+  // scriu încă, niciun semn nu se pierde tăcut și nu se aplatizează
+  // în forma de bază. Valorile: gorgon = numele Neanes exact
+  // (GorgonSecondary…), fthora = forma canonică Kratima cu sufixul
+  // păstrat (FthoraDiatonicPa_TopSecondary), accidental = forma
+  // canonică cu sufix (Diesis2Secondary). Necunoscutul rămâne brut.
+  secondaryGorgon?: string;
+  secondaryFthora?: string;
+  tertiaryFthora?: string;
+  secondaryAccidental?: string;
+  tertiaryAccidental?: string;
+  // Nota cromatică și carry-ul fthorelor secundară/terțiară din
+  // Neanes (secondaryChromaticFthoraNote, secondaryFthoraCarry…):
+  // călătoresc cu semnul, altfel modulația scrisă se rupe la
+  // dus-întors.
+  secondaryChromaticFthoraNote?: string;
+  tertiaryChromaticFthoraNote?: string;
+  secondaryFthoraCarry?: string;
+  tertiaryFthoraCarry?: string;
+  // Deplasările manuale Neanes ale semnelor secundare/terțiare, în
+  // em (secondaryGorgonNeumeOffsetX/Y etc. în .byzx). Lipsa =
+  // ancora GPOS a componentei.
+  secondaryGorgonOffsetX?: number;
+  secondaryGorgonOffsetY?: number;
+  secondaryFthoraOffsetX?: number;
+  secondaryFthoraOffsetY?: number;
+  tertiaryFthoraOffsetX?: number;
+  tertiaryFthoraOffsetY?: number;
+  secondaryAccidentalOffsetX?: number;
+  secondaryAccidentalOffsetY?: number;
+  tertiaryAccidentalOffsetX?: number;
+  tertiaryAccidentalOffsetY?: number;
   vareia?: boolean;
   stavros?: boolean;
   breath?: boolean;
@@ -125,6 +160,11 @@ export type ScoreElement = {
 export type OffsetTarget =
   | "base" | "gorgon" | "time" | "fthora" | "vocal"
   | "accidental" | "ison" | "vareia" | "stavros" | "breath"
+  // Semnele pe componentele secundară/terțiară ale compusei: părți
+  // reglabile separat (reglaj fin + Planșa Diez), cu valoarea lor
+  // exactă — nu prăbușite în semnul principal.
+  | "secondaryGorgon" | "secondaryFthora" | "tertiaryFthora"
+  | "secondaryAccidental" | "tertiaryAccidental"
   // Părțile martiriei/martiriei inițiale, reglabile fiecare pe
   // Planșa Diez: rădăcina (semnul de glas de sub/deasupra notei) și
   // tempo-ul (deasupra martiriei sau lateral). Fthora martiriei
@@ -275,6 +315,11 @@ export const OFFSET_TARGETS: Array<{ key: OffsetTarget; label: string }> = [
   { key: "breath", label: "respirație" },
   { key: "root", label: "rădăcina martiriei (semn de glas)" },
   { key: "tempo", label: "tempo / agogi pe martirie" },
+  { key: "secondaryGorgon", label: "gorgon secundar (componenta a doua)" },
+  { key: "secondaryFthora", label: "fthora secundară (componenta a doua)" },
+  { key: "tertiaryFthora", label: "fthora terțiară (componenta a treia)" },
+  { key: "secondaryAccidental", label: "diesis / yfesis secundar" },
+  { key: "tertiaryAccidental", label: "diesis / yfesis terțiar" },
 ];
 
 export const OFFSET_MIN = -24;
@@ -314,6 +359,11 @@ export function presentOffsetTargets(el: ScoreElement): OffsetTarget[] {
   if (el.vareia) targets.push("vareia");
   if (el.stavros) targets.push("stavros");
   if (el.breath) targets.push("breath");
+  if (el.secondaryGorgon) targets.push("secondaryGorgon");
+  if (el.secondaryFthora) targets.push("secondaryFthora");
+  if (el.tertiaryFthora) targets.push("tertiaryFthora");
+  if (el.secondaryAccidental) targets.push("secondaryAccidental");
+  if (el.tertiaryAccidental) targets.push("tertiaryAccidental");
   return targets;
 }
 
@@ -377,6 +427,13 @@ export function offsetSignValue(el: ScoreElement, target: OffsetTarget): string 
         ? martyriaRootValue(el) : "";
     case "tempo":
       return canonicalTempo(el.tempo ?? el.tempoLeft ?? el.tempoRight) ?? "";
+    case "secondaryGorgon": return canonicalGorgon(el.secondaryGorgon) ?? "";
+    case "secondaryFthora": return canonicalFthora(el.secondaryFthora) ?? "";
+    case "tertiaryFthora": return canonicalFthora(el.tertiaryFthora) ?? "";
+    case "secondaryAccidental":
+      return canonicalAccidental(el.secondaryAccidental) ?? "";
+    case "tertiaryAccidental":
+      return canonicalAccidental(el.tertiaryAccidental) ?? "";
   }
 }
 
@@ -393,7 +450,8 @@ export function offsetSide(target: OffsetTarget, signValue: string): string {
     "heteronconnectinglong"].includes(v)) return "jos";
   if (["koronis", "psifiston", "psifistonslanted", "antikenoma", "omalon",
     "omalonconnecting", "endofonon", "vareia"].includes(v)) return "sus";
-  if (target === "gorgon" || target === "ison") return "sus";
+  if (target === "gorgon" || target === "ison"
+    || target === "secondaryGorgon") return "sus";
   return "automat";
 }
 
@@ -658,6 +716,22 @@ export const MODIFIER_GLYPH = {
   // Numele Neanes: Argon E0FC, Hemiolion E0FD, Diargon E0FE (fontul
   // își numește intern ultimele două diargon/triargon; enumul Neanes
   // GorgonNeume e cel care călătorește în .byzx).
+  // Familia gorgon secundar, glifele ei distincte din font
+  // (gorgonSecondary U+E100 … trigorgonDottedLeftSecondary U+E10A,
+  // verificate în cmap-ul Neanes.otf la 31 dec 2026): ancora GPOS
+  // a glifei secundare stă pe componenta a doua a compusei, nu peste
+  // gorgonul principal — de aceea nu se randează cu glifa de bază.
+  gorgonSecondary: cp("E100"),
+  gorgonDottedLeftSecondary: cp("E101"),
+  gorgonDottedRightSecondary: cp("E102"),
+  digorgonSecondary: cp("E103"),
+  digorgonDottedLeft1Secondary: cp("E104"),
+  digorgonDottedRightSecondary: cp("E105"),
+  trigorgonSecondary: cp("E106"),
+  trigorgonDottedLeft1Secondary: cp("E107"),
+  trigorgonDottedRightSecondary: cp("E108"),
+  digorgonDottedLeft2Secondary: cp("E109"),
+  trigorgonDottedLeft2Secondary: cp("E10A"),
   argon: cp("E0FC"), hemiolion: cp("E0FD"), diargon: cp("E0FE"),
   triargon: cp("E0FE"),
   klasma: cp("E0D0"), klasmaBelow: cp("E0D1"),
@@ -686,7 +760,8 @@ export const MODIFIER_GLYPH = {
 // Familia gorgon completă, cu numele exacte din enumul Neanes
 // GorgonNeume (docs/guide/keyboard.md + src/models/Neumes.ts din copia
 // locală Neanes): gorgon/digorgon/trigorgon punctate stânga/dreapta,
-// variantele Secondary (aceeași glifă, identitate separată în fișier)
+// variantele Secondary (glifele lor U+E100–E10A, pe ancora
+// componentei secundare, identitate separată în fișier)
 // și Argon/Hemiolion/Diargon. Valorile vechi Kratima DiArgon/TriArgon
 // se randează ca Hemiolion/Diargon fără a rescrie documentul; la
 // export ies numele Neanes. O valoare necunoscută nu se prăbușește în
@@ -706,17 +781,17 @@ const GORGON_GLYPH_BY_VALUE: Record<string, string> = {
   TrigorgonDottedLeft1: MODIFIER_GLYPH.trigorgonDottedLeft1,
   TrigorgonDottedLeft2: MODIFIER_GLYPH.trigorgonDottedLeft2,
   TrigorgonDottedRight: MODIFIER_GLYPH.trigorgonDottedRight,
-  GorgonSecondary: MODIFIER_GLYPH.gorgon,
-  GorgonDottedLeftSecondary: MODIFIER_GLYPH.gorgonDottedLeft,
-  GorgonDottedRightSecondary: MODIFIER_GLYPH.gorgonDottedRight,
-  DigorgonSecondary: MODIFIER_GLYPH.digorgon,
-  DigorgonDottedLeft1Secondary: MODIFIER_GLYPH.digorgonDottedLeft1,
-  DigorgonDottedLeft2Secondary: MODIFIER_GLYPH.digorgonDottedLeft2,
-  DigorgonDottedRightSecondary: MODIFIER_GLYPH.digorgonDottedRight,
-  TrigorgonSecondary: MODIFIER_GLYPH.trigorgon,
-  TrigorgonDottedLeft1Secondary: MODIFIER_GLYPH.trigorgonDottedLeft1,
-  TrigorgonDottedLeft2Secondary: MODIFIER_GLYPH.trigorgonDottedLeft2,
-  TrigorgonDottedRightSecondary: MODIFIER_GLYPH.trigorgonDottedRight,
+  GorgonSecondary: MODIFIER_GLYPH.gorgonSecondary,
+  GorgonDottedLeftSecondary: MODIFIER_GLYPH.gorgonDottedLeftSecondary,
+  GorgonDottedRightSecondary: MODIFIER_GLYPH.gorgonDottedRightSecondary,
+  DigorgonSecondary: MODIFIER_GLYPH.digorgonSecondary,
+  DigorgonDottedLeft1Secondary: MODIFIER_GLYPH.digorgonDottedLeft1Secondary,
+  DigorgonDottedLeft2Secondary: MODIFIER_GLYPH.digorgonDottedLeft2Secondary,
+  DigorgonDottedRightSecondary: MODIFIER_GLYPH.digorgonDottedRightSecondary,
+  TrigorgonSecondary: MODIFIER_GLYPH.trigorgonSecondary,
+  TrigorgonDottedLeft1Secondary: MODIFIER_GLYPH.trigorgonDottedLeft1Secondary,
+  TrigorgonDottedLeft2Secondary: MODIFIER_GLYPH.trigorgonDottedLeft2Secondary,
+  TrigorgonDottedRightSecondary: MODIFIER_GLYPH.trigorgonDottedRightSecondary,
   Argon: MODIFIER_GLYPH.argon,
   Hemiolion: MODIFIER_GLYPH.hemiolion,
   Diargon: MODIFIER_GLYPH.diargon,
@@ -837,11 +912,24 @@ const FTHORA_ABOVE_HEX: Record<string, string> = {
 // Neanes: YfesisGeniki_Top/_Bottom, DiesisGeniki_Top/_Bottom
 // (YfesisGeniki_Top apare deja într-un fișier Neanes al lui Stefan,
 // în seed; diesis e perechea lui simetrică din font).
-const FTHORA_GENIKI_HEX: Record<string, { above: string; below: string }> = {
-  YfesisGeniki: { above: "E204", below: "E205" },
-  GeneralFlat: { above: "E204", below: "E205" },
-  DiesisGeniki: { above: "E1F4", below: "E1F5" },
-  GeneralSharp: { above: "E1F4", below: "E1F5" },
+const FTHORA_GENIKI_HEX: Record<string, {
+  above: string; below: string; secondary: string; tertiary: string;
+}> = {
+  // Secundara/terțiara generale: diesisGenikiSecondary U+E1FE /
+  // Tertiary U+E1FF, yfesisGenikiSecondary U+E20E / Tertiary
+  // U+E20F (cmap Neanes.otf, 31 dec 2026).
+  YfesisGeniki: {
+    above: "E204", below: "E205", secondary: "E20E", tertiary: "E20F",
+  },
+  GeneralFlat: {
+    above: "E204", below: "E205", secondary: "E20E", tertiary: "E20F",
+  },
+  DiesisGeniki: {
+    above: "E1F4", below: "E1F5", secondary: "E1FE", tertiary: "E1FF",
+  },
+  GeneralSharp: {
+    above: "E1F4", below: "E1F5", secondary: "E1FE", tertiary: "E1FF",
+  },
 };
 
 export function fthoraBase(fthora: string | undefined): string {
@@ -855,11 +943,21 @@ export function fthoraBase(fthora: string | undefined): string {
 export function fthoraGlyph(fthora: string | undefined): string {
   if (!fthora) return "";
   const below = /_Bottom/.test(fthora);
+  // Fthora secundară/terțiară are glifa ei (deasupra +0x10 / +0x20:
+  // fthoraDiatonicPaSecondary U+E1A1, Tertiary U+E1B1), cu ancora pe
+  // componenta a doua/a treia — nu glifa principală peste grup.
+  const secondary = /Secondary$/.test(fthora);
+  const tertiary = /Tertiary$/.test(fthora);
   const geniki = FTHORA_GENIKI_HEX[fthoraBase(fthora)];
-  if (geniki) return cp(below ? geniki.below : geniki.above);
+  if (geniki) {
+    return cp(secondary ? geniki.secondary
+      : tertiary ? geniki.tertiary
+      : below ? geniki.below : geniki.above);
+  }
   const hex = FTHORA_ABOVE_HEX[fthoraBase(fthora)];
   if (!hex) return "";
-  return cp((parseInt(hex, 16) + (below ? 0x30 : 0)).toString(16).toUpperCase());
+  const shift = secondary ? 0x10 : tertiary ? 0x20 : below ? 0x30 : 0;
+  return cp((parseInt(hex, 16) + shift).toString(16).toUpperCase());
 }
 
 const ACCIDENTAL_GLYPH: Record<string, string> = {
@@ -873,8 +971,18 @@ export function accidentalGlyph(accidental: string | undefined): string {
   const neanes = accidental.match(/^(Sharp|Flat)_(\d)_(Left|Right)/);
   const key = neanes
     ? `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}`
-    : accidental.replace(/_Top|_Bottom/g, "");
-  return ACCIDENTAL_GLYPH[key] ?? "";
+    : accidental.replace(/_Top|_Bottom/g, "")
+      .replace(/(Secondary|Tertiary)$/, "");
+  const glyph = ACCIDENTAL_GLYPH[key];
+  if (!glyph) return "";
+  // Diesis/yfesis secundar/terțiar: glifele lor (diesis2Secondary
+  // U+E1F6 = baza +6, Tertiary U+E1FA = baza +10; la fel yfesis),
+  // cu ancora pe componenta respectivă.
+  const shift = /Secondary$/.test(accidental) ? 6
+    : /Tertiary$/.test(accidental) ? 10 : 0;
+  return shift
+    ? cp(((glyph.codePointAt(0) ?? 0) + shift).toString(16).toUpperCase())
+    : glyph;
 }
 
 // Diesis stă în stânga neumei, yfesis în dreapta (ca în Neanes).
@@ -1114,6 +1222,13 @@ export type SignPlacement = {
   time?: MarkOffset;
   accidental?: MarkOffset;
   fthora?: MarkOffset;
+  // Semnele pe componentele secundară/terțiară, pe ancorele GPOS ale
+  // glifelor lor (E100–E10A, E1A0–E1BF, E1F6–E20F).
+  secondaryGorgon?: MarkOffset;
+  secondaryFthora?: MarkOffset;
+  tertiaryFthora?: MarkOffset;
+  secondaryAccidental?: MarkOffset;
+  tertiaryAccidental?: MarkOffset;
   vocal?: MarkOffset;
   measure?: MarkOffset;
   vareiaXEm: number;
@@ -1131,6 +1246,25 @@ function fallbackOffset(
   const carrier = advanceEm * 0.52;
   if (kind === "gorgon") {
     return { xEm: carrier, yEm: v.includes("bottom") ? 0.14 : 0.3 };
+  }
+  // Fără ancoră în font pentru combinație (componenta secundară nu
+  // e recunoscută de font pe baza aceasta): semnul secundar stă
+  // spre stânga purtătoarei principale, vizibil și fără să acopere
+  // semnul principal — niciodată peste el, niciodată pierdut.
+  if (kind === "secondaryGorgon") {
+    return { xEm: Math.max(0.05, carrier - 0.55), yEm: 0.24 };
+  }
+  if (kind === "secondaryFthora" || kind === "tertiaryFthora") {
+    return {
+      xEm: Math.max(0.05, carrier - (kind === "tertiaryFthora" ? 0.8 : 0.55)),
+      yEm: 0.19,
+    };
+  }
+  if (kind === "secondaryAccidental" || kind === "tertiaryAccidental") {
+    return {
+      xEm: Math.max(0.05, carrier - (kind === "tertiaryAccidental" ? 0.8 : 0.55)),
+      yEm: 0.42,
+    };
   }
   if (kind === "time") {
     if (v.includes("koronis")) return { xEm: carrier, yEm: 0.05 };
@@ -1182,6 +1316,43 @@ export function signPlacement(el: ScoreElement): SignPlacement {
     : undefined;
   const fthora = el.fthora
     ? at("fthora", el.fthora, fthoraGlyph(el.fthora)) : undefined;
+  // Deplasarea manuală Neanes (em) se adaugă peste ancora GPOS a
+  // componentei, ca la numărul de măsură.
+  const shifted = (
+    offset: MarkOffset | undefined, dx?: number, dy?: number,
+  ): MarkOffset | undefined => (offset
+    ? { xEm: offset.xEm + (dx ?? 0), yEm: offset.yEm + (dy ?? 0) }
+    : undefined);
+  const secondaryGorgon = el.secondaryGorgon
+    ? shifted(
+      at("secondaryGorgon", el.secondaryGorgon,
+        gorgonGlyph(el.secondaryGorgon)),
+      el.secondaryGorgonOffsetX, el.secondaryGorgonOffsetY)
+    : undefined;
+  const secondaryFthora = el.secondaryFthora
+    ? shifted(
+      at("secondaryFthora", el.secondaryFthora,
+        fthoraGlyph(el.secondaryFthora)),
+      el.secondaryFthoraOffsetX, el.secondaryFthoraOffsetY)
+    : undefined;
+  const tertiaryFthora = el.tertiaryFthora
+    ? shifted(
+      at("tertiaryFthora", el.tertiaryFthora,
+        fthoraGlyph(el.tertiaryFthora)),
+      el.tertiaryFthoraOffsetX, el.tertiaryFthoraOffsetY)
+    : undefined;
+  const secondaryAccidental = el.secondaryAccidental
+    ? shifted(
+      at("secondaryAccidental", el.secondaryAccidental,
+        accidentalGlyph(el.secondaryAccidental)),
+      el.secondaryAccidentalOffsetX, el.secondaryAccidentalOffsetY)
+    : undefined;
+  const tertiaryAccidental = el.tertiaryAccidental
+    ? shifted(
+      at("tertiaryAccidental", el.tertiaryAccidental,
+        accidentalGlyph(el.tertiaryAccidental)),
+      el.tertiaryAccidentalOffsetX, el.tertiaryAccidentalOffsetY)
+    : undefined;
   const vocalGlyphValue = vocalGlyph(el.vocal);
   const vocal = vocalGlyphValue
     ? at("vocal", el.vocal, vocalGlyphValue) : undefined;
@@ -1210,6 +1381,28 @@ export function signPlacement(el: ScoreElement): SignPlacement {
     },
     { glyph: el.fthora ? fthoraGlyph(el.fthora) : undefined, offset: fthora },
     {
+      glyph: el.secondaryGorgon ? gorgonGlyph(el.secondaryGorgon) : undefined,
+      offset: secondaryGorgon,
+    },
+    {
+      glyph: el.secondaryFthora ? fthoraGlyph(el.secondaryFthora) : undefined,
+      offset: secondaryFthora,
+    },
+    {
+      glyph: el.tertiaryFthora ? fthoraGlyph(el.tertiaryFthora) : undefined,
+      offset: tertiaryFthora,
+    },
+    {
+      glyph: el.secondaryAccidental
+        ? accidentalGlyph(el.secondaryAccidental) : undefined,
+      offset: secondaryAccidental,
+    },
+    {
+      glyph: el.tertiaryAccidental
+        ? accidentalGlyph(el.tertiaryAccidental) : undefined,
+      offset: tertiaryAccidental,
+    },
+    {
       glyph: vocalGlyphValue || undefined, offset: vocal,
       capRight: connectingLong ? 0.27 : connecting ? 0.18 : yfen ? 0.3 : undefined,
     },
@@ -1226,6 +1419,8 @@ export function signPlacement(el: ScoreElement): SignPlacement {
   ]);
   return {
     advanceEm, ...reserves, ison, gorgon, time, accidental, fthora,
+    secondaryGorgon, secondaryFthora, tertiaryFthora,
+    secondaryAccidental, tertiaryAccidental,
     vocal, measure, vareiaXEm, breathXEm, stavrosXEm,
   };
 }
@@ -1444,6 +1639,206 @@ export function modifierBlockReason(
   return null;
 }
 
+// Componentele unei neume compuse, ca în Neanes (selectorul de
+// componentă din toolbar: principală / a doua / a treia). Doar
+// compusele de mai jos au componentă secundară; terțiară are doar
+// oligon + elafron alergător + kentimata. Semnele scrise pe
+// componenta a doua/a treia sunt câmpurile secondary*/tertiary* ale
+// elementului, cu glifele lor distincte — nu forma principală
+// aplatizată peste grup.
+export type InnerNeumeSlot = "primary" | "secondary" | "tertiary";
+
+const PRIMARY_COMPONENT: Record<string, string> = {
+  OligonPlusIsonPlusKentemata: "Kentemata",
+  OligonPlusApostrophosPlusKentemata: "Kentemata",
+  OligonPlusElaphronPlusKentemata: "Kentemata",
+  OligonPlusElaphronPlusApostrophosPlusKentemata: "Kentemata",
+  OligonPlusHamiliPlusKentemata: "Kentemata",
+  OligonPlusHyporoePlusKentemata: "Kentemata",
+  OligonPlusRunningElaphronPlusKentemata: "Kentemata",
+  OligonPlusKentemata: "Kentemata",
+  RunningElaphron: "Elaphron",
+  PetastiPlusRunningElaphron: "PetastiPlusElaphron",
+  KentemataPlusOligon: "Oligon",
+  Hyporoe: "Apostrophos",
+  DoubleApostrophos: "Apostrophos",
+};
+const SECONDARY_COMPONENT: Record<string, string> = {
+  OligonPlusIsonPlusKentemata: "Ison",
+  OligonPlusApostrophosPlusKentemata: "Apostrophos",
+  OligonPlusElaphronPlusKentemata: "Elaphron",
+  OligonPlusElaphronPlusApostrophosPlusKentemata:
+    "ElaphronPlusApostrophos",
+  OligonPlusHamiliPlusKentemata: "Hamili",
+  OligonPlusHyporoePlusKentemata: "Hyporoe",
+  OligonPlusRunningElaphronPlusKentemata: "Elaphron",
+  OligonPlusKentemata: "Oligon",
+  RunningElaphron: "Apostrophos",
+  PetastiPlusRunningElaphron: "Apostrophos",
+  KentemataPlusOligon: "Kentemata",
+  Hyporoe: "Apostrophos",
+  DoubleApostrophos: "Apostrophos",
+};
+const TERTIARY_COMPONENT: Record<string, string> = {
+  OligonPlusRunningElaphronPlusKentemata: "Apostrophos",
+};
+
+export function innerComponentQ(
+  q: string | undefined, slot: InnerNeumeSlot,
+): string | undefined {
+  const name = canonQ(q);
+  return slot === "primary" ? PRIMARY_COMPONENT[name]
+    : slot === "secondary" ? SECONDARY_COMPONENT[name]
+    : TERTIARY_COMPONENT[name];
+}
+
+export function hasInnerComponent(q: string | undefined): boolean {
+  return innerComponentQ(q, "secondary") !== undefined;
+}
+
+// Gorgonul principal → varianta lui secundară (aceeași familie,
+// inclusiv punctatele; argonul/hemiolionul/diargonul nu au variantă
+// secundară în Neanes).
+const SECONDARY_GORGON_BY_PRIMARY: Record<string, string> = {
+  Gorgon: "GorgonSecondary",
+  Gorgon_Top: "GorgonSecondary",
+  Gorgon_Bottom: "GorgonSecondary",
+  GorgonDottedLeft: "GorgonDottedLeftSecondary",
+  GorgonDottedRight: "GorgonDottedRightSecondary",
+  Digorgon: "DigorgonSecondary",
+  DigorgonDottedLeft1: "DigorgonDottedLeft1Secondary",
+  DigorgonDottedLeft2: "DigorgonDottedLeft2Secondary",
+  DigorgonDottedRight: "DigorgonDottedRightSecondary",
+  Trigorgon: "TrigorgonSecondary",
+  TrigorgonDottedLeft1: "TrigorgonDottedLeft1Secondary",
+  TrigorgonDottedLeft2: "TrigorgonDottedLeft2Secondary",
+  TrigorgonDottedRight: "TrigorgonDottedRightSecondary",
+};
+
+export type ComponentModifierResult = {
+  patch?: Partial<ScoreElement>;
+  field?: OffsetTarget;
+  blocked?: string;
+};
+
+// Scrierea unui semn pe componenta a doua/a treia selectată, dintr-o
+// apăsare, ca în Neanes: gorgonul (doar secundar, nu pe iporoi —
+// acolo gorgonul stă pe componenta principală), fthora și
+// diesis/yfesis merg pe componentă cu sufixul lor; aceeași apăsare
+// scoate semnul. Orice altă combinație (timp, expresie vocală,
+// vareia/stavros, argon secundar, gorgon terțiar, componentă
+// inexistentă) nu scrie nimic — niciodată forma de bază în loc.
+// Excepția iporoi la yfesis, ca în Neanes: yfesisul pe componenta a
+// doua a iporoiului e semnul principal, iar cel principal scris pe
+// iporoi merge pe componenta a doua (vezi applyModifier).
+export function componentModifierPatch(
+  el: ScoreElement,
+  item: { kind: string; value: string; label: string },
+  slot: InnerNeumeSlot,
+): ComponentModifierResult {
+  const name = canonQ(el.q);
+  const slotLabel = slot === "secondary" ? "a doua" : "a treia";
+  if (slot === "primary" || !innerComponentQ(name, slot)) {
+    return {
+      blocked: `Pe ${neumeName(el.q)} nu există componentă ${slotLabel} `
+        + `pentru «${item.label}» (ca în Neanes). Nu am scris nimic.`,
+    };
+  }
+  if (item.kind === "gorgon") {
+    if (slot === "tertiary") {
+      return {
+        blocked: "Gorgonul nu are variantă terțiară în Neanes. "
+          + "Nu am scris nimic.",
+      };
+    }
+    if (name === "Hyporoe") {
+      return {
+        blocked: "Pe iporoi gorgonul stă pe componenta principală, "
+          + "nu pe a doua (ca în Neanes). Nu am scris nimic.",
+      };
+    }
+    const value = item.value.endsWith("Secondary")
+      ? item.value : SECONDARY_GORGON_BY_PRIMARY[item.value];
+    if (!value) {
+      return {
+        blocked: `${gorgonLabel(item.value)} nu are variantă secundară `
+          + "în Neanes. Nu am scris nimic.",
+      };
+    }
+    return {
+      field: "secondaryGorgon",
+      patch: {
+        secondaryGorgon: el.secondaryGorgon === value ? undefined : value,
+      },
+    };
+  }
+  if (item.kind === "fthora") {
+    const suffix = slot === "secondary" ? "Secondary" : "Tertiary";
+    const value = `${item.value.replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "_Top")}${suffix}`;
+    const field = slot === "secondary"
+      ? "secondaryFthora" as const : "tertiaryFthora" as const;
+    const noteField = slot === "secondary"
+      ? "secondaryChromaticFthoraNote" as const
+      : "tertiaryChromaticFthoraNote" as const;
+    const removing = el[field] === value;
+    // Nota cromatică implicită a fthorei, ca în Neanes; la scoatere
+    // dispare odată cu semnul.
+    const chromaticNote = removing ? undefined
+      : value.startsWith("FthoraSoftChromaticKe") ? "Ga"
+      : value.startsWith("FthoraHardChromaticPa") ? "Pa"
+      : value.startsWith("FthoraSoftChromaticDi")
+        || value.startsWith("FthoraHardChromaticDi") ? "Di"
+      : undefined;
+    return {
+      field,
+      patch: {
+        [field]: removing ? undefined : value,
+        [noteField]: chromaticNote,
+      } as Partial<ScoreElement>,
+    };
+  }
+  if (item.kind === "accidental") {
+    const bare = item.value.replace(/(Secondary|Tertiary)$/, "");
+    if (name === "Hyporoe" && slot === "secondary"
+      && bare.startsWith("Yfesis")) {
+      return {
+        field: "accidental",
+        patch: {
+          accidental: el.accidental === bare ? undefined : bare,
+        },
+      };
+    }
+    const suffix = slot === "secondary" ? "Secondary" : "Tertiary";
+    const value = `${bare}${suffix}`;
+    const field = slot === "secondary"
+      ? "secondaryAccidental" as const : "tertiaryAccidental" as const;
+    return {
+      field,
+      patch: {
+        [field]: el[field] === value ? undefined : value,
+      } as Partial<ScoreElement>,
+    };
+  }
+  return {
+    blocked: `«${item.label}» nu se scrie pe componenta ${slotLabel} `
+      + "în Neanes (doar gorgon, fthora și diesis/yfesis). "
+      + "Nu am scris nimic.",
+  };
+}
+
+// Motivul blocării în paleta contextuală pentru componenta aleasă
+// (null = apăsarea scrie semnul pe componentă).
+export function componentBlockReason(
+  el: ScoreElement,
+  item: { kind: string; value: string; label: string },
+  slot: InnerNeumeSlot,
+): string | null {
+  if (slot === "primary") {
+    return modifierBlockReason(el.q, item.kind, item.value);
+  }
+  return componentModifierPatch(el, item, slot).blocked ?? null;
+}
+
 // După schimbarea neumei cantitative, semnele ajutătoare rămase sunt
 // aduse în poziția permisă (sau scoase, dacă nu mai au voie acolo).
 export function normalizeNoteModifiers<T extends ScoreElement>(el: T): T {
@@ -1469,6 +1864,34 @@ export function normalizeNoteModifiers<T extends ScoreElement>(el: T): T {
   }
   if (next.vocal && modifierBlockReason(next.q, "vocal", next.vocal)) next.vocal = undefined;
   if (next.vareia && modifierBlockReason(next.q, "flag", "vareia")) next.vareia = false;
+  // Semnele pe componenta a doua/a treia rămân doar cât compusa are
+  // componenta aceea (ca în Neanes, la schimbarea neumei cantitative
+  // semnele fără componentă se scot, nu rămân orfane peste grup).
+  // Importul nu trece pe aici: ce vine din fișier se păstrează
+  // verbatim chiar înainte de a fi editabil.
+  if (!innerComponentQ(next.q, "secondary")) {
+    next.secondaryGorgon = undefined;
+    next.secondaryFthora = undefined;
+    next.secondaryAccidental = undefined;
+    next.secondaryChromaticFthoraNote = undefined;
+    next.secondaryFthoraCarry = undefined;
+    next.secondaryGorgonOffsetX = undefined;
+    next.secondaryGorgonOffsetY = undefined;
+    next.secondaryFthoraOffsetX = undefined;
+    next.secondaryFthoraOffsetY = undefined;
+    next.secondaryAccidentalOffsetX = undefined;
+    next.secondaryAccidentalOffsetY = undefined;
+  }
+  if (!innerComponentQ(next.q, "tertiary")) {
+    next.tertiaryFthora = undefined;
+    next.tertiaryAccidental = undefined;
+    next.tertiaryChromaticFthoraNote = undefined;
+    next.tertiaryFthoraCarry = undefined;
+    next.tertiaryFthoraOffsetX = undefined;
+    next.tertiaryFthoraOffsetY = undefined;
+    next.tertiaryAccidentalOffsetX = undefined;
+    next.tertiaryAccidentalOffsetY = undefined;
+  }
   return next;
 }
 
@@ -1558,15 +1981,24 @@ const FTHORA_CANONICAL: Record<string, string> = {
 export function canonicalFthora(value: string | undefined): string | undefined {
   if (!value) return undefined;
   const bottom = /_Bottom/.test(value);
+  // Sufixul Secondary/Tertiary e identitatea semnului pe componenta
+  // a doua/a treia: se păstrează, nu se aplatizează în fthora
+  // principală (DiatonicPa_TopSecondary → FthoraDiatonicPa_TopSecondary).
+  const suffix = /Secondary$/.test(value) ? "Secondary"
+    : /Tertiary$/.test(value) ? "Tertiary" : "";
   const base = FTHORA_CANONICAL[fthoraBase(value)];
   if (!base) return value;
-  return `${base}_${bottom ? "Bottom" : "Top"}`;
+  return `${base}_${bottom ? "Bottom" : "Top"}${suffix}`;
 }
 
 export function canonicalAccidental(value: string | undefined): string | undefined {
   if (!value) return undefined;
+  const suffix = /Secondary$/.test(value) ? "Secondary"
+    : /Tertiary$/.test(value) ? "Tertiary" : "";
   const neanes = value.match(/^(Sharp|Flat)_(\d)_(Left|Right)/);
-  if (neanes) return `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}`;
+  if (neanes) {
+    return `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}${suffix}`;
+  }
   return value.replace(/_Top|_Bottom/g, "");
 }
 
@@ -1659,6 +2091,26 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
       // Fthora martiriei/martiriei inițiale (modulația scrisă pe
       // martirie în Neanes) se canonizează ca a neumelor.
       fthora: canonicalFthora(el.fthora),
+      // Semnele secundare/terțiare stau doar pe neume compuse.
+      secondaryGorgon: undefined,
+      secondaryFthora: undefined,
+      tertiaryFthora: undefined,
+      secondaryAccidental: undefined,
+      tertiaryAccidental: undefined,
+      secondaryChromaticFthoraNote: undefined,
+      tertiaryChromaticFthoraNote: undefined,
+      secondaryFthoraCarry: undefined,
+      tertiaryFthoraCarry: undefined,
+      secondaryGorgonOffsetX: undefined,
+      secondaryGorgonOffsetY: undefined,
+      secondaryFthoraOffsetX: undefined,
+      secondaryFthoraOffsetY: undefined,
+      tertiaryFthoraOffsetX: undefined,
+      tertiaryFthoraOffsetY: undefined,
+      secondaryAccidentalOffsetX: undefined,
+      secondaryAccidentalOffsetY: undefined,
+      tertiaryAccidentalOffsetX: undefined,
+      tertiaryAccidentalOffsetY: undefined,
       offsets: cleanOffsets(el.offsets),
     };
   }
@@ -1680,6 +2132,34 @@ export function canonicalizeElement<T extends ScoreElement>(el: T): T {
     vocal: canonicalVocal(el.vocal),
     fthora: canonicalFthora(el.fthora),
     accidental: canonicalAccidental(el.accidental),
+    // Semnele pe componentele secundară/terțiară, canonizate fără
+    // aplatizare: sufixul Secondary/Tertiary și valoarea necunoscută
+    // rămân; deplasările se plafonează ca ale numărului de măsură.
+    secondaryGorgon: canonicalGorgon(el.secondaryGorgon),
+    secondaryFthora: canonicalFthora(el.secondaryFthora),
+    tertiaryFthora: canonicalFthora(el.tertiaryFthora),
+    secondaryAccidental: canonicalAccidental(el.secondaryAccidental),
+    tertiaryAccidental: canonicalAccidental(el.tertiaryAccidental),
+    secondaryChromaticFthoraNote:
+      canonicalNoteName(el.secondaryChromaticFthoraNote),
+    tertiaryChromaticFthoraNote:
+      canonicalNoteName(el.tertiaryChromaticFthoraNote),
+    secondaryFthoraCarry: canonicalFthora(el.secondaryFthoraCarry),
+    tertiaryFthoraCarry: canonicalFthora(el.tertiaryFthoraCarry),
+    secondaryGorgonOffsetX: cleanMeasureOffset(el.secondaryGorgonOffsetX),
+    secondaryGorgonOffsetY: cleanMeasureOffset(el.secondaryGorgonOffsetY),
+    secondaryFthoraOffsetX: cleanMeasureOffset(el.secondaryFthoraOffsetX),
+    secondaryFthoraOffsetY: cleanMeasureOffset(el.secondaryFthoraOffsetY),
+    tertiaryFthoraOffsetX: cleanMeasureOffset(el.tertiaryFthoraOffsetX),
+    tertiaryFthoraOffsetY: cleanMeasureOffset(el.tertiaryFthoraOffsetY),
+    secondaryAccidentalOffsetX:
+      cleanMeasureOffset(el.secondaryAccidentalOffsetX),
+    secondaryAccidentalOffsetY:
+      cleanMeasureOffset(el.secondaryAccidentalOffsetY),
+    tertiaryAccidentalOffsetX:
+      cleanMeasureOffset(el.tertiaryAccidentalOffsetX),
+    tertiaryAccidentalOffsetY:
+      cleanMeasureOffset(el.tertiaryAccidentalOffsetY),
     alignRight: undefined,
     auto: undefined,
     martyriaNeume: undefined,
@@ -1750,8 +2230,10 @@ export function deriveModeVariantId(
   let soft = 0;
   let hard = 0;
   for (const el of elements) {
-    if (el.fthora?.includes("SoftChromatic")) soft += 1;
-    if (el.fthora?.includes("HardChromatic")) hard += 1;
+    for (const f of [el.fthora, el.secondaryFthora, el.tertiaryFthora]) {
+      if (f?.includes("SoftChromatic")) soft += 1;
+      if (f?.includes("HardChromatic")) hard += 1;
+    }
     if (el.type === "martyria" && el.scale === "SoftChromatic") soft += 1;
     if (el.type === "martyria" && el.scale === "HardChromatic") hard += 1;
   }
@@ -1910,6 +2392,27 @@ const VOCAL_TO_BYZX: Record<string, string> = {
   Endofonon: "Endofonon",
   Yfen_Top: "YfenAbove", Yfen_Bottom: "YfenBelow",
 };
+// Fthora internă → numele Neanes din .byzx, cu sufixul
+// Secondary/Tertiary păstrat (DiatonicPa_TopSecondary). Valoarea
+// necunoscută iese brută, neprăbușită.
+export function fthoraToByzx(value: string): string {
+  const suffix = /Secondary$/.test(value) ? "Secondary"
+    : /Tertiary$/.test(value) ? "Tertiary" : "";
+  const bottom = /_Bottom/.test(value);
+  const baseName = FTHORA_TO_BYZX[
+    value.replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "")];
+  return baseName
+    ? `${baseName}_${bottom ? "Bottom" : "Top"}${suffix}` : value;
+}
+// Diesis/yfesis intern → Neanes, cu sufixul păstrat
+// (Diesis2Secondary → Sharp_2_LeftSecondary).
+export function accidentalToByzx(value: string): string {
+  const m = value.match(/^(Diesis|Yfesis)(\d)(Secondary|Tertiary)?$/);
+  return m
+    ? (m[1] === "Diesis" ? `Sharp_${m[2]}_Left` : `Flat_${m[2]}_Right`)
+      + (m[3] ?? "")
+    : value;
+}
 const FTHORA_TO_BYZX: Record<string, string> = {
   FthoraDiatonicNi: "DiatonicNiLow", FthoraDiatonicPa: "DiatonicPa",
   FthoraDiatonicVu: "DiatonicVou", FthoraDiatonicGa: "DiatonicGa",
@@ -2695,9 +3198,9 @@ export const GORGON_OPTIONS: ModifierItem[] = [
   { kind: "gorgon", value: "Gorgon_Top", label: "gorgon deasupra", glyph: MODIFIER_GLYPH.gorgon, rubric: true },
   { kind: "gorgon", value: "Gorgon_Bottom", label: "gorgon dedesubt (oligon fără sprijin dedesubt / kentemata)", glyph: MODIFIER_GLYPH.gorgonBelow, rubric: true },
   ...(MODIFIER_PALETTE[0]?.items ?? []).slice(1),
-  // Variantele Secondary din Neanes: aceleași glife, identitate
-  // separată în fișier — alegibile din Properties (în spate), fără
-  // butoane noi în paleta din față.
+  // Variantele Secondary din Neanes: glifele lor distincte
+  // (U+E100–E10A), identitate separată în fișier — alegibile din
+  // Properties (în spate), fără butoane noi în paleta din față.
   ...[
     "GorgonSecondary", "GorgonDottedLeftSecondary",
     "GorgonDottedRightSecondary", "DigorgonSecondary",
@@ -2745,6 +3248,33 @@ FTHORA_OPTIONS.push(
   },
 );
 export const ACCIDENTAL_OPTIONS = MODIFIER_PALETTE[4]?.items ?? [];
+// Opțiunile semnelor pe componentele secundară/terțiară, doar pentru
+// Properties (în spate): paleta din față nu primește butoane noi.
+// Gorgonul secundar e deja în GORGON_OPTIONS (variantele Secondary);
+// fthora/diesis-yfesis secundare și terțiare se generează din cele
+// de deasupra, cu glifele lor distincte.
+export const SECONDARY_GORGON_OPTIONS: ModifierItem[] =
+  GORGON_OPTIONS.filter((o) => o.value.endsWith("Secondary"));
+const fthoraSlotOptions = (suffix: "Secondary" | "Tertiary"): ModifierItem[] =>
+  FTHORA_OPTIONS.filter((o) => o.value.endsWith("_Top")).map((o) => ({
+    ...o,
+    value: `${o.value}${suffix}`,
+    label: `${o.label.replace(/ deasupra$/, "")} ${
+      suffix === "Secondary" ? "secundară" : "terțiară"}`,
+    glyph: fthoraGlyph(`${o.value}${suffix}`),
+  }));
+export const SECONDARY_FTHORA_OPTIONS = fthoraSlotOptions("Secondary");
+export const TERTIARY_FTHORA_OPTIONS = fthoraSlotOptions("Tertiary");
+const accidentalSlotOptions = (
+  suffix: "Secondary" | "Tertiary",
+): ModifierItem[] => ACCIDENTAL_OPTIONS.map((o) => ({
+  ...o,
+  value: `${o.value}${suffix}`,
+  label: `${o.label} ${suffix === "Secondary" ? "secundar" : "terțiar"}`,
+  glyph: accidentalGlyph(`${o.value}${suffix}`),
+}));
+export const SECONDARY_ACCIDENTAL_OPTIONS = accidentalSlotOptions("Secondary");
+export const TERTIARY_ACCIDENTAL_OPTIONS = accidentalSlotOptions("Tertiary");
 
 // ---- Setări de pagină (editare pagină, coloane, justify, paginație) ----
 // Spațierea laterală dintre neume: standard sub 0 mm, strânsă ca în
@@ -3276,11 +3806,7 @@ export function elementsToByzx(
       if (el.ison) base.ison = `Ison.${noteToByzx(el.ison)}`;
       if (el.gorgon) base.gorgonNeume = GORGON_TO_BYZX[el.gorgon] ?? el.gorgon;
       if (el.time) base.timeNeume = TIME_TO_BYZX[el.time] ?? el.time;
-      if (el.fthora) {
-        const bottom = /_Bottom$/.test(el.fthora);
-        const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
-        base.fthora = baseName ? `${baseName}_${bottom ? "Bottom" : "Top"}` : el.fthora;
-      }
+      if (el.fthora) base.fthora = fthoraToByzx(el.fthora);
       if (el.vocal) {
         // Ifenul e „tie” în Neanes, nu expresie vocală.
         if (el.vocal === "Yfen_Top" || el.vocal === "Yfen_Bottom") {
@@ -3289,11 +3815,54 @@ export function elementsToByzx(
           base.vocalExpressionNeume = VOCAL_TO_BYZX[el.vocal] ?? el.vocal;
         }
       }
-      if (el.accidental) {
-        const m = el.accidental.match(/^(Diesis|Yfesis)(\d)$/);
-        base.accidental = m
-          ? (m[1] === "Diesis" ? `Sharp_${m[2]}_Left` : `Flat_${m[2]}_Right`)
-          : el.accidental;
+      if (el.accidental) base.accidental = accidentalToByzx(el.accidental);
+      // Semnele pe componentele secundară/terțiară, câmpurile Neanes
+      // exacte: dus-întorsul nu pierde niciun semn și nu-l
+      // aplatizează în forma principală.
+      if (el.secondaryGorgon) {
+        base.secondaryGorgonNeume =
+          GORGON_TO_BYZX[el.secondaryGorgon] ?? el.secondaryGorgon;
+      }
+      if (el.secondaryFthora) {
+        base.secondaryFthora = fthoraToByzx(el.secondaryFthora);
+      }
+      if (el.tertiaryFthora) {
+        base.tertiaryFthora = fthoraToByzx(el.tertiaryFthora);
+      }
+      if (el.secondaryAccidental) {
+        base.secondaryAccidental = accidentalToByzx(el.secondaryAccidental);
+      }
+      if (el.tertiaryAccidental) {
+        base.tertiaryAccidental = accidentalToByzx(el.tertiaryAccidental);
+      }
+      if (el.secondaryChromaticFthoraNote) {
+        base.secondaryChromaticFthoraNote =
+          noteToByzx(el.secondaryChromaticFthoraNote);
+      }
+      if (el.tertiaryChromaticFthoraNote) {
+        base.tertiaryChromaticFthoraNote =
+          noteToByzx(el.tertiaryChromaticFthoraNote);
+      }
+      if (el.secondaryFthoraCarry) {
+        base.secondaryFthoraCarry = fthoraToByzx(el.secondaryFthoraCarry);
+      }
+      if (el.tertiaryFthoraCarry) {
+        base.tertiaryFthoraCarry = fthoraToByzx(el.tertiaryFthoraCarry);
+      }
+      const slotOffsets: Array<[string, number | undefined]> = [
+        ["secondaryGorgonNeumeOffsetX", el.secondaryGorgonOffsetX],
+        ["secondaryGorgonNeumeOffsetY", el.secondaryGorgonOffsetY],
+        ["secondaryFthoraOffsetX", el.secondaryFthoraOffsetX],
+        ["secondaryFthoraOffsetY", el.secondaryFthoraOffsetY],
+        ["tertiaryFthoraOffsetX", el.tertiaryFthoraOffsetX],
+        ["tertiaryFthoraOffsetY", el.tertiaryFthoraOffsetY],
+        ["secondaryAccidentalOffsetX", el.secondaryAccidentalOffsetX],
+        ["secondaryAccidentalOffsetY", el.secondaryAccidentalOffsetY],
+        ["tertiaryAccidentalOffsetX", el.tertiaryAccidentalOffsetX],
+        ["tertiaryAccidentalOffsetY", el.tertiaryAccidentalOffsetY],
+      ];
+      for (const [key, value] of slotOffsets) {
+        if (value !== undefined) base[key] = value;
       }
       if (el.vareia) base.vareia = true;
     } else if (el.type === "martyria") {
@@ -3320,11 +3889,7 @@ export function elementsToByzx(
       if (el.tempoRight) base.tempoRight = canonicalTempo(el.tempoRight);
       // Fthora scrisă pe martirie (modulația) călătorește înapoi în
       // Neanes, cum a venit din fișier.
-      if (el.fthora) {
-        const bottom = /_Bottom$/.test(el.fthora);
-        const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
-        base.fthora = baseName ? `${baseName}_${bottom ? "Bottom" : "Top"}` : el.fthora;
-      }
+      if (el.fthora) base.fthora = fthoraToByzx(el.fthora);
     } else if (el.type === "dropcap") {
       base.elementType = "DropCap";
       base.content = el.content ?? "";
@@ -3351,9 +3916,7 @@ export function elementsToByzx(
       base.note = `ModeSign.${noteToByzx(el.note)}`;
       if (el.fthora) {
         const bottom = /_Bottom$/.test(el.fthora);
-        const baseName = FTHORA_TO_BYZX[el.fthora.replace(/_(Top|Bottom)$/, "")];
-        const fthoraName = baseName
-          ? `${baseName}_${bottom ? "Bottom" : "Top"}` : el.fthora;
+        const fthoraName = fthoraToByzx(el.fthora);
         if (bottom) base.fthoraBelowNote = fthoraName;
         else base.fthoraAboveNote = fthoraName;
       }
@@ -3579,39 +4142,53 @@ function byztexToStaff(data: Record<string, unknown>): {
           if (accepts) el.acceptsLyrics = accepts;
           const measure = cleanMeasureNumber(raw.measureNumber);
           if (measure) el.measureNumber = measure;
+          // Numele de glifă camelCase din .byztex → numele exacte
+          // Neanes, inclusiv punctatele și Secondary; argonul vechi
+          // diargon/triargon e Hemiolion/Diargon. Punctul stânga la
+          // digorgon/trigorgon se numește în glifă Below (varianta 1)
+          // / Above ori simplu (varianta 2), ca în maparea SBMuFL
+          // Neanes (digorgonDottedLeftBelowSecondary =
+          // DigorgonDottedLeft1Secondary, digorgonDottedLeftSecondary
+          // = DigorgonDottedLeft2Secondary). Necunoscutul trece
+          // PascalCase, neprăbușit în varianta simplă.
+          const GORGON_BYZTEX: Record<string, string> = {
+            gorgon: "Gorgon_Top", gorgonAbove: "Gorgon_Top",
+            gorgonBelow: "Gorgon_Bottom",
+            gorgonDottedLeft: "GorgonDottedLeft",
+            gorgonDottedRight: "GorgonDottedRight",
+            digorgon: "Digorgon",
+            digorgonDottedLeft1: "DigorgonDottedLeft1",
+            digorgonDottedLeftBelow: "DigorgonDottedLeft1",
+            digorgonDottedLeft2: "DigorgonDottedLeft2",
+            digorgonDottedLeftAbove: "DigorgonDottedLeft2",
+            digorgonDottedRight: "DigorgonDottedRight",
+            trigorgon: "Trigorgon",
+            trigorgonDottedLeft1: "TrigorgonDottedLeft1",
+            trigorgonDottedLeftBelow: "TrigorgonDottedLeft1",
+            trigorgonDottedLeft2: "TrigorgonDottedLeft2",
+            trigorgonDottedLeftAbove: "TrigorgonDottedLeft2",
+            trigorgonDottedRight: "TrigorgonDottedRight",
+            gorgonSecondary: "GorgonSecondary",
+            gorgonDottedLeftSecondary: "GorgonDottedLeftSecondary",
+            gorgonDottedRightSecondary: "GorgonDottedRightSecondary",
+            digorgonSecondary: "DigorgonSecondary",
+            digorgonDottedLeft1Secondary: "DigorgonDottedLeft1Secondary",
+            digorgonDottedLeftBelowSecondary: "DigorgonDottedLeft1Secondary",
+            digorgonDottedLeft2Secondary: "DigorgonDottedLeft2Secondary",
+            digorgonDottedLeftSecondary: "DigorgonDottedLeft2Secondary",
+            digorgonDottedRightSecondary: "DigorgonDottedRightSecondary",
+            trigorgonSecondary: "TrigorgonSecondary",
+            trigorgonDottedLeft1Secondary: "TrigorgonDottedLeft1Secondary",
+            trigorgonDottedLeftBelowSecondary:
+              "TrigorgonDottedLeft1Secondary",
+            trigorgonDottedLeft2Secondary: "TrigorgonDottedLeft2Secondary",
+            trigorgonDottedLeftSecondary: "TrigorgonDottedLeft2Secondary",
+            trigorgonDottedRightSecondary: "TrigorgonDottedRightSecondary",
+            argon: "Argon", hemiolion: "Hemiolion",
+            diargon: "Hemiolion", triargon: "Diargon",
+          };
           const gorgon = String(raw.gorgon ?? "");
           if (gorgon) {
-            // Numele camelCase .byztex → numele exacte Neanes,
-            // inclusiv punctatele și Secondary; argonul vechi
-            // diargon/triargon e Hemiolion/Diargon. Necunoscutul
-            // trece PascalCase, neprăbușit în varianta simplă.
-            const GORGON_BYZTEX: Record<string, string> = {
-              gorgon: "Gorgon_Top", gorgonAbove: "Gorgon_Top",
-              gorgonBelow: "Gorgon_Bottom",
-              gorgonDottedLeft: "GorgonDottedLeft",
-              gorgonDottedRight: "GorgonDottedRight",
-              digorgon: "Digorgon",
-              digorgonDottedLeft1: "DigorgonDottedLeft1",
-              digorgonDottedLeft2: "DigorgonDottedLeft2",
-              digorgonDottedRight: "DigorgonDottedRight",
-              trigorgon: "Trigorgon",
-              trigorgonDottedLeft1: "TrigorgonDottedLeft1",
-              trigorgonDottedLeft2: "TrigorgonDottedLeft2",
-              trigorgonDottedRight: "TrigorgonDottedRight",
-              gorgonSecondary: "GorgonSecondary",
-              gorgonDottedLeftSecondary: "GorgonDottedLeftSecondary",
-              gorgonDottedRightSecondary: "GorgonDottedRightSecondary",
-              digorgonSecondary: "DigorgonSecondary",
-              digorgonDottedLeft1Secondary: "DigorgonDottedLeft1Secondary",
-              digorgonDottedLeft2Secondary: "DigorgonDottedLeft2Secondary",
-              digorgonDottedRightSecondary: "DigorgonDottedRightSecondary",
-              trigorgonSecondary: "TrigorgonSecondary",
-              trigorgonDottedLeft1Secondary: "TrigorgonDottedLeft1Secondary",
-              trigorgonDottedLeft2Secondary: "TrigorgonDottedLeft2Secondary",
-              trigorgonDottedRightSecondary: "TrigorgonDottedRightSecondary",
-              argon: "Argon", hemiolion: "Hemiolion",
-              diargon: "Hemiolion", triargon: "Diargon",
-            };
             el.gorgonNeume = GORGON_BYZTEX[gorgon] ?? pascal(gorgon);
           }
           const time = String(raw.time ?? "");
@@ -3626,6 +4203,68 @@ function byztexToStaff(data: Record<string, unknown>): {
           }
           if (typeof raw.accidental === "string") {
             el.accidental = pascal(raw.accidental);
+          }
+          // Semnele pe componentele secundară/terțiară din .byztex:
+          // câmpurile exportului de layout Neanes sunt
+          // gorgonSecondary / fthoraSecondary / fthoraTertiary /
+          // accidentalSecondary / accidentalTertiary (numele glifei,
+          // camelCase), cu deplasările gorgonSecondaryOffset etc.
+          // (măsurat pe fișierele lui Stefan: gorgonSecondary ×26 și
+          // fthoraSecondary ×1 în cele două .byztex, pierdute tăcut
+          // cât timp importul căuta secondaryGorgon/secondaryFthora;
+          // forma aceea veche rămâne acceptată ca alias). Trec în
+          // câmpurile Neanes ale staff-ului, ca parseByzx să le
+          // păstreze verbatim, nu să le piardă sau să le aplatizeze.
+          const secondaryGorgon = String(
+            raw.gorgonSecondary ?? raw.secondaryGorgon ?? "");
+          if (secondaryGorgon) {
+            el.secondaryGorgonNeume = GORGON_BYZTEX[secondaryGorgon]
+              ?? pascal(secondaryGorgon);
+          }
+          for (const [slot, byztexField] of [
+            ["secondaryFthora", "fthoraSecondary"],
+            ["tertiaryFthora", "fthoraTertiary"],
+          ] as const) {
+            const slotFthora = String(
+              raw[byztexField] ?? raw[slot] ?? "");
+            if (slotFthora) {
+              const suffix = slot === "secondaryFthora"
+                ? "Secondary" : "Tertiary";
+              const bare = slotFthora
+                .replace(new RegExp(`${suffix}$`), "")
+                .replace(/Above$|Below$/, "");
+              el[slot] = `${pascal(bare)}_Top${suffix}`;
+            }
+          }
+          for (const [slot, byztexField] of [
+            ["secondaryAccidental", "accidentalSecondary"],
+            ["tertiaryAccidental", "accidentalTertiary"],
+          ] as const) {
+            const value = raw[byztexField] ?? raw[slot];
+            if (typeof value === "string" && value) {
+              el[slot] = pascal(value);
+            }
+          }
+          // Deplasările manuale ale semnelor secundare/terțiare
+          // călătoresc cu semnul (em, ca în .byzx).
+          for (const [byztexField, xField, yField] of [
+            ["gorgonSecondaryOffset",
+              "secondaryGorgonNeumeOffsetX", "secondaryGorgonNeumeOffsetY"],
+            ["fthoraSecondaryOffset",
+              "secondaryFthoraOffsetX", "secondaryFthoraOffsetY"],
+            ["fthoraTertiaryOffset",
+              "tertiaryFthoraOffsetX", "tertiaryFthoraOffsetY"],
+            ["accidentalSecondaryOffset",
+              "secondaryAccidentalOffsetX", "secondaryAccidentalOffsetY"],
+            ["accidentalTertiaryOffset",
+              "tertiaryAccidentalOffsetX", "tertiaryAccidentalOffsetY"],
+          ] as const) {
+            const offset = raw[byztexField];
+            if (offset && typeof offset === "object") {
+              const { x, y } = offset as { x?: unknown; y?: unknown };
+              if (typeof x === "number") el[xField] = x;
+              if (typeof y === "number") el[yField] = y;
+            }
           }
           if (typeof raw.ison === "string") {
             el.ison = raw.ison.replace(/^isonIndicator/, "");
@@ -3793,6 +4432,50 @@ export function parseByzx(text: string): {
       }
       if (typeof e.tie === "string") el.vocal = canonicalVocal(e.tie);
       if (typeof e.accidental === "string") el.accidental = canonicalAccidental(e.accidental);
+      // Semnele pe componentele secundară/terțiară ale compusei
+      // (secondaryGorgonNeume ×29 și secondaryFthora ×1 în
+      // documentele lui Stefan, pierdute tăcut la import înainte):
+      // se păstrează verbatim, cu nota cromatică, carry-ul și
+      // deplasările lor, chiar dacă paleta nu le scrie încă.
+      if (typeof e.secondaryGorgonNeume === "string") {
+        el.secondaryGorgon = canonicalGorgon(e.secondaryGorgonNeume);
+      }
+      if (typeof e.secondaryFthora === "string") {
+        el.secondaryFthora = canonicalFthora(e.secondaryFthora);
+      }
+      if (typeof e.tertiaryFthora === "string") {
+        el.tertiaryFthora = canonicalFthora(e.tertiaryFthora);
+      }
+      if (typeof e.secondaryAccidental === "string") {
+        el.secondaryAccidental = canonicalAccidental(e.secondaryAccidental);
+      }
+      if (typeof e.tertiaryAccidental === "string") {
+        el.tertiaryAccidental = canonicalAccidental(e.tertiaryAccidental);
+      }
+      if (typeof e.secondaryChromaticFthoraNote === "string") {
+        el.secondaryChromaticFthoraNote =
+          canonicalNoteName(e.secondaryChromaticFthoraNote);
+      }
+      if (typeof e.tertiaryChromaticFthoraNote === "string") {
+        el.tertiaryChromaticFthoraNote =
+          canonicalNoteName(e.tertiaryChromaticFthoraNote);
+      }
+      if (typeof e.secondaryFthoraCarry === "string") {
+        el.secondaryFthoraCarry = canonicalFthora(e.secondaryFthoraCarry);
+      }
+      if (typeof e.tertiaryFthoraCarry === "string") {
+        el.tertiaryFthoraCarry = canonicalFthora(e.tertiaryFthoraCarry);
+      }
+      el.secondaryGorgonOffsetX = cleanMeasureOffset(e.secondaryGorgonNeumeOffsetX);
+      el.secondaryGorgonOffsetY = cleanMeasureOffset(e.secondaryGorgonNeumeOffsetY);
+      el.secondaryFthoraOffsetX = cleanMeasureOffset(e.secondaryFthoraOffsetX);
+      el.secondaryFthoraOffsetY = cleanMeasureOffset(e.secondaryFthoraOffsetY);
+      el.tertiaryFthoraOffsetX = cleanMeasureOffset(e.tertiaryFthoraOffsetX);
+      el.tertiaryFthoraOffsetY = cleanMeasureOffset(e.tertiaryFthoraOffsetY);
+      el.secondaryAccidentalOffsetX = cleanMeasureOffset(e.secondaryAccidentalOffsetX);
+      el.secondaryAccidentalOffsetY = cleanMeasureOffset(e.secondaryAccidentalOffsetY);
+      el.tertiaryAccidentalOffsetX = cleanMeasureOffset(e.tertiaryAccidentalOffsetX);
+      el.tertiaryAccidentalOffsetY = cleanMeasureOffset(e.tertiaryAccidentalOffsetY);
       if (e.vareia) el.vareia = true;
       if (e.stavros) el.stavros = true;
       if (e.breath) el.breath = true;

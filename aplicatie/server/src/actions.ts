@@ -361,6 +361,8 @@ async function applyConfirmedPresets(
   const kinds = [
     "base", "gorgon", "time", "fthora", "vocal", "accidental", "ison",
     "vareia", "root", "tempo",
+    "secondaryGorgon", "secondaryFthora", "tertiaryFthora",
+    "secondaryAccidental", "tertiaryAccidental",
   ];
   let applied = 0;
   for (const el of elements) {
@@ -813,7 +815,8 @@ function offsetSideServer(kind: string, value: string): string {
     "heteronconnectinglong"].includes(v)) return "jos";
   if (["koronis", "psifiston", "psifistonslanted", "antikenoma", "omalon",
     "omalonconnecting", "endofonon", "vareia"].includes(v)) return "sus";
-  if (kind === "gorgon" || kind === "ison") return "sus";
+  if (kind === "gorgon" || kind === "ison"
+    || kind === "secondaryGorgon") return "sus";
   return "automat";
 }
 
@@ -866,6 +869,7 @@ function canonicalNoteServer(name: string): string {
 function canonicalSignValueServer(kind: string, value: string): string {
   if (!value) return "";
   switch (kind) {
+    case "secondaryGorgon":
     case "gorgon":
       if (value === "Gorgon") return "Gorgon_Top";
       if (value === "DiArgon") return "Hemiolion";
@@ -877,14 +881,20 @@ function canonicalSignValueServer(kind: string, value: string): string {
       if (value.startsWith("Klasma")) return "Klasma_Top";
       return value.replace(/_Top$/, "") === "Hapli"
         ? "Apli" : value.replace(/_Top$/, "");
+    case "secondaryFthora":
+    case "tertiaryFthora":
     case "fthora": {
       const bottom = /_Bottom/.test(value);
+      // Sufixul Secondary/Tertiary rămâne: identitatea semnului pe
+      // componenta a doua/a treia, nu forma principală.
+      const suffix = /Secondary$/.test(value) ? "Secondary"
+        : /Tertiary$/.test(value) ? "Tertiary" : "";
       const base = value
         .replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "")
         .replace(/^Fthora/, "").replace(/^Chroa/, "");
       const canonical = FTHORA_CANONICAL_SERVER[base];
       return canonical
-        ? `${canonical}_${bottom ? "Bottom" : "Top"}` : value;
+        ? `${canonical}_${bottom ? "Bottom" : "Top"}${suffix}` : value;
     }
     case "tempo":
       return TEMPO_LEGACY_SERVER[value.replace(/^TempoSign\./, "")]
@@ -894,10 +904,14 @@ function canonicalSignValueServer(kind: string, value: string): string {
         ?? value.replace(/^ModeSign\./, "");
     case "ison":
       return canonicalNoteServer(value);
+    case "secondaryAccidental":
+    case "tertiaryAccidental":
     case "accidental": {
+      const suffix = /Secondary$/.test(value) ? "Secondary"
+        : /Tertiary$/.test(value) ? "Tertiary" : "";
       const neanes = value.match(/^(Sharp|Flat)_(\d)_(Left|Right)/);
       return neanes
-        ? `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}`
+        ? `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}${suffix}`
         : value.replace(/_Top|_Bottom/g, "");
     }
     case "vocal": {
@@ -966,6 +980,11 @@ function elementSign(
     case "tempo":
       value = str(el.tempo) || str(el.tempoLeft) || str(el.tempoRight);
       break;
+    case "secondaryGorgon": value = str(el.secondaryGorgon); break;
+    case "secondaryFthora": value = str(el.secondaryFthora); break;
+    case "tertiaryFthora": value = str(el.tertiaryFthora); break;
+    case "secondaryAccidental": value = str(el.secondaryAccidental); break;
+    case "tertiaryAccidental": value = str(el.tertiaryAccidental); break;
     default: return null;
   }
   if (kind !== "base" && !value) return null;
@@ -1051,6 +1070,8 @@ const presetDescriptorSchema = z.object({
     "base", "gorgon", "time", "fthora", "vocal",
     "accidental", "ison", "vareia", "stavros", "breath",
     "root", "tempo",
+    "secondaryGorgon", "secondaryFthora", "tertiaryFthora",
+    "secondaryAccidental", "tertiaryAccidental",
   ]),
   signValue: z.string().max(120),
   side: z.string().min(1).max(20),
@@ -3235,7 +3256,7 @@ export const Actions = {
   }),
 
   importNeanesSeed: defineAction({
-    description: "Importă fișierele Neanes reale ale lui Stefan ca documente editabile și repară metadatele pierdute la importul vechi (șablonul/semnul/ftoralele martiriei inițiale și ftoralele martiriilor), fără să atingă neumele scrise de el.",
+    description: "Importă fișierele Neanes reale ale lui Stefan ca documente editabile și repară ce s-a pierdut la importul vechi (metadatele martiriilor și semnele pe componentele secundară/terțiară ale compuselor: 29 de gorgon secundar și 1 fthora secundară), fără să atingă neumele scrise de el.",
     request: z.object({}),
     response: z.object({ imported: z.number(), message: z.string() }),
     async handler(ctx) {
@@ -3254,12 +3275,15 @@ export const Actions = {
       for (const doc of seed.documents) {
         const already = byLabel.get(doc.sourceLabel);
         if (already) {
-          // Reparare metadate pierdute la importul vechi (26 dec
-          // 2026): martiria inițială fără șablon/semn de glas/
-          // rădăcină/fthora și martiriile fără fthora lor din
-          // fișierul Neanes. Se completează doar câmpurile lipsă,
-          // pe elementele cu același id; neumele lui Stefan și
-          // orice câmp deja scris rămân neatins.
+          // Reparare pierderi la importul vechi: metadatele
+          // martiriilor (26 dec 2026) și semnele pe componentele
+          // secundară/terțiară ale compuselor (31 dec 2026:
+          // gorgonSecondary ×26 + fthoraSecondary ×1 în cele două
+          // .byztex și secondaryGorgonNeume ×3 în .byz, pierdute
+          // tăcut cât timp importul căuta alte nume de câmpuri).
+          // Se completează doar câmpurile lipsă, pe elementele cu
+          // același id; neumele lui Stefan și orice câmp deja
+          // scris rămân neatins.
           try {
             const current = JSON.parse(already.elementsJson) as
               Array<Record<string, unknown>>;
@@ -3269,9 +3293,26 @@ export const Actions = {
             for (const el of current) {
               const seedEl = seedById.get(String(el.id));
               if (!seedEl) continue;
-              if (el.type !== "modekey" && el.type !== "martyria") continue;
-              for (const field of ["variant", "templateId",
-                "martyriaSign", "rootSign", "scale", "fthora"]) {
+              const fields = el.type === "modekey"
+                || el.type === "martyria"
+                ? ["variant", "templateId", "martyriaSign",
+                  "rootSign", "scale", "fthora"]
+                : el.type === "note"
+                  ? ["secondaryGorgon", "secondaryFthora",
+                    "tertiaryFthora", "secondaryAccidental",
+                    "tertiaryAccidental",
+                    "secondaryChromaticFthoraNote",
+                    "tertiaryChromaticFthoraNote",
+                    "secondaryFthoraCarry", "tertiaryFthoraCarry",
+                    "secondaryGorgonOffsetX", "secondaryGorgonOffsetY",
+                    "secondaryFthoraOffsetX", "secondaryFthoraOffsetY",
+                    "tertiaryFthoraOffsetX", "tertiaryFthoraOffsetY",
+                    "secondaryAccidentalOffsetX",
+                    "secondaryAccidentalOffsetY",
+                    "tertiaryAccidentalOffsetX",
+                    "tertiaryAccidentalOffsetY"]
+                  : [];
+              for (const field of fields) {
                 if (el[field] === undefined && seedEl[field] !== undefined) {
                   el[field] = seedEl[field];
                   changed += 1;
@@ -3320,7 +3361,7 @@ export const Actions = {
         message: imported > 0
           ? `Am importat ${imported} lucrări Neanes (Heruvic Pringgos + Anastasimatar pe lucrări); analiza a intrat în memoria activă a subagenților.`
           : repaired > 0
-            ? `Am reparat metadatele martiriilor în ${repaired} documente (șablon, semn de glas, rădăcini și ftorale din fișierele Neanes), fără să ating neumele.`
+            ? `Am reparat în ${repaired} documente ce se pierduse la importul vechi (metadatele martiriilor și semnele pe componenta a doua/a treia a compuselor, din fișierele Neanes), fără să ating neumele scrise.`
             : "Lucrările Neanes sunt deja importate și reparate.",
       };
     },
@@ -3827,10 +3868,18 @@ export const Actions = {
       // aprobare scris de decideCodeProposal (creator verificat) la
       // momentul acordului, cu hash-ul aprobare:<id>. Fără el, nicio
       // tranziție — chiar dacă rândul ar purta decision="aprobat".
-      const [approvalReport] = await db.select({ id: schema.agentMemory.id })
-        .from(schema.agentMemory)
+      const approvalRows = await db.select({
+        id: schema.agentMemory.id,
+        agent: schema.agentMemory.agent,
+        kind: schema.agentMemory.kind,
+        source: schema.agentMemory.source,
+      }).from(schema.agentMemory)
         .where(eq(schema.agentMemory.hash, `aprobare:${args.id}`))
-        .limit(1);
+        .limit(5);
+      const approvalReport = approvalRows.find((entry) =>
+        entry.agent === "administrator-cod"
+        && entry.kind === "raport_aprobare_cod"
+        && entry.source === "acordul creatorului");
       if (!approvalReport) {
         return { ok: false, status: "fara_raport_aprobare" };
       }
@@ -4028,11 +4077,13 @@ export const Actions = {
       parts: z.array(z.object({
         target: z.enum(["base", "gorgon", "time", "fthora", "vocal",
           "accidental", "ison", "vareia", "stavros", "breath",
-          "root", "tempo"]),
+          "root", "tempo",
+          "secondaryGorgon", "secondaryFthora", "tertiaryFthora",
+          "secondaryAccidental", "tertiaryAccidental"]),
         value: z.string().max(120),
         side: z.string().max(20),
         offsetSteps: z.number().int().min(-24).max(24),
-      })).max(12),
+      })).max(17),
       boardJson: z.string().max(20000),
       documentId: z.number().int().positive().nullable(),
       documentTitle: z.string().max(300),

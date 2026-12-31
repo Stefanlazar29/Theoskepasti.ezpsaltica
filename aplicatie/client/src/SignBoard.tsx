@@ -21,6 +21,9 @@ import { api } from "./api";
 const FIELDS = actionFields<typeof Actions>();
 import {
   ACCIDENTAL_OPTIONS, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
+  SECONDARY_ACCIDENTAL_OPTIONS, SECONDARY_FTHORA_OPTIONS,
+  SECONDARY_GORGON_OPTIONS, TERTIARY_ACCIDENTAL_OPTIONS,
+  TERTIARY_FTHORA_OPTIONS,
   ISON_GLYPH, MARTYRIA_GLYPH, MARTYRIA_NOTES, MODIFIER_GLYPH,
   NEUME_GAP_MAX_MM, NEUME_GAP_MIN_MM, NOTE_GREEK, OFFSET_TARGETS,
   PALETTE, SYMBOL_GLYPH, TEMPO_ABOVE_OPTIONS, TEMPO_SIDE_OPTIONS,
@@ -185,7 +188,12 @@ function boardCatalog(): BoardEntry[] {
   // Familia gorgon întreagă: gorgon/digorgon/trigorgon, punctate,
   // Secondary, argon/hemiolion/diargon — fiecare cu glifa ei.
   for (const option of GORGON_OPTIONS) {
-    const carrier = option.value === "Gorgon_Bottom" ? "Kentemata"
+    // Gorgonul secundar stă pe componenta a doua a compusei:
+    // purtătoarea de pe planșă e compusa cu ancoră secundară din
+    // fișierele lui Stefan (oligon + iporoi + kentimata).
+    const secondary = option.value.endsWith("Secondary");
+    const carrier = secondary ? "OligonPlusHyporoePlusKentemata"
+      : option.value === "Gorgon_Bottom" ? "Kentemata"
       : isArgonGorgon(option.value) ? "OligonPlusKentemata" : "Oligon";
     entries.push({
       key: `gorgon:${option.value}`,
@@ -194,7 +202,7 @@ function boardCatalog(): BoardEntry[] {
         + " — pe orice purtătoare",
       baseQ: "*",
       host: { type: "note", q: carrier },
-      parts: [part("gorgon", option.value)],
+      parts: [part(secondary ? "secondaryGorgon" : "gorgon", option.value)],
     });
   }
   // Semnele de timp: klasma sus/jos, apli, dipli, tripli, tetrapli,
@@ -251,6 +259,15 @@ const PART_ADD: Array<{ target: OffsetTarget; label: string; value: string }> = 
   { target: "breath", label: "respirație", value: "Breath" },
   { target: "root", label: "rădăcina martiriei", value: "Alpha" },
   { target: "tempo", label: "tempo / agogi", value: "QuickAbove" },
+  { target: "secondaryGorgon", label: "gorgon secundar", value: "GorgonSecondary" },
+  { target: "secondaryFthora", label: "fthora secundară",
+    value: "FthoraSoftChromaticDi_TopSecondary" },
+  { target: "tertiaryFthora", label: "fthora terțiară",
+    value: "FthoraSoftChromaticDi_TopTertiary" },
+  { target: "secondaryAccidental", label: "diesis / yfesis secundar",
+    value: "Diesis4Secondary" },
+  { target: "tertiaryAccidental", label: "diesis / yfesis terțiar",
+    value: "Diesis4Tertiary" },
 ];
 
 function partGlyph(partValue: CompositionPart): string {
@@ -260,6 +277,11 @@ function partGlyph(partValue: CompositionPart): string {
     case "vocal": return vocalGlyph(partValue.value);
     case "fthora": return fthoraGlyph(partValue.value);
     case "accidental": return accidentalGlyph(partValue.value);
+    case "secondaryGorgon": return gorgonGlyph(partValue.value);
+    case "secondaryFthora": return fthoraGlyph(partValue.value);
+    case "tertiaryFthora": return fthoraGlyph(partValue.value);
+    case "secondaryAccidental": return accidentalGlyph(partValue.value);
+    case "tertiaryAccidental": return accidentalGlyph(partValue.value);
     case "ison": return ISON_GLYPH[partValue.value] ?? "";
     case "vareia": return MODIFIER_GLYPH.vareia;
     case "stavros": return MODIFIER_GLYPH.stavros;
@@ -277,6 +299,16 @@ function partOptions(target: OffsetTarget): Array<{ value: string; label: string
     case "vocal": return VOCAL_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
     case "fthora": return FTHORA_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
     case "accidental": return ACCIDENTAL_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+    case "secondaryGorgon":
+      return SECONDARY_GORGON_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+    case "secondaryFthora":
+      return SECONDARY_FTHORA_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+    case "tertiaryFthora":
+      return TERTIARY_FTHORA_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+    case "secondaryAccidental":
+      return SECONDARY_ACCIDENTAL_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+    case "tertiaryAccidental":
+      return TERTIARY_ACCIDENTAL_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
     case "ison": return Object.keys(ISON_GLYPH).map((note) => ({ value: note, label: `ison ${note}` }));
     case "root": return Object.keys(MARTYRIA_ROOT_GLYPH).map((root) => ({
       value: root, label: `${ROOT_SIGN_LABEL_RO[root] ?? root} (${root})`,
@@ -335,6 +367,11 @@ function GlyphStack({ composition, size, selectedPart, onPartPointerDown }: {
     }
     if (notePlace) {
       return target === "gorgon" ? notePlace.gorgon
+        : target === "secondaryGorgon" ? notePlace.secondaryGorgon
+        : target === "secondaryFthora" ? notePlace.secondaryFthora
+        : target === "tertiaryFthora" ? notePlace.tertiaryFthora
+        : target === "secondaryAccidental" ? notePlace.secondaryAccidental
+        : target === "tertiaryAccidental" ? notePlace.tertiaryAccidental
         : target === "time" ? notePlace.time
         : target === "fthora" ? notePlace.fthora
         : target === "vocal" ? notePlace.vocal
@@ -349,6 +386,8 @@ function GlyphStack({ composition, size, selectedPart, onPartPointerDown }: {
   };
   const rubricTargets: OffsetTarget[] = [
     "gorgon", "time", "fthora", "accidental", "ison", "root", "tempo",
+    "secondaryGorgon", "secondaryFthora", "tertiaryFthora",
+    "secondaryAccidental", "tertiaryAccidental",
   ];
   return (
     <span aria-hidden className="absolute inset-0">

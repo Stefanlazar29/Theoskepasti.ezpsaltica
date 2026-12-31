@@ -427,6 +427,15 @@ export function compositionElement(composition: SignComposition): ScoreElement {
     if (part.target === "vocal") el.vocal = part.value;
     if (part.target === "fthora") el.fthora = part.value;
     if (part.target === "accidental") el.accidental = part.value;
+    if (part.target === "secondaryGorgon") el.secondaryGorgon = part.value;
+    if (part.target === "secondaryFthora") el.secondaryFthora = part.value;
+    if (part.target === "tertiaryFthora") el.tertiaryFthora = part.value;
+    if (part.target === "secondaryAccidental") {
+      el.secondaryAccidental = part.value;
+    }
+    if (part.target === "tertiaryAccidental") {
+      el.tertiaryAccidental = part.value;
+    }
     if (part.target === "ison") el.ison = part.value;
     if (part.target === "vareia") el.vareia = true;
     if (part.target === "stavros") el.stavros = true;
@@ -481,6 +490,13 @@ export function compositionWarnings(composition: SignComposition): string[] {
     add("expresie vocală", place.vocal, stepsOf("vocal"));
     add("diesis/yfesis", place.accidental, stepsOf("accidental"));
     add("ison", place.ison, stepsOf("ison"));
+    add("gorgon secundar", place.secondaryGorgon, stepsOf("secondaryGorgon"));
+    add("fthora secundară", place.secondaryFthora, stepsOf("secondaryFthora"));
+    add("fthora terțiară", place.tertiaryFthora, stepsOf("tertiaryFthora"));
+    add("diesis/yfesis secundar", place.secondaryAccidental,
+      stepsOf("secondaryAccidental"));
+    add("diesis/yfesis terțiar", place.tertiaryAccidental,
+      stepsOf("tertiaryAccidental"));
   }
   for (let i = 0; i < anchors.length; i += 1) {
     for (let j = i + 1; j < anchors.length; j += 1) {

@@ -32,13 +32,16 @@
 // separat.
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS, INTERVAL,
+  SECONDARY_ACCIDENTAL_OPTIONS, SECONDARY_FTHORA_OPTIONS,
+  SECONDARY_GORGON_OPTIONS, TERTIARY_ACCIDENTAL_OPTIONS,
+  TERTIARY_FTHORA_OPTIONS,
   QUANTITATIVE_NAMES,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK, PALETTE,
   SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS, elementsToByzx, parsePageSetup,
   GLYPH_ADVANCE_EM, MARTYRIA_ADVANCE_EM, MEASURE_NUMBERS, measureNumberGlyph,
   TEMPO_ABOVE_OPTIONS, TEMPO_ADVANCE_EM, TEMPO_GLYPH, TEMPO_SIDE_OPTIONS,
   argonAllowed, gorgonAllowed, gorgonBottomAllowed, klasmaPlacement,
-  modifierBlockReason,
+  modifierBlockReason, innerComponentQ,
   type ScoreElement,
 } from "./neumes";
 // Fonturile (FONTS_CSS) și codul sursă vin ca șiruri din
@@ -562,6 +565,16 @@ function standaloneHtml(data: WorkspaceData): string {
     VOCAL_OPTIONS: VOCAL_OPTIONS.map(({ value, label }) => ({ value, label })),
     FTHORA_OPTIONS: FTHORA_OPTIONS.map(({ value, label }) => ({ value, label })),
     ACCIDENTAL_OPTIONS: ACCIDENTAL_OPTIONS.map(({ value, label }) => ({ value, label })),
+    SECONDARY_GORGON_OPTIONS: SECONDARY_GORGON_OPTIONS
+      .map(({ value, label }) => ({ value, label })),
+    SECONDARY_FTHORA_OPTIONS: SECONDARY_FTHORA_OPTIONS
+      .map(({ value, label }) => ({ value, label })),
+    TERTIARY_FTHORA_OPTIONS: TERTIARY_FTHORA_OPTIONS
+      .map(({ value, label }) => ({ value, label })),
+    SECONDARY_ACCIDENTAL_OPTIONS: SECONDARY_ACCIDENTAL_OPTIONS
+      .map(({ value, label }) => ({ value, label })),
+    TERTIARY_ACCIDENTAL_OPTIONS: TERTIARY_ACCIDENTAL_OPTIONS
+      .map(({ value, label }) => ({ value, label })),
     // Ancorele GPOS ale fontului: fiecare parte a grupului compus
     // stă pe componenta purtătoare, ca în web.
     MARK_ANCHORS: MARK_ANCHOR_OFFSETS,
@@ -573,6 +586,11 @@ function standaloneHtml(data: WorkspaceData): string {
     // „Așază conform corpusului” din chatul local să lucreze la fel
     // ca în web.
     PLACEMENT: Object.fromEntries(QUANTITATIVE_NAMES.map((q) => [q, {
+      // Componentele compusei (principală / a doua / a treia), ca
+      // selectorul de componentă din Neanes/web.
+      primaryComponent: innerComponentQ(q, "primary") ?? null,
+      secondaryComponent: innerComponentQ(q, "secondary") ?? null,
+      tertiaryComponent: innerComponentQ(q, "tertiary") ?? null,
       klasma: klasmaPlacement(q),
       gorgonBottom: gorgonBottomAllowed(q),
       gorgon: gorgonAllowed(q),
@@ -1080,6 +1098,10 @@ if (!data || !data.documents) data = normalize(JSON.parse(JSON.stringify(INITIAL
 })();
 var docIndex = 0;
 var selection = null;
+// Componenta compusei pe care se scriu semnele urmatoare, ca in
+// Neanes/web (principala / a doua / a treia), legata de elementul
+// selectat: la alta neuma revine singura la principala.
+var innerSlotLocal = null;
 var selectionRangeLocal = null;
 var insertMode = false;
 var paletteModeLocal = "auto";
@@ -1126,8 +1148,9 @@ function gorgonGlyph(v) {
   if (!v) return "";
   var M = G.MODIFIER_GLYPH;
   // Familia gorgon punctat completă, numele exacte Neanes (aceeași
-  // hartă ca în neumes.ts): punctul se vede, Secondary are aceeași
-  // glifă, valorile vechi DiArgon/TriArgon sunt Hemiolion/Diargon,
+  // hartă ca în neumes.ts): punctul se vede, Secondary are glifele
+  // lui distincte (U+E100–E10A, pe componenta a doua), valorile
+  // vechi DiArgon/TriArgon sunt Hemiolion/Diargon,
   // necunoscutul rămâne fără glifă inventată.
   var map = {
     Gorgon: M.gorgon, Gorgon_Top: M.gorgon, Gorgon_Bottom: M.gorgonBelow,
@@ -1141,17 +1164,17 @@ function gorgonGlyph(v) {
     TrigorgonDottedLeft1: M.trigorgonDottedLeft1,
     TrigorgonDottedLeft2: M.trigorgonDottedLeft2,
     TrigorgonDottedRight: M.trigorgonDottedRight,
-    GorgonSecondary: M.gorgon,
-    GorgonDottedLeftSecondary: M.gorgonDottedLeft,
-    GorgonDottedRightSecondary: M.gorgonDottedRight,
-    DigorgonSecondary: M.digorgon,
-    DigorgonDottedLeft1Secondary: M.digorgonDottedLeft1,
-    DigorgonDottedLeft2Secondary: M.digorgonDottedLeft2,
-    DigorgonDottedRightSecondary: M.digorgonDottedRight,
-    TrigorgonSecondary: M.trigorgon,
-    TrigorgonDottedLeft1Secondary: M.trigorgonDottedLeft1,
-    TrigorgonDottedLeft2Secondary: M.trigorgonDottedLeft2,
-    TrigorgonDottedRightSecondary: M.trigorgonDottedRight,
+    GorgonSecondary: M.gorgonSecondary,
+    GorgonDottedLeftSecondary: M.gorgonDottedLeftSecondary,
+    GorgonDottedRightSecondary: M.gorgonDottedRightSecondary,
+    DigorgonSecondary: M.digorgonSecondary,
+    DigorgonDottedLeft1Secondary: M.digorgonDottedLeft1Secondary,
+    DigorgonDottedLeft2Secondary: M.digorgonDottedLeft2Secondary,
+    DigorgonDottedRightSecondary: M.digorgonDottedRightSecondary,
+    TrigorgonSecondary: M.trigorgonSecondary,
+    TrigorgonDottedLeft1Secondary: M.trigorgonDottedLeft1Secondary,
+    TrigorgonDottedLeft2Secondary: M.trigorgonDottedLeft2Secondary,
+    TrigorgonDottedRightSecondary: M.trigorgonDottedRightSecondary,
     Argon: M.argon, Hemiolion: M.hemiolion, Diargon: M.diargon,
     DiArgon: M.hemiolion, TriArgon: M.diargon
   };
@@ -1197,19 +1220,24 @@ var FTHORA_HEX = { DiatonicNi:"E190", DiatonicNiLow:"E190", DiatonicPa:"E191",
 // Fthore generale (general flat/sharp, T+[/T+]): yfesisGeniki
 // U+E204/E205, diesisGeniki U+E1F4/E1F5 in cmap-ul Neanes.otf;
 // dedesubt e +1, nu +0x30.
-var FTHORA_GENIKI = { YfesisGeniki:["E204","E205"],
-  GeneralFlat:["E204","E205"], DiesisGeniki:["E1F4","E1F5"],
-  GeneralSharp:["E1F4","E1F5"] };
+var FTHORA_GENIKI = { YfesisGeniki:["E204","E205","E20E","E20F"],
+  GeneralFlat:["E204","E205","E20E","E20F"],
+  DiesisGeniki:["E1F4","E1F5","E1FE","E1FF"],
+  GeneralSharp:["E1F4","E1F5","E1FE","E1FF"] };
 function fthoraGlyph(v) {
   if (!v) return "";
   var base = v.replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "")
     .replace(/^Fthora/, "").replace(/^Chroa/, "");
   var below = /_Bottom/.test(v);
+  // Secundară/terțiară: glifele lor (+0x10/+0x20), ca în web.
+  var slot = /Secondary$/.test(v) ? 2 : /Tertiary$/.test(v) ? 3 : -1;
   var geniki = FTHORA_GENIKI[base];
-  if (geniki) return String.fromCodePoint(parseInt(geniki[below ? 1 : 0], 16));
+  if (geniki) return String.fromCodePoint(parseInt(
+    geniki[slot >= 0 ? slot : below ? 1 : 0], 16));
   var hex = FTHORA_HEX[base];
   if (!hex) return "";
-  var code = parseInt(hex, 16) + (below ? 0x30 : 0);
+  var code = parseInt(hex, 16)
+    + (slot === 2 ? 0x10 : slot === 3 ? 0x20 : below ? 0x30 : 0);
   return String.fromCodePoint(code);
 }
 function accidentalGlyph(v) {
@@ -1219,8 +1247,12 @@ function accidentalGlyph(v) {
     Yfesis8:"\\uE203" };
   var m = v.match(/^(Sharp|Flat)_(\\d)_(Left|Right)/);
   var key = m ? ((m[1] === "Sharp" ? "Diesis" : "Yfesis") + m[2])
-    : v.replace(/_Top|_Bottom/g, "");
-  return map[key] || "";
+    : v.replace(/_Top|_Bottom/g, "").replace(/(Secondary|Tertiary)$/, "");
+  var glyph = map[key] || "";
+  if (!glyph) return "";
+  var shift = /Secondary$/.test(v) ? 6 : /Tertiary$/.test(v) ? 10 : 0;
+  return shift
+    ? String.fromCodePoint(glyph.codePointAt(0) + shift) : glyph;
 }
 
 
@@ -1281,6 +1313,21 @@ function notePartsLocal(el) {
     { glyph: fthoraGlyph(el.fthora),
       offset: at(fthoraGlyph(el.fthora),
         { x: carrier, y: /_Bottom/.test(el.fthora || "") ? 0.12 : 0.25 }) },
+    { glyph: gorgonGlyph(el.secondaryGorgon),
+      offset: at(gorgonGlyph(el.secondaryGorgon),
+        { x: Math.max(0.05, carrier - 0.55), y: 0.24 }) },
+    { glyph: fthoraGlyph(el.secondaryFthora),
+      offset: at(fthoraGlyph(el.secondaryFthora),
+        { x: Math.max(0.05, carrier - 0.55), y: 0.19 }) },
+    { glyph: fthoraGlyph(el.tertiaryFthora),
+      offset: at(fthoraGlyph(el.tertiaryFthora),
+        { x: Math.max(0.05, carrier - 0.8), y: 0.19 }) },
+    { glyph: accidentalGlyph(el.secondaryAccidental),
+      offset: at(accidentalGlyph(el.secondaryAccidental),
+        { x: Math.max(0.05, carrier - 0.55), y: 0.42 }) },
+    { glyph: accidentalGlyph(el.tertiaryAccidental),
+      offset: at(accidentalGlyph(el.tertiaryAccidental),
+        { x: Math.max(0.05, carrier - 0.8), y: 0.42 }) },
     { glyph: vocal,
       offset: at(vocal, { x: carrier, y: -0.05 }),
       capRight: /heteron/i.test(el.vocal || "") &&
@@ -1542,6 +1589,11 @@ function presentTargets(el) {
   if (el.vareia) targets.push("vareia");
   if (el.stavros) targets.push("stavros");
   if (el.breath) targets.push("breath");
+  if (el.secondaryGorgon) targets.push("secondaryGorgon");
+  if (el.secondaryFthora) targets.push("secondaryFthora");
+  if (el.tertiaryFthora) targets.push("tertiaryFthora");
+  if (el.secondaryAccidental) targets.push("secondaryAccidental");
+  if (el.tertiaryAccidental) targets.push("tertiaryAccidental");
   return targets;
 }
 var DEFAULT_ROOT_LOCAL = { ZoLow:"NanaLow", NiLow:"DeltaLow",
@@ -1905,6 +1957,37 @@ function cellHtml(el, index) {
       { x: carrierLocal,
         y: el.fthora.indexOf("_Bottom") >= 0 ? 0.12 : 0.25 }) + '">' +
     fthoraGlyph(el.fthora) + "</span>";
+  // Semnele secundare/terțiare, pe ancorele componentelor lor.
+  if (el.secondaryGorgon) overlays +=
+    '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, gorgonGlyph(el.secondaryGorgon), el,
+      "secondaryGorgon",
+      { x: Math.max(0.05, carrierLocal - 0.55), y: 0.24 }) + '">' +
+    gorgonGlyph(el.secondaryGorgon) + "</span>";
+  if (el.secondaryFthora) overlays +=
+    '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, fthoraGlyph(el.secondaryFthora), el,
+      "secondaryFthora",
+      { x: Math.max(0.05, carrierLocal - 0.55), y: 0.19 }) + '">' +
+    fthoraGlyph(el.secondaryFthora) + "</span>";
+  if (el.tertiaryFthora) overlays +=
+    '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, fthoraGlyph(el.tertiaryFthora), el,
+      "tertiaryFthora",
+      { x: Math.max(0.05, carrierLocal - 0.8), y: 0.19 }) + '">' +
+    fthoraGlyph(el.tertiaryFthora) + "</span>";
+  if (el.secondaryAccidental) overlays +=
+    '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, accidentalGlyph(el.secondaryAccidental), el,
+      "secondaryAccidental",
+      { x: Math.max(0.05, carrierLocal - 0.55), y: 0.42 }) + '">' +
+    accidentalGlyph(el.secondaryAccidental) + "</span>";
+  if (el.tertiaryAccidental) overlays +=
+    '<span class="overlay rubric" style="' +
+    markStyleLocal(el.q, accidentalGlyph(el.tertiaryAccidental), el,
+      "tertiaryAccidental",
+      { x: Math.max(0.05, carrierLocal - 0.8), y: 0.42 }) + '">' +
+    accidentalGlyph(el.tertiaryAccidental) + "</span>";
   var vocal = vocalGlyph(el.vocal);
   if (vocal) overlays += '<span class="overlay' +
     (el.vocal && el.vocal.indexOf("Heteron") === 0 ? " rubric" : "") +
@@ -2263,9 +2346,100 @@ function insertElementLocal(el) {
   selection = at;
   save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
 }
+function innerSlotOfLocal(el) {
+  return innerSlotLocal && el && innerSlotLocal.elementId === el.id
+    ? innerSlotLocal.slot : "primary";
+}
+// Scrierea pe componenta a doua/a treia, ca in Neanes/web: gorgonul
+// (doar secundar, nu pe iporoi), fthora si diesis/yfesis merg pe
+// componenta cu sufixul lor, aceeasi apasare scoate semnul; orice
+// alta combinatie nu scrie nimic, nu forma de baza. Intoarce true
+// daca apasarea a fost tratata aici (scrisa sau blocata).
+function applyComponentModifierLocal(el, kind, value, slot) {
+  var place = G.PLACEMENT[el.q] || {};
+  var comp = slot === "secondary" ? place.secondaryComponent
+    : place.tertiaryComponent;
+  if (!comp) return true;
+  var field = null, nextValue;
+  if (kind === "gorgon") {
+    if (slot === "tertiary" || el.q === "Hyporoe") return true;
+    var secondaryByPrimary = {
+      Gorgon: "GorgonSecondary", Gorgon_Top: "GorgonSecondary",
+      Gorgon_Bottom: "GorgonSecondary",
+      GorgonDottedLeft: "GorgonDottedLeftSecondary",
+      GorgonDottedRight: "GorgonDottedRightSecondary",
+      Digorgon: "DigorgonSecondary",
+      DigorgonDottedLeft1: "DigorgonDottedLeft1Secondary",
+      DigorgonDottedLeft2: "DigorgonDottedLeft2Secondary",
+      DigorgonDottedRight: "DigorgonDottedRightSecondary",
+      Trigorgon: "TrigorgonSecondary",
+      TrigorgonDottedLeft1: "TrigorgonDottedLeft1Secondary",
+      TrigorgonDottedLeft2: "TrigorgonDottedLeft2Secondary",
+      TrigorgonDottedRight: "TrigorgonDottedRightSecondary",
+    };
+    nextValue = /Secondary$/.test(value) ? value
+      : secondaryByPrimary[value];
+    if (!nextValue) return true;
+    field = "secondaryGorgon";
+  } else if (kind === "fthora") {
+    var suffix = slot === "secondary" ? "Secondary" : "Tertiary";
+    nextValue = value.replace(/_(Top|Bottom)(Secondary|Tertiary)?$/,
+      "_Top") + suffix;
+    field = slot === "secondary" ? "secondaryFthora" : "tertiaryFthora";
+  } else if (kind === "accidental") {
+    var bare = value.replace(/(Secondary|Tertiary)$/, "");
+    if (el.q === "Hyporoe" && slot === "secondary"
+      && bare.indexOf("Yfesis") === 0) {
+      field = "accidental"; nextValue = bare;
+    } else {
+      field = slot === "secondary"
+        ? "secondaryAccidental" : "tertiaryAccidental";
+      nextValue = bare + (slot === "secondary" ? "Secondary" : "Tertiary");
+    }
+  } else {
+    return true;
+  }
+  pushHistoryLocal();
+  if (el[field] === nextValue) {
+    delete el[field];
+    if (field === "secondaryFthora") delete el.secondaryChromaticFthoraNote;
+    if (field === "tertiaryFthora") delete el.tertiaryChromaticFthoraNote;
+  } else {
+    el[field] = nextValue;
+    if (field === "secondaryFthora" || field === "tertiaryFthora") {
+      var noteField = field === "secondaryFthora"
+        ? "secondaryChromaticFthoraNote" : "tertiaryChromaticFthoraNote";
+      var chromatic = nextValue.indexOf("FthoraSoftChromaticKe") === 0 ? "Ga"
+        : nextValue.indexOf("FthoraHardChromaticPa") === 0 ? "Pa"
+        : nextValue.indexOf("FthoraSoftChromaticDi") === 0
+          || nextValue.indexOf("FthoraHardChromaticDi") === 0 ? "Di" : null;
+      if (chromatic) el[noteField] = chromatic; else delete el[noteField];
+    }
+  }
+  applyConfirmedPresetsLocal(el);
+  save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+  return true;
+}
 function applyModifierLocal(kind, value) {
   var el = selection != null ? doc().elements[selection] : null;
   if (!el || el.type !== "note") return;
+  var slot = innerSlotOfLocal(el);
+  if (slot !== "primary") {
+    applyComponentModifierLocal(el, kind, value, slot);
+    return;
+  }
+  // Yfesisul scris pe iporoi merge pe componenta a doua, ca in Neanes.
+  if (kind === "accidental" && el.q === "Hyporoe"
+    && value.indexOf("Yfesis") === 0) {
+    pushHistoryLocal();
+    var secondaryValue = value + "Secondary";
+    if (el.secondaryAccidental === secondaryValue) {
+      delete el.secondaryAccidental;
+    } else el.secondaryAccidental = secondaryValue;
+    applyConfirmedPresetsLocal(el);
+    save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
+    return;
+  }
   if (kind === "flag" && (value === "stavros" || value === "breath")) {
     var q = value === "stavros" ? "Cross" : "Breath";
     var next = doc().elements[selection + 1];
@@ -2493,9 +2667,44 @@ function renderPalette() {
     });
     mhtml += "</div>";
   }
+  // Selector de componenta pentru compuse, ca in Neanes/web: apare
+  // doar pe neuma compusa selectata, fara butoane permanente noi.
+  var slotLocal = selectedNote && selectedNote.type === "note"
+    ? innerSlotOfLocal(selectedNote) : "primary";
+  if (contextual && selectedNote.type === "note") {
+    var placeLocal = G.PLACEMENT[selectedNote.q] || {};
+    if (placeLocal.secondaryComponent) {
+      var slotsLocal = [["primary", "principala", placeLocal.primaryComponent],
+        ["secondary", "a doua", placeLocal.secondaryComponent]];
+      if (placeLocal.tertiaryComponent) {
+        slotsLocal.push(["tertiary", "a treia", placeLocal.tertiaryComponent]);
+      }
+      mhtml += '<h2>Componenta compusei</h2><div class="grid">';
+      slotsLocal.forEach(function (entry) {
+        mhtml += '<button type="button" data-inner-slot="' + entry[0] +
+          '" aria-pressed="' + (slotLocal === entry[0]) +
+          '" aria-label="Scrie pe componenta ' + entry[1] +
+          '"><span class="font-neanes">' +
+          (G.GLYPH[entry[2]] || "?") + "</span> " + entry[1] + "</button>";
+      });
+      mhtml += "</div>";
+    }
+  }
   (G.MODIFIER_PALETTE || []).forEach(function (group) {
     var items = group.items.filter(function (item) {
       if (query && item.label.toLowerCase().indexOf(query) < 0) return false;
+      if (contextual && slotLocal !== "primary") {
+        // Pe componenta a doua/a treia se scriu doar gorgon (nu
+        // argon, nu pe iporoi, nu terțiar), fthora, diesis/yfesis.
+        if (item.kind !== "gorgon" && item.kind !== "fthora"
+          && item.kind !== "accidental") return false;
+        if (item.kind === "gorgon" && (slotLocal === "tertiary"
+          || selectedNote.q === "Hyporoe"
+          || ["Argon", "Hemiolion", "Diargon"].indexOf(item.value) >= 0)) {
+          return false;
+        }
+        return true;
+      }
       if (contextual && ((G.PLACEMENT[selectedNote.q] || {}).blockedModifiers || [])
           .indexOf(item.kind + ":" + item.value) >= 0) return false;
       return true;
@@ -2524,6 +2733,17 @@ function renderPalette() {
       applyMartyriaTempoLocal(btn.getAttribute("data-tempo"));
     });
   });
+  document.querySelectorAll("#modifierGroups button[data-inner-slot]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (selectedNote) {
+        innerSlotLocal = {
+          elementId: selectedNote.id,
+          slot: btn.getAttribute("data-inner-slot"),
+        };
+      }
+      renderPalette();
+    });
+  });
   var row = document.getElementById("martyriaRow");
   if (row && !row.children.length) {
     // Martiriile cu octava, ca in Neanes/web (C+tasta): de baza,
@@ -2549,6 +2769,26 @@ function renderPalette() {
   }
   updateWritingHeaderLocal();
 }
+// La schimbarea neumei, semnele fara componenta se scot, ca in
+// Neanes/web (nu raman orfane peste grup).
+function clearOrphanComponentSignsLocal(el) {
+  var place = G.PLACEMENT[el.q] || {};
+  if (!place.secondaryComponent) {
+    ["secondaryGorgon", "secondaryFthora", "secondaryAccidental",
+      "secondaryChromaticFthoraNote", "secondaryFthoraCarry",
+      "secondaryGorgonOffsetX", "secondaryGorgonOffsetY",
+      "secondaryFthoraOffsetX", "secondaryFthoraOffsetY",
+      "secondaryAccidentalOffsetX", "secondaryAccidentalOffsetY",
+    ].forEach(function (f) { delete el[f]; });
+  }
+  if (!place.tertiaryComponent) {
+    ["tertiaryFthora", "tertiaryAccidental",
+      "tertiaryChromaticFthoraNote", "tertiaryFthoraCarry",
+      "tertiaryFthoraOffsetX", "tertiaryFthoraOffsetY",
+      "tertiaryAccidentalOffsetX", "tertiaryAccidentalOffsetY",
+    ].forEach(function (f) { delete el[f]; });
+  }
+}
 function applyPalette(q) {
   var d = doc();
   var selected = selection != null ? d.elements[selection] : null;
@@ -2561,6 +2801,7 @@ function applyPalette(q) {
   } else if (paletteModeLocal === "single" && selected && selected.type === "note") {
     var beforeQ = selected.q;
     selected.q = q;
+    clearOrphanComponentSignsLocal(selected);
     applyConfirmedPresetsLocal(selected);
     recordLearning("neuma_inlocuita",
       "Neuma inlocuita: " + beforeQ + " -> " + q + " la pozitia " +
@@ -2570,6 +2811,7 @@ function applyPalette(q) {
       d.elements[selection + 1] && d.elements[selection + 1].type === "note") {
     selection += 1;
     d.elements[selection].q = q;
+    clearOrphanComponentSignsLocal(d.elements[selection]);
     applyConfirmedPresetsLocal(d.elements[selection]);
   } else {
     var at = selection != null ? selection + 1
@@ -2632,6 +2874,26 @@ function renderSelected() {
       optionsHtml(G.FTHORA_OPTIONS, el.fthora) + "</select>";
     html += '<label>Diesis / yfesis</label><select id="selAccidental">' +
       optionsHtml(G.ACCIDENTAL_OPTIONS, el.accidental) + "</select>";
+    html += '<label>Gorgon secundar (componenta a doua)</label>' +
+      '<select id="selSecondaryGorgon">' +
+      optionsHtml(G.SECONDARY_GORGON_OPTIONS, el.secondaryGorgon) +
+      "</select>";
+    html += '<label>Fthora secundară (componenta a doua)</label>' +
+      '<select id="selSecondaryFthora">' +
+      optionsHtml(G.SECONDARY_FTHORA_OPTIONS, el.secondaryFthora) +
+      "</select>";
+    html += '<label>Fthora terțiară (componenta a treia)</label>' +
+      '<select id="selTertiaryFthora">' +
+      optionsHtml(G.TERTIARY_FTHORA_OPTIONS, el.tertiaryFthora) +
+      "</select>";
+    html += '<label>Diesis / yfesis secundar</label>' +
+      '<select id="selSecondaryAccidental">' +
+      optionsHtml(G.SECONDARY_ACCIDENTAL_OPTIONS,
+        el.secondaryAccidental) + "</select>";
+    html += '<label>Diesis / yfesis terțiar</label>' +
+      '<select id="selTertiaryAccidental">' +
+      optionsHtml(G.TERTIARY_ACCIDENTAL_OPTIONS,
+        el.tertiaryAccidental) + "</select>";
     html += '<label><input type="checkbox" id="selVareia"' +
       (el.vareia ? " checked" : "") + "> vareia</label>";
     var nextEl = d.elements[selection + 1];
@@ -2812,7 +3074,12 @@ function renderSelected() {
   });
   [["selIson","ison"],["selGorgon","gorgon"],["selTime","time"],
    ["selVocal","vocal"],["selFthora","fthora"],
-   ["selAccidental","accidental"]].forEach(function (pair) {
+   ["selAccidental","accidental"],
+   ["selSecondaryGorgon","secondaryGorgon"],
+   ["selSecondaryFthora","secondaryFthora"],
+   ["selTertiaryFthora","tertiaryFthora"],
+   ["selSecondaryAccidental","secondaryAccidental"],
+   ["selTertiaryAccidental","tertiaryAccidental"]].forEach(function (pair) {
     var input = document.getElementById(pair[0]);
     if (input) input.addEventListener("change", function () {
       patch(pair[1], input.value);
@@ -7256,10 +7523,63 @@ function exportByzx() {
         base.tie = vocalMap[el.vocal];
       else if (el.vocal) base.vocalExpressionNeume = vocalMap[el.vocal] || el.vocal;
       if (el.accidental) {
-        var m = el.accidental.match(/^(Diesis|Yfesis)(\\d)$/);
+        var m = el.accidental.match(/^(Diesis|Yfesis)(\\d)(Secondary|Tertiary)?$/);
         base.accidental = m ? (m[1] === "Diesis" ? "Sharp_" + m[2] + "_Left"
-          : "Flat_" + m[2] + "_Right") : el.accidental;
+          : "Flat_" + m[2] + "_Right") + (m[3] || "") : el.accidental;
       }
+      // Semnele secundare/terțiare, câmpurile Neanes exacte.
+      var fthoraToByzxLocal = function (v) {
+        return v.replace(/^Fthora/, "")
+          .replace("DiatonicVu", "DiatonicVou")
+          .replace("DiatonicDi", "DiatonicThi")
+          .replace("HardChromaticDi", "HardChromaticThi")
+          .replace("SoftChromaticDi", "SoftChromaticThi")
+          .replace("SoftChromaticKe", "SoftChromaticPa")
+          .replace(/^Chroa/, "");
+      };
+      var accidentalToByzxLocal = function (v) {
+        var mm = v.match(/^(Diesis|Yfesis)(\\d)(Secondary|Tertiary)?$/);
+        return mm ? (mm[1] === "Diesis" ? "Sharp_" + mm[2] + "_Left"
+          : "Flat_" + mm[2] + "_Right") + (mm[3] || "") : v;
+      };
+      if (el.secondaryGorgon)
+        base.secondaryGorgonNeume = gorgonMap[el.secondaryGorgon]
+          || el.secondaryGorgon;
+      if (el.secondaryFthora)
+        base.secondaryFthora = fthoraToByzxLocal(el.secondaryFthora);
+      if (el.tertiaryFthora)
+        base.tertiaryFthora = fthoraToByzxLocal(el.tertiaryFthora);
+      if (el.secondaryAccidental)
+        base.secondaryAccidental =
+          accidentalToByzxLocal(el.secondaryAccidental);
+      if (el.tertiaryAccidental)
+        base.tertiaryAccidental =
+          accidentalToByzxLocal(el.tertiaryAccidental);
+      if (el.secondaryChromaticFthoraNote)
+        base.secondaryChromaticFthoraNote =
+          noteToByzxLocal(el.secondaryChromaticFthoraNote);
+      if (el.tertiaryChromaticFthoraNote)
+        base.tertiaryChromaticFthoraNote =
+          noteToByzxLocal(el.tertiaryChromaticFthoraNote);
+      if (el.secondaryFthoraCarry)
+        base.secondaryFthoraCarry =
+          fthoraToByzxLocal(el.secondaryFthoraCarry);
+      if (el.tertiaryFthoraCarry)
+        base.tertiaryFthoraCarry =
+          fthoraToByzxLocal(el.tertiaryFthoraCarry);
+      [["secondaryGorgonNeumeOffsetX", el.secondaryGorgonOffsetX],
+       ["secondaryGorgonNeumeOffsetY", el.secondaryGorgonOffsetY],
+       ["secondaryFthoraOffsetX", el.secondaryFthoraOffsetX],
+       ["secondaryFthoraOffsetY", el.secondaryFthoraOffsetY],
+       ["tertiaryFthoraOffsetX", el.tertiaryFthoraOffsetX],
+       ["tertiaryFthoraOffsetY", el.tertiaryFthoraOffsetY],
+       ["secondaryAccidentalOffsetX", el.secondaryAccidentalOffsetX],
+       ["secondaryAccidentalOffsetY", el.secondaryAccidentalOffsetY],
+       ["tertiaryAccidentalOffsetX", el.tertiaryAccidentalOffsetX],
+       ["tertiaryAccidentalOffsetY", el.tertiaryAccidentalOffsetY]
+      ].forEach(function (pair) {
+        if (pair[1] != null) base[pair[0]] = pair[1];
+      });
       if (el.vareia) base.vareia = true;
       // Stavrosul e element Cross separat; pleacă drept cantitativă.
       if (el.breath) base.breath = true;
@@ -9250,6 +9570,30 @@ function Convert-ByzxElements($byzx) {
             $el.measureNumber } else { "" }
           measureNumberOffsetX = $el.measureNumberOffsetX
           measureNumberOffsetY = $el.measureNumberOffsetY
+          secondaryGorgon = if ($el.secondaryGorgonNeume) {
+            $el.secondaryGorgonNeume } else { $null }
+          secondaryFthora = if ($el.secondaryFthora) {
+            $el.secondaryFthora } else { $null }
+          tertiaryFthora = if ($el.tertiaryFthora) {
+            $el.tertiaryFthora } else { $null }
+          secondaryAccidental = if ($el.secondaryAccidental) {
+            $el.secondaryAccidental } else { $null }
+          tertiaryAccidental = if ($el.tertiaryAccidental) {
+            $el.tertiaryAccidental } else { $null }
+          secondaryChromaticFthoraNote = $el.secondaryChromaticFthoraNote
+          tertiaryChromaticFthoraNote = $el.tertiaryChromaticFthoraNote
+          secondaryFthoraCarry = $el.secondaryFthoraCarry
+          tertiaryFthoraCarry = $el.tertiaryFthoraCarry
+          secondaryGorgonOffsetX = $el.secondaryGorgonNeumeOffsetX
+          secondaryGorgonOffsetY = $el.secondaryGorgonNeumeOffsetY
+          secondaryFthoraOffsetX = $el.secondaryFthoraOffsetX
+          secondaryFthoraOffsetY = $el.secondaryFthoraOffsetY
+          tertiaryFthoraOffsetX = $el.tertiaryFthoraOffsetX
+          tertiaryFthoraOffsetY = $el.tertiaryFthoraOffsetY
+          secondaryAccidentalOffsetX = $el.secondaryAccidentalOffsetX
+          secondaryAccidentalOffsetY = $el.secondaryAccidentalOffsetY
+          tertiaryAccidentalOffsetX = $el.tertiaryAccidentalOffsetX
+          tertiaryAccidentalOffsetY = $el.tertiaryAccidentalOffsetY
           uncertain = $true
         }
       }

@@ -201,6 +201,29 @@ async function pageJpeg(
               el.offsets?.accidental);
           }
           if (el.fthora) at(place.fthora, fthoraGlyph(el.fthora), RUBRIC, el.offsets?.fthora);
+          // Semnele secundare/terțiare, aceleași ancore ca pe ecran.
+          if (el.secondaryGorgon) {
+            at(place.secondaryGorgon, gorgonGlyph(el.secondaryGorgon),
+              RUBRIC, el.offsets?.secondaryGorgon);
+          }
+          if (el.secondaryFthora) {
+            at(place.secondaryFthora, fthoraGlyph(el.secondaryFthora),
+              RUBRIC, el.offsets?.secondaryFthora);
+          }
+          if (el.tertiaryFthora) {
+            at(place.tertiaryFthora, fthoraGlyph(el.tertiaryFthora),
+              RUBRIC, el.offsets?.tertiaryFthora);
+          }
+          if (el.secondaryAccidental) {
+            at(place.secondaryAccidental,
+              accidentalGlyph(el.secondaryAccidental),
+              RUBRIC, el.offsets?.secondaryAccidental);
+          }
+          if (el.tertiaryAccidental) {
+            at(place.tertiaryAccidental,
+              accidentalGlyph(el.tertiaryAccidental),
+              RUBRIC, el.offsets?.tertiaryAccidental);
+          }
           const vocal = vocalGlyph(el.vocal);
           if (vocal) {
             at(place.vocal, vocal,
