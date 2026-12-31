@@ -21,16 +21,24 @@ import { api } from "./api";
 const FIELDS = actionFields<typeof Actions>();
 import {
   ACCIDENTAL_OPTIONS, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
-  ISON_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NEUME_GAP_MAX_MM,
-  NEUME_GAP_MIN_MM, OFFSET_TARGETS, PALETTE, TIME_OPTIONS,
-  VOCAL_OPTIONS, accidentalGlyph, clampNeumeGapMm, clampOffset,
-  formatGapMm, fthoraGlyph, gorgonGlyph, modifierBlockReason,
-  neumeName, signPlacement, timeGlyph, vocalGlyph,
+  ISON_GLYPH, MARTYRIA_GLYPH, MARTYRIA_NOTES, MODIFIER_GLYPH,
+  NEUME_GAP_MAX_MM, NEUME_GAP_MIN_MM, NOTE_GREEK, OFFSET_TARGETS,
+  PALETTE, SYMBOL_GLYPH, TEMPO_ABOVE_OPTIONS, TEMPO_SIDE_OPTIONS,
+  TIME_OPTIONS, VOCAL_OPTIONS, accidentalGlyph, clampNeumeGapMm,
+  clampOffset, formatGapMm, fthoraGlyph, gorgonGlyph, gorgonLabel,
+  isArgonGorgon, martyriaPlacement, modekeyFthoraForVariant,
+  modifierBlockReason, noteLabelRo, offsetComboKey,
+  signPlacement, tempoGlyph, timeGlyph, vocalGlyph,
   type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
 import {
-  DIEZ_RULES, checkDiez, compositionElement, compositionFromPresets,
-  compositionLabel, compositionWarnings, sideForPart,
+  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, ROOT_SIGN_LABEL_RO,
+  martyriaScaleFor, martyriaeForVariant, normalizeRootSignName,
+  rootSignForScaleNote,
+} from "./modes";
+import {
+  DIEZ_RULES, checkDiez, compositionElement, compositionLabel,
+  compositionWarnings, sideForPart,
   type CompositionPart, type DiezCheck, type SignComposition,
 } from "./diez";
 
@@ -42,7 +50,11 @@ export type BoardPreset = {
 
 type Token = {
   id: string;
+  /** Gazda compunerii: q, Martyria:Di, ModeKey:200:Di:…,
+   *  Symbol:agogiGorgi sau "*" (simbol reglat ca semn în sine). */
   baseQ: string;
+  label: string;
+  host?: Partial<ScoreElement>;
   /** Poziția liberă pe planșă, în procente din suprafață. */
   x: number;
   y: number;
@@ -51,6 +63,181 @@ type Token = {
 
 let tokenSeq = 0;
 const nextTokenId = () => `token-${++tokenSeq}-${Date.now()}`;
+
+const part = (
+  target: OffsetTarget, value: string, offsetSteps = 0,
+): CompositionPart => ({
+  target, value, side: sideForPart(target, value), offsetSteps,
+});
+
+/** O formă din catalogul planșei: sistemul bazic, martiria
+ *  (inițială cu șablon, mediană/finală, orice notă cu octavă),
+ *  rădăcina, fthora, semnul temporal — fiecare variantă cu glifa
+ *  ei distinctă, selectabilă și reglabilă prin tragere. */
+type BoardEntry = {
+  key: string;
+  category: string;
+  label: string;
+  baseQ: string;
+  host?: Partial<ScoreElement>;
+  parts: CompositionPart[];
+};
+
+function boardCatalog(): BoardEntry[] {
+  const entries: BoardEntry[] = [];
+  // Sistemele bazice, ca până acum.
+  for (const group of PALETTE) {
+    for (const item of group.items) {
+      entries.push({
+        key: `note:${item.q}`, category: group.category,
+        label: item.label, baseQ: item.q,
+        host: { type: "note", q: item.q },
+        parts: [part("base", item.q)],
+      });
+    }
+  }
+  // Martiriile inițiale, cu șablonul și fthora fiecărui glas.
+  for (const variant of MODE_VARIANTS) {
+    const baseQ = `ModeKey:${variant.neanesTemplateId}:${
+      variant.initialNote}:${variant.rootSign}:${
+      variant.neanesMartyriaSign}`;
+    const fthora = modekeyFthoraForVariant(variant.id);
+    entries.push({
+      key: `modekey:${variant.id}`,
+      category: "Martirii inițiale — șabloane de glas",
+      label: `Martirie inițială ${variant.label} — ${
+        noteLabelRo(variant.initialNote)}, șablon ${
+        variant.neanesTemplateId} (${variant.neanesMartyriaSign})`,
+      baseQ,
+      host: {
+        type: "modekey", note: variant.initialNote,
+        rootSign: variant.rootSign, scale: martyriaScaleFor(variant),
+        variant: variant.id, templateId: variant.neanesTemplateId,
+        martyriaSign: variant.neanesMartyriaSign, fthora,
+        content: variant.greek,
+      },
+      parts: [
+        part("base", baseQ),
+        part("root", variant.rootSign),
+        ...(fthora ? [part("fthora", fthora)] : []),
+      ],
+    });
+  }
+  // Martiriile mediane și finale ale fiecărui glas, cu rădăcina lui.
+  for (const variant of MODE_VARIANTS) {
+    for (const martyria of martyriaeForVariant(variant)) {
+      if (martyria.kind === "inițială") continue;
+      entries.push({
+        key: `martyria:${variant.id}:${martyria.kind}:${martyria.note}`,
+        category: "Martirii mediane / finale — pe glasuri",
+        label: `Martirie ${martyria.kind} ${noteLabelRo(martyria.note)}`
+          + ` — ${variant.label}`,
+        baseQ: `Martyria:${martyria.note}`,
+        host: {
+          type: "martyria", note: martyria.note,
+          rootSign: martyria.rootSign, scale: martyriaScaleFor(variant),
+        },
+        parts: [
+          part("base", `Martyria:${martyria.note}`),
+          part("root", martyria.rootSign),
+        ],
+      });
+    }
+  }
+  // Toate notele martiriei, ambele octave (jos / bază / înalt);
+  // rădăcina, fthora și tempo-ul se aleg din lista de părți.
+  for (const note of MARTYRIA_NOTES) {
+    const root = rootSignForScaleNote("Diatonic", note);
+    entries.push({
+      key: `martyria-note:${note}`,
+      category: "Martirii — toate notele, ambele octave",
+      label: `Martirie ${noteLabelRo(note)} (${NOTE_GREEK[note] ?? note})`,
+      baseQ: `Martyria:${note}`,
+      host: { type: "martyria", note, rootSign: root, scale: "Diatonic" },
+      parts: [part("base", `Martyria:${note}`), part("root", root)],
+    });
+  }
+  // Rădăcinile (semnele de glas) ca semne în sine, pe orice martirie.
+  for (const root of Object.keys(MARTYRIA_ROOT_GLYPH)) {
+    const carrierNote = root.endsWith("Low") ? "PaLow" : "Pa";
+    entries.push({
+      key: `root:${root}`,
+      category: "Martirii — rădăcini (semne de glas)",
+      label: `Rădăcină ${ROOT_SIGN_LABEL_RO[root] ?? root} (${root})`
+        + " — pe orice martirie",
+      baseQ: "*",
+      host: { type: "martyria", note: carrierNote, rootSign: root },
+      parts: [part("root", root)],
+    });
+  }
+  // Fthorele, inclusiv cele generale, ca semne în sine: reglarea
+  // prinde varianta exactă pe orice purtătoare (neumă sau martirie).
+  for (const option of FTHORA_OPTIONS) {
+    entries.push({
+      key: `fthora:${option.value}`,
+      category: "Fthore — simboluri de glas",
+      label: `${option.label} — pe orice purtătoare`,
+      baseQ: "*",
+      host: { type: "note", q: "Oligon" },
+      parts: [part("fthora", option.value)],
+    });
+  }
+  // Familia gorgon întreagă: gorgon/digorgon/trigorgon, punctate,
+  // Secondary, argon/hemiolion/diargon — fiecare cu glifa ei.
+  for (const option of GORGON_OPTIONS) {
+    const carrier = option.value === "Gorgon_Bottom" ? "Kentemata"
+      : isArgonGorgon(option.value) ? "OligonPlusKentemata" : "Oligon";
+    entries.push({
+      key: `gorgon:${option.value}`,
+      category: "Temporale — gorgon / argon",
+      label: `${gorgonLabel(option.value)} (${option.value})`
+        + " — pe orice purtătoare",
+      baseQ: "*",
+      host: { type: "note", q: carrier },
+      parts: [part("gorgon", option.value)],
+    });
+  }
+  // Semnele de timp: klasma sus/jos, apli, dipli, tripli, tetrapli,
+  // koronis.
+  for (const option of TIME_OPTIONS) {
+    const carrier = option.value === "Klasma_Top"
+      || option.value === "Koronis" ? "Oligon" : "Petasti";
+    entries.push({
+      key: `time:${option.value}`,
+      category: "Temporale — timp (klasma, apli…)",
+      label: `${option.label} (${option.value}) — pe orice purtătoare`,
+      baseQ: "*",
+      host: { type: "note", q: carrier },
+      parts: [part("time", option.value)],
+    });
+  }
+  // Agogi/tempo: deasupra martiriei și lateral, toate cele 16.
+  for (const option of [...TEMPO_ABOVE_OPTIONS, ...TEMPO_SIDE_OPTIONS]) {
+    entries.push({
+      key: `tempo:${option.value}`,
+      category: "Temporale — agogi / tempo",
+      label: `${option.label} (${option.value}) — pe orice martirie`,
+      baseQ: "*",
+      host: { type: "martyria", note: "Pa", rootSign: "Alpha" },
+      parts: [part("tempo", option.value)],
+    });
+  }
+  // Semnele de sine stătătoare: agogi și leima, cu căsuța lor.
+  for (const [content, symbol] of Object.entries(SYMBOL_GLYPH)) {
+    entries.push({
+      key: `symbol:${content}`,
+      category: "Temporale — agogi / tempo",
+      label: `${symbol.label} — semn de sine stătător`,
+      baseQ: `Symbol:${content}`,
+      host: { type: "symbol", content },
+      parts: [part("base", `Symbol:${content}`)],
+    });
+  }
+  return entries;
+}
+
+const BOARD_CATALOG = boardCatalog();
+const BOARD_CATEGORIES = [...new Set(BOARD_CATALOG.map((e) => e.category))];
 
 const PART_ADD: Array<{ target: OffsetTarget; label: string; value: string }> = [
   { target: "gorgon", label: "gorgon", value: "Gorgon_Top" },
@@ -62,19 +249,23 @@ const PART_ADD: Array<{ target: OffsetTarget; label: string; value: string }> = 
   { target: "vareia", label: "vareia", value: "Vareia" },
   { target: "stavros", label: "stavros", value: "Stavros" },
   { target: "breath", label: "respirație", value: "Breath" },
+  { target: "root", label: "rădăcina martiriei", value: "Alpha" },
+  { target: "tempo", label: "tempo / agogi", value: "QuickAbove" },
 ];
 
-function partGlyph(part: CompositionPart): string {
-  switch (part.target) {
-    case "gorgon": return gorgonGlyph(part.value);
-    case "time": return timeGlyph(part.value);
-    case "vocal": return vocalGlyph(part.value);
-    case "fthora": return fthoraGlyph(part.value);
-    case "accidental": return accidentalGlyph(part.value);
-    case "ison": return ISON_GLYPH[part.value] ?? "";
+function partGlyph(partValue: CompositionPart): string {
+  switch (partValue.target) {
+    case "gorgon": return gorgonGlyph(partValue.value);
+    case "time": return timeGlyph(partValue.value);
+    case "vocal": return vocalGlyph(partValue.value);
+    case "fthora": return fthoraGlyph(partValue.value);
+    case "accidental": return accidentalGlyph(partValue.value);
+    case "ison": return ISON_GLYPH[partValue.value] ?? "";
     case "vareia": return MODIFIER_GLYPH.vareia;
     case "stavros": return MODIFIER_GLYPH.stavros;
     case "breath": return MODIFIER_GLYPH.breath;
+    case "root": return MARTYRIA_ROOT_GLYPH[partValue.value] ?? "";
+    case "tempo": return tempoGlyph(partValue.value);
     default: return "";
   }
 }
@@ -87,14 +278,138 @@ function partOptions(target: OffsetTarget): Array<{ value: string; label: string
     case "fthora": return FTHORA_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
     case "accidental": return ACCIDENTAL_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
     case "ison": return Object.keys(ISON_GLYPH).map((note) => ({ value: note, label: `ison ${note}` }));
+    case "root": return Object.keys(MARTYRIA_ROOT_GLYPH).map((root) => ({
+      value: root, label: `${ROOT_SIGN_LABEL_RO[root] ?? root} (${root})`,
+    }));
+    case "tempo": return [...TEMPO_ABOVE_OPTIONS, ...TEMPO_SIDE_OPTIONS]
+      .map((o) => ({ value: o.value, label: o.label }));
     default: return [];
   }
 }
 
-function partLabel(part: CompositionPart): string {
-  const target = OFFSET_TARGETS.find((t) => t.key === part.target)?.label
-    ?? part.target;
-  return part.target === "base" ? target : `${target}${part.value ? ` ${part.value}` : ""}`;
+function partLabel(partValue: CompositionPart): string {
+  const target = OFFSET_TARGETS.find((t) => t.key === partValue.target)?.label
+    ?? partValue.target;
+  return partValue.target === "base"
+    ? target : `${target} ${partValue.value}`;
+}
+
+/** Glifele unei forme de pe planșă, parte cu parte pe ancorele
+ *  fontului — aceeași așezare ca în partitură. Purtătoarea unui
+ *  simbol reglat ca semn în sine ("*") e context palid, nu se
+ *  reglează ea; semnul reglat stă roșu și se trage pe ancora lui. */
+function GlyphStack({ composition, size, selectedPart, onPartPointerDown }: {
+  composition: SignComposition;
+  size: number;
+  selectedPart?: OffsetTarget | null;
+  onPartPointerDown?: (
+    event: PointerEvent, partValue: CompositionPart) => void;
+}) {
+  const el = compositionElement(composition);
+  const isMartyria = el.type === "martyria" || el.type === "modekey";
+  const rootGlyph = isMartyria
+    ? MARTYRIA_ROOT_GLYPH[normalizeRootSignName(el.rootSign) ?? "Alpha"]
+    : undefined;
+  const notePlace = el.type === "note" ? signPlacement(el) : null;
+  const martyriaPlace = isMartyria
+    ? martyriaPlacement(el.note, rootGlyph, el.fthora, el.tempo) : null;
+  const advanceEm = notePlace?.advanceEm ?? martyriaPlace?.advanceEm ?? 0.8;
+  const leftReserveEm = notePlace?.leftReserveEm
+    ?? martyriaPlace?.leftReserveEm ?? 0;
+  const baseGlyph = el.type === "note" ? GLYPH[el.q ?? ""] ?? "?"
+    : isMartyria ? MARTYRIA_GLYPH[el.note ?? "Pa"]?.note ?? "?"
+    : el.type === "symbol" ? SYMBOL_GLYPH[el.content ?? ""]?.glyph ?? "?"
+    : "?";
+  const basePart = composition.parts.find((p) => p.target === "base");
+  const carrierFaint = composition.baseQ === "*";
+  const anchorOf = (partValue: CompositionPart) => {
+    const target = partValue.target;
+    if (martyriaPlace) {
+      // Tempo lateral stă în stânga martiriei, ca în partitură.
+      if (target === "tempo" && !partValue.value.endsWith("Above")) {
+        return { xEm: -0.38, yEm: 0 };
+      }
+      return target === "root" ? martyriaPlace.root
+        : target === "fthora" ? martyriaPlace.fthora
+        : target === "tempo" ? martyriaPlace.tempo : undefined;
+    }
+    if (notePlace) {
+      return target === "gorgon" ? notePlace.gorgon
+        : target === "time" ? notePlace.time
+        : target === "fthora" ? notePlace.fthora
+        : target === "vocal" ? notePlace.vocal
+        : target === "accidental" ? notePlace.accidental
+        : target === "ison" ? notePlace.ison
+        : target === "vareia" ? { xEm: notePlace.vareiaXEm, yEm: 0 }
+        : target === "breath" ? { xEm: notePlace.breathXEm, yEm: 0 }
+        : target === "stavros" ? { xEm: notePlace.stavrosXEm, yEm: 0 }
+        : undefined;
+    }
+    return undefined;
+  };
+  const rubricTargets: OffsetTarget[] = [
+    "gorgon", "time", "fthora", "accidental", "ison", "root", "tempo",
+  ];
+  return (
+    <span aria-hidden className="absolute inset-0">
+      <span
+        className={`font-neanes absolute leading-none ${
+          isMartyria || el.type === "symbol"
+            ? "text-[var(--rubric)]" : "text-[var(--paper-ink)]"} ${
+          carrierFaint ? "opacity-30" : ""} ${
+          selectedPart === "base"
+            ? "rounded bg-[rgba(250,204,21,0.45)]" : ""}`}
+        style={{
+          fontSize: size,
+          left: `calc(50% - ${((advanceEm / 2 - leftReserveEm) * size).toFixed(1)}px)`,
+          top: "30%",
+          transform: `translateY(${(basePart?.offsetSteps ?? 0) * 2}px)`,
+          cursor: basePart && onPartPointerDown ? "grab" : undefined,
+          touchAction: "none",
+        }}
+        onPointerDown={basePart && onPartPointerDown
+          ? (event) => onPartPointerDown(event, basePart) : undefined}>
+        {baseGlyph}
+      </span>
+      {carrierFaint && isMartyria && rootGlyph && martyriaPlace && (
+        <span className="font-neanes absolute leading-none text-[var(--rubric)] opacity-30"
+          style={{
+            fontSize: size,
+            left: `calc(50% + ${((martyriaPlace.root.xEm - advanceEm / 2) * size).toFixed(1)}px)`,
+            top: `calc(30% - ${(martyriaPlace.root.yEm * size).toFixed(1)}px)`,
+            transform: "translateX(-50%)",
+          }}>
+          {rootGlyph}
+        </span>
+      )}
+      {composition.parts.filter((p) => p.target !== "base").map((partValue) => {
+        const anchor = anchorOf(partValue);
+        const partSelected = selectedPart === partValue.target;
+        return (
+          <span key={partValue.target}
+            title={`${partLabel(partValue)} — trage pe ancoră`}
+            onPointerDown={onPartPointerDown
+              ? (event) => onPartPointerDown(event, partValue) : undefined}
+            className={`font-neanes absolute leading-none ${
+              rubricTargets.includes(partValue.target)
+                ? "text-[var(--rubric)]" : "text-[var(--paper-ink)]"} ${
+              partSelected
+                ? "rounded bg-[rgba(250,204,21,0.5)] outline-2 outline-[#d9a400]"
+                : ""}`}
+            style={{
+              fontSize: size,
+              left: `calc(50% + ${(((anchor?.xEm ?? 0.5) - advanceEm / 2) * size).toFixed(1)}px)`,
+              top: `calc(30% - ${((anchor?.yEm ?? 0) * size).toFixed(1)}px + ${partValue.offsetSteps * 2}px)`,
+              transform: "translateX(-50%)",
+              cursor: onPartPointerDown ? "grab" : undefined,
+              touchAction: "none",
+            }}>
+            {partGlyph(partValue)}
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 export type SignBoardProps = {
@@ -155,17 +470,54 @@ export function SignBoard({ onClose, ...props }: SignBoardProps & {
 function BoardCanvas(props: SignBoardProps) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState(PALETTE[0]?.category ?? "");
+  const [category, setCategory] = useState(
+    BOARD_CATEGORIES.find((c) => c.startsWith("Martirii inițiale"))
+      ?? BOARD_CATEGORIES[0] ?? "");
   const [gapMm, setGapMm] = useState(() =>
     clampNeumeGapMm(props.pageSetup.neumeGapMm));
+  // Presetarea confirmată a unei părți exacte, dacă există: forma
+  // pusă pe planșă pornește de la reglarea salvată a variantei ei.
+  const presetSteps = (
+    baseQ: string, target: OffsetTarget, value: string,
+  ): number => {
+    const comboKey = offsetComboKey(
+      baseQ, target, value, sideForPart(target, value));
+    const preset = props.presets.find((candidate) =>
+      candidate.comboKey === comboKey
+      && (candidate.status === "confirmat"
+        || candidate.status === "corectat"));
+    return preset ? clampOffset(preset.offsetSteps) : 0;
+  };
+  const entryParts = (entry: BoardEntry): CompositionPart[] => {
+    const parts = entry.parts.map((partValue) => ({
+      ...partValue,
+      offsetSteps: presetSteps(entry.baseQ, partValue.target, partValue.value),
+    }));
+    // Părțile salvate anterior pe aceeași gazdă (ex. gorgonul pe
+    // oligon) revin pe planșă odată cu forma.
+    for (const preset of props.presets) {
+      if (preset.baseQ !== entry.baseQ
+        || (preset.status !== "confirmat" && preset.status !== "corectat")) {
+        continue;
+      }
+      const target = preset.signKind as OffsetTarget;
+      if (parts.some((partValue) => partValue.target === target
+        && partValue.value === preset.signValue)) continue;
+      if (parts.some((partValue) => partValue.target === target)) continue;
+      parts.push({
+        target, value: preset.signValue, side: preset.side,
+        offsetSteps: clampOffset(preset.offsetSteps),
+      });
+    }
+    return parts;
+  };
   const [tokens, setTokens] = useState<Token[]>(() => {
-    const first = compositionFromPresets("Oligon", props.presets, gapMm);
+    const first = BOARD_CATALOG.find(
+      (entry) => entry.key === "modekey:glas2-soft")
+      ?? BOARD_CATALOG[0]!;
     return [{
-      id: nextTokenId(), baseQ: "Oligon", x: 8, y: 10,
-      parts: first.parts.length > 0 ? first.parts : [
-        { target: "base", value: "Oligon", side: "automat", offsetSteps: 0 },
-        { target: "gorgon", value: "Gorgon_Top", side: "sus", offsetSteps: 0 },
-      ],
+      id: nextTokenId(), baseQ: first.baseQ, label: first.label,
+      host: first.host, x: 8, y: 10, parts: entryParts(first),
     }];
   });
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -187,7 +539,10 @@ function BoardCanvas(props: SignBoardProps) {
 
   const selected = tokens.find((t) => t.id === selectedId) ?? null;
   const composition: SignComposition | null = selected
-    ? { baseQ: selected.baseQ, parts: selected.parts, gapMm } : null;
+    ? {
+        baseQ: selected.baseQ, label: selected.label, host: selected.host,
+        parts: selected.parts, gapMm,
+      } : null;
   const warnings = useMemo(
     () => (composition ? compositionWarnings(composition) : []),
     [composition]);
@@ -208,23 +563,19 @@ function BoardCanvas(props: SignBoardProps) {
     setMessage("Anulat. Planșa a revenit la rânduirea de dinainte.");
   };
 
-  const addToken = (baseQ: string) => {
+  const addToken = (entry: BoardEntry) => {
     snapshot();
-    const preset = compositionFromPresets(baseQ, props.presets, gapMm);
-    const parts = preset.parts.some((p) => p.target === "base")
-      ? preset.parts
-      : [{ target: "base" as OffsetTarget, value: baseQ, side: "automat", offsetSteps: 0 },
-         ...preset.parts];
     const slot = tokens.length % 6;
     const token: Token = {
-      id: nextTokenId(), baseQ,
+      id: nextTokenId(), baseQ: entry.baseQ, label: entry.label,
+      host: entry.host,
       x: 6 + slot * 15, y: 8 + Math.floor(tokens.length / 6) * 34,
-      parts,
+      parts: entryParts(entry),
     };
     setTokens((prev) => [...prev, token]);
     setSelectedId(token.id);
     setSelectedPart(null);
-    setMessage(`${neumeName(baseQ)} e pe planșă${preset.parts.length ? " cu compunerea prestabilită salvată" : ""}. Atinge forma și trage-o liber.`);
+    setMessage(`${entry.label} e pe planșă. Atinge forma și trage-o liber; partea roșie se trage pe ancora ei.`);
   };
 
   const updateToken = (id: string, patch: Partial<Token>) => {
@@ -233,9 +584,9 @@ function BoardCanvas(props: SignBoardProps) {
   const updatePart = (token: Token, target: OffsetTarget,
     patch: Partial<CompositionPart>) => {
     updateToken(token.id, {
-      parts: token.parts.map((p) => {
-        if (p.target !== target) return p;
-        const next = { ...p, ...patch };
+      parts: token.parts.map((partValue) => {
+        if (partValue.target !== target) return partValue;
+        const next = { ...partValue, ...patch };
         next.side = sideForPart(next.target, next.value);
         next.offsetSteps = clampOffset(next.offsetSteps);
         return next;
@@ -255,16 +606,16 @@ function BoardCanvas(props: SignBoardProps) {
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   };
   const onPartPointerDown = (event: PointerEvent, token: Token,
-    part: CompositionPart) => {
+    partValue: CompositionPart) => {
     event.preventDefault();
     event.stopPropagation();
     setSelectedId(token.id);
-    setSelectedPart(part.target);
+    setSelectedPart(partValue.target);
     dragRef.current = {
-      kind: "part", tokenId: token.id, target: part.target,
+      kind: "part", tokenId: token.id, target: partValue.target,
       startX: event.clientX, startY: event.clientY,
       origX: token.x, origY: token.y,
-      origSteps: part.offsetSteps, snapshotTaken: false,
+      origSteps: partValue.offsetSteps, snapshotTaken: false,
     };
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   };
@@ -298,7 +649,7 @@ function BoardCanvas(props: SignBoardProps) {
       const token = tokens.find((t) => t.id === drag.tokenId);
       if (token) {
         setMessage(drag.kind === "token"
-          ? `${neumeName(token.baseQ)} rânduit liber pe planșă. Salvează compunerea ca să devină presetare și exemplu de antrenare.`
+          ? `${token.label} rânduit liber pe planșă. Salvează compunerea ca să devină presetare și exemplu de antrenare.`
           : `Partea selectată e așezată de tine pe ancoră. Salvează compunerea ca antrenare.`);
       }
     }
@@ -309,13 +660,13 @@ function BoardCanvas(props: SignBoardProps) {
       if (!composition || !selected) throw new Error("Alege o formă de pe planșă.");
       const result = await api.saveSignComposition({
         baseQ: composition.baseQ,
-        baseLabel: neumeName(composition.baseQ),
+        baseLabel: selected.label,
         gapMm: composition.gapMm,
         parts: composition.parts,
         boardJson: JSON.stringify({
           tokens: tokens.map((t) => ({
-            baseQ: t.baseQ, x: Math.round(t.x), y: Math.round(t.y),
-            parts: t.parts,
+            baseQ: t.baseQ, label: t.label, host: t.host,
+            x: Math.round(t.x), y: Math.round(t.y), parts: t.parts,
           })),
           selectedBaseQ: selected.baseQ,
         }),
@@ -343,15 +694,29 @@ function BoardCanvas(props: SignBoardProps) {
   });
 
   const signs = useMemo(() => {
-    const plain = search.trim().toLowerCase();
+    const plain = search.trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (plain) {
-      return PALETTE.flatMap((group) => group.items)
-        .filter((item) => item.label.toLowerCase().includes(plain)
-          || item.q.toLowerCase().includes(plain));
+      return BOARD_CATALOG.filter((entry) => {
+        const haystack = `${entry.label} ${entry.category} ${entry.baseQ} ${
+          entry.parts.map((p) => p.value).join(" ")}`
+          .toLowerCase().normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+        return plain.split(/\s+/).every((word) => haystack.includes(word));
+      });
     }
-    return PALETTE.find((group) => group.category === category)?.items ?? [];
+    return BOARD_CATALOG.filter((entry) => entry.category === category);
   }, [search, category]);
-  const modifiers = MODIFIER_PALETTE.flatMap((group) => group.items);
+  const catalogCounts = useMemo(() => {
+    const count = (prefix: string) => BOARD_CATALOG
+      .filter((entry) => entry.key.startsWith(prefix)).length;
+    return {
+      initial: count("modekey:"), medianFinal: count("martyria:"),
+      notes: count("martyria-note:"), roots: count("root:"),
+      fthore: count("fthora:"), gorgon: count("gorgon:"),
+      time: count("time:"), tempo: count("tempo:") + count("symbol:"),
+    };
+  }, []);
 
   return (
     <div className="flex flex-col gap-2 p-3 font-ui text-sm">
@@ -360,21 +725,33 @@ function BoardCanvas(props: SignBoardProps) {
         (mouse sau deget). Părțile compuse se selectează la fel și se
         trag pe ancora lor. Fără butoane de direcție: așezarea aleasă
         de tine se salvează ca presetare și exemplu de antrenare.
+        Martiriile, fthorele și semnele temporale se reglează la fel
+        ca sistemele bazice; simbolul reglat ca semn în sine prinde
+        varianta lui exactă pe orice purtătoare.
+      </p>
+      <p className="text-[11px] leading-snug text-[var(--dim)]" role="status">
+        Catalogul planșei: {catalogCounts.initial} martirii inițiale
+        cu șablon, {catalogCounts.medianFinal} mediane/finale pe
+        glasuri, {catalogCounts.notes} note de martirie (ambele
+        octave), {catalogCounts.roots} rădăcini, {catalogCounts.fthore}{" "}
+        fthore (inclusiv generale), {catalogCounts.gorgon} gorgon/argon,{" "}
+        {catalogCounts.time} semne de timp, {catalogCounts.tempo}{" "}
+        agogi/tempo și semne de sine stătătoare.
       </p>
 
       <div className="flex flex-wrap items-center gap-1.5">
         <label className="flex min-w-40 flex-1 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2">
           <Search size={14} aria-hidden />
           <input value={search} onChange={(e) => setSearch(e.target.value)}
-            aria-label="Caută semnul pe planșă" placeholder="Caută semnul…"
+            aria-label="Caută semnul pe planșă" placeholder="Caută: martirie Di, digorgon punct, fthora moale, agogi…"
             className="min-h-0 w-full bg-transparent py-1.5 text-sm outline-none" />
         </label>
         <select value={category} aria-label="Categoria de semne"
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-sm">
-          {PALETTE.map((group) => (
-            <option key={group.category} value={group.category}>
-              {group.category}
+          className="max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5 text-sm">
+          {BOARD_CATEGORIES.map((group) => (
+            <option key={group} value={group}>
+              {group}
             </option>
           ))}
         </select>
@@ -386,17 +763,20 @@ function BoardCanvas(props: SignBoardProps) {
       </div>
 
       <div aria-label="Semne de pus pe planșă"
-        className="flex max-h-28 flex-wrap gap-1 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-1.5">
-        {signs.map((item) => (
-          <button key={item.q} type="button" onClick={() => addToken(item.q)}
-            aria-label={`Pune pe planșă: ${item.label}`}
-            title={item.label}
-            className="flex min-w-11 flex-col items-center rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-0.5 text-[var(--paper-ink)]">
-            <span className="font-neanes text-[26px] leading-none" aria-hidden>
-              {GLYPH[item.q] ?? "?"}
+        className="flex max-h-32 flex-wrap gap-1 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-1.5">
+        {signs.map((entry) => (
+          <button key={entry.key} type="button" onClick={() => addToken(entry)}
+            aria-label={`Pune pe planșă: ${entry.label}`}
+            title={entry.label}
+            className="flex w-[76px] flex-col items-center rounded-md border border-[var(--border)] bg-[var(--paper)] px-1 py-0.5 text-[var(--paper-ink)]">
+            <span className="relative block h-11 w-full" aria-hidden>
+              <GlyphStack size={26} composition={{
+                baseQ: entry.baseQ, label: entry.label, host: entry.host,
+                parts: entry.parts, gapMm,
+              }} />
             </span>
-            <span className="max-w-16 truncate text-[9px] leading-tight">
-              {item.label}
+            <span className="line-clamp-2 min-h-6 text-center text-[9px] leading-tight">
+              {entry.label}
             </span>
           </button>
         ))}
@@ -406,11 +786,6 @@ function BoardCanvas(props: SignBoardProps) {
           </p>
         )}
       </div>
-      <p className="text-[11px] leading-snug text-[var(--dim)]">
-        Semne ajutătoare antrenabile pe forma selectată:{" "}
-        {modifiers.slice(0, 6).map((m) => m.label.split(" (")[0]).join(", ")}…
-        se adaugă din lista de părți de sub planșă.
-      </p>
 
       <div ref={boardRef}
         aria-label="Suprafața planșei: trage formele liber"
@@ -424,63 +799,26 @@ function BoardCanvas(props: SignBoardProps) {
           backgroundSize: "34px 34px",
         }}>
         {tokens.map((token) => {
-          const el = compositionElement({
-            baseQ: token.baseQ, parts: token.parts, gapMm,
-          });
-          const place = signPlacement(el);
           const isSelected = token.id === selectedId;
           return (
             <div key={token.id}
               role="button" tabIndex={0}
-              aria-label={`Forma ${neumeName(token.baseQ)}${isSelected ? ", selectată" : ""}. Trage liber pe planșă.`}
+              aria-label={`Forma ${token.label}${isSelected ? ", selectată" : ""}. Trage liber pe planșă.`}
               aria-pressed={isSelected}
               onPointerDown={(event) => onTokenPointerDown(event, token)}
               onClick={() => { setSelectedId(token.id); setSelectedPart(null); }}
-              className={`absolute h-24 w-24 cursor-grab touch-none select-none rounded-lg ${isSelected ? "outline-2 outline-[var(--gold)] bg-[rgba(250,204,21,0.14)]" : "outline-1 outline-transparent"}`}
+              className={`absolute h-28 w-28 cursor-grab touch-none select-none rounded-lg ${isSelected ? "outline-2 outline-[var(--gold)] bg-[rgba(250,204,21,0.14)]" : "outline-1 outline-transparent"}`}
               style={{ left: `${token.x}%`, top: `${token.y}%` }}>
-              <span aria-hidden
-                className={`font-neanes absolute top-[30%] text-[42px] leading-none text-[var(--paper-ink)] ${isSelected && selectedPart === "base" ? "rounded bg-[rgba(250,204,21,0.45)]" : ""}`}
-                style={{
-                  left: `calc(50% - ${((place.advanceEm / 2 - place.leftReserveEm) * 42).toFixed(1)}px)`,
-                  transform: `translateY(${(token.parts.find((p) => p.target === "base")?.offsetSteps ?? 0) * 2}px)`,
+              <GlyphStack size={42}
+                composition={{
+                  baseQ: token.baseQ, label: token.label, host: token.host,
+                  parts: token.parts, gapMm,
                 }}
-                onPointerDown={(event) => {
-                  const base = token.parts.find((p) => p.target === "base")
-                    ?? { target: "base" as OffsetTarget, value: token.baseQ, side: "automat", offsetSteps: 0 };
-                  onPartPointerDown(event, token, base);
-                }}>
-                {GLYPH[token.baseQ] ?? "?"}
-              </span>
-              {token.parts.filter((p) => p.target !== "base").map((part) => {
-                const anchor = part.target === "gorgon" ? place.gorgon
-                  : part.target === "time" ? place.time
-                  : part.target === "fthora" ? place.fthora
-                  : part.target === "vocal" ? place.vocal
-                  : part.target === "accidental" ? place.accidental
-                  : part.target === "ison" ? place.ison
-                  : part.target === "vareia" ? { xEm: place.vareiaXEm, yEm: 0 }
-                  : part.target === "breath" ? { xEm: place.breathXEm, yEm: 0 }
-                  : { xEm: place.stavrosXEm, yEm: 0 };
-                const rubric = part.target === "gorgon"
-                  || part.target === "fthora" || part.target === "accidental";
-                const partSelected = isSelected && selectedPart === part.target;
-                return (
-                  <span key={part.target} aria-hidden
-                    title={`${partLabel(part)} — trage pe ancoră`}
-                    onPointerDown={(event) =>
-                      onPartPointerDown(event, token, part)}
-                    className={`font-neanes absolute cursor-grab touch-none text-[42px] leading-none ${rubric ? "text-[var(--rubric)]" : "text-[var(--paper-ink)]"} ${partSelected ? "rounded bg-[rgba(250,204,21,0.5)] outline-2 outline-[#d9a400]" : ""}`}
-                    style={{
-                      left: `calc(50% + ${(((anchor?.xEm ?? 0.5) - place.advanceEm / 2 ) * 42).toFixed(1)}px)`,
-                      top: `calc(30% - ${((anchor?.yEm ?? 0) * 42).toFixed(1)}px + ${part.offsetSteps * 2}px)`,
-                      transform: "translateX(-50%)",
-                    }}>
-                    {partGlyph(part)}
-                  </span>
-                );
-              })}
-              <span className="absolute inset-x-0 bottom-0 truncate text-center text-[10px] font-medium text-neutral-600">
-                {neumeName(token.baseQ)}
+                selectedPart={isSelected ? selectedPart : null}
+                onPartPointerDown={(event, partValue) =>
+                  onPartPointerDown(event, token, partValue)} />
+              <span className="absolute inset-x-0 bottom-0 line-clamp-2 px-0.5 text-center text-[10px] font-medium leading-tight text-neutral-600">
+                {token.label}
               </span>
             </div>
           );
@@ -493,12 +831,12 @@ function BoardCanvas(props: SignBoardProps) {
       </div>
 
       {selected && composition ? (
-        <section aria-label={`Compunerea formei selectate: ${neumeName(selected.baseQ)}`}
+        <section aria-label={`Compunerea formei selectate: ${selected.label}`}
           className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-sm font-bold">
-              {neumeName(selected.baseQ)}
-              <span className="ml-1 text-xs font-normal text-[var(--dim)]">
+            <p className="min-w-0 text-sm font-bold">
+              {selected.label}
+              <span className="ml-1 block text-xs font-normal text-[var(--dim)]">
                 {compositionLabel(composition)}
               </span>
             </p>
@@ -531,39 +869,66 @@ function BoardCanvas(props: SignBoardProps) {
 
           <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">
             Selectează partea cu mouse-ul/degetul, apoi trage-o pe
-            planșă pe ancora ei. Valoarea semnului se alege din listă;
-            așezarea rămâne a ta.
+            planșă pe ancora ei. Valoarea semnului se alege din listă
+            (fiecare variantă cu glifa ei; reglarea salvată a variantei
+            se încarcă singură); așezarea rămâne a ta.
+            {selected.baseQ === "*"
+              ? " Purtătoarea palidă e doar context: presetarea prinde varianta exactă pe orice purtătoare."
+              : ""}
           </p>
           <div className="mt-1.5 flex flex-col gap-1">
-            {selected.parts.map((part) => {
-              const options = partOptions(part.target);
-              const blocked = part.target !== "base"
-                && part.target !== "ison" && part.target !== "vareia"
-                && part.target !== "stavros" && part.target !== "breath"
-                ? modifierBlockReason(selected.baseQ, part.target, part.value)
+            {selected.parts.map((partValue) => {
+              const options = partOptions(partValue.target);
+              const blocked = selected.host?.type === "note"
+                && partValue.target !== "base"
+                && partValue.target !== "ison"
+                && partValue.target !== "vareia"
+                && partValue.target !== "stavros"
+                && partValue.target !== "breath"
+                ? modifierBlockReason(
+                    selected.host.q, partValue.target, partValue.value)
                 : null;
               return (
-                <div key={part.target}
-                  className={`flex flex-wrap items-center gap-1.5 rounded-lg border px-2 py-1 ${selectedPart === part.target ? "border-[#d9a400] bg-[#fff7cc] text-[#5c4300]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+                <div key={partValue.target}
+                  className={`flex flex-wrap items-center gap-1.5 rounded-lg border px-2 py-1 ${selectedPart === partValue.target ? "border-[#d9a400] bg-[#fff7cc] text-[#5c4300]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
                   <button type="button"
-                    aria-pressed={selectedPart === part.target}
-                    aria-label={`Selectează partea: ${partLabel(part)}`}
-                    onClick={() => setSelectedPart(part.target)}
+                    aria-pressed={selectedPart === partValue.target}
+                    aria-label={`Selectează partea: ${partLabel(partValue)}`}
+                    onClick={() => setSelectedPart(partValue.target)}
                     className="flex items-center gap-1.5 text-left text-xs font-semibold">
                     <span className="font-neanes text-[24px] leading-none" aria-hidden>
-                      {part.target === "base"
-                        ? GLYPH[selected.baseQ] ?? "?" : partGlyph(part)}
+                      {partValue.target === "base"
+                        ? partGlyph({ ...partValue, target: "base" })
+                          || (selected.host?.type === "note"
+                            ? GLYPH[selected.host.q ?? ""] ?? "?"
+                            : selected.host?.type === "symbol"
+                              ? SYMBOL_GLYPH[selected.host.content ?? ""]?.glyph ?? "?"
+                              : MARTYRIA_GLYPH[selected.host?.note ?? "Pa"]?.note ?? "?")
+                        : partGlyph(partValue)}
                     </span>
-                    {partLabel(part)} · {part.side} ·{" "}
-                    {part.offsetSteps > 0 ? "+" : ""}{part.offsetSteps} trepte
+                    {partLabel(partValue)} · {partValue.side} ·{" "}
+                    {partValue.offsetSteps > 0 ? "+" : ""}{partValue.offsetSteps} trepte
                   </button>
                   {options.length > 0 && (
-                    <select value={part.value}
-                      aria-label={`Valoarea părții ${partLabel(part)}`}
+                    <select value={partValue.value}
+                      aria-label={`Valoarea părții ${partLabel(partValue)}`}
                       onChange={(e) => {
                         snapshot();
-                        updatePart(selected, part.target,
-                          { value: e.target.value });
+                        const value = e.target.value;
+                        updatePart(selected, partValue.target, {
+                          value,
+                          // Varianta nouă pornește de la reglarea ei
+                          // salvată (0 = poziția automată), nu o
+                          // moștenește pe a variantei anterioare.
+                          offsetSteps: presetSteps(
+                            selected.baseQ, partValue.target, value),
+                        });
+                        if (partValue.target === "root"
+                          && selected.host) {
+                          updateToken(selected.id, {
+                            host: { ...selected.host, rootSign: value },
+                          });
+                        }
                       }}
                       className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-xs">
                       {options.map((option) => (
@@ -571,16 +936,22 @@ function BoardCanvas(props: SignBoardProps) {
                           {option.label}
                         </option>
                       ))}
+                      {!options.some((o) => o.value === partValue.value) && (
+                        <option value={partValue.value}>
+                          {partValue.value} (valoare din fișier)
+                        </option>
+                      )}
                     </select>
                   )}
-                  {part.target !== "base" && (
+                  {partValue.target !== "base"
+                    && selected.baseQ !== "*" && (
                     <button type="button"
-                      aria-label={`Scoate partea ${partLabel(part)} din compunere`}
+                      aria-label={`Scoate partea ${partLabel(partValue)} din compunere`}
                       onClick={() => {
                         snapshot();
                         updateToken(selected.id, {
                           parts: selected.parts.filter(
-                            (p) => p.target !== part.target),
+                            (p) => p.target !== partValue.target),
                         });
                         setSelectedPart(null);
                       }}
@@ -600,7 +971,14 @@ function BoardCanvas(props: SignBoardProps) {
 
           <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Adaugă parte în compunere">
             {PART_ADD.filter((add) =>
-              !selected.parts.some((p) => p.target === add.target))
+              !selected.parts.some((p) => p.target === add.target)
+              && (selected.host?.type === "martyria"
+                || selected.host?.type === "modekey"
+                ? ["root", "fthora", "tempo"].includes(add.target)
+                : selected.host?.type === "note"
+                  && selected.baseQ !== "*"
+                  ? !["root", "tempo"].includes(add.target)
+                  : false))
               .map((add) => (
                 <button key={add.target} type="button"
                   aria-label={`Adaugă ${add.label} în compunere`}
@@ -610,7 +988,8 @@ function BoardCanvas(props: SignBoardProps) {
                       parts: [...selected.parts, {
                         target: add.target, value: add.value,
                         side: sideForPart(add.target, add.value),
-                        offsetSteps: 0,
+                        offsetSteps: presetSteps(
+                          selected.baseQ, add.target, add.value),
                       }],
                     });
                     setSelectedPart(add.target);

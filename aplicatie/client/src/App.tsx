@@ -60,7 +60,7 @@ import {
   accidentalGlyph, isRestNeume,
   clampOffset, cycleGorgon, cycleKlasma, defaultGorgon, elementsToByzx, fthoraGlyph,
   klasmaPlacement,
-  elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
+  elementBaseKey, elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
   migrateLegacyQIdentity, Q_IDENTITY_VERSION,
   offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
@@ -284,8 +284,7 @@ function presetDescriptorFor(
   el: ScoreElement, target: OffsetTarget,
 ): PresetDescriptor {
   const signValue = offsetSignValue(el, target);
-  const baseQ = el.type === "martyria"
-    ? `Martyria:${el.note ?? "Pa"}` : (el.q ?? el.type);
+  const baseQ = elementBaseKey(el);
   return {
     baseQ, signKind: target, signValue,
     side: offsetSide(target, signValue),
@@ -515,8 +514,7 @@ function diffElements(
         const signValue = offsetSignValue(nextEl, target) ||
           offsetSignValue(prevEl, target);
         const side = offsetSide(target, signValue);
-        const baseQ = nextEl.type === "martyria"
-          ? `Martyria:${nextEl.note ?? "Pa"}` : (nextEl.q ?? nextEl.type);
+        const baseQ = elementBaseKey(nextEl);
         const targetLabel = OFFSET_TARGETS.find((t) => t.key === target)?.label ?? target;
         push({
           kind: "reglaj_vertical",
@@ -539,9 +537,16 @@ function diffElements(
 }
 
 function descriptorLabel(descriptor: PresetDescriptor): string {
-  const base = descriptor.baseQ.startsWith("Martyria:")
-    ? `martirie ${descriptor.baseQ.slice("Martyria:".length)}`
-    : neumeName(descriptor.baseQ);
+  const base = descriptor.baseQ === "*"
+    ? "simbolul reglat ca semn în sine (pe orice purtătoare)"
+    : descriptor.baseQ.startsWith("Martyria:")
+      ? `martirie ${noteLabelRo(descriptor.baseQ.slice("Martyria:".length))}`
+      : descriptor.baseQ.startsWith("ModeKey:")
+        ? `martirie inițială (șablon ${descriptor.baseQ.split(":")[1] ?? ""})`
+        : descriptor.baseQ.startsWith("Symbol:")
+          ? (SYMBOL_GLYPH[descriptor.baseQ.slice("Symbol:".length)]?.label
+            ?? descriptor.baseQ.slice("Symbol:".length))
+          : neumeName(descriptor.baseQ);
   const targetLabel = OFFSET_TARGETS.find(
     (t) => t.key === descriptor.signKind)?.label ?? descriptor.signKind;
   return descriptor.signKind === "base"
@@ -1073,12 +1078,21 @@ function Editor({ state, docData, onSelectDocument }: {
   ): PlacementPreset | undefined => {
     const signValue = offsetSignValue(el, target);
     if (target !== "base" && !signValue) return undefined;
-    const baseQ = el.type === "martyria"
-      ? `Martyria:${el.note ?? "Pa"}` : (el.q ?? el.type);
+    const side = offsetSide(target, signValue);
     const comboKey = offsetComboKey(
-      baseQ, target, signValue, offsetSide(target, signValue));
-    if (onlyConfirmed) return confirmedPresets.get(comboKey);
-    return state.placementPresets.find((preset) => preset.comboKey === comboKey);
+      elementBaseKey(el), target, signValue, side);
+    // Presetarea exactă a purtătoarei câștigă; altfel, presetarea
+    // simbolului reglat ca semn în sine pe Planșă ("*") — aceeași
+    // variantă exactă, pe orice purtătoare.
+    const signComboKey = target === "base" ? comboKey
+      : offsetComboKey("*", target, signValue, side);
+    if (onlyConfirmed) {
+      return confirmedPresets.get(comboKey)
+        ?? confirmedPresets.get(signComboKey);
+    }
+    return state.placementPresets.find((preset) => preset.comboKey === comboKey)
+      ?? state.placementPresets.find(
+        (preset) => preset.comboKey === signComboKey);
   };
   const withConfirmedPresets = (
     el: ScoreElement,
@@ -2829,13 +2843,15 @@ function Editor({ state, docData, onSelectDocument }: {
     const result = applyCompositionToElements(elements, composition);
     const gapChanged = pageSetup.neumeGapMm !== composition.gapMm;
     if (result.changed === 0 && !gapChanged) {
-      return `Compunerea e deja aplicată pe cele ${result.matched} neume de acest tip; nimic de schimbat.`;
+      return result.matched === 0
+        ? `Compunerea e salvată ca presetare; în partitura aceasta nu există încă nicio apariție a variantei exacte, deci nimic de reașezat acum. La scrierea ei, presetarea se aplică singură.`
+        : `Compunerea e deja aplicată pe cele ${result.matched} apariții ale variantei exacte; nimic de schimbat.`;
     }
     updateElements(result.elements, {
       explicit: [{
         clientEventId: uid("learn"),
         kind: "plansa_aplicata_diez",
-        summary: `Compunere de pe planșa Diez aplicată întregii partituri: ${compositionLabel(composition)} — ${result.changed} din ${result.matched} neume reașezate`,
+        summary: `Compunere de pe planșa Diez aplicată întregii partituri: ${compositionLabel(composition)} — ${result.changed} din ${result.matched} apariții reașezate`,
         detailJson: JSON.stringify({ composition, changed: result.changed, matched: result.matched }),
         selectionLabel,
       }],
@@ -2843,7 +2859,7 @@ function Editor({ state, docData, onSelectDocument }: {
         ? { ...pageSetup, neumeGapMm: composition.gapMm, gapChosen: true }
         : undefined,
     });
-    return `Aplicat întregii partituri: ${result.changed} din ${result.matched} neume reașezate după compunerea ta${gapChanged ? `, spațierea la ${formatGapMm(composition.gapMm)} mm` : ""}. Undo anulează.`;
+    return `Aplicat întregii partituri: ${result.changed} din ${result.matched} apariții ale variantei exacte reașezate după compunerea ta${gapChanged ? `, spațierea la ${formatGapMm(composition.gapMm)} mm` : ""}. Undo anulează.`;
   };
   const applyDiezFixesConfirmed = (ruleIds: string[]): string => {
     const result = applyDiezFixes(elements, pageSetup, ruleIds);
@@ -6383,7 +6399,8 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
         <span className="inline-flex items-center justify-center gap-2">
           <MartyriaGlyph note={el.note ?? "Pa"}
             rootSign={el.rootSign ?? "Alpha"}
-            size="var(--neume-size, 34px)" fthora={el.fthora} />
+            size="var(--neume-size, 34px)" fthora={el.fthora}
+            offsets={el.offsets} />
           <span className="font-greek font-bold text-[var(--rubric)]" style={{ fontSize: "max(12px, min(19px, 2.5cqw))" }}>{el.content ?? "Ἦχος — Πα"}</span>
         </span>
       </button>
@@ -6432,7 +6449,11 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
         style={cellWidthStyle(el)}
         className={`note-cell narrow${boxed} ${selected ? "selected" : ""}`}>
         {flagMark}
-        <span className="font-neanes" style={{ fontSize: "var(--neume-size, 34px)" }}>
+        <span className="font-neanes" style={{
+          fontSize: "var(--neume-size, 34px)",
+          display: "inline-block",
+          transform: offsetTransform(el.offsets?.base),
+        }}>
           {symbol?.glyph ?? "?"}
         </span>
         <span style={{ minHeight: "calc(var(--lyrics-size, 16px) * 1.25)" }} />
@@ -6495,7 +6516,11 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           }}>
           {el.tempoLeft && tempoGlyph(el.tempoLeft) && (
             <span className="font-neanes text-[var(--rubric)]" aria-hidden
-              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              style={{
+                fontSize: "var(--neume-size, 34px)",
+                display: "inline-block",
+                transform: offsetTransform(el.offsets?.tempo),
+              }}>
               {tempoGlyph(el.tempoLeft)}
             </span>
           )}
@@ -6509,16 +6534,16 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
             <span className="neume-stack font-neanes text-[var(--rubric)]"
               style={{ fontSize: "var(--neume-size, 34px)" }}>
               {glyph?.note}
-              <span className="neume-overlay" style={markStyle(place.root)} aria-hidden>
+              <span className="neume-overlay" style={markStyle(place.root, el.offsets?.root)} aria-hidden>
                 {rootGlyph}
               </span>
               {el.fthora && place.fthora && (
-                <span className="neume-overlay" style={markStyle(place.fthora)} aria-hidden>
+                <span className="neume-overlay" style={markStyle(place.fthora, el.offsets?.fthora)} aria-hidden>
                   {fthoraGlyph(el.fthora)}
                 </span>
               )}
               {el.tempo && place.tempo && (
-                <span className="neume-overlay" style={markStyle(place.tempo)} aria-hidden>
+                <span className="neume-overlay" style={markStyle(place.tempo, el.offsets?.tempo)} aria-hidden>
                   {tempoGlyph(el.tempo)}
                 </span>
               )}
@@ -6531,7 +6556,11 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           )}
           {el.tempoRight && tempoGlyph(el.tempoRight) && (
             <span className="font-neanes text-[var(--rubric)]" aria-hidden
-              style={{ fontSize: "var(--neume-size, 34px)" }}>
+              style={{
+                fontSize: "var(--neume-size, 34px)",
+                display: "inline-block",
+                transform: offsetTransform(el.offsets?.tempo),
+              }}>
               {tempoGlyph(el.tempoRight)}
             </span>
           )}

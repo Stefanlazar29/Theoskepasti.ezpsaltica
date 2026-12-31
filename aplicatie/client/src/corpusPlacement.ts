@@ -20,7 +20,8 @@
 import {
   NEUME_GAP_STANDARD_MM, formatGapMm,
   canonicalizeElement, cleanOffsets, modifierBlockReason, neumeName,
-  normalizeNoteModifiers, offsetComboKey, offsetSide, offsetSignValue,
+  elementBaseKey, normalizeNoteModifiers, offsetComboKey, offsetSide,
+  offsetSignValue,
   presentOffsetTargets, repositionElement,
   type OffsetTarget, type ScoreElement,
 } from "./neumes";
@@ -215,11 +216,14 @@ export function placeAccordingToCorpus(
     for (const target of presentOffsetTargets(el)) {
       const signValue = offsetSignValue(el, target);
       if (target !== "base" && !signValue) continue;
-      const baseQ = el.type === "martyria"
-        ? `Martyria:${el.note ?? "Pa"}` : (el.q ?? el.type);
+      const side = offsetSide(target, signValue);
       const comboKey = offsetComboKey(
-        baseQ, target, signValue, offsetSide(target, signValue));
-      const preset = confirmed.get(comboKey);
+        elementBaseKey(el), target, signValue, side);
+      // Presetarea exactă a purtătoarei, altfel cea a simbolului
+      // reglat ca semn în sine pe Planșă ("*").
+      const preset = confirmed.get(comboKey)
+        ?? (target === "base" ? undefined
+          : confirmed.get(offsetComboKey("*", target, signValue, side)));
       if (!preset) continue;
       const current = offsets[target as OffsetTarget] ?? 0;
       if (current === preset.offsetSteps) continue;

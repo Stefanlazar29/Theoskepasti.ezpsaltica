@@ -21,9 +21,12 @@ import {
 } from "./modes";
 import { FIGURINES, figurineById, type Figurine } from "./figurines";
 
-export function MartyriaGlyph({ note, rootSign, size = 30, fthora }: {
+export function MartyriaGlyph({ note, rootSign, size = 30, fthora, offsets }: {
   note: string; rootSign: string; size?: number | string;
   fthora?: string;
+  /** Reglajul fin de pe Planșa Diez, pe părți: baza mișcă grupul,
+   *  rădăcina și fthora se deplasează pe ancora lor. */
+  offsets?: Partial<Record<"base" | "root" | "fthora", number>>;
 }) {
   // Nota e baza, cu octavă; rădăcina stă pe ancora fontului
   // (dedesubt, la nota joasă deasupra ei), fthora lângă grup —
@@ -42,9 +45,14 @@ export function MartyriaGlyph({ note, rootSign, size = 30, fthora }: {
     );
   }
   const sizeCss = typeof size === "number" ? `${size}px` : size;
-  const at = (offset: { xEm: number; yEm: number }) => ({
+  const at = (
+    offset: { xEm: number; yEm: number }, steps?: number,
+  ) => ({
     left: `calc(${sizeCss} * ${offset.xEm.toFixed(3)})`,
     top: `calc(${sizeCss} * ${offset.yEm.toFixed(3)})`,
+    transform: steps
+      ? `translateY(calc(${sizeCss} * ${(steps * 0.03).toFixed(3)}))`
+      : undefined,
   });
   return (
     <span className="neume-stack font-neanes text-[var(--rubric)]"
@@ -52,13 +60,16 @@ export function MartyriaGlyph({ note, rootSign, size = 30, fthora }: {
         fontSize: size,
         marginLeft: `calc(${sizeCss} * ${place.leftReserveEm.toFixed(3)})`,
         marginRight: `calc(${sizeCss} * ${place.rightReserveEm.toFixed(3)})`,
+        transform: offsets?.base
+          ? `translateY(calc(${sizeCss} * ${(offsets.base * 0.03).toFixed(3)}))`
+          : undefined,
       }} aria-hidden>
       {MARTYRIA_NOTE_GLYPH[canonical]}
-      <span className="neume-overlay" style={at(place.root)}>
+      <span className="neume-overlay" style={at(place.root, offsets?.root)}>
         {rootGlyph}
       </span>
       {fthora && place.fthora && (
-        <span className="neume-overlay" style={at(place.fthora)}>
+        <span className="neume-overlay" style={at(place.fthora, offsets?.fthora)}>
           {fthoraGlyph(fthora)}
         </span>
       )}
