@@ -26,9 +26,10 @@ import {
 } from "./diez";
 import { FigurinesPanel, MartyriaGlyph, ScalePanel } from "./ModesPanel";
 import {
-  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, ROOT_SIGN_LABEL_RO, martyriaRootFor,
-  martyriaScaleFor, modeVariantById, normalizeRootSignName,
-  rootSignForScaleNote,
+  MARTYRIA_ROOT_GLYPH, MARTYRIA_SCALES, MODE_VARIANTS,
+  ROOT_SIGN_LABEL_RO, isKnownMartyriaScale, martyriaRootFor,
+  martyriaScaleFor, martyriaScaleLabelRo, modeVariantById,
+  normalizeRootSignName, rootSignForScaleNote,
   type ModeVariant,
 } from "./modes";
 import {
@@ -3871,8 +3872,16 @@ function Editor({ state, docData, onSelectDocument }: {
           return;
         case "martyriaScale":
           if (single?.type === "martyria" || single?.type === "modekey") {
-            patchSelected({ scale: action.scale });
-            setNotice(`Scara martiriei selectate: ${action.scale}.`);
+            // Ca în Neanes și ca în Properties: scara nouă își
+            // recalculează rădăcina după harta scării, dintr-un
+            // singur acord, fără clicuri suplimentare.
+            patchSelected({
+              scale: action.scale,
+              rootSign: rootSignForScaleNote(
+                action.scale, canonicalNoteName(single.note) ?? "Pa"),
+            });
+            setNotice(
+              `Scara martiriei selectate: ${martyriaScaleLabelRo(action.scale)} (${action.scale}).`);
           } else setNotice("Selectează mai întâi o martirie pentru scară (Z + tastă).");
           return;
       }
@@ -9414,7 +9423,13 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                 value={canonicalNoteName(el.note) ?? "Pa"}
                 onChange={(e) => onPatch(start, {
                   note: e.target.value,
-                  rootSign: rootSignForScaleNote(el.scale, e.target.value),
+                  // Scară veche/necunoscută (ex. „Enharmonic”):
+                  // rădăcina scrisă rămâne, nu cade pe diatonic.
+                  ...(isKnownMartyriaScale(el.scale ?? "Diatonic")
+                    ? {
+                      rootSign: rootSignForScaleNote(
+                        el.scale, e.target.value),
+                    } : {}),
                   ...(el.type === "martyria" ? { auto: false } : {}),
                 })}
                 className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
@@ -9458,11 +9473,17 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
                     e.target.value, canonicalNoteName(el.note) ?? "Pa"),
                 })}
                 className="mt-0.5 w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1.5">
-                {["Diatonic", "SoftChromatic", "HardChromatic", "EnharmonicGa", "EnharmonicZo", "Zygos", "Spathi", "Kliton"].map((scale) => (
-                  <option key={scale} value={scale}>{scale}</option>
+                {MARTYRIA_SCALES.map((scale) => (
+                  <option key={scale.value} value={scale.value}>
+                    {scale.labelRo} ({scale.value}
+                    {scale.keys ? `, ${scale.keys}` : ""})
+                  </option>
                 ))}
-                {el.scale && !["Diatonic", "SoftChromatic", "HardChromatic", "EnharmonicGa", "EnharmonicZo", "Zygos", "Spathi", "Kliton"].includes(el.scale) && (
-                  <option value={el.scale}>{el.scale} (valoare din fișier, păstrată brut)</option>
+                {el.scale && !isKnownMartyriaScale(el.scale) && (
+                  <option value={el.scale}>
+                    {martyriaScaleLabelRo(el.scale)} ({el.scale},
+                    valoare păstrată brut)
+                  </option>
                 )}
               </select>
             </label>

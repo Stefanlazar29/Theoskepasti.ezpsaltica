@@ -1,6 +1,6 @@
 import {
-  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, martyriaScaleName,
-  normalizeRootSignName, rootSignForScaleNote,
+  MARTYRIA_ROOT_GLYPH, MODE_VARIANTS, isKnownMartyriaScale,
+  martyriaScaleName, normalizeRootSignName, rootSignForScaleNote,
 } from "./modes";
 import { MARK_ANCHOR_OFFSETS, MARK_INK_BOUNDS } from "./neumeAnchors";
 
@@ -134,7 +134,8 @@ export type ScoreElement = {
   // martiriei, în aceeași căsuță, și intervalul ei mișcă sunetul
   // pentru ce urmează. Valoarea brută necunoscută se păstrează.
   martyriaNeume?: string;
-  // Scara martiriei (Diatonic/SoftChromatic/HardChromatic/Enharmonic)
+  // Scara martiriei, valoarea exactă din enumul Neanes Scale
+  // (MARTYRIA_SCALES în modes.ts; cele cinci enarmonice distincte)
   // și, pe martiria inițială (modekey), varianta de glas aleasă din
   // selectorul Theoreticon Mega (vezi modes.ts).
   scale?: string;
@@ -2288,7 +2289,9 @@ export function recalcAutoMartyriae(
           changed = true;
           next = {
             ...el, note,
-            rootSign: rootSignForScaleNote(el.scale, note),
+            // Scară veche/necunoscută: rădăcina scrisă rămâne.
+            rootSign: isKnownMartyriaScale(el.scale ?? "Diatonic")
+              ? rootSignForScaleNote(el.scale, note) : el.rootSign,
           };
         }
       }

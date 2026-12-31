@@ -298,15 +298,21 @@ export function keyboardAction(
         l: { kind: "barline", content: shift ? "shortTheseos" : "theseos" },
       }[k] as KeyboardAction | undefined ?? null;
     case "z":
+      // Scările de martirie, fiecare cu valoarea ei distinctă din
+      // enumul Neanes Scale (documentația oficială, secțiunea
+      // Scales; NeumeKeyboard.ts initMartyriaKeyboardMap): cele
+      // cinci enarmonice diferă după ancoră, nu se aplatizează în
+      // „Enharmonic”. Shift+Z+tastă nu e în Neanes: nu scrie nimic.
+      if (shift) return null;
       return {
         j: { kind: "martyriaScale", scale: "Diatonic" },
         k: { kind: "martyriaScale", scale: "SoftChromatic" },
         l: { kind: "martyriaScale", scale: "HardChromatic" },
-        ";": { kind: "martyriaScale", scale: "Enharmonic" },
-        "'": { kind: "martyriaScale", scale: "Enharmonic" },
-        u: { kind: "martyriaScale", scale: "Enharmonic" },
-        i: { kind: "martyriaScale", scale: "Enharmonic" },
-        o: { kind: "martyriaScale", scale: "Enharmonic" },
+        ";": { kind: "martyriaScale", scale: "EnharmonicGa" },
+        "'": { kind: "martyriaScale", scale: "EnharmonicZoHigh" },
+        u: { kind: "martyriaScale", scale: "EnharmonicVouHigh" },
+        i: { kind: "martyriaScale", scale: "EnharmonicVou" },
+        o: { kind: "martyriaScale", scale: "EnharmonicZo" },
         p: { kind: "martyriaScale", scale: "Zygos" },
         "[": { kind: "martyriaScale", scale: "Spathi" },
         "]": { kind: "martyriaScale", scale: "Kliton" },

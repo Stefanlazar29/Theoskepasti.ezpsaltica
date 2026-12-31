@@ -740,3 +740,72 @@ copiat (Neanes e GPL-3.0).
 **Processing**: cauza era convertorul `.byztex`: căuta `secondaryGorgon`/`secondaryFthora`, dar exportul de layout Neanes scrie `gorgonSecondary`/`fthoraSecondary` (plus `fthoraTertiary`, `accidentalSecondary/Tertiary` și deplasările `*Offset`) — cele 26+1 din `.byztex` se pierdeau; cele 3 din `.byz` se păstrau deja. Convertor reparat (formele vechi rămân alias), harta gorgon comună primar/secundar cu variantele punctate Below/Above (repară și un `digorgonDottedLeftAbove` primar). Logică de componente ca în Neanes (sursa locală Neanes, reguli nu cod): 13 compuse cu componentă a doua, una cu a treia; gorgon doar secundar și nu pe iporoi, argon/hemiolion/diargon fără variantă secundară, fthora/diesis-yfesis cu sufix Secondary/Tertiary și nota cromatică implicită, excepția yfesis pe iporoi, klasma/vareia/psifiston etc. blocate pe componentă cu mesaj și fără scriere; schimbarea neumei scoate semnele orfane. Selector de componentă (principală/a doua/a treia, cu glifa componentei) doar în cutia contextuală, când compusa selectată are componentă; paleta contextuală, tastele G/H și acordurile G/T/E scriu pe componenta aleasă; copia locală la fel. Seed-ul a primit semnele recuperate prin reimport aliniat pe secvența notelor (silabe identice pe toate cele 7 fișiere); `importNeanesSeed` repară documentele existente completând doar câmpurile lipsă, fără atingerea neumelor scrise (post-submit o dată).
 
 **Măsurat (31 decembrie 2026, cele 7 fișiere Neanes ale lui Stefan, 8.814 note)**: înainte importul păstra 3 gorgon secundar + 0 fthora secundară (seed 0+0); după: **29 gorgon secundar + 1 fthora secundară păstrate, 0 pierdute, 0 aplatizate** (Anastasimatar 17+1, Heruvic glas 4: 9, Axion glas 2: 1, Heruvic glas 2: 2; valori cu sufixul Secondary păstrat, fthora `FthoraHardChromaticDi_TopSecondary`). Dus-întors `.byzx` identic pe toate cele 7 fișiere (multiset egal, exportul scrie `secondaryGorgonNeume` o singură dată per semn, fără dublare la reimport). Teste deterministe pe matricea de scriere (pus/scos dintr-o apăsare, argon/klasma/gorgon terțiar/iporoi blocate fără scriere, fthora terțiară, yfesis iporoi ambele sensuri, orfani scoși la schimbarea neumei, `.byztex` complet cu deplasări). Repararea în sandbox: 7 documente completate, a doua rulare fără schimbări. Neconfirmat vizual de Stefan: așezarea exactă a semnelor secundare pe componentă în partitură/PDF/copia locală pe dispozitivul lui și senzația selectorului la scrierea reală.
+
+## Edit 31 decembrie 2026 — scările de martirie Z (matrice completă)
+
+**Request**: ciclul orar Kratima — cele cinci enarmonice aplatizate în
+„Enharmonic” din tastatură (web) și lipsă în copia locală, rădăcina
+nerecalculată din tastatură, lista Properties incompletă, SpathiGa
+din fișier față de Spathi din tastatură.
+
+**Surse**: documentația oficială Neanes,
+https://neanes.github.io/neanes/guide/keyboard.html (secțiunea
+Scales, citită 31 decembrie 2026: Z+J Diatonic, Z+K Soft Chromatic,
+Z+L Hard Chromatic, Z+; Enharmonic from Ga, Z+' Enharmonic from High
+Zo, Z+U Enharmonic from High Vou, Z+I Enharmonic from Vou, Z+O
+Enharmonic from Zo, Z+P Zygos, Z+[ Spathi, Z+] Kliton) și sursa
+Neanes locală (`~/workspace/axion-stanitsas/tools/neanes-src`):
+enumul `Scale` din `src/models/Scales.ts` (Diatonic, SoftChromatic,
+HardChromatic, EnharmonicGa, EnharmonicZo, EnharmonicZoHigh,
+EnharmonicVou, EnharmonicVouHigh, Zygos, Spathi, SpathiGa, Kliton),
+hărțile de rădăcină din `src/services/LayoutService.ts`
+(diatonicRootSignMap + suprascrierile zygos/kliton/spathiKe/
+spathiGa/enharmonicGa/Zo/ZoHigh/Vou/VouHigh RootSignMap, cromaticele
+după paritate, Low sub Ke jos) și `NeumeKeyboard.ts`
+(initMartyriaKeyboardMap). Cod Kratima propriu din reguli, nu cod
+copiat. Nicio incertitudine de nume: toate cele 12 valori sunt din
+enum; Spathi (de la Ke, Z+[) ≠ SpathiGa (de la Ga, doar din fișier).
+
+**Processing**: `MARTYRIA_SCALES` (12 valori cu etichete românești +
+acordul Z) și hărțile de rădăcină exacte în `client/src/modes.ts`
+(corectează și vechea hartă EnharmonicGa, care suprascria Ga/Di/Ke
+în loc de Ni/Pa/Vu ca în Neanes); variantele glas 3/varys poartă
+acum scaleName EnharmonicGa/EnharmonicZo (înainte „Enharmonic”, care
+se scria în martiriile inserate în copia locală). Tastatura web
+(`neanesKeyboard.ts`): fiecare acord Z scrie scara lui distinctă,
+Shift+Z+tastă nu scrie nimic; în App rădăcina se recalculează din
+acord, ca în Properties, cu mesaj în română. Properties (web +
+local): toate cele 12 valori cu etichete clare; valoarea brută
+necunoscută rămâne opțiune vizibilă. Copia locală: cele 7 acorduri Z
+lipsă adăugate, rădăcina recalculată din acord, Shift+Z blocat,
+aceeași listă. Valoarea veche „Enharmonic”: nu se ghicește ancora —
+rămâne vizibilă ca „valoare veche, de verificat”, rădăcina scrisă nu
+mai cade pe diatonic la schimbarea notei/recalcularea auto, dus-întors
+păstrat brut; alegerea ancorei din listă recalculează rădăcina.
+Niciun buton permanent nou.
+
+**Măsurat (31 decembrie 2026)**: seed-ul celor 7 fișiere Neanes ale
+lui Stefan (16 documente, 8.814 note): scări scrise înainte
+Diatonic ×66, SoftChromatic ×22, HardChromatic ×3, SpathiGa ×1
+(Heruvic Pringgos glas 3, martirie pe Zo înalt, rădăcină Nana —
+păstrată ca atare), „Enharmonic” vechi ×0. După dus-întors `.byzx`
+pe toate documentele: toate valorile scrise păstrate, 0 aplatizate,
+0 pierdute (totalurile cresc la 438/25/9/1 doar pentru că exportul
+adaugă scara implicită martiriilor fără scară scrisă, comportament
+preexistent). Teste deterministe: 11 acorduri Z distincte +
+Shift+Z/Z+N fără scriere; rădăcini pe matricea scări × trepte
+reprezentative (Zo, Ni, Pa, Vu, Ga, Di, Ke, Zo/Vu înalt, octave
+joase) după hărțile Neanes; dus-întors `.byzx` și import `.byztex`
+pentru fiecare dintre cele 12 scări (martirie + martirie inițială),
+legacy păstrată brut. Eficiență: înainte 4 din 5 enarmonice erau
+imposibile din tastatură (orice acord dădea aceeași valoare greșită,
+fără rădăcină recalculată) și în copia locală lipseau 7 acorduri Z;
+după, fiecare scară = 1 acord (Z ținut + tastă) cu rădăcina corectă,
+fără clicuri în Properties. Auditat în documentele existente (copia sandbox a bazei, prin
+`exportWorkspace`, 31 decembrie 2026): scări scrise Diatonic ×226,
+SoftChromatic ×45, HardChromatic ×3, SpathiGa ×1, „Enharmonic”
+vechi ×0 — nimic de migrat, nicio ghicire; dacă apare vreuna
+(vreun document local), rămâne vizibilă de verificat, idempotent
+la reîncărcare (nu se rescrie nimic automat).
+Neconfirmat vizual de Stefan: martirie enarmonică scrisă cu Z+; și
+Z+O pe dispozitivul lui, în partitură/PDF/copie locală.

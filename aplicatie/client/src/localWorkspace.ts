@@ -1488,12 +1488,22 @@ function rootSignForScaleLocal(scale, note) {
       ? "SoftChromaticPaRootSign" : "SoftChromaticSquiggle";
     return low ? soft + "Low" : soft;
   }
-  if (scale === "EnharmonicGa") {
-    if (step === 2) return "Nana";
-    if (step === 3) return "Delta";
-    if (step === 4) return "Alpha";
-  }
-  if (scale === "EnharmonicZo" && step === -2) return "Nana";
+  // Hartile Neanes (LayoutService *RootSignMap): tabelul diatonic
+  // cu suprascrierile fiecarei scari, pe treapta de la Pa=0. Cele
+  // cinci enarmonice si Spathi/SpathiGa sunt distincte.
+  var overrides = {
+    Zygos: { "0":"Squiggle", "1":"Zygos", "2":"Squiggle", "3":"Zygos" },
+    Kliton: { "0":"Delta", "1":"Alpha", "2":"Legetos", "3":"Nana" },
+    Spathi: { "3":"Squiggle", "5":"Nana", "6":"DeltaDotted" },
+    SpathiGa: { "0":"DeltaDotted", "1":"AlphaDotted", "3":"Tilt",
+      "4":"Squiggle" },
+    EnharmonicGa: { "-1":"Nana", "0":"Delta", "1":"Alpha" },
+    EnharmonicZo: { "-2":"Nana" },
+    EnharmonicZoHigh: { "5":"Nana" },
+    EnharmonicVou: { "1":"Nana", "-2":"Nana" },
+    EnharmonicVouHigh: { "6":"DeltaDotted", "7":"Alpha", "8":"Nana" }
+  }[scale];
+  if (overrides && overrides[String(step)]) return overrides[String(step)];
   return ({ "-9":"NanaLow", "-8":"DeltaLow", "-7":"AlphaLow",
     "-6":"LegetosLow", "-5":"NanaLow", "-4":"DeltaLow", "-3":"AlphaLow",
     "-2":"Zo", "-1":"Delta", "0":"Alpha", "1":"Legetos", "2":"Nana",
@@ -2927,16 +2937,30 @@ function renderSelected() {
           " (valoare din fisier, pastrata brut)</option>" : "") +
       "</select>";
     html += '<label>Scara martiriei</label><select id="selScale">' +
-      ["Diatonic","SoftChromatic","HardChromatic","EnharmonicGa",
-       "EnharmonicZo","Zygos","Spathi","Kliton"].map(function (scale) {
-        return '<option value="' + scale + '"' +
-          ((el.scale || "Diatonic") === scale ? " selected" : "") +
-          ">" + scale + "</option>"; }).join("") +
+      [["Diatonic","diatonica (Diatonic, Z+J)"],
+       ["SoftChromatic","cromatica moale (SoftChromatic, Z+K)"],
+       ["HardChromatic","cromatica tare (HardChromatic, Z+L)"],
+       ["EnharmonicGa","enarmonica de la Ga (EnharmonicGa, Z+;)"],
+       ["EnharmonicZoHigh","enarmonica de la Zo inalt (EnharmonicZoHigh, Z+')"],
+       ["EnharmonicVouHigh","enarmonica de la Vu inalt (EnharmonicVouHigh, Z+U)"],
+       ["EnharmonicVou","enarmonica de la Vu (EnharmonicVou, Z+I)"],
+       ["EnharmonicZo","enarmonica de la Zo (EnharmonicZo, Z+O)"],
+       ["Zygos","zigos (Zygos, Z+P)"],
+       ["Spathi","spathi de la Ke (Spathi, Z+[)"],
+       ["SpathiGa","spathi de la Ga (SpathiGa)"],
+       ["Kliton","kliton (Kliton, Z+])"]].map(function (pair) {
+        return '<option value="' + pair[0] + '"' +
+          ((el.scale || "Diatonic") === pair[0] ? " selected" : "") +
+          ">" + pair[1] + "</option>"; }).join("") +
       (el.scale && ["Diatonic","SoftChromatic","HardChromatic",
-        "EnharmonicGa","EnharmonicZo","Zygos","Spathi","Kliton"]
-        .indexOf(el.scale) < 0
+        "EnharmonicGa","EnharmonicZoHigh","EnharmonicVouHigh",
+        "EnharmonicVou","EnharmonicZo","Zygos","Spathi","SpathiGa",
+        "Kliton"].indexOf(el.scale) < 0
         ? '<option value="' + esc(el.scale) + '" selected>' +
-          esc(el.scale) + " (valoare din fisier, pastrata brut)</option>"
+          (el.scale === "Enharmonic"
+            ? "enarmonica (valoare veche, de verificat — alege ancora)"
+            : esc(el.scale)) +
+          " (" + esc(el.scale) + ", valoare pastrata brut)</option>"
         : "") + "</select>";
     if (el.type === "modekey") {
       html += '<label>Textul martiriei initiale</label>' +
@@ -3089,7 +3113,14 @@ function renderSelected() {
   if (note) note.addEventListener("change", function () {
     pushHistoryLocal();
     el.note = note.value;
-    el.rootSign = rootSignForScaleLocal(el.scale, note.value);
+    // Scara veche/necunoscuta (ex. „Enharmonic"): radacina scrisa
+    // ramane, nu cade pe diatonic.
+    if (["Diatonic","SoftChromatic","HardChromatic","EnharmonicGa",
+      "EnharmonicZoHigh","EnharmonicVouHigh","EnharmonicVou",
+      "EnharmonicZo","Zygos","Spathi","SpathiGa","Kliton"]
+      .indexOf(el.scale || "Diatonic") >= 0) {
+      el.rootSign = rootSignForScaleLocal(el.scale, note.value);
+    }
     if (el.type === "martyria") el.auto = false;
     save(); renderScore(); renderSelected();
   });
@@ -8079,7 +8110,11 @@ var KEY_CAT_LOCAL = {
       ",":["symbol","agogiArgoteri"], ".":["symbol","agogiPoliArgi"] },
   w:{ j:["barline","single"], k:["barline","double"], l:["barline","theseos"] },
   z:{ j:["scale","Diatonic"], k:["scale","SoftChromatic"],
-      l:["scale","HardChromatic"], ";":["scale","Enharmonic"] }
+      l:["scale","HardChromatic"], ";":["scale","EnharmonicGa"],
+      "'":["scale","EnharmonicZoHigh"], u:["scale","EnharmonicVouHigh"],
+      i:["scale","EnharmonicVou"], o:["scale","EnharmonicZo"],
+      p:["scale","Zygos"], "[":["scale","Spathi"],
+      "]":["scale","Kliton"] }
 };
 // Combinatiile cu Shift pe categorie, ca in Neanes: Shift+R+K =
 // kentimata jos, Shift+R+M = elafron alergator + kentemata,
@@ -8150,7 +8185,11 @@ function runKeyActionLocal(action, shift) {
   } else if (kind === "scale") {
     var mel = selection != null ? doc().elements[selection] : null;
     if (mel && (mel.type === "martyria" || mel.type === "modekey")) {
+      // Scara noua isi recalculeaza radacina dupa harta ei, dintr-un
+      // singur acord, ca in web/Properties.
       pushHistoryLocal(); mel.scale = value;
+      mel.rootSign = rootSignForScaleLocal(
+        value, canonicalNoteLocal(mel.note) || "Pa");
       save(); renderScore(); renderSelected(); updateWritingHeaderLocal();
     }
   } else applyModifierLocal(kind, value);
@@ -8205,7 +8244,8 @@ document.addEventListener("keydown", function (ev) {
     var action = (ev.shiftKey &&
         (KEY_CAT_SHIFT_LOCAL[heldCategoryLocal] || {})[key]) ||
       (ev.shiftKey &&
-        (heldCategoryLocal === "v" || heldCategoryLocal === "x")
+        (heldCategoryLocal === "v" || heldCategoryLocal === "x" ||
+         heldCategoryLocal === "z")
         ? null : (KEY_CAT_LOCAL[heldCategoryLocal] || {})[key]);
     if (action) {
       ev.preventDefault(); heldUsedLocal = true;

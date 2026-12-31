@@ -117,7 +117,7 @@ export const MODE_VARIANTS: ModeVariant[] = [
     ison: "Ga", isonNote: "ison γα; în papadică se ia și νη pe tonul γα (TM-333-02)",
     initialNote: "Ga", rootSign: "Nana",
     neanesTemplateId: 300, neanesMartyriaSign: "Nana",
-    neanesDescription: "nana, de la Ga", scaleName: "Enharmonic",
+    neanesDescription: "nana, de la Ga", scaleName: "EnharmonicGa",
     scaleNotes: ["Ga", "Di", "Ke", "Zo", "Ni", "Pa", "Vu", "Ga"],
     moriae: [12, 12, 3, 12, 12, 3, 12],
     dominants: ["Pa", "Ga", "Ke"],
@@ -247,7 +247,7 @@ export const MODE_VARIANTS: ModeVariant[] = [
     ison: "Zo", isonNote: "tabelul §376: ζω — Varis; apihima stihirarică merge de la γα la γα",
     initialNote: "Zo", rootSign: "Nana",
     neanesTemplateId: 702, neanesMartyriaSign: "VarysZo",
-    neanesDescription: "enarmonic, de la Zo", scaleName: "Enharmonic",
+    neanesDescription: "enarmonic, de la Zo", scaleName: "EnharmonicZo",
     scaleNotes: ["Zo", "Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"],
     moriae: [12, 12, 3, 12, 12, 12, 7],
     dominants: ["Zo", "Di", "Vu"],
@@ -399,6 +399,66 @@ const DIATONIC_ROOT_SIGN: Record<number, string> = {
   10: "DeltaDotted", 11: "AlphaDotted",
 };
 
+// Scările de martirie, cu numele exacte din enumul Neanes Scale
+// (src/models/Scales.ts, citit 31 decembrie 2026 din sursa locală
+// Neanes; acordurile Z din documentația oficială,
+// https://neanes.github.io/neanes/guide/keyboard.html, secțiunea
+// Scales). Cele cinci enarmonice sunt distincte după ancora lor;
+// Spathi (de la Ke, Z+[) și SpathiGa (de la Ga, doar din fișier —
+// în seed-ul lui Stefan: 1×, Heruvic Pringgos glas 3, pe Zo înalt)
+// sunt valori diferite, nu se aplatizează una în alta. Valoarea
+// veche „Enharmonic” (scrisă de tastatura aplatizată de dinainte)
+// nu e în enum: rămâne vizibilă ca valoare de verificat, nu se
+// ghicește care dintre cele cinci era.
+export const MARTYRIA_SCALES: Array<{
+  value: string; labelRo: string; keys?: string;
+}> = [
+  { value: "Diatonic", labelRo: "diatonică", keys: "Z+J" },
+  { value: "SoftChromatic", labelRo: "cromatică moale", keys: "Z+K" },
+  { value: "HardChromatic", labelRo: "cromatică tare", keys: "Z+L" },
+  { value: "EnharmonicGa", labelRo: "enarmonică de la Ga", keys: "Z+;" },
+  { value: "EnharmonicZoHigh", labelRo: "enarmonică de la Zo înalt", keys: "Z+'" },
+  { value: "EnharmonicVouHigh", labelRo: "enarmonică de la Vu înalt", keys: "Z+U" },
+  { value: "EnharmonicVou", labelRo: "enarmonică de la Vu", keys: "Z+I" },
+  { value: "EnharmonicZo", labelRo: "enarmonică de la Zo", keys: "Z+O" },
+  { value: "Zygos", labelRo: "zigos", keys: "Z+P" },
+  { value: "Spathi", labelRo: "spathi de la Ke", keys: "Z+[" },
+  { value: "SpathiGa", labelRo: "spathi de la Ga" },
+  { value: "Kliton", labelRo: "kliton", keys: "Z+]" },
+];
+
+export function isKnownMartyriaScale(scale: string | undefined): boolean {
+  return MARTYRIA_SCALES.some((s) => s.value === scale);
+}
+
+export function martyriaScaleLabelRo(scale: string | undefined): string {
+  const found = MARTYRIA_SCALES.find((s) => s.value === scale);
+  if (found) return found.labelRo;
+  if (scale === "Enharmonic") {
+    return "enarmonică (valoare veche, de verificat — alege ancora)";
+  }
+  return scale ?? "diatonică";
+}
+
+// Hărțile de rădăcină Neanes (LayoutService: diatonicRootSignMap +
+// suprascrierile zygos/kliton/spathiKe/spathiGa/enharmonic*
+// RootSignMap, pe treapta de la Pa=0; cromaticele după paritate).
+// Fiecare hartă e tabelul diatonic cu suprascrierile ei — inclusiv
+// octavele joase (rădăcini *Low) și înalte din tabel.
+const SCALE_ROOT_OVERRIDES: Record<string, Record<number, string>> = {
+  Zygos: { 0: "Squiggle", 1: "Zygos", 2: "Squiggle", 3: "Zygos" },
+  Kliton: { 0: "Delta", 1: "Alpha", 2: "Legetos", 3: "Nana" },
+  Spathi: { 3: "Squiggle", 5: "Nana", 6: "DeltaDotted" },
+  SpathiGa: {
+    0: "DeltaDotted", 1: "AlphaDotted", 3: "Tilt", 4: "Squiggle",
+  },
+  EnharmonicGa: { [-1]: "Nana", 0: "Delta", 1: "Alpha" },
+  EnharmonicZo: { [-2]: "Nana" },
+  EnharmonicZoHigh: { 5: "Nana" },
+  EnharmonicVou: { 1: "Nana", [-2]: "Nana" },
+  EnharmonicVouHigh: { 6: "DeltaDotted", 7: "Alpha", 8: "Nana" },
+};
+
 function rootSignForScale(scale: string, step: number): string {
   // Sub Ke jos (treapta < −2) rădăcina e varianta Low (Above).
   const low = step < -2;
@@ -411,13 +471,8 @@ function rootSignForScale(scale: string, step: number): string {
       ? "SoftChromaticPaRootSign" : "SoftChromaticSquiggle";
     return low ? `${root}Low` : root;
   }
-  if (scale === "EnharmonicGa") {
-    // enharmonicGaRootSignMap: Ga nana, Di delta, Ke alfa.
-    if (step === 2) return "Nana";
-    if (step === 3) return "Delta";
-    if (step === 4) return "Alpha";
-  }
-  if (scale === "EnharmonicZo" && step === -2) return "Nana";
+  const override = SCALE_ROOT_OVERRIDES[scale]?.[step];
+  if (override) return override;
   return DIATONIC_ROOT_SIGN[step] ?? "Alpha";
 }
 
