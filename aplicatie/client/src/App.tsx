@@ -53,13 +53,17 @@ import {
 } from "./progress";
 import {
   ACCIDENTAL_OPTIONS, BARLINE_GLYPH, BARLINE_OPTIONS, FTHORA_OPTIONS,
+  SECONDARY_ACCIDENTAL_OPTIONS, SECONDARY_FTHORA_OPTIONS,
+  SECONDARY_GORGON_OPTIONS, TERTIARY_ACCIDENTAL_OPTIONS,
+  TERTIARY_FTHORA_OPTIONS,
   GLYPH, GORGON_OPTIONS, applyBarlineAction, barlineLabel,
   hostBarlineState, isBarlineAbove,
   ISON_GLYPH, MARTYRIA_GLYPH, MODIFIER_GLYPH, MODIFIER_PALETTE, NOTE_GREEK,
   OFFSET_TARGETS, PALETTE, SYMBOL_GLYPH, TIME_OPTIONS, VOCAL_OPTIONS,
   accidentalGlyph, isRestNeume,
   clampOffset, cycleGorgon, cycleKlasma, defaultGorgon, elementsToByzx, fthoraGlyph,
-  klasmaPlacement,
+  klasmaPlacement, componentBlockReason, componentModifierPatch,
+  hasInnerComponent, innerComponentQ, type InnerNeumeSlot,
   elementBaseKey, elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
   migrateLegacyQIdentity, Q_IDENTITY_VERSION,
@@ -356,10 +360,17 @@ const FIELD_LABELS: Record<string, string> = {
   tempo: "tempo deasupra martiriei",
   tempoLeft: "tempo în stânga martiriei",
   tempoRight: "tempo în dreapta martiriei",
+  secondaryGorgon: "gorgonul secundar",
+  secondaryFthora: "fthora secundară",
+  tertiaryFthora: "fthora terțiară",
+  secondaryAccidental: "diesis/yfesis secundar",
+  tertiaryAccidental: "diesis/yfesis terțiar",
 };
 const SIGN_FIELDS = new Set([
   "ison", "gorgon", "time", "fthora", "vocal", "accidental",
   "vareia", "stavros", "breath",
+  "secondaryGorgon", "secondaryFthora", "tertiaryFthora",
+  "secondaryAccidental", "tertiaryAccidental",
 ]);
 
 function fieldValueText(field: string, value: unknown): string {
@@ -627,6 +638,13 @@ function Editor({ state, docData, onSelectDocument }: {
   const scoreScrollRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<Array<HTMLElement | null>>([]);
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null);
+  // Componenta compusei pe care se scriu semnele următoare, ca
+  // selectorul de componentă din Neanes (principală / a doua / a
+  // treia). Legată de elementul selectat: la altă neumă revine
+  // singură la principală, fără butoane permanente noi în față.
+  const [innerSlotState, setInnerSlotState] = useState<{
+    elementId: string; slot: InnerNeumeSlot;
+  } | null>(null);
   const [extendMode, setExtendMode] = useState(false);
   const [paletteMode, setPaletteMode] = useState<"auto" | "insert" | "single">("auto");
   // Chip-urile de predicție (top-3 măsurat pe fișierele lui Stefan)
@@ -2251,7 +2269,26 @@ function Editor({ state, docData, onSelectDocument }: {
       setNotice(`Selectează mai întâi o neumă din partitură, apoi apasă semnul «${item.label}».`);
       return;
     }
-    if (item.kind === "flag" && (item.value === "stavros" || item.value === "breath")) {
+    // Componenta aleasă a compusei (selectorul din cutia
+    // contextuală, ca în Neanes): gorgonul, fthora și diesis/yfesis
+    // se scriu pe componenta a doua/a treia dintr-o apăsare, din
+    // paleta contextuală și din tastatură deopotrivă; combinația
+    // nesuportată nu scrie nimic, nu forma de bază.
+    const innerSlot: InnerNeumeSlot =
+      innerSlotState?.elementId === target.id
+        ? innerSlotState.slot : "primary";
+    let componentField: OffsetTarget | undefined;
+    let componentPatch: Partial<ScoreElement> | undefined;
+    if (innerSlot !== "primary") {
+      const result = componentModifierPatch(target, item, innerSlot);
+      if (result.blocked || !result.patch) {
+        setNotice(result.blocked ?? "Nu am scris nimic.");
+        return;
+      }
+      componentPatch = result.patch;
+      componentField = result.field;
+    }
+    if (!componentPatch && item.kind === "flag" && (item.value === "stavros" || item.value === "breath")) {
       if (isRestNeume(target)) {
         setNotice("Stavrosul și respirația sunt deja neume separate; selectează neuma dinaintea lor.");
         return;
@@ -2259,13 +2296,26 @@ function Editor({ state, docData, onSelectDocument }: {
       toggleRestNeume(selection.start, item.value === "stavros" ? "Cross" : "Breath");
       return;
     }
-    const blocked = modifierBlockReason(target.q, item.kind, item.value);
+    const blocked = componentPatch ? null
+      : modifierBlockReason(target.q, item.kind, item.value);
     if (blocked) {
       setNotice(blocked);
       return;
     }
     let patch: Partial<ScoreElement>;
-    if (item.kind === "flag") {
+    if (componentPatch) {
+      patch = componentPatch;
+    } else if (item.kind === "accidental" && target.q === "Hyporoe"
+      && item.value.startsWith("Yfesis")) {
+      // Ca în Neanes: yfesisul scris pe iporoi merge pe componenta
+      // a doua (apostrofosul de dedesubt), nu pe principală.
+      const value = `${item.value}Secondary`;
+      patch = {
+        secondaryAccidental: target.secondaryAccidental === value
+          ? undefined : value,
+      };
+      componentField = "secondaryAccidental";
+    } else if (item.kind === "flag") {
       patch = { vareia: !target.vareia };
     } else if (item.kind === "gorgon" && item.value === "Gorgon") {
       const result = cycleGorgon(target.q, target.gorgon);
@@ -2295,7 +2345,8 @@ function Editor({ state, docData, onSelectDocument }: {
     }
     // Presetul confirmat al combinației exacte se aplică din prima;
     // dacă semnul a fost scos, deplasarea lui dispare odată cu el.
-    const offsetKey = (item.kind === "flag" ? item.value : item.kind) as OffsetTarget;
+    const offsetKey = componentField
+      ?? (item.kind === "flag" ? item.value : item.kind) as OffsetTarget;
     const merged: ScoreElement = { ...target, ...patch };
     const offsets = { ...(merged.offsets ?? {}) };
     let applied: PlacementPreset[] = [];
@@ -3639,6 +3690,12 @@ function Editor({ state, docData, onSelectDocument }: {
   };
 
   const single = selection && selection.start === selection.end ? elements[selection.start] : undefined;
+  // Componenta compusei selectate pe care se scriu semnele
+  // următoare (principală implicit; a doua/a treia doar cât rămâne
+  // aceeași neumă selectată, ca în Neanes).
+  const innerSlot: InnerNeumeSlot = single
+    && innerSlotState?.elementId === single.id
+    ? innerSlotState.slot : "primary";
   const singleOffsetTargets = single ? presentOffsetTargets(single) : [];
   const activeOffsetTarget: OffsetTarget = singleOffsetTargets.includes(offsetTarget)
     ? offsetTarget : "base";
@@ -3767,7 +3824,13 @@ function Editor({ state, docData, onSelectDocument }: {
           toggleMartyriaOption("auto");
           return;
         case "klasma": {
-          if (single?.type === "note") {
+          if (single?.type === "note" && innerSlot !== "primary") {
+            // Klasma nu se scrie pe componentă: apăsarea nu scrie
+            // nimic, doar spune de ce (nu forma de bază).
+            applyModifier({
+              kind: "time", value: "Klasma", label: "klasma", glyph: "",
+            });
+          } else if (single?.type === "note") {
             const result = cycleKlasma(single.q, single.time);
             if (result.blocked) setNotice(result.blocked);
             else patchSelected({ time: result.value });
@@ -3775,7 +3838,11 @@ function Editor({ state, docData, onSelectDocument }: {
           return;
         }
         case "gorgon": {
-          if (single?.type === "note") {
+          if (single?.type === "note" && innerSlot !== "primary") {
+            applyModifier({
+              kind: "gorgon", value: "Gorgon", label: "gorgon", glyph: "",
+            });
+          } else if (single?.type === "note") {
             const result = cycleGorgon(single.q, single.gorgon);
             if (result.blocked) setNotice(result.blocked);
             else patchSelected({ gorgon: result.value });
@@ -4096,8 +4163,19 @@ function Editor({ state, docData, onSelectDocument }: {
     }
     return { hardDi, hardPa, softDi };
   })();
+  // Semnul deja pus pe componenta aleasă: apăsarea l-ar scoate.
+  const componentSignActive = (item: ModifierItem): boolean => {
+    if (!single || single.type !== "note" || innerSlot === "primary") {
+      return false;
+    }
+    const result = componentModifierPatch(single, item, innerSlot);
+    if (!result.patch || !result.field) return false;
+    const field = result.field as keyof ScoreElement;
+    return !!single[field] && result.patch[field] === undefined;
+  };
   const contextualAuxActive = (item: ModifierItem): boolean => {
     if (!single || single.type !== "note") return false;
+    if (innerSlot !== "primary") return componentSignActive(item);
     if (item.kind === "gorgon") return single.gorgon === item.value;
     if (item.kind === "time") return single.time === item.value;
     if (item.kind === "vocal") return single.vocal === item.value;
@@ -4274,7 +4352,7 @@ function Editor({ state, docData, onSelectDocument }: {
     const items = group.items.filter((item) =>
       (!paletteSearch || item.label.toLowerCase().includes(paletteSearch.toLowerCase()))
       && (!contextual || !single || single.type !== "note"
-        || !modifierBlockReason(single.q, item.kind, item.value)));
+        || !componentBlockReason(single, item, innerSlot)));
     if (items.length === 0) return null;
     return (
       <div key={group.category} className="mb-2">
@@ -4283,7 +4361,9 @@ function Editor({ state, docData, onSelectDocument }: {
         </h3>
         <div className="grid grid-cols-6 gap-1 lg:grid-cols-4">
           {items.map((item) => {
-            const active = single?.type === "note" && (
+            const active = single?.type === "note" && innerSlot !== "primary"
+              ? componentSignActive(item)
+              : single?.type === "note" && (
               item.kind === "flag" && item.value !== "vareia"
                 ? elements[(selection?.start ?? -1) + 1]?.q
                   === (item.value === "stavros" ? "Cross" : "Breath")
@@ -4301,11 +4381,11 @@ function Editor({ state, docData, onSelectDocument }: {
                         : single[item.kind] === item.value
             );
             const blockedReason = single?.type === "note"
-              ? modifierBlockReason(single.q, item.kind, item.value) : null;
+              ? componentBlockReason(single, item, innerSlot) : null;
             return (
               <button key={`${item.kind}-${item.value}`} type="button"
                 title={blockedReason ?? item.label}
-                aria-label={`Semn ${item.label} pe neuma selectată`} aria-pressed={active}
+                aria-label={`Semn ${item.label} pe ${innerSlot === "secondary" ? "componenta a doua a neumei selectate" : innerSlot === "tertiary" ? "componenta a treia a neumei selectate" : "neuma selectată"}`} aria-pressed={active}
                 aria-disabled={!!blockedReason}
                 onClick={() => applyModifier(item)}
                 className={`rounded-md border px-1 py-1 hover:border-[var(--gold)] ${active ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border)] bg-[var(--paper)]"} ${blockedReason ? "opacity-35" : ""}`}>
@@ -4373,7 +4453,7 @@ function Editor({ state, docData, onSelectDocument }: {
   })();
   const renderContextualAuxButton = (item: ModifierItem) => {
     const blocked = single?.type === "note"
-      ? modifierBlockReason(single.q, item.kind, item.value) : null;
+      ? componentBlockReason(single, item, innerSlot) : null;
     const active = contextualAuxActive(item);
     const measured = single?.q === "Ison" && item.value === "Klasma_Top"
       ? " — combinația cea mai deasă la tine: ison + klasma sus (206)"
@@ -4383,7 +4463,7 @@ function Editor({ state, docData, onSelectDocument }: {
     return (
       <button key={`${item.kind}-${item.value}`} type="button"
         title={blocked ?? `${item.label}${measured}`}
-        aria-label={`Semn ${item.label} pe neuma selectată${measured}`}
+        aria-label={`Semn ${item.label} pe ${innerSlot === "secondary" ? "componenta a doua a neumei selectate" : innerSlot === "tertiary" ? "componenta a treia a neumei selectate" : "neuma selectată"}${measured}`}
         aria-pressed={active}
         aria-disabled={!!blocked}
         onClick={() => applyModifier(item)}
@@ -4897,6 +4977,48 @@ function Editor({ state, docData, onSelectDocument }: {
                     Apasă din nou ca să muți sau să scoți semnul. Mai
                     jos, toate semnele pe grupuri.
                   </p>
+                  {single?.type === "note" && hasInnerComponent(single.q) && (
+                    <div className="mb-2">
+                      <div role="group"
+                        aria-label="Componenta compusei pe care se scriu semnele următoare"
+                        className="flex flex-wrap items-center gap-1 font-ui text-[11px]">
+                        <span className="font-semibold text-[var(--dim)]">
+                          Componenta:
+                        </span>
+                        {([
+                          ["primary", "principală"],
+                          ["secondary", "a doua"],
+                          ...(innerComponentQ(single.q, "tertiary")
+                            ? [["tertiary", "a treia"] as const] : []),
+                        ] as Array<[InnerNeumeSlot, string]>).map(([slot, label]) => {
+                          const compQ = innerComponentQ(single.q, slot);
+                          return (
+                            <button key={slot} type="button"
+                              aria-pressed={innerSlot === slot}
+                              aria-label={`Scrie pe componenta ${label}${compQ ? `: ${neumeName(compQ)}` : ""}`}
+                              title={`Semnele următoare (gorgon, fthora, diesis/yfesis) se scriu pe componenta ${label}, dintr-o apăsare, ca în Neanes`}
+                              onClick={() => setInnerSlotState(
+                                { elementId: single.id, slot })}
+                              className={`flex items-center gap-1 rounded-md px-2 py-1 ${innerSlot === slot ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "border border-[var(--border)] bg-[var(--paper)] text-[var(--paper-ink)]"}`}>
+                              {compQ && (
+                                <span className="font-neanes text-[18px] leading-none" aria-hidden>
+                                  {GLYPH[compQ] ?? "?"}
+                                </span>
+                              )}
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {innerSlot !== "primary" && (
+                        <p className="mt-1 font-ui text-[11px] leading-snug text-[var(--dim)]">
+                          Gorgonul, fthora și diesis/yfesis apăsate acum
+                          se scriu pe componenta {innerSlot === "secondary" ? "a doua" : "a treia"},
+                          dintr-o apăsare; aceeași apăsare scoate semnul.
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {renderModifierGroups(true)}
                 </div>
                 <h3 className="mb-1 font-ui text-xs font-bold">
@@ -6613,7 +6735,7 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
     <button type="button" data-score-index={index} onClick={(e) => onTap(index, e.shiftKey)}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") onHover?.(index); }}
       onPointerLeave={() => onHoverEnd?.()}
-      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.measureNumber ? `, ${measureNumberLabel(el.measureNumber)}` : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
+      aria-label={`Neuma ${neumeName(el.q)}${el.lyrics ? `, silaba ${el.lyrics}` : ""}${el.measureNumber ? `, ${measureNumberLabel(el.measureNumber)}` : ""}${el.secondaryGorgon ? `, ${gorgonLabel(el.secondaryGorgon)}` : ""}${el.secondaryFthora ? ", fthora secundară" : ""}${el.tertiaryFthora ? ", fthora terțiară" : ""}${el.secondaryAccidental ? ", diesis/yfesis secundar" : ""}${el.tertiaryAccidental ? ", diesis/yfesis terțiar" : ""}${el.uncertain ? ", nesigură" : ""}${flagLabel}`}
       title={`${neumeName(el.q)}${el.uncertain ? " — nesigur, de verificat" : ""}${flagged ? " — steguleț galben: sugestie, selectează și opțiunile apar în chat" : ""}`}
       style={cellWidthStyle(el)}
       className={`note-cell${boxed} ${selected ? "selected" : ""}${bad} ${showSuggestions && el.uncertain ? "uncertain" : ""} ${proposedSyllable !== undefined ? "proposed" : ""}`}>
@@ -6671,6 +6793,41 @@ const ScoreCell = memo(function ScoreCell({ index, el, showBoxes, selected, mart
           <span className="neume-overlay text-[var(--rubric)]" aria-hidden
             style={markStyle(place.fthora, el.offsets?.fthora)}>
             {fthoraGlyph(el.fthora)}
+          </span>
+        )}
+        {/* Semnele pe componentele secundară/terțiară ale compusei,
+            pe ancorele glifelor lor distincte — vizibile lângă
+            componenta lor, fără să acopere grupul. */}
+        {el.secondaryGorgon && place.secondaryGorgon && (
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={markStyle(place.secondaryGorgon, el.offsets?.secondaryGorgon)}>
+            {gorgonGlyph(el.secondaryGorgon)}
+          </span>
+        )}
+        {el.secondaryFthora && place.secondaryFthora && (
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={markStyle(place.secondaryFthora, el.offsets?.secondaryFthora)}>
+            {fthoraGlyph(el.secondaryFthora)}
+          </span>
+        )}
+        {el.tertiaryFthora && place.tertiaryFthora && (
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={markStyle(place.tertiaryFthora, el.offsets?.tertiaryFthora)}>
+            {fthoraGlyph(el.tertiaryFthora)}
+          </span>
+        )}
+        {el.secondaryAccidental && place.secondaryAccidental && (
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={markStyle(
+              place.secondaryAccidental, el.offsets?.secondaryAccidental)}>
+            {accidentalGlyph(el.secondaryAccidental)}
+          </span>
+        )}
+        {el.tertiaryAccidental && place.tertiaryAccidental && (
+          <span className="neume-overlay text-[var(--rubric)]" aria-hidden
+            style={markStyle(
+              place.tertiaryAccidental, el.offsets?.tertiaryAccidental)}>
+            {accidentalGlyph(el.tertiaryAccidental)}
           </span>
         )}
         {vocal && place.vocal && (
@@ -9135,7 +9292,23 @@ function PropertiesPanel({ elements, selection, computedNoteName, onPatch, onSel
               ["Expresie vocală", "vocal", el.vocal ?? "", VOCAL_OPTIONS],
               ["Fthora", "fthora", el.fthora ?? "", FTHORA_OPTIONS],
               ["Diesis / yfesis", "accidental", el.accidental ?? "", ACCIDENTAL_OPTIONS],
-            ] as Array<[string, "gorgon" | "time" | "vocal" | "fthora" | "accidental", string, typeof GORGON_OPTIONS]>)
+              // Semnele pe componentele secundară/terțiară ale
+              // compusei: păstrate din fișier, editabile aici (în
+              // spate), fără butoane noi în paleta din față.
+              ["Gorgon secundar (componenta a doua)", "secondaryGorgon",
+                el.secondaryGorgon ?? "", SECONDARY_GORGON_OPTIONS],
+              ["Fthora secundară (componenta a doua)", "secondaryFthora",
+                el.secondaryFthora ?? "", SECONDARY_FTHORA_OPTIONS],
+              ["Fthora terțiară (componenta a treia)", "tertiaryFthora",
+                el.tertiaryFthora ?? "", TERTIARY_FTHORA_OPTIONS],
+              ["Diesis / yfesis secundar", "secondaryAccidental",
+                el.secondaryAccidental ?? "", SECONDARY_ACCIDENTAL_OPTIONS],
+              ["Diesis / yfesis terțiar", "tertiaryAccidental",
+                el.tertiaryAccidental ?? "", TERTIARY_ACCIDENTAL_OPTIONS],
+            ] as Array<[string, "gorgon" | "time" | "vocal" | "fthora" | "accidental"
+              | "secondaryGorgon" | "secondaryFthora" | "tertiaryFthora"
+              | "secondaryAccidental" | "tertiaryAccidental",
+              string, typeof GORGON_OPTIONS]>)
               .map(([label, field, value, options]) => (
                 <label key={field} className="text-xs">{label}
                   <select aria-label={`${label} (Properties)`} value={value}
