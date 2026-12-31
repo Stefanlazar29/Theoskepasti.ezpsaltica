@@ -57,6 +57,7 @@ import {
   THEORY_VERIFY_SOURCE, THEME_SOURCE, TRAINING_PANEL_SOURCE,
   SYNTAX_SUGGEST_SOURCE, NEANES_DIFF_SOURCE, TRAINING_SOURCE,
   NEUME_ANCHORS_SOURCE, PDF_EXPORT_SOURCE, TASK_SIDEBAR_SOURCE,
+  SIGN_BOARD_SOURCE, DIEZ_SOURCE,
 } from "./sourceSnapshot";
 
 export type WorkspaceData = {
@@ -1376,7 +1377,8 @@ function cellWidthStyleLocal(el) {
 var OFFSET_LABELS = { base:"semnul bazic", gorgon:"gorgon / argon",
   time:"timp (klasma, apli)", fthora:"fthora", vocal:"expresie vocala",
   accidental:"diesis / yfesis", ison:"indicator de ison", vareia:"vareia",
-  stavros:"stavros", breath:"respiratie" };
+  stavros:"stavros", breath:"respiratie",
+  root:"radacina martiriei (semn de glas)", tempo:"tempo / agogi pe martirie" };
 var LEGACY_ROOTS = { HardChromaticPa: "Squiggle", HardChromaticDi: "Tilt",
   SoftChromaticDi: "SoftChromaticSquiggle",
   SoftChromaticKe: "SoftChromaticPaRootSign", Varys: "Zo",
@@ -1522,6 +1524,13 @@ function offsetStyle(el, target) {
     (steps * 0.03).toFixed(3) + "));";
 }
 function presentTargets(el) {
+  if (el.type === "martyria" || el.type === "modekey") {
+    var martyriaTargets = ["base", "root"];
+    if (el.fthora) martyriaTargets.push("fthora");
+    if (el.tempo || el.tempoLeft || el.tempoRight)
+      martyriaTargets.push("tempo");
+    return martyriaTargets;
+  }
   if (el.type !== "note") return ["base"];
   var targets = ["base"];
   if (el.gorgon) targets.push("gorgon");
@@ -1535,27 +1544,76 @@ function presentTargets(el) {
   if (el.breath) targets.push("breath");
   return targets;
 }
+var DEFAULT_ROOT_LOCAL = { ZoLow:"NanaLow", NiLow:"DeltaLow",
+  PaLow:"AlphaLow", VuLow:"LegetosLow", GaLow:"NanaLow",
+  DiLow:"DeltaLow", KeLow:"AlphaLow", Zo:"Zo", Ni:"Delta",
+  Pa:"Alpha", Vu:"Legetos", Ga:"Nana", Di:"DeltaDotted",
+  Ke:"AlphaDotted", ZoHigh:"Legetos", NiHigh:"Nana", PaHigh:"Alpha",
+  VuHigh:"Legetos", GaHigh:"Nana", DiHigh:"DeltaDotted",
+  KeHigh:"AlphaDotted" };
+var TEMPO_LEGACY_LOCAL = { agogiPoliArgi:"VerySlow",
+  agogiArgoteri:"Slower", agogiArgi:"Slow", agogiMetria:"Moderate",
+  agogiMesi:"Medium", agogiGorgi:"Quick", agogiGorgoteri:"Quicker",
+  agogiPoliGorgi:"VeryQuick", agogiPoliArgiAbove:"VerySlowAbove",
+  agogiArgoteriAbove:"SlowerAbove", agogiArgiAbove:"SlowAbove",
+  agogiMetriaAbove:"ModerateAbove", agogiMesiAbove:"MediumAbove",
+  agogiGorgiAbove:"QuickAbove", agogiGorgoteriAbove:"QuickerAbove",
+  agogiPoliGorgiAbove:"VeryQuickAbove" };
+function elementBaseKeyLocal(el) {
+  if (el.type === "note") return el.q || "Ison";
+  if (el.type === "martyria")
+    return "Martyria:" + (canonicalNoteLocal(el.note) || el.note || "Pa");
+  if (el.type === "modekey")
+    return "ModeKey:" + (el.templateId || 0) + ":" +
+      (canonicalNoteLocal(el.note) || el.note || "Pa") + ":" +
+      (normalizeRootLocal(el.rootSign) || "") + ":" +
+      (el.martyriaSign || "");
+  if (el.type === "symbol") return "Symbol:" + (el.content || "");
+  return el.type;
+}
 function signValueOf(el, target) {
-  if (target === "base")
-    return el.type === "martyria" ? "Martyria:" + (el.note || "Pa") : (el.q || el.type);
+  if (target === "base") return elementBaseKeyLocal(el);
   if (target === "vareia") return el.vareia ? "Vareia" : "";
   if (target === "stavros") return el.stavros ? "Stavros" : "";
   if (target === "breath") return el.breath ? "Breath" : "";
-  return el[target] || "";
+  if (target === "root") {
+    if (el.type !== "martyria" && el.type !== "modekey") return "";
+    return normalizeRootLocal(el.rootSign) ||
+      DEFAULT_ROOT_LOCAL[canonicalNoteLocal(el.note) || "Pa"] || "Alpha";
+  }
+  if (target === "tempo") {
+    var tempo = el.tempo || el.tempoLeft || el.tempoRight || "";
+    return TEMPO_LEGACY_LOCAL[tempo] || tempo;
+  }
+  var value = el[target] || "";
+  if (target === "gorgon") {
+    if (value === "Gorgon") return "Gorgon_Top";
+    if (value === "DiArgon") return "Hemiolion";
+    if (value === "TriArgon") return "Diargon";
+  }
+  if (target === "time") {
+    if (value === "Klasma_Bottom") return value;
+    if (value.indexOf("Klasma") === 0) return "Klasma_Top";
+    if (value === "Hapli") return "Apli";
+  }
+  if (target === "ison") return canonicalNoteLocal(value) || "";
+  return value;
 }
 function sideOf(target, value) {
   var v = String(value || "").toLowerCase();
   if (/_bottom$/.test(v) || /below$/.test(v)) return "jos";
   if (/_top$/.test(v) || /above$/.test(v)) return "sus";
-  if (["apli","dipli","tripli","tetrapli","heteron","heteronconnecting"].indexOf(v) >= 0)
+  if (target === "root") return /low$/.test(v) ? "sus" : "jos";
+  if (["apli","dipli","tripli","tetrapli","heteron","heteronconnecting",
+    "heteronconnectinglong"].indexOf(v) >= 0)
     return "jos";
-  if (["koronis","psifiston","antikenoma","omalon","omalonconnecting",
-       "endofonon","vareia"].indexOf(v) >= 0) return "sus";
+  if (["koronis","psifiston","psifistonslanted","antikenoma","omalon",
+    "omalonconnecting","endofonon","vareia"].indexOf(v) >= 0) return "sus";
   if (target === "gorgon" || target === "ison") return "sus";
   return "automat";
 }
 function comboKeyOf(el, target) {
-  var baseQ = el.type === "martyria" ? "Martyria:" + (el.note || "Pa") : (el.q || el.type);
+  var baseQ = elementBaseKeyLocal(el);
   var value = signValueOf(el, target);
   return { baseQ: baseQ, signValue: value, side: sideOf(target, value),
     comboKey: baseQ + "|" + target + "|" + value + "|" + sideOf(target, value) };
@@ -1618,13 +1676,19 @@ function applyConfirmedPresetsLocal(el) {
   presentTargets(el).forEach(function (target) {
     if (offsets[target] !== undefined) return;
     var combo = comboKeyOf(el, target);
+    var signComboKey = "*|" + target + "|" + combo.signValue + "|" +
+      combo.side;
+    var exact = null, signLevel = null;
     data.placementPresets.forEach(function (preset) {
-      if (preset.comboKey === combo.comboKey &&
-          (preset.status === "confirmat" || preset.status === "corectat") &&
-          preset.offsetSteps !== 0) {
-        offsets[target] = preset.offsetSteps;
-      }
+      if (preset.status !== "confirmat" && preset.status !== "corectat")
+        return;
+      if (preset.comboKey === combo.comboKey) exact = preset;
+      if (target !== "base" && preset.comboKey === signComboKey)
+        signLevel = preset;
     });
+    var chosen = exact || signLevel;
+    if (chosen && chosen.offsetSteps !== 0)
+      offsets[target] = chosen.offsetSteps;
   });
   if (Object.keys(offsets).length) el.offsets = offsets;
   return el;
@@ -1687,7 +1751,8 @@ function cellHtml(el, index) {
       mkGlyph = '<span class="stack font-neanes rubric" style="font-size:30px;' +
         "margin-left:calc(30px * " + mkPlace.reserves.left.toFixed(3) +
         ");margin-right:calc(30px * " + mkPlace.reserves.right.toFixed(3) +
-        ')">' +
+        ");" + offsetStyle(el, "base").replace(
+          "var(--neume-size)", "30px") + '">' +
         (isKnownNoteLocal(el.note)
           ? ((G.MARTYRIA_NOTE_GLYPH || {})[
               canonicalNoteLocal(el.note)] || "")
@@ -1696,12 +1761,15 @@ function cellHtml(el, index) {
             esc(el.note || "?") + "</span>") +
         '<span class="overlay" style="left:calc(30px * ' +
         mkPlace.root.x.toFixed(3) + ");top:calc(30px * " +
-        mkPlace.root.y.toFixed(3) + ')">' + mkRoot + "</span>" +
+        mkPlace.root.y.toFixed(3) + ");" +
+        offsetStyle(el, "root").replace("var(--neume-size)", "30px") +
+        '">' + mkRoot + "</span>" +
         (el.fthora && mkPlace.fthora
           ? '<span class="overlay" style="left:calc(30px * ' +
             mkPlace.fthora.x.toFixed(3) + ");top:calc(30px * " +
-            mkPlace.fthora.y.toFixed(3) + ')">' +
-            fthoraGlyph(el.fthora) + "</span>" : "") + "</span> ";
+            mkPlace.fthora.y.toFixed(3) + ");" +
+            offsetStyle(el, "fthora").replace("var(--neume-size)", "30px") +
+            '">' + fthoraGlyph(el.fthora) + "</span>" : "") + "</span> ";
     }
     return '<div class="fullrow"><button type="button" class="cell' + sel +
       '" data-index="' + index + '" style="width:100%;padding:6px 8px">' + flagMark + '' + mkGlyph +
@@ -1734,7 +1802,7 @@ function cellHtml(el, index) {
     var aboveStyle = el.type === "barline" && /Above$/.test(el.content || "")
       ? ";display:inline-block;transform:translateX(calc(var(--neume-size) * 0.22))"
       : "";
-    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size)' + aboveStyle + '">' + glyph +
+    return '<button type="button" class="cell' + sel + '\" data-index=\"' + index + '\" style="' + cellWidthStyleLocal(el) + '">' + flagMark + '<span class="font-neanes" style="font-size:var(--neume-size);display:inline-block;' + offsetStyle(el, "base") + aboveStyle + '">' + glyph +
       '</span><span class="lyrics"></span></button>';
   }
   if (el.type === "martyria") {
@@ -1748,10 +1816,12 @@ function cellHtml(el, index) {
       martyriaBadLocal[index]) ? "outline:2px solid #d9a400;background:rgba(250,204,21,.22);" : "";
     var mp = martyriaPlaceLocal(el.note, rootGlyph, el.fthora, el.tempo);
     var tempoLeftHtml = el.tempoLeft && tempoGlyphLocal(el.tempoLeft)
-      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size)">' +
+      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size);display:inline-block;' +
+        offsetStyle(el, "tempo") + '">' +
         tempoGlyphLocal(el.tempoLeft) + "</span>" : "";
     var tempoRightHtml = el.tempoRight && tempoGlyphLocal(el.tempoRight)
-      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size)">' +
+      ? '<span class="font-neanes rubric" style="font-size:var(--neume-size);display:inline-block;' +
+        offsetStyle(el, "tempo") + '">' +
         tempoGlyphLocal(el.tempoRight) + "</span>" : "";
     var attachedHtml = el.martyriaNeume
       ? '<span class="font-neanes" style="font-size:var(--neume-size)">' +
@@ -1766,17 +1836,18 @@ function cellHtml(el, index) {
       ? '<span class="stack font-neanes rubric" style="font-size:var(--neume-size)">' +
         mg.note + '<span class="overlay" style="left:calc(var(--neume-size) * ' +
         mp.root.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
-        mp.root.y.toFixed(3) + ')">' + rootGlyph + "</span>" +
+        mp.root.y.toFixed(3) + ");" + offsetStyle(el, "root") + '">' +
+        rootGlyph + "</span>" +
         (el.fthora && mp.fthora
           ? '<span class="overlay" style="left:calc(var(--neume-size) * ' +
             mp.fthora.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
-            mp.fthora.y.toFixed(3) + ')">' +
-            fthoraGlyph(el.fthora) + "</span>" : "") +
+            mp.fthora.y.toFixed(3) + ");" + offsetStyle(el, "fthora") +
+            '">' + fthoraGlyph(el.fthora) + "</span>" : "") +
         (el.tempo && mp.tempo
           ? '<span class="overlay" style="left:calc(var(--neume-size) * ' +
             mp.tempo.x.toFixed(3) + ");top:calc(var(--neume-size) * " +
-            mp.tempo.y.toFixed(3) + ')">' +
-            tempoGlyphLocal(el.tempo) + "</span>" : "") + "</span>"
+            mp.tempo.y.toFixed(3) + ");" + offsetStyle(el, "tempo") +
+            '">' + tempoGlyphLocal(el.tempo) + "</span>" : "") + "</span>"
       : '<span style="font-family:system-ui;font-weight:700;' +
         'font-size:calc(var(--neume-size) * 0.42);color:var(--rubric)">' +
         esc(el.note || "?") + "</span>";
@@ -2966,7 +3037,10 @@ function placeCorpusLocal() {
     presentTargets(el).forEach(function (target) {
       var combo = comboKeyOf(el, target);
       if (target !== "base" && !combo.signValue) return;
-      var preset = confirmed[combo.comboKey];
+      var preset = confirmed[combo.comboKey] ||
+        (target === "base" ? null
+          : confirmed["*|" + target + "|" + combo.signValue + "|" +
+            combo.side]);
       if (!preset) return;
       var current = offsets[target] || 0;
       if (current === preset.offsetSteps) return;
@@ -10154,6 +10228,8 @@ export function buildWorkspaceFiles(data: WorkspaceData): WorkspaceFile[] {
     { path: `${root}/dezvoltare/client/src/TaskSidebar.tsx`, content: TASK_SIDEBAR_SOURCE },
     { path: `${root}/dezvoltare/client/src/syntaxSuggest.ts`, content: SYNTAX_SUGGEST_SOURCE },
     { path: `${root}/dezvoltare/client/src/neanesDiff.ts`, content: NEANES_DIFF_SOURCE },
+    { path: `${root}/dezvoltare/client/src/SignBoard.tsx`, content: SIGN_BOARD_SOURCE },
+    { path: `${root}/dezvoltare/client/src/diez.ts`, content: DIEZ_SOURCE },
     { path: `${root}/dezvoltare/server/src/training.ts`, content: TRAINING_SOURCE },
   ];
   const usedNames = new Set<string>();

@@ -9,11 +9,13 @@
 // deplasările se plafonează, glifele nu se scalează niciodată).
 import {
   GLYPH, NEUME_GAP_STANDARD_MM, clampNeumeGapMm, clampOffset,
-  cleanOffsets, deriveModeVariantId, effectiveAcceptsLyrics,
-  isRestNeume, modifierBlockReason, neumeName, offsetSide,
-  offsetSignValue, presentOffsetTargets, signPlacement,
+  canonicalNoteName, cleanOffsets, deriveModeVariantId,
+  effectiveAcceptsLyrics, elementBaseKey, isRestNeume,
+  martyriaPlacement, modifierBlockReason, neumeName, noteLabelRo,
+  offsetSide, offsetSignValue, presentOffsetTargets, signPlacement,
   type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
+import { MARTYRIA_ROOT_GLYPH, normalizeRootSignName } from "./modes";
 import { modeVariantById } from "./modes";
 
 export type DiezRule = {
@@ -368,7 +370,16 @@ export type CompositionPart = {
 };
 
 export type SignComposition = {
+  /** Gazda compunerii (elementBaseKey): q-ul neumei, Martyria:Di,
+   *  ModeKey:200:Di:SoftChromaticSquiggle:SoftChromatic2,
+   *  Symbol:agogiGorgi — sau "*" pentru un simbol de glas/temporal
+   *  reglat ca semn în sine, pe orice purtătoare. */
   baseQ: string;
+  /** Eticheta românească a formei de pe planșă. */
+  label?: string;
+  /** Elementul-gazdă de previzualizare (purtătoarea semnului reglat
+   *  ca semn în sine e doar context vizual, nu se reglează ea). */
+  host?: Partial<ScoreElement>;
   parts: CompositionPart[];
   gapMm: number;
 };
@@ -394,10 +405,19 @@ export function compositionFromPresets(
   return { baseQ, parts, gapMm: clampNeumeGapMm(gapMm) };
 }
 
-/** Elementul de previzualizare al compunerii, pentru planșă. */
+/** Elementul de previzualizare al compunerii, pentru planșă: gazda
+ *  (neumă, martirie, martirie inițială, semn de sine stătător sau
+ *  purtătoarea de context a unui simbol reglat ca semn în sine) cu
+ *  părțile compunerii puse pe ea, fiecare cu glifa ei distinctă. */
 export function compositionElement(composition: SignComposition): ScoreElement {
+  const host = composition.host ?? {};
   const el: ScoreElement = {
-    id: "plansa-preview", type: "note", q: composition.baseQ, lyrics: "a",
+    id: "plansa-preview",
+    type: host.type ?? "note",
+    q: host.q ?? (composition.baseQ === "*"
+      || composition.baseQ.includes(":") ? "Oligon" : composition.baseQ),
+    lyrics: "a",
+    ...host,
   };
   const offsets: Partial<Record<OffsetTarget, number>> = {};
   for (const part of composition.parts) {
@@ -411,6 +431,12 @@ export function compositionElement(composition: SignComposition): ScoreElement {
     if (part.target === "vareia") el.vareia = true;
     if (part.target === "stavros") el.stavros = true;
     if (part.target === "breath") el.breath = true;
+    if (part.target === "root") el.rootSign = part.value;
+    if (part.target === "tempo") {
+      // Tempo deasupra martiriei vs lateral: câmpul urmează varianta.
+      if (part.value.endsWith("Above")) el.tempo = part.value;
+      else el.tempoLeft = part.value;
+    }
   }
   el.offsets = cleanOffsets(offsets);
   return el;
@@ -422,18 +448,17 @@ export function compositionWarnings(composition: SignComposition): string[] {
   const warnings: string[] = [];
   const el = compositionElement(composition);
   for (const part of composition.parts) {
-    if (part.target === "base" || part.target === "ison"
-      || part.target === "vareia" || part.target === "stavros"
-      || part.target === "breath") continue;
-    const reason = modifierBlockReason(
-      composition.baseQ, part.target, part.value);
-    if (reason) warnings.push(reason);
     if (Math.abs(part.offsetSteps) > 16) {
       warnings.push(
         `Deplasarea ${part.target} de ${part.offsetSteps} trepte e extremă — partea se desprinde de grup.`);
     }
+    if (el.type !== "note" || part.target === "base"
+      || part.target === "ison" || part.target === "vareia"
+      || part.target === "stavros" || part.target === "breath"
+      || part.target === "root" || part.target === "tempo") continue;
+    const reason = modifierBlockReason(el.q, part.target, part.value);
+    if (reason) warnings.push(reason);
   }
-  const place = signPlacement(el);
   const anchors: Array<{ label: string; x: number; y: number }> = [];
   const add = (label: string, offset: { xEm: number; yEm: number } | undefined,
     steps: number) => {
@@ -441,12 +466,22 @@ export function compositionWarnings(composition: SignComposition): string[] {
   };
   const stepsOf = (target: OffsetTarget) =>
     composition.parts.find((p) => p.target === target)?.offsetSteps ?? 0;
-  add("gorgon", place.gorgon, stepsOf("gorgon"));
-  add("timp", place.time, stepsOf("time"));
-  add("fthora", place.fthora, stepsOf("fthora"));
-  add("expresie vocală", place.vocal, stepsOf("vocal"));
-  add("diesis/yfesis", place.accidental, stepsOf("accidental"));
-  add("ison", place.ison, stepsOf("ison"));
+  if (el.type === "martyria" || el.type === "modekey") {
+    const rootGlyph = MARTYRIA_ROOT_GLYPH[
+      normalizeRootSignName(el.rootSign) ?? "Alpha"];
+    const place = martyriaPlacement(el.note, rootGlyph, el.fthora, el.tempo);
+    add("rădăcina", place.root, stepsOf("root"));
+    add("fthora", place.fthora, stepsOf("fthora"));
+    add("tempo", place.tempo, stepsOf("tempo"));
+  } else if (el.type === "note") {
+    const place = signPlacement(el);
+    add("gorgon", place.gorgon, stepsOf("gorgon"));
+    add("timp", place.time, stepsOf("time"));
+    add("fthora", place.fthora, stepsOf("fthora"));
+    add("expresie vocală", place.vocal, stepsOf("vocal"));
+    add("diesis/yfesis", place.accidental, stepsOf("accidental"));
+    add("ison", place.ison, stepsOf("ison"));
+  }
   for (let i = 0; i < anchors.length; i += 1) {
     for (let j = i + 1; j < anchors.length; j += 1) {
       const a = anchors[i]!;
@@ -461,9 +496,37 @@ export function compositionWarnings(composition: SignComposition): string[] {
   return [...new Set(warnings)];
 }
 
-/** Aplică compunerea prestabilită întregii partituri: deplasările
- *  părților pe toate neumele cu același semn de bază (partea se
- *  atinge doar unde semnul există deja; nu se adaugă semne noi). */
+/** Gazda compunerii prinde elementul? Pentru martiria inițială,
+ *  șablonul scris în document trebuie să fie același; unde șablonul
+ *  lipsește (documente vechi), potrivirea se face pe notă + părțile
+ *  exacte (rădăcină/fthora), fără inventarea unui șablon. Pentru
+ *  simbolul reglat ca semn în sine ("*"), orice purtătoare cu
+ *  varianta exactă a semnului. */
+function compositionHostMatches(
+  el: ScoreElement, composition: SignComposition,
+): boolean {
+  if (composition.baseQ === "*") {
+    return composition.parts.some((part) =>
+      part.target !== "base"
+      && presentOffsetTargets(el).includes(part.target)
+      && offsetSignValue(el, part.target) === part.value);
+  }
+  if (composition.baseQ.startsWith("ModeKey:")) {
+    if (el.type !== "modekey") return false;
+    const [, template, note] = composition.baseQ.split(":");
+    if ((canonicalNoteName(el.note) ?? el.note) !== note) return false;
+    const templateId = Number(template);
+    return !el.templateId || !templateId || el.templateId === templateId;
+  }
+  return elementBaseKey(el) === composition.baseQ;
+}
+
+/** Aplică compunerea prestabilită întregii partituri dintr-o
+ *  acțiune: deplasările părților pe toate aparițiile gazdei (sau,
+ *  pentru simbolul reglat ca semn în sine, pe toate aparițiile
+ *  variantei exacte, pe orice purtătoare). Partea se atinge doar
+ *  unde semnul există deja cu valoarea exactă; nu se adaugă semne
+ *  noi și nicio variantă nu cade tăcut în forma de bază. */
 export function applyCompositionToElements(
   elements: ScoreElement[],
   composition: SignComposition,
@@ -471,7 +534,7 @@ export function applyCompositionToElements(
   let changed = 0;
   let matched = 0;
   const next = elements.map((el) => {
-    if (el.type !== "note" || el.q !== composition.baseQ) return el;
+    if (!compositionHostMatches(el, composition)) return el;
     matched += 1;
     const offsets = { ...(el.offsets ?? {}) };
     let touched = false;
@@ -479,7 +542,7 @@ export function applyCompositionToElements(
       const present = part.target === "base"
         || presentOffsetTargets(el).includes(part.target);
       if (!present) continue;
-      // Combinația exactă: aceeași valoare a semnului (sau baza).
+      // Combinația exactă: aceeași valoare canonică a semnului.
       if (part.target !== "base" && part.value
         && offsetSignValue(el, part.target) !== part.value) continue;
       if ((offsets[part.target] ?? 0) !== part.offsetSteps) {
@@ -499,7 +562,15 @@ export function compositionLabel(composition: SignComposition): string {
   const parts = composition.parts
     .filter((p) => p.target !== "base" || p.offsetSteps !== 0)
     .map((p) => `${p.target}${p.value ? ` ${p.value}` : ""} (${p.side}) ${p.offsetSteps > 0 ? "+" : ""}${p.offsetSteps}`);
-  return `${neumeName(composition.baseQ)}${parts.length ? ` + ${parts.join(", ")}` : ""}, spațiere ${composition.gapMm.toLocaleString("ro-RO")} mm`;
+  const host = composition.label
+    ?? (composition.baseQ.startsWith("Martyria:")
+      ? `martirie ${noteLabelRo(composition.baseQ.slice("Martyria:".length))}`
+      : composition.baseQ.startsWith("ModeKey:")
+        ? "martirie inițială"
+        : composition.baseQ.startsWith("Symbol:")
+          ? composition.baseQ.slice("Symbol:".length)
+          : composition.baseQ === "*" ? "simbol" : neumeName(composition.baseQ));
+  return `${host}${parts.length ? ` + ${parts.join(", ")}` : ""}, spațiere ${composition.gapMm.toLocaleString("ro-RO")} mm`;
 }
 
 export function sideForPart(target: OffsetTarget, value: string): string {

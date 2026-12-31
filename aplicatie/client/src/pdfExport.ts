@@ -93,6 +93,9 @@ async function pageJpeg(
     ctx.textAlign = "left";
     ctx.fillText(glyph, x, baseline);
   };
+  // Reglajul fin de pe Planșa Diez, în PDF identic cu ecranul:
+  // o treaptă = 0,03em vertical, pe fiecare parte în parte.
+  const dy = (steps: number | undefined) => (steps ?? 0) * 0.03 * emPx;
 
   for (let c = 0; c < columns; c += 1) {
     const columnLines = pageLines.slice(c * perColumn, (c + 1) * perColumn);
@@ -121,15 +124,18 @@ async function pageJpeg(
               : glyph.root;
             const place = martyriaPlacement(el.note, root, el.fthora, el.tempo);
             const noteX = startX + emPx * place.leftReserveEm;
-            drawGlyph(glyph.note, noteX, baseline, RUBRIC);
+            const baseDy = dy(el.offsets?.base);
+            drawGlyph(glyph.note, noteX, baseline + baseDy, RUBRIC);
             if (root) {
               drawGlyph(root, noteX + emPx * place.root.xEm,
-                baseline + emPx * place.root.yEm, RUBRIC);
+                baseline + baseDy + dy(el.offsets?.root)
+                  + emPx * place.root.yEm, RUBRIC);
             }
             if (el.fthora && place.fthora) {
               drawGlyph(fthoraGlyph(el.fthora),
                 noteX + emPx * place.fthora.xEm,
-                baseline + emPx * place.fthora.yEm, RUBRIC);
+                baseline + baseDy + dy(el.offsets?.fthora)
+                  + emPx * place.fthora.yEm, RUBRIC);
             }
           } else if (el.note) {
             // Valoare brută necunoscută: se tipărește ca atare.
@@ -173,29 +179,33 @@ async function pageJpeg(
           const glyphX = x + emPx * (place.leftReserveEm + 0.03);
           const at = (
             offset: { xEm: number; yEm: number } | undefined,
-            glyph: string, color: string,
+            glyph: string, color: string, steps?: number,
           ) => {
             if (offset && glyph) {
               drawGlyph(glyph, glyphX + emPx * offset.xEm,
-                baseline + emPx * offset.yEm, color);
+                baseline + dy(steps) + emPx * offset.yEm, color);
             }
           };
           if (el.vareia) {
             drawGlyph(MODIFIER_GLYPH.vareia,
-              glyphX + emPx * place.vareiaXEm, baseline, INK);
+              glyphX + emPx * place.vareiaXEm,
+              baseline + dy(el.offsets?.vareia), INK);
           }
-          drawGlyph(GLYPH[el.q ?? ""] ?? "?", glyphX, baseline, INK);
-          if (el.ison) at(place.ison, ISON_GLYPH[el.ison] ?? "", RUBRIC);
-          if (el.gorgon) at(place.gorgon, gorgonGlyph(el.gorgon), RUBRIC);
-          if (el.time) at(place.time, timeGlyph(el.time), RUBRIC);
+          drawGlyph(GLYPH[el.q ?? ""] ?? "?", glyphX,
+            baseline + dy(el.offsets?.base), INK);
+          if (el.ison) at(place.ison, ISON_GLYPH[el.ison] ?? "", RUBRIC, el.offsets?.ison);
+          if (el.gorgon) at(place.gorgon, gorgonGlyph(el.gorgon), RUBRIC, el.offsets?.gorgon);
+          if (el.time) at(place.time, timeGlyph(el.time), RUBRIC, el.offsets?.time);
           if (el.accidental) {
-            at(place.accidental, accidentalGlyph(el.accidental), RUBRIC);
+            at(place.accidental, accidentalGlyph(el.accidental), RUBRIC,
+              el.offsets?.accidental);
           }
-          if (el.fthora) at(place.fthora, fthoraGlyph(el.fthora), RUBRIC);
+          if (el.fthora) at(place.fthora, fthoraGlyph(el.fthora), RUBRIC, el.offsets?.fthora);
           const vocal = vocalGlyph(el.vocal);
           if (vocal) {
             at(place.vocal, vocal,
-              el.vocal?.startsWith("Heteron") ? RUBRIC : INK);
+              el.vocal?.startsWith("Heteron") ? RUBRIC : INK,
+              el.offsets?.vocal);
           }
           if (el.measureNumber) {
             const anchor = place.measure ?? { xEm: 0.17, yEm: -0.1 };
@@ -215,11 +225,13 @@ async function pageJpeg(
           }
           if (el.breath) {
             drawGlyph(MODIFIER_GLYPH.breath,
-              glyphX + emPx * place.breathXEm, baseline, INK);
+              glyphX + emPx * place.breathXEm,
+              baseline + dy(el.offsets?.breath), INK);
           }
           if (el.stavros) {
             drawGlyph(MODIFIER_GLYPH.stavros,
-              glyphX + emPx * place.stavrosXEm, baseline, INK);
+              glyphX + emPx * place.stavrosXEm,
+              baseline + dy(el.offsets?.stavros), INK);
           }
           const lyric = el.lyrics
             ? el.lyrics + (el.hyphen ? "-" : "")
@@ -236,9 +248,10 @@ async function pageJpeg(
             : undefined;
           // Tempo lateral din fișier, în stânga martiriei.
           let attachedW = 0;
+          const martyriaBaseDy = dy(el.offsets?.base);
           if (el.tempoLeft && tempoGlyph(el.tempoLeft)) {
             drawGlyph(tempoGlyph(el.tempoLeft), x + emPx * 0.04,
-              baseline, RUBRIC);
+              baseline + martyriaBaseDy + dy(el.offsets?.tempo), RUBRIC);
             attachedW += emPx
               * ((TEMPO_ADVANCE_EM[el.tempoLeft] ?? 0.74) + 0.06);
           }
@@ -267,25 +280,28 @@ async function pageJpeg(
               ? x + cellW - emPx
                 * (place.advanceEm + place.rightReserveEm + 0.04)
               : x + attachedW + emPx * (place.leftReserveEm + 0.04);
-            drawGlyph(glyph.note, glyphX, baseline, RUBRIC);
+            drawGlyph(glyph.note, glyphX, baseline + martyriaBaseDy, RUBRIC);
             if (root) {
               drawGlyph(root, glyphX + emPx * place.root.xEm,
-                baseline + emPx * place.root.yEm, RUBRIC);
+                baseline + martyriaBaseDy + dy(el.offsets?.root)
+                  + emPx * place.root.yEm, RUBRIC);
             }
             if (el.fthora && place.fthora) {
               drawGlyph(fthoraGlyph(el.fthora),
                 glyphX + emPx * place.fthora.xEm,
-                baseline + emPx * place.fthora.yEm, RUBRIC);
+                baseline + martyriaBaseDy + dy(el.offsets?.fthora)
+                  + emPx * place.fthora.yEm, RUBRIC);
             }
             if (el.tempo && place.tempo) {
               drawGlyph(tempoGlyph(el.tempo),
                 glyphX + emPx * place.tempo.xEm,
-                baseline + emPx * place.tempo.yEm, RUBRIC);
+                baseline + martyriaBaseDy + dy(el.offsets?.tempo)
+                  + emPx * place.tempo.yEm, RUBRIC);
             }
             if (el.tempoRight && tempoGlyph(el.tempoRight)) {
               drawGlyph(tempoGlyph(el.tempoRight),
                 glyphX + emPx * (place.advanceEm + 0.06),
-                baseline, RUBRIC);
+                baseline + martyriaBaseDy + dy(el.offsets?.tempo), RUBRIC);
             }
           } else if (el.note) {
             ctx.fillStyle = RUBRIC;
@@ -302,7 +318,7 @@ async function pageJpeg(
               : x + cellW / 2 - emPx * 0.1, baseline, INK);
         } else if (el.type === "symbol") {
           drawGlyph(SYMBOL_GLYPH[el.content ?? ""]?.glyph ?? "?",
-            x + emPx * 0.06, baseline, RUBRIC);
+            x + emPx * 0.06, baseline + dy(el.offsets?.base), RUBRIC);
         } else if (el.type === "dropcap") {
           ctx.fillStyle = RUBRIC;
           ctx.font = greekFont(emPx * 1.55, "bold");
