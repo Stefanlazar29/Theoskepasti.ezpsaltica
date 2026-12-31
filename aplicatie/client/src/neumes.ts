@@ -124,7 +124,13 @@ export type ScoreElement = {
 
 export type OffsetTarget =
   | "base" | "gorgon" | "time" | "fthora" | "vocal"
-  | "accidental" | "ison" | "vareia" | "stavros" | "breath";
+  | "accidental" | "ison" | "vareia" | "stavros" | "breath"
+  // Părțile martiriei/martiriei inițiale, reglabile fiecare pe
+  // Planșa Diez: rădăcina (semnul de glas de sub/deasupra notei) și
+  // tempo-ul (deasupra martiriei sau lateral). Fthora martiriei
+  // folosește aceeași țintă "fthora" ca pe neume, cu valoarea ei
+  // exactă — nicio prăbușire tăcută în forma de bază.
+  | "root" | "tempo";
 
 // Acceptarea silabei, valorile Neanes (AcceptsLyricsOption). Default
 // nu se stochează: e lipsa suprascrierii. Implicitul, ca în Neanes
@@ -267,6 +273,8 @@ export const OFFSET_TARGETS: Array<{ key: OffsetTarget; label: string }> = [
   { key: "vareia", label: "vareia" },
   { key: "stavros", label: "stavros" },
   { key: "breath", label: "respirație" },
+  { key: "root", label: "rădăcina martiriei (semn de glas)" },
+  { key: "tempo", label: "tempo / agogi pe martirie" },
 ];
 
 export const OFFSET_MIN = -24;
@@ -286,7 +294,14 @@ export function offsetTransform(steps: number | undefined): string | undefined {
 // Țintele care există efectiv pe element (semnul bazic întotdeauna,
 // semnele ajutătoare doar când sunt prezente pe neumă).
 export function presentOffsetTargets(el: ScoreElement): OffsetTarget[] {
-  if (el.type === "martyria") return ["base"];
+  if (el.type === "martyria" || el.type === "modekey") {
+    // Martiria se reglează parte cu parte: nota (baza, mișcă tot
+    // grupul), rădăcina, fthora scrisă pe ea și tempo-ul.
+    const targets: OffsetTarget[] = ["base", "root"];
+    if (el.fthora) targets.push("fthora");
+    if (el.tempo || el.tempoLeft || el.tempoRight) targets.push("tempo");
+    return targets;
+  }
   if (isRestNeume(el)) return ["base"];
   if (el.type !== "note") return ["base"];
   const targets: OffsetTarget[] = ["base"];
@@ -302,22 +317,66 @@ export function presentOffsetTargets(el: ScoreElement): OffsetTarget[] {
   return targets;
 }
 
+// Identitatea gazdei unei compuneri/presetări, aceeași în editor,
+// pe Planșa Diez, pe server și în copia locală: neuma cantitativă
+// după q, martiria după notă (cu octavă), martiria inițială după
+// șablon + notă + rădăcină + semn de glas (varianta ei exactă, nu
+// doar nota), semnul de sine stătător (agogi/leima) după conținut.
+// Presetarea unui simbol de glas/temporal reglat ca semn în sine
+// (fthora, gorgon, timp, tempo, rădăcină — pe orice purtătoare) are
+// gazda "*" și se aplică unde purtătoarea nu are presetarea ei exactă.
+export function elementBaseKey(el: ScoreElement): string {
+  if (el.type === "note") return el.q ?? "Ison";
+  if (el.type === "martyria") {
+    return `Martyria:${canonicalNoteName(el.note) ?? el.note ?? "Pa"}`;
+  }
+  if (el.type === "modekey") {
+    return `ModeKey:${el.templateId ?? 0}:${
+      canonicalNoteName(el.note) ?? el.note ?? "Pa"}:${
+      normalizeRootSignName(el.rootSign) ?? ""}:${el.martyriaSign ?? ""}`;
+  }
+  if (el.type === "symbol") return `Symbol:${el.content ?? ""}`;
+  return el.type;
+}
+
+// Rădăcina efectiv desenată a martiriei: cea scrisă, normalizată la
+// numele Neanes; fără rootSign scris, rădăcina diatonică implicită
+// a notei (glifa din MARTYRIA_GLYPH), numită explicit — presetarea
+// se leagă de varianta văzută, nu de un gol.
+export function martyriaRootValue(el: ScoreElement): string {
+  const written = normalizeRootSignName(el.rootSign);
+  if (written) return written;
+  const canonical = canonicalNoteName(el.note) ?? "Pa";
+  const rootGlyph = MARTYRIA_GLYPH[canonical]?.root;
+  const found = Object.entries(MARTYRIA_ROOT_GLYPH)
+    .find(([, glyph]) => glyph === rootGlyph);
+  return found?.[0] ?? "Alpha";
+}
+
 // Valoarea semnului pentru o țintă (pentru combinația exactă din
-// istoricul de învățare și preseturi).
+// istoricul de învățare și preseturi), adusă la forma canonică:
+// DiArgon vechi = Hemiolion, Gorgon = Gorgon_Top, fthora Neanes
+// SoftChromaticDi_Top = FthoraSoftChromaticDi_Top, tempo vechi
+// agogiGorgiAbove = QuickAbove. Aceeași variantă scrisă în două
+// forme se reglează o singură dată; variantele distincte
+// (punctate, Secondary, sus/jos, octava) rămân distincte.
 export function offsetSignValue(el: ScoreElement, target: OffsetTarget): string {
   switch (target) {
-    case "base":
-      return el.type === "martyria" ? `Martyria:${el.note ?? "Pa"}`
-        : el.type === "note" ? (el.q ?? "Ison") : el.type;
-    case "gorgon": return el.gorgon ?? "";
-    case "time": return el.time ?? "";
-    case "fthora": return el.fthora ?? "";
-    case "vocal": return el.vocal ?? "";
-    case "accidental": return el.accidental ?? "";
-    case "ison": return el.ison ?? "";
+    case "base": return elementBaseKey(el);
+    case "gorgon": return canonicalGorgon(el.gorgon) ?? "";
+    case "time": return canonicalTime(el.time) ?? "";
+    case "fthora": return canonicalFthora(el.fthora) ?? "";
+    case "vocal": return canonicalVocal(el.vocal) ?? "";
+    case "accidental": return canonicalAccidental(el.accidental) ?? "";
+    case "ison": return canonicalNoteName(el.ison) ?? "";
     case "vareia": return el.vareia ? "Vareia" : "";
     case "stavros": return el.stavros ? "Stavros" : "";
     case "breath": return el.breath ? "Breath" : "";
+    case "root":
+      return el.type === "martyria" || el.type === "modekey"
+        ? martyriaRootValue(el) : "";
+    case "tempo":
+      return canonicalTempo(el.tempo ?? el.tempoLeft ?? el.tempoRight) ?? "";
   }
 }
 
@@ -326,6 +385,10 @@ export function offsetSide(target: OffsetTarget, signValue: string): string {
   const v = signValue.toLowerCase();
   if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
   if (v.endsWith("_top") || v.endsWith("above")) return "sus";
+  if (target === "root") {
+    // Rădăcina *Low stă deasupra notei joase, restul dedesubt.
+    return /low$/.test(v) ? "sus" : "jos";
+  }
   if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting",
     "heteronconnectinglong"].includes(v)) return "jos";
   if (["koronis", "psifiston", "psifistonslanted", "antikenoma", "omalon",
@@ -1417,12 +1480,15 @@ export function normalizeNoteModifiers<T extends ScoreElement>(el: T): T {
 export function canonicalGorgon(value: string | undefined): string | undefined {
   if (!value) return undefined;
   if (value === "Gorgon") return "Gorgon_Top";
-  // Numele exacte Neanes (inclusiv punctate și Secondary) și
-  // valorile vechi DiArgon/TriArgon trec identice: documentul lui
-  // Stefan nu se rescrie fără confirmare, iar dus-întorsul .byzx
-  // păstrează varianta scrisă. Doar sufixul vechi _Top de pe un nume
-  // cunoscut se curăță (Argon_Top → Argon); Gorgon_Top își păstrează
-  // poziția. Necunoscutul rămâne brut, neprăbușit.
+  // Numele exacte Neanes (inclusiv punctate și Secondary) trec
+  // identice. Doar sufixul vechi _Top de pe un nume cunoscut se
+  // curăță (Argon_Top → Argon); Gorgon_Top își păstrează poziția.
+  // Necunoscutul rămâne brut, neprăbușit. Valorile vechi Kratima
+  // ale argonului devin numele Neanes pe aceeași glifă
+  // (DiArgon = Hemiolion, TriArgon = Diargon), ca presetarea
+  // reglată pe Planșă să prindă și aparițiile vechi din documente.
+  if (value === "DiArgon") return "Hemiolion";
+  if (value === "TriArgon") return "Diargon";
   if (value in GORGON_GLYPH_BY_VALUE) return value;
   const base = value.replace(/_Top$/, "");
   if (base !== value && base in GORGON_GLYPH_BY_VALUE
@@ -2663,6 +2729,21 @@ export const FTHORA_OPTIONS: ModifierItem[] = (MODIFIER_PALETTE[3]?.items ?? [])
     glyph: fthoraGlyph(item.value.replace(/_Top$/, "_Bottom")),
   },
 ]);
+// Fthora diatonică Ni înalt (E197 sus / E1C7 jos) e variantă
+// distinctă de Ni (E190), scrisă în fișierele lui Stefan: intră în
+// opțiuni cu glifa ei, nu prăbușită în Ni.
+FTHORA_OPTIONS.push(
+  {
+    kind: "fthora", value: "FthoraDiatonicNiHigh_Top",
+    label: "fthora diatonică Ni înalt deasupra",
+    glyph: fthoraGlyph("FthoraDiatonicNiHigh_Top"), rubric: true,
+  },
+  {
+    kind: "fthora", value: "FthoraDiatonicNiHigh_Bottom",
+    label: "fthora diatonică Ni înalt dedesubt",
+    glyph: fthoraGlyph("FthoraDiatonicNiHigh_Bottom"), rubric: true,
+  },
+);
 export const ACCIDENTAL_OPTIONS = MODIFIER_PALETTE[4]?.items ?? [];
 
 // ---- Setări de pagină (editare pagină, coloane, justify, paginație) ----

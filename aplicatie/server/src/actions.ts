@@ -358,42 +358,33 @@ async function applyConfirmedPresets(
       .filter((p) => p.status === "confirmat" || p.status === "corectat")
       .map((p) => [p.comboKey, p]));
   if (confirmed.size === 0) return 0;
-  const sideOf = (value: string) => {
-    const v = value.toLowerCase();
-    if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
-    if (v.endsWith("_top") || v.endsWith("above")) return "sus";
-    if (["apli", "dipli", "tripli", "tetrapli"].includes(v)) return "jos";
-    if (["koronis"].includes(v)) return "sus";
-    return "automat";
-  };
+  const kinds = [
+    "base", "gorgon", "time", "fthora", "vocal", "accidental", "ison",
+    "vareia", "root", "tempo",
+  ];
   let applied = 0;
   for (const el of elements) {
-    if (el.type !== "note" || typeof el.q !== "string") continue;
     const offsets: Record<string, number> = {
       ...((el.offsets as Record<string, number> | undefined) ?? {}),
     };
-    const candidates: Array<[string, string]> = [["base", el.q]];
-    if (typeof el.gorgon === "string") candidates.push(["gorgon", el.gorgon]);
-    if (typeof el.time === "string") candidates.push(["time", el.time]);
-    if (typeof el.fthora === "string") candidates.push(["fthora", el.fthora]);
-    if (typeof el.vocal === "string") candidates.push(["vocal", el.vocal]);
-    if (typeof el.accidental === "string") candidates.push(["accidental", el.accidental]);
-    if (typeof el.ison === "string") candidates.push(["ison", el.ison]);
-    if (el.vareia) candidates.push(["vareia", "Vareia"]);
-    // Stavrosul/respirația sunt neume separate (Cross/Breath): presetul
-    // lor e pe semnul bazic, deja candidat mai sus.
-    for (const [kind, value] of candidates) {
-      const rawSide = sideOf(value);
-      const side = rawSide === "automat" && (kind === "gorgon" || kind === "ison")
-        ? "sus" : rawSide;
-      const preset = confirmed.get(`${el.q}|${kind}|${value}|${side}`)
-        ?? confirmed.get(`${el.q}|${kind}|${value}|automat`);
-      if (preset && preset.offsetSteps !== 0 && offsets[kind] === undefined) {
+    let touched = false;
+    for (const kind of kinds) {
+      if (offsets[kind] !== undefined) continue;
+      const sign = elementSign(el, kind);
+      if (!sign) continue;
+      // Presetarea exactă a purtătoarei câștigă; altfel cea a
+      // simbolului reglat ca semn în sine pe Planșă ("*").
+      const preset = confirmed.get(
+        `${sign.baseQ}|${kind}|${sign.value}|${sign.side}`)
+        ?? (kind === "base" ? undefined : confirmed.get(
+          `*|${kind}|${sign.value}|${sign.side}`));
+      if (preset && preset.offsetSteps !== 0) {
         offsets[kind] = preset.offsetSteps;
         applied += 1;
+        touched = true;
       }
     }
-    if (Object.keys(offsets).length > 0) el.offsets = offsets;
+    if (touched && Object.keys(offsets).length > 0) el.offsets = offsets;
   }
   return applied;
 }
@@ -817,20 +808,141 @@ function offsetSideServer(kind: string, value: string): string {
   const v = value.toLowerCase();
   if (v.endsWith("_bottom") || v.endsWith("below")) return "jos";
   if (v.endsWith("_top") || v.endsWith("above")) return "sus";
-  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting"]
-    .includes(v)) return "jos";
-  if (["koronis", "psifiston", "antikenoma", "omalon", "omalonconnecting",
-    "endofonon", "vareia"].includes(v)) return "sus";
+  if (kind === "root") return /low$/.test(v) ? "sus" : "jos";
+  if (["apli", "dipli", "tripli", "tetrapli", "heteron", "heteronconnecting",
+    "heteronconnectinglong"].includes(v)) return "jos";
+  if (["koronis", "psifiston", "psifistonslanted", "antikenoma", "omalon",
+    "omalonconnecting", "endofonon", "vareia"].includes(v)) return "sus";
   if (kind === "gorgon" || kind === "ison") return "sus";
   return "automat";
+}
+
+// Formele canonice ale valorilor, aceleași ca în client (neumes.ts):
+// aceeași variantă scrisă în două forme se reglează o singură dată.
+const FTHORA_CANONICAL_SERVER: Record<string, string> = {
+  DiatonicNiLow: "FthoraDiatonicNi", DiatonicNi: "FthoraDiatonicNi",
+  DiatonicPa: "FthoraDiatonicPa", DiatonicVou: "FthoraDiatonicVu",
+  DiatonicVu: "FthoraDiatonicVu", DiatonicGa: "FthoraDiatonicGa",
+  DiatonicThi: "FthoraDiatonicDi", DiatonicDi: "FthoraDiatonicDi",
+  DiatonicKe: "FthoraDiatonicKe", DiatonicZo: "FthoraDiatonicZo",
+  DiatonicNiHigh: "FthoraDiatonicNiHigh",
+  HardChromaticPa: "FthoraHardChromaticPa",
+  HardChromaticThi: "FthoraHardChromaticDi",
+  HardChromaticDi: "FthoraHardChromaticDi",
+  SoftChromaticThi: "FthoraSoftChromaticDi",
+  SoftChromaticDi: "FthoraSoftChromaticDi",
+  SoftChromaticPa: "FthoraSoftChromaticKe",
+  SoftChromaticKe: "FthoraSoftChromaticKe",
+  Enharmonic: "FthoraEnharmonic",
+  Zygos: "ChroaZygos", Kliton: "ChroaKliton", Spathi: "ChroaSpathi",
+  YfesisGeniki: "YfesisGeniki", GeneralFlat: "YfesisGeniki",
+  DiesisGeniki: "DiesisGeniki", GeneralSharp: "DiesisGeniki",
+};
+const TEMPO_LEGACY_SERVER: Record<string, string> = {
+  agogiPoliArgi: "VerySlow", agogiArgoteri: "Slower",
+  agogiArgi: "Slow", agogiMetria: "Moderate", agogiMesi: "Medium",
+  agogiGorgi: "Quick", agogiGorgoteri: "Quicker",
+  agogiPoliGorgi: "VeryQuick", agogiPoliArgiAbove: "VerySlowAbove",
+  agogiArgoteriAbove: "SlowerAbove", agogiArgiAbove: "SlowAbove",
+  agogiMetriaAbove: "ModerateAbove", agogiMesiAbove: "MediumAbove",
+  agogiGorgiAbove: "QuickAbove", agogiGorgoteriAbove: "QuickerAbove",
+  agogiPoliGorgiAbove: "VeryQuickAbove",
+};
+function canonicalNoteServer(name: string): string {
+  const trimmed = name.trim().slice(0, 40);
+  const prime = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo)(′|')$/);
+  if (prime) {
+    const base = prime[1] === "Vou" ? "Vu" : prime[1] === "Thi" ? "Di" : prime[1];
+    return `${base}High`;
+  }
+  const comma = trimmed.match(/^(Ni|Pa|Vu|Vou|Ga|Di|Thi|Ke|Zo),$/);
+  if (comma) {
+    const base = comma[1] === "Vou" ? "Vu" : comma[1] === "Thi" ? "Di" : comma[1];
+    return base === "Zo" ? "Zo" : `${base}Low`;
+  }
+  return trimmed.replace(/^Thi(?=High$|Low$|$)/, "Di")
+    .replace(/^Vou(?=High$|Low$|$)/, "Vu");
+}
+function canonicalSignValueServer(kind: string, value: string): string {
+  if (!value) return "";
+  switch (kind) {
+    case "gorgon":
+      if (value === "Gorgon") return "Gorgon_Top";
+      if (value === "DiArgon") return "Hemiolion";
+      if (value === "TriArgon") return "Diargon";
+      return value.replace(/_Top$/, (m) =>
+        value === "Gorgon_Top" ? m : "");
+    case "time":
+      if (value === "Klasma_Bottom") return value;
+      if (value.startsWith("Klasma")) return "Klasma_Top";
+      return value.replace(/_Top$/, "") === "Hapli"
+        ? "Apli" : value.replace(/_Top$/, "");
+    case "fthora": {
+      const bottom = /_Bottom/.test(value);
+      const base = value
+        .replace(/_(Top|Bottom)(Secondary|Tertiary)?$/, "")
+        .replace(/^Fthora/, "").replace(/^Chroa/, "");
+      const canonical = FTHORA_CANONICAL_SERVER[base];
+      return canonical
+        ? `${canonical}_${bottom ? "Bottom" : "Top"}` : value;
+    }
+    case "tempo":
+      return TEMPO_LEGACY_SERVER[value.replace(/^TempoSign\./, "")]
+        ?? value.replace(/^TempoSign\./, "");
+    case "root":
+      return LEGACY_ROOT_SIGN[value.replace(/^ModeSign\./, "")]
+        ?? value.replace(/^ModeSign\./, "");
+    case "ison":
+      return canonicalNoteServer(value);
+    case "accidental": {
+      const neanes = value.match(/^(Sharp|Flat)_(\d)_(Left|Right)/);
+      return neanes
+        ? `${neanes[1] === "Sharp" ? "Diesis" : "Yfesis"}${neanes[2]}`
+        : value.replace(/_Top|_Bottom/g, "");
+    }
+    case "vocal": {
+      if (value === "YfenAbove" || value === "Yfen_Top") return "Yfen_Top";
+      if (value === "YfenBelow" || value === "Yfen_Bottom") return "Yfen_Bottom";
+      const bare = value.replace(/_Top$/, "");
+      if (bare === "Homalon") return "Omalon";
+      if (bare === "HomalonConnecting") return "OmalonConnecting";
+      return bare;
+    }
+    default:
+      return value;
+  }
+}
+// Rădăcina diatonică implicită a notei, când rootSign nu e scris —
+// aceeași ca în client (MARTYRIA_GLYPH), numită explicit.
+const DEFAULT_ROOT_SERVER: Record<string, string> = {
+  ZoLow: "NanaLow", NiLow: "DeltaLow", PaLow: "AlphaLow",
+  VuLow: "LegetosLow", GaLow: "NanaLow", DiLow: "DeltaLow",
+  KeLow: "AlphaLow", Zo: "Zo", Ni: "Delta", Pa: "Alpha",
+  Vu: "Legetos", Ga: "Nana", Di: "DeltaDotted", Ke: "AlphaDotted",
+  ZoHigh: "Legetos", NiHigh: "Nana", PaHigh: "Alpha",
+  VuHigh: "Legetos", GaHigh: "Nana", DiHigh: "DeltaDotted",
+  KeHigh: "AlphaDotted",
+};
+function elementBaseKeyServer(el: Record<string, unknown>): string | null {
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  if (el.type === "note" && str(el.q)) return str(el.q);
+  if (el.type === "martyria") {
+    return `Martyria:${canonicalNoteServer(str(el.note) || "Pa")}`;
+  }
+  if (el.type === "modekey") {
+    const template = typeof el.templateId === "number" ? el.templateId : 0;
+    const root = canonicalSignValueServer("root", str(el.rootSign));
+    return `ModeKey:${template}:${canonicalNoteServer(str(el.note) || "Pa")}`
+      + `:${root}:${str(el.martyriaSign)}`;
+  }
+  if (el.type === "symbol") return `Symbol:${str(el.content)}`;
+  return null;
 }
 
 function elementSign(
   el: Record<string, unknown>, kind: string,
 ): { baseQ: string; value: string; side: string } | null {
-  const baseQ = el.type === "martyria"
-    ? `Martyria:${typeof el.note === "string" ? el.note : "Pa"}`
-    : el.type === "note" && typeof el.q === "string" ? el.q : null;
+  const baseQ = elementBaseKeyServer(el);
   if (!baseQ) return null;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   let value = "";
@@ -845,14 +957,27 @@ function elementSign(
     case "vareia": value = el.vareia ? "Vareia" : ""; break;
     case "stavros": value = el.stavros ? "Stavros" : ""; break;
     case "breath": value = el.breath ? "Breath" : ""; break;
+    case "root":
+      if (el.type !== "martyria" && el.type !== "modekey") return null;
+      value = str(el.rootSign)
+        || (DEFAULT_ROOT_SERVER[canonicalNoteServer(str(el.note) || "Pa")]
+          ?? "Alpha");
+      break;
+    case "tempo":
+      value = str(el.tempo) || str(el.tempoLeft) || str(el.tempoRight);
+      break;
     default: return null;
   }
   if (kind !== "base" && !value) return null;
-  return { baseQ, value, side: offsetSideServer(kind, value) };
+  const canonical = kind === "base"
+    ? value : canonicalSignValueServer(kind, value);
+  return { baseQ, value: canonical, side: offsetSideServer(kind, canonical) };
 }
 
 function baseFamily(baseQ: string): string {
   if (baseQ.startsWith("Martyria:")) return "Martyria";
+  if (baseQ.startsWith("ModeKey:")) return "ModeKey";
+  if (baseQ.startsWith("Symbol:")) return "Symbol";
   return baseQ.split("Plus")[0] ?? baseQ;
 }
 
@@ -925,6 +1050,7 @@ const presetDescriptorSchema = z.object({
   signKind: z.enum([
     "base", "gorgon", "time", "fthora", "vocal",
     "accidental", "ison", "vareia", "stavros", "breath",
+    "root", "tempo",
   ]),
   signValue: z.string().max(120),
   side: z.string().min(1).max(20),
@@ -3896,16 +4022,17 @@ export const Actions = {
   saveSignComposition: defineAction({
     description: "Salvează compunerea prestabilită a unui semn de pe planșă (părți, deplasări, spațiere) ca presetări confirmate, exemplu de antrenare și lecție în memoria activă Diez.",
     request: z.object({
-      baseQ: z.string().trim().min(1).max(80),
+      baseQ: z.string().trim().min(1).max(120),
       baseLabel: z.string().max(120),
       gapMm: z.number().min(-2).max(4),
       parts: z.array(z.object({
         target: z.enum(["base", "gorgon", "time", "fthora", "vocal",
-          "accidental", "ison", "vareia", "stavros", "breath"]),
-        value: z.string().max(80),
+          "accidental", "ison", "vareia", "stavros", "breath",
+          "root", "tempo"]),
+        value: z.string().max(120),
         side: z.string().max(20),
         offsetSteps: z.number().int().min(-24).max(24),
-      })).max(10),
+      })).max(12),
       boardJson: z.string().max(20000),
       documentId: z.number().int().positive().nullable(),
       documentTitle: z.string().max(300),
@@ -3924,10 +4051,22 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const now = new Date();
       const saved: Array<typeof schema.placementPresets.$inferSelect> = [];
+      // Înainte/după per parte, pentru exemplul de antrenare și
+      // lecția din memoria activă: reglarea veche (sau lipsa ei)
+      // față de cea aleasă acum pe planșă.
+      const beforeAfter: Array<{
+        target: string; value: string; side: string;
+        beforeSteps: number | null; afterSteps: number;
+      }> = [];
       for (const part of args.parts) {
         const comboKey = `${args.baseQ}|${part.target}|${part.value}|${part.side}`;
         const [existing] = await db.select().from(schema.placementPresets)
           .where(eq(schema.placementPresets.comboKey, comboKey)).limit(1);
+        beforeAfter.push({
+          target: part.target, value: part.value, side: part.side,
+          beforeSteps: existing ? existing.offsetSteps : null,
+          afterSteps: part.offsetSteps,
+        });
         const status = existing
           && existing.offsetSteps !== part.offsetSteps
           ? "corectat" : "confirmat";
@@ -3952,14 +4091,18 @@ export const Actions = {
         }
       }
       const label = args.baseLabel || args.baseQ;
-      const partsText = args.parts.map((p) =>
-        `${p.target}${p.value ? ` ${p.value}` : ""} (${p.side}) ${p.offsetSteps > 0 ? "+" : ""}${p.offsetSteps} trepte`).join(", ");
-      const summary = `Planșă Diez: compunere prestabilită pentru ${label} — ${partsText || "fără părți"}; spațiere ${args.gapMm} mm. Selecția și așezarea alese de Stefan, exemplu de antrenare.`;
+      const stepsText = (steps: number | null) => steps === null
+        ? "fără presetare (poziție automată)"
+        : `${steps > 0 ? "+" : ""}${steps} trepte`;
+      const partsText = beforeAfter.map((p) =>
+        `${p.target}${p.value ? ` ${p.value}` : ""} (${p.side}): ${stepsText(p.beforeSteps)} → ${stepsText(p.afterSteps)}`).join(", ");
+      const summary = `Planșă Diez: compunere prestabilită pentru ${label} — ${partsText || "fără părți"}; spațiere ${args.gapMm} mm. Selecția și așezarea alese de Stefan, exemplu de antrenare cu înainte/după.`;
       await recordLearning(ctx, args.documentId, args.documentTitle, [{
         kind: "plansa_compunere_diez",
         summary: summary.slice(0, 600),
         detailJson: JSON.stringify({
           baseQ: args.baseQ, gapMm: args.gapMm, parts: args.parts,
+          beforeAfter,
           board: parseJsonSafe(args.boardJson, {}),
         }).slice(0, 6000),
       }]);
