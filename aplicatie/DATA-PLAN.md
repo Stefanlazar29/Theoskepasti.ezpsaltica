@@ -809,3 +809,9 @@ vechi ×0 — nimic de migrat, nicio ghicire; dacă apare vreuna
 la reîncărcare (nu se rescrie nimic automat).
 Neconfirmat vizual de Stefan: martirie enarmonică scrisă cu Z+; și
 Z+O pe dispozitivul lui, în partitură/PDF/copie locală.
+
+## Edit 31 decembrie 2026 — martiria blocată în Planșă + distanța standard pe telefon
+
+**Request**: „A ramas in Plansa blocata martiria de glas 2. Si randeaza la fiecare partitura o distanta standard care sa nu se mai altereze pe telefon.”
+
+**Processing**: cauza blocajului — apucând semnul mare al formei, tragerea mișca doar deplasarea părții „base”, forma rămânea pe loc; acum semnul mare e mânerul formei (trage liber), părțile mici se trag pe ancoră, captura pointerului se pune pe suprafața planșei, forma rămâne întreagă în planșă la orice lățime, prima deschidere pornește cu martiria inițială a glasului partiturii (nu glas 2 fix), iar rânduirea se amintește per partitură (localStorage) — forma ștearsă rămâne ștearsă. Distanța: fiecare partitură fără alegere explicită a lui Stefan se randează cu standardul −0,75 mm (spațierea din fișier nu mai dă alte distanțe per partitură; alegerea din cursor/Planșă rămâne respectată); randarea distanței e în em de neumă (effectiveGapMm/emMm, ca paginația și PDF-ul), nu procent din coloană, iar corecția fixă de −1px pe spațiu de pe telefon a fost scoasă — ea aproape dubla distanța standard la lățime de telefon. Nicio sursă externă nouă.

@@ -154,9 +154,10 @@
   overflow: visible;
   border: 1px solid transparent;
   border-radius: 6px;
-  /* Spațierea dintre neume (standard −0,75 mm, sub 0): margine
-     negativă a căsuței, setată pe rând prin --neume-gap ca procent
-     din coloană; gap-ul flex nu acceptă valori negative. */
+  /* Distanța dintre neume (standard −0,75 mm, sub 0): margine
+     negativă a căsuței, setată pe rând prin --neume-gap în em de
+     neumă, aceeași proporție la orice lățime de ecran; gap-ul flex
+     nu acceptă valori negative. */
   margin-right: var(--neume-gap, 0px);
   cursor: pointer;
   vertical-align: bottom;
@@ -432,11 +433,9 @@
      rămâne în pagină, celula îngustă de la capăt nu iese din ecran. */
   .score-page { max-width: 100%; box-sizing: border-box; }
   .score-line { max-width: 100%; }
-  /* Estimarea lățimii rândului justify poate depăși cu câțiva px pe
-     telefon; fiecare spațiu dintre căsuțe pierde 1px, rândul încape
-     întreg fără tăierea ultimei neume și fără strivirea glifelor. */
-  .score-line > .note-cell { margin-right: calc(var(--neume-gap, 0px) - 1px); }
-  .score-line > .note-cell:last-child { margin-right: 0; }
+  /* Distanța dintre neume e cea standard, în em, identică pe telefon
+     și desktop: nicio corecție fixă în px aici (vechea scădere de
+     1px pe spațiu aproape dubla distanța standard pe telefon). */
   .writing-dock-inner {
     height: min(21.5dvh, 184px);
     max-height: min(21.5dvh, 184px);

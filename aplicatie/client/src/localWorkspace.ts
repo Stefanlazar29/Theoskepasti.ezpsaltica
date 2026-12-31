@@ -399,12 +399,18 @@ CUM LUCRĂM DE AICI
   progres în fereastra de pornire) — de aceea pachetul descărcat de pe
   web rămâne mic. După aceea funcționează offline. Nu instalezi nimic
   separat: un singur pachet, un clic.
-- Toolbar-ul de sus e separat de chat: acolo stau Figurine, Justify
-  și toate setările. Rândurile complete sunt în justify real (se
+- Aceeași interfață ca pe web: toolbar scurt (document, Nou,
+  Încarcă, Instrumente, Planșă, Sarcini, Sugestii, Setări), paletă
+  permanentă contextuală în stânga, partitura în centru, chatul
+  organizat în dreapta (căutare + filele Chat/Dezvoltator, subagenții
+  în spate), Planșa Diez cu rânduire liberă și sidebar-ul „Sarcini
+  și dezvoltare” cu sheet-uri și neuron live. Figurine, Justify,
+  mărimile neumelor și export/import stau în Setări/Instrumente.
+  Rândurile complete sunt în justify real (se
   întind uniform până la marginea dreaptă, standard −0,75 mm între căsuțe;
   ultimul rând scurt rămâne natural), comutabil din toolbar și din
   chat („pune textul în justify”).
-- În chat (butonul Chat din toolbar) vezi starea modelului local
+- În chat (deschis implicit în dreapta, ca pe web) vezi starea modelului local
   (conectat / se încarcă / neconectat), iar din rotița „Setări chat”
   setezi profilul modelului — Administrator (corectează, cu raport,
   citare și Undo; permisiuni comutabile) sau Student (învață: nu
@@ -498,12 +504,15 @@ CE RĂMÂNE ÎN VARIANTA WEB, DEOCAMDATĂ
 -------------------------------------
 Lucrul principal e local: editorul complet cu căsuțe, chatul cu
 modelul local Qwen3-VL rulat de motorul inclus (llama.cpp, pornit
-singur de DESCHIDE-KRATIMA.bat; starea lui se vede în tabul „Chat AI
-local”), administratorul fidel Theoreticon, așezarea conform
+singur de DESCHIDE-KRATIMA.bat; starea lui se vede în fila Chat),
+administratorul fidel Theoreticon, așezarea conform
 corpusului, pipeline-ul cu învățare și evaluare obiectivă, glosarul
 și frazele — offline după prima descărcare a modelului. În varianta
-web rămân diortosirea automată pe selecție și transcrierea din PDF
-(paginile PDF se exportă ca imagini pentru pipeline-ul local).
+web rămân diortosirea automată pe selecție, transcrierea din PDF
+(paginile PDF se exportă ca imagini pentru pipeline-ul local),
+aplicarea codului aprobat și commitul pe GitHub, plus antrenarea
+greutăților modelului. Asta e spus și în interfață (Dezvoltator,
+Planșă, Sarcini), nu lipsește tăcut.
 Sincronizarea local ↔ web/GitHub se face doar la cererea ta.
 `;
 
@@ -820,51 +829,140 @@ main { display:flex; gap:12px; align-items:flex-start; padding:12px;
   font-weight:700; font-size:14px; }
 #palette button:disabled { opacity:.4; }
 #cursorStatus { font-family:system-ui,sans-serif; font-size:12px; color:var(--dim); }
-@media print { header, #palette, #side, #docmeta, .notice { display:none !important; }
+/* Paritate web ↔ local: aceeași așezare ca în fereastra Kratima —
+   toolbar scurt (document, Nou, Încarcă, Instrumente, Planșă,
+   Sarcini, Sugestii, Setări), paletă permanentă în stânga, partitura
+   în centru, chatul organizat în dreapta (căutare + Chat/Dezvoltator).
+   Restul controalelor stau în Setări/Instrumente, ca pe web. */
+header { border:1px solid var(--border); border-radius:12px;
+  margin:8px 12px 0; padding:6px 10px; }
+header #docSelect { flex:1; min-width:140px; max-width:340px;
+  background:var(--surface2); }
+header .tb-gold { border-color:var(--gold); font-weight:600; }
+header #tbGreseli { border-color:#d9a400; background:#fff7cc;
+  color:#5c4300; font-weight:600; }
+header #tbGreseli[aria-pressed="true"] { background:#facc15;
+  color:#422006; }
+#settingsPanel, #toolsPanel { margin:8px 12px 0; background:var(--surface);
+  border:1px solid var(--border); border-radius:12px; padding:10px;
+  font-family:system-ui,sans-serif; font-size:14px; }
+#settingsPanel .row, #toolsPanel .row { display:flex; flex-wrap:wrap;
+  gap:6px; align-items:center; margin-top:6px; }
+#side { width:360px; }
+.tabs-main button { flex:1; font-weight:700; border-radius:999px; }
+.tabs-main button[aria-pressed="true"] { background:var(--accent);
+  color:#fff; border-color:var(--accent); }
+.tabs-tools button { font-size:12px; padding:3px 8px; }
+.drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45);
+  z-index:30; display:none; }
+.drawer-backdrop.open { display:block; }
+.task-sidebar { position:absolute; top:0; right:0; bottom:0;
+  width:min(460px,94vw); background:var(--surface); color:var(--text);
+  border-left:1px solid var(--border); box-shadow:-12px 0 34px rgba(0,0,0,.35);
+  overflow-y:auto; padding:14px; font-family:system-ui,sans-serif;
+  font-size:14px; animation:task-sidebar-in 180ms ease-out both; }
+@keyframes task-sidebar-in { from { transform:translateX(24px);
+  opacity:.4; } to { transform:translateX(0); opacity:1; } }
+.task-sheet { border:1px solid var(--border); border-radius:12px;
+  padding:10px; margin-top:8px; background:var(--surface2); }
+.task-sheet pre { white-space:pre-wrap; word-break:break-word;
+  font-size:11px; background:#141414; color:#e8e8e8; border-radius:8px;
+  padding:8px; max-height:220px; overflow:auto; }
+.board-modal { position:absolute; inset:3dvh 2vw; background:var(--surface);
+  color:var(--text); border:1px solid var(--border); border-radius:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.4); overflow-y:auto; padding:14px;
+  font-family:system-ui,sans-serif; font-size:14px; }
+#boardCanvas { position:relative; height:46dvh; min-height:300px;
+  background:var(--paper); border:1px solid var(--border);
+  border-radius:12px; overflow:hidden; touch-action:none; }
+.board-token { position:absolute; cursor:grab; user-select:none;
+  border:1px dashed transparent; border-radius:10px; padding:6px 10px;
+  color:#141414; }
+.board-token.selected { border-color:var(--gold);
+  background:rgba(243,227,172,.5); }
+.board-token .font-neanes { font-size:64px; }
+.board-catalog { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;
+  max-height:180px; overflow-y:auto; }
+.board-catalog button { background:#fff; color:#141414; }
+.board-catalog button .font-neanes { font-size:26px; }
+@media (prefers-reduced-motion: reduce) {
+  .task-sidebar { animation:none; } }
+@media print { header, #palette, #side, #docmeta, .notice,
+  #settingsPanel, #toolsPanel, .drawer-backdrop { display:none !important; }
   body { background:#fff; } #score { box-shadow:none; }
   #score .cell { border-color:transparent !important;
     background:transparent !important; outline:none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Kratima — workspace local</h1>
+<header aria-label="Toolbar principal">
   <select id="docSelect" aria-label="Document deschis"></select>
-  <button id="newDoc" type="button">Partitură nouă</button>
-  <button id="tbFigurine" type="button"
-    title="Figurinele pedagogice din Theoreticon Mega, cu explicații simple">Figurine</button>
+  <button id="newDoc" type="button" aria-label="Document nou" title="Nou">+ Nou</button>
+  <button id="tbUpload" type="button" class="primary"
+    aria-label="Încarcă partitură, carte, tabel, text sau fișier Neanes"
+    title="Încarcă orice: date.json/.byzx se importă aici; PDF/poze/cărți se pun în documente-noi/ și le analizează pipeline-ul local">Încarcă</button>
+  <input id="uploadFile" type="file"
+    accept=".json,.byzx,.byz,application/json,image/png,image/jpeg,application/pdf,.txt,.md" hidden>
+  <button id="tbTools" type="button" aria-expanded="false"
+    aria-label="Instrumente" title="Instrumente: Semn, Scară, Figurine, Glosar, Fraze, Corpus">Instrumente</button>
+  <button id="tbBoard" type="button" class="tb-gold"
+    aria-label="Planșă: rânduiește liber neumele cu mouse-ul și antrenează fiecare semn"
+    title="Planșă Diez: selectează forma, trage-o liber, salvează compunerea ca presetare pentru toată partitura">Planșă</button>
+  <button id="tbTasks" type="button" class="tb-gold" aria-expanded="false"
+    aria-label="Sarcini: sidebar cu sheet-uri din chatul de cod și dezvoltare autonomă"
+    title="Sarcini și dezvoltare: coada Administratorului, sheet per sarcină, dezvoltarea autonomă Diez și neuronul live">Sarcini</button>
   <button id="tbGreseli" type="button" aria-pressed="false"
-    title="Sugestii galbene: flag-urile apar doar cât fereastra e deschisă; la scriere partitura e curată">Sugestii</button>
-  <span role="group" aria-label="Mărimea neumelor: Mic, Mediu sau Mare"
-    style="display:inline-flex;gap:4px;align-items:center">
-    <span style="font-family:system-ui,sans-serif;font-size:12px;color:var(--dim)">Neume</span>
-    <button type="button" data-neume-size="14" aria-label="Neume foarte mici (14 pt)">Foarte mic</button>
-    <button type="button" data-neume-size="18" aria-label="Neume mici (18 pt)">Mic</button>
-    <button type="button" data-neume-size="24" aria-label="Neume medii (24 pt)">Mediu</button>
-    <button type="button" data-neume-size="30" aria-label="Neume mari (30 pt)">Mare</button>
-  </span>
-  <button id="tbJustify" type="button" aria-pressed="true"
-    title="Justify: rândurile complete se întind uniform până la marginea dreaptă (standard −0,75 mm între căsuțe); ultimul rând scurt rămâne natural">Justify</button>
-  <button id="tbChat" type="button"
-    title="Chatul cu modelul local: conversație, profil Administrator/Student și evoluția automată">Chat</button>
-  <button id="tbActualizari" type="button"
-    title="Versiunea, evaluarea obiectivă, istoricul și revenirea">Actualizări</button>
-  <button id="exportData" type="button" class="primary">Exportă date.json</button>
-  <button id="importDataBtn" type="button">Importă date.json</button>
-  <input id="importData" type="file" accept=".json,application/json" hidden>
-  <button id="exportByzx" type="button">Exportă .byzx</button>
-  <button id="printBtn" type="button">Printează</button>
-  <span id="status" role="status"></span>
+    aria-label="Deschide fereastra de sugestii galbene"
+    title="Sugestii galbene, nu greșeli: flag-urile apar doar cât fereastra e deschisă; la scriere normală partitura rămâne curată, ca în Neanes">Sugestii</button>
+  <button id="tbSettings" type="button" aria-expanded="false"
+    aria-label="Setări" title="Setări: document, mărimea neumelor, justify, export/import, tipărire">Setări</button>
+  <span id="status" role="status">Salvat</span>
 </header>
-<p class="notice">Toolbar-ul de sus e separat de chat: acolo stau
-<strong>Figurine</strong>, <strong>Justify</strong> și toate setările.
-În <strong>Chat</strong> setezi profilul modelului (Administrator sau
-Student) și vezi evoluția automată: corecțiile tale intră singure în
-învățare, iar actualizarea se aplică doar dacă evaluarea pe setul-test
-nu scade. Documentele noi din <strong>documente-noi/</strong> sunt
-preluate automat la deschiderea Kratima. Fiecare element stă în căsuța
-lui, standard −0,75 mm între căsuțe; la tipărire căsuțele nu se văd. Salvarea e
-automată în browser.</p>
+<section id="settingsPanel" aria-label="Setări" hidden>
+  <strong>Setări</strong>
+  <div id="docmeta" style="margin-top:8px">
+    <input id="docTitle" type="text" aria-label="Titlu" placeholder="Titlu">
+    <input id="docAuthor" type="text" aria-label="Autor" placeholder="Autor">
+    <input id="docMode" type="text" aria-label="Glas" placeholder="Glas">
+    <label style="font-family:system-ui,sans-serif;font-size:12px">Mărime neume
+      <input id="zoom" type="range" min="20" max="44" value="28"></label>
+    <button id="boxesBtn" type="button" aria-pressed="true"
+      title="Fiecare element în căsuța lui, vizibilă discret în editor; la tipărire căsuțele nu se văd">Căsuțe pornite</button>
+    <button id="cleanSheetBtn" type="button" aria-pressed="false"
+      title="Pagină curată, fără elemente inutile, număr de pagină discret, −0,75 mm între căsuțe">Pagină curată</button>
+    <button id="deleteDoc" type="button">Șterge documentul</button>
+  </div>
+  <div class="row">
+    <span role="group" aria-label="Mărimea neumelor"
+      style="display:inline-flex;gap:4px;align-items:center">
+      <span style="font-size:12px;color:var(--dim)">Neume</span>
+      <button type="button" data-neume-size="14" aria-label="Neume foarte mici (14 pt)">Foarte mic</button>
+      <button type="button" data-neume-size="18" aria-label="Neume mici (18 pt)">Mic</button>
+      <button type="button" data-neume-size="24" aria-label="Neume medii (24 pt)">Mediu</button>
+      <button type="button" data-neume-size="30" aria-label="Neume mari (30 pt)">Mare</button>
+    </span>
+    <button id="tbJustify" type="button" aria-pressed="true"
+      title="Justify: rândurile complete se întind uniform până la marginea dreaptă (standard −0,75 mm între căsuțe)">Justify</button>
+    <button id="tbFigurine" type="button"
+      title="Figurinele pedagogice din Theoreticon Mega, cu explicații simple">Figurine</button>
+    <button id="tbChat" type="button"
+      title="Chatul cu modelul local">Chat</button>
+    <button id="tbActualizari" type="button"
+      title="Versiunea, evaluarea obiectivă, istoricul și revenirea">Actualizări</button>
+    <button id="exportData" type="button" class="primary">Exportă date.json</button>
+    <button id="importDataBtn" type="button">Importă date.json</button>
+    <input id="importData" type="file" accept=".json,application/json" hidden>
+    <button id="exportByzx" type="button">Exportă .byzx</button>
+    <button id="printBtn" type="button">Printează</button>
+  </div>
+  <p style="font-size:12px;color:var(--dim);margin:8px 0 0">
+    Kratima locală — aceeași interfață ca pe web, din același pachet.
+    Salvarea e automată în browser; documentele noi din
+    <strong>documente-noi/</strong> sunt preluate de
+    DESCHIDE-KRATIMA.bat. Ce nu poate rula local (diortosirea automată
+    pe selecție, transcrierea PDF directă, commitul pe GitHub) rămâne
+    pe web și e spus în Dezvoltator, nu lipsește tăcut.</p>
+</section>
 <main>
   <aside id="palette" aria-label="Scriere: paleta de neume">
     <h2 style="margin-top:0">Scriere — neume</h2>
@@ -910,37 +1008,28 @@ automată în browser.</p>
       pentru categoriile de semne.</p>
   </aside>
   <section id="center">
-    <div id="docmeta">
-      <input id="docTitle" type="text" aria-label="Titlu" placeholder="Titlu">
-      <input id="docAuthor" type="text" aria-label="Autor" placeholder="Autor">
-      <input id="docMode" type="text" aria-label="Glas" placeholder="Glas">
-      <label style="font-family:system-ui,sans-serif;font-size:12px">Mărime neume
-        <input id="zoom" type="range" min="20" max="44" value="28"></label>
-      <button id="boxesBtn" type="button" aria-pressed="true"
-        title="Fiecare element în căsuța lui, vizibilă discret în editor; la tipărire căsuțele nu se văd">Căsuțe pornite</button>
-      <button id="cleanSheetBtn" type="button" aria-pressed="false"
-        title="Pagină curată, fără elemente inutile, număr de pagină discret, −0,75 mm între căsuțe">Pagină curată</button>
-      <button id="deleteDoc" type="button">Șterge documentul</button>
-    </div>
     <div id="issueBar" aria-label="Fereastra de sugestii galbene"></div>
     <div id="videoBar" aria-label="Analiză video: corectura pas cu pas în partitură"></div>
     <div id="score" aria-label="Partitura"></div>
   </section>
   <aside id="side" aria-label="Panou lateral">
-    <div class="tabs">
-      <button type="button" data-tab="semn" aria-pressed="true">Semn</button>
+    <div class="tabs tabs-main" role="tablist" aria-label="Chat sau Dezvoltator">
+      <button type="button" data-tab="chat" aria-pressed="true">Chat</button>
+      <button type="button" data-tab="dezvoltator" aria-pressed="false">Dezvoltator</button>
+    </div>
+    <div class="tabs tabs-tools" id="toolsTabs" aria-label="Instrumente" hidden>
+      <button type="button" data-tab="semn" aria-pressed="false">Semn</button>
       <button type="button" data-tab="scara" aria-pressed="false">Scară</button>
       <button type="button" data-tab="figurine" aria-pressed="false">Figurine</button>
-      <button type="button" data-tab="chat" aria-pressed="false">Chat AI local</button>
       <button type="button" data-tab="actualizari" aria-pressed="false">Actualizări</button>
       <button type="button" data-tab="glosar" aria-pressed="false">Glosar</button>
       <button type="button" data-tab="fraze" aria-pressed="false">Fraze</button>
       <button type="button" data-tab="corpus" aria-pressed="false">Corpus</button>
     </div>
-    <div id="tab-sem"></div>
+    <div id="tab-sem" hidden></div>
     <div id="tab-scara" hidden></div>
     <div id="tab-figurine" hidden></div>
-    <div id="tab-chat" hidden></div>
+    <div id="tab-chat"></div>
     <div id="tab-actualizari" hidden></div>
     <div id="tab-glosar" hidden></div>
     <div id="tab-fraze" hidden></div>
@@ -952,6 +1041,28 @@ automată în browser.</p>
     </div>
   </aside>
 </main>
+<div id="taskDrawer" class="drawer-backdrop" aria-hidden="true">
+  <aside class="task-sidebar" role="dialog" aria-modal="true"
+    aria-label="Sarcini și dezvoltare autonomă">
+    <div style="display:flex;gap:8px;align-items:center">
+      <h2 style="margin:0;font-size:16px;flex:1">Sarcini și dezvoltare</h2>
+      <button type="button" id="taskClose" aria-label="Închide sidebar-ul de sarcini">× Închide</button>
+    </div>
+    <div id="taskBody"></div>
+  </aside>
+</div>
+<div id="boardDrawer" class="drawer-backdrop" aria-hidden="true">
+  <section class="board-modal" role="dialog" aria-modal="true"
+    aria-label="Planșa Diez: antrenarea manuală a semnelor și modelul structural">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:16px">Planșă</h2>
+      <span style="color:var(--dim);font-size:12px">Semne, rânduire liberă · modelul Diez</span>
+      <span style="flex:1"></span>
+      <button type="button" id="boardClose" aria-label="Închide planșa">× Închide</button>
+    </div>
+    <div id="boardBody"></div>
+  </section>
+</div>
 <div id="lineEndBar" data-line-end-prompt aria-label="Întrebare: capăt de rând?"></div>
 <div id="toastLocal" role="status"></div>
 <script>
@@ -1053,7 +1164,17 @@ if (!data || !data.documents) data = normalize(JSON.parse(JSON.stringify(INITIAL
             mine.sourceLabel === d.sourceLabel;
         });
     });
-    if (inVersion <= myVersion && !hasProposals) return;
+    // Paritate web ↔ local: un pachet nou descărcat își aduce
+    // documentele și datele peste ce e salvat în browser, fără să
+    // șteargă editările locale. Înainte, datele vechi (uneori o
+    // partitură goală) acopereau tăcut pachetul proaspăt și localul
+    // nu semăna cu fereastra web.
+    var packageIsNewer = String(incoming.exportedAt || "") >
+      String(data.packageExportedAt || data.exportedAt || "");
+    if (inVersion <= myVersion && !hasProposals && !packageIsNewer &&
+        data.documents.some(function (d) {
+          return d.elements && d.elements.length > 1;
+        })) return;
     function mergeBy(list, incomingList, keyOf) {
       var seen = {};
       list.forEach(function (item) { seen[keyOf(item)] = true; });
@@ -1079,11 +1200,37 @@ if (!data || !data.documents) data = normalize(JSON.parse(JSON.stringify(INITIAL
     (incoming.documents || []).forEach(function (d) {
       var isProposal = String(d.sourceLabel || "")
         .indexOf("propunere pipeline") === 0;
-      var exists = data.documents.some(function (mine) {
-        return mine.title === d.title && mine.sourceLabel === d.sourceLabel;
+      var mine = null;
+      data.documents.forEach(function (candidate) {
+        if ((d.id && candidate.id === d.id) ||
+            (candidate.title === d.title &&
+             candidate.sourceLabel === d.sourceLabel)) mine = candidate;
       });
-      if (isProposal && !exists) data.documents.unshift(d);
+      if (!mine) { data.documents.push(d); return; }
+      // Documentul din pachet umple o copie locală goală; editările
+      // locale cu conținut nu se suprascriu niciodată tăcut.
+      var mineEmpty = !mine.elements || mine.elements.length <= 1;
+      var incomingFull = d.elements && d.elements.length > 1;
+      if (mineEmpty && incomingFull) {
+        mine.title = d.title; mine.author = d.author;
+        mine.mode = d.mode; mine.elements = d.elements;
+        mine.elementsJson = d.elementsJson;
+        mine.pageSetupJson = d.pageSetupJson;
+        mine.sourceLabel = d.sourceLabel;
+      }
+      if (isProposal && mineEmpty && !incomingFull) return;
     });
+    if (packageIsNewer) {
+      data.packageExportedAt = incoming.exportedAt;
+      mergeBy(data.agentMemory || (data.agentMemory = []),
+        incoming.agentMemory, function (e) {
+          return e.agent + "|" + e.kind + "|" + e.title;
+        });
+      mergeBy(data.learningEvents || (data.learningEvents = []),
+        incoming.learningEvents, function (e) {
+          return String(e.clientEventId || e.id) + "|" + e.summary;
+        });
+    }
     if (inVersion > myVersion) {
       data.pipeline.version = inVersion;
       data.pipeline.updatedAt = incoming.pipeline.updatedAt || "";
@@ -1097,6 +1244,14 @@ if (!data || !data.documents) data = normalize(JSON.parse(JSON.stringify(INITIAL
   } catch (e) {}
 })();
 var docIndex = 0;
+(function pickOpeningDocument() {
+  var best = -1; var bestCount = 1;
+  (data.documents || []).forEach(function (d, i) {
+    var count = d.elements ? d.elements.length : 0;
+    if (count > bestCount) { bestCount = count; best = i; }
+  });
+  if (best >= 0) docIndex = best;
+})();
 var selection = null;
 // Componenta compusei pe care se scriu semnele urmatoare, ca in
 // Neanes/web (principala / a doua / a treia), legata de elementul
@@ -2665,7 +2820,7 @@ function renderPalette() {
   var mhtml = "";
   if (!query && selectedNote && selectedNote.type === "martyria") {
     mhtml += "<h2>Pentru martiria selectată — tempo deasupra " +
-      "(Shift+X+tastă)</h2><div class=\"grid\">";
+      '(Shift+X+tastă)</h2><div class="grid">';
     (G.TEMPO_ABOVE_OPTIONS || []).forEach(function (option) {
       mhtml += '<button type="button" data-tempo="' + esc(option.value) +
         '" title="' + esc(option.label) + " (" + esc(option.keys) + ')"' +
@@ -6415,6 +6570,13 @@ function renderChat() {
             esc(entry.summary || "") + "</li>";
         }).join("") + "</ul>";
     }
+    html += '<p style="margin:6px 0;color:var(--dim)"><strong>' +
+      'Paritate web ↔ local:</strong> aceeași interfață și aceleași ' +
+      'date din pachet. Local nu rulează: diortosirea automată pe ' +
+      'selecție, transcrierea PDF directă, aplicarea codului și ' +
+      'commitul pe GitHub, antrenarea greutăților — acelea rămân pe ' +
+      'web; aici lecțiile, presetările și deciziile se adună și ' +
+      'pleacă în date.json la export.</p>';
     html += '<div class="row"><button type="button" id="evolutionNow" ' +
       'class="pill">Actualizează evoluția acum</button></div></div>';
   }
@@ -6466,7 +6628,7 @@ function renderChat() {
     });
     html += '<div class="chatmsg assistant">' +
       (!hasFlags
-        ? Nicio sugestie pentru partitura aceasta. " +
+        ? "Nicio sugestie pentru partitura aceasta. " +
           "Întreabă-mă aici orice."
         : isStudent
         ? "Sunt studentul tău: verific și îți explic, nu aplic nimic " +
@@ -6516,8 +6678,8 @@ function renderChat() {
         hits.push("• Corpus: " + src.title);
     });
     data.localChat.push({ role: "user", content: "Caut: " + q });
-    data.localChat.push({ role: "assistant", content: "**Căutare: " + q + "**\n" +
-      (hits.length ? hits.slice(0, 10).join("\n")
+    data.localChat.push({ role: "assistant", content: "**Căutare: " + q + "**\\n" +
+      (hits.length ? hits.slice(0, 10).join("\\n")
         : "Nimic găsit în chat, glosar, fraze sau corpusul local.") });
     save(); renderChat();
   });
@@ -7858,7 +8020,7 @@ function renderFigurines() {
     '<p style="font-size:12px;color:var(--dim)">Diagrame decupate din ' +
     "Theoreticon Mega (1832), cartea ta: originalul maribil, pagina, " +
     "paragraful si explicatia simpla. Intreaba AI-ul local despre " +
-    "figurina din tabul Chat AI local.</p>" +
+    "figurina din fila Chat.</p>" +
     '<div class="row">' + list.map(function (f) {
       return '<button type="button" data-fig="' + f.id + '" aria-pressed="' +
         String(f.id === fig.id) + '" style="font-size:11px">' +
@@ -7907,6 +8069,7 @@ function renderFigurines() {
     ["sem","scara","figurine","chat","actualizari","glosar","fraze","corpus"].forEach(function (tab) {
       document.getElementById("tab-" + tab).hidden = tab !== "chat";
     });
+    chatTabLocal = "chat";
     renderChat();
     var input = document.getElementById("chatInput");
     if (input) {
@@ -7922,6 +8085,12 @@ function renderAll() {
   renderDocSelect(); renderScore(); renderSelected();
   renderScale(); renderFigurines();
   renderGlossary(); renderPhrases(); renderCorpus(); renderUpdates();
+  renderChat();
+  var sugBtn = document.getElementById("tbGreseli");
+  if (sugBtn && !issuesActiveLocal) {
+    var sugCount = allSuggestionsLocal().length;
+    sugBtn.textContent = "Sugestii" + (sugCount ? " (" + sugCount + ")" : "");
+  }
 }
 document.getElementById("boxesBtn").addEventListener("click", function () {
   var d = doc();
@@ -8295,18 +8464,29 @@ document.addEventListener("keyup", function (ev) {
   if (!used && key === "g") applyModifierLocal("gorgon", "Gorgon");
   if (!used && key === "b") applyModifierLocal("time", "Apli");
 });
+function showSideTabLocal(tab) {
+  if (tab === "chat" || tab === "dezvoltator") {
+    chatTabLocal = tab;
+    chatSettingsOpenLocal = tab === "dezvoltator";
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.setAttribute("aria-pressed",
+      String(b.getAttribute("data-tab") === tab));
+  });
+  ["sem","scara","figurine","chat","actualizari","glosar","fraze","corpus"]
+    .forEach(function (name) {
+      var shown = tab === "dezvoltator" ? "chat" : tab;
+      document.getElementById("tab-" + name).hidden = name !== shown;
+    });
+  if (tab === "chat" || tab === "dezvoltator") renderChat();
+  if (tab === "scara") renderScale();
+  if (tab === "figurine") renderFigurines();
+  if (tab === "actualizari") renderUpdates();
+  if (tab === "semn") renderSelected();
+}
 document.querySelectorAll(".tabs button").forEach(function (btn) {
   btn.addEventListener("click", function () {
-    if (btn.getAttribute("data-tab") === "chat") renderChat();
-    document.querySelectorAll(".tabs button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b === btn));
-    });
-    if (btn.getAttribute("data-tab") === "scara") renderScale();
-    if (btn.getAttribute("data-tab") === "figurine") renderFigurines();
-    ["sem","scara","figurine","chat","actualizari","glosar","fraze","corpus"].forEach(function (tab) {
-      document.getElementById("tab-" + tab).hidden =
-        btn.getAttribute("data-tab") !== tab;
-    });
+    showSideTabLocal(btn.getAttribute("data-tab"));
   });
 });
 document.getElementById("exportData").addEventListener("click", exportDataJson);
@@ -8340,18 +8520,10 @@ document.getElementById("resetData").addEventListener("click", function () {
   save(); renderAll();
 });
 function openTabLocal(tab) {
-  document.querySelectorAll(".tabs button").forEach(function (b) {
-    b.setAttribute("aria-pressed",
-      String(b.getAttribute("data-tab") === tab));
-  });
-  ["sem","scara","figurine","chat","actualizari","glosar","fraze","corpus"]
-    .forEach(function (name) {
-      document.getElementById("tab-" + name).hidden = name !== tab;
-    });
-  if (tab === "chat") renderChat();
-  if (tab === "scara") renderScale();
-  if (tab === "figurine") renderFigurines();
-  if (tab === "actualizari") renderUpdates();
+  var tools = document.getElementById("toolsTabs");
+  if (tools && ["semn","scara","figurine","actualizari","glosar",
+      "fraze","corpus"].indexOf(tab) >= 0) tools.hidden = false;
+  showSideTabLocal(tab);
   var side = document.getElementById("side");
   if (side && window.innerWidth <= 1000)
     side.scrollIntoView({ behavior: "smooth" });
@@ -8406,6 +8578,461 @@ document.getElementById("tbJustify").addEventListener("click", function () {
     { justify: setup.justify }, selection);
   save(); renderScore();
 });
+// ---- Paritate web ↔ local: Planșa Diez + Sarcini și dezvoltare ----
+// Aceleași suprafețe ca în fereastra web, pe datele reale din pachet:
+// Planșa cu rânduire liberă (tragere cu mouse-ul/degetul, presetare
+// aplicabilă întregii partituri, Undo) și sidebar-ul de sarcini
+// (sheet per sarcină din coada Administratorului, dezvoltare
+// autonomă, neuron live). Ce cere serverul web (aplicare cod, commit
+// GitHub, diortosire automată, transcriere PDF) e spus cinstit aici.
+var boardTokensLocal = [];
+var boardSelectedLocal = null;
+var boardHistoryLocal = [];
+function boardCatalogLocal() {
+  var entries = [];
+  (G.PALETTE || []).forEach(function (group) {
+    group.items.forEach(function (item) {
+      entries.push({ key: "note:" + item.q, category: group.category,
+        label: item.label, baseQ: item.q, glyph: G.GLYPH[item.q] || "?" });
+    });
+  });
+  ["Ni","Pa","Vu","Ga","Di","Ke","Zo","NiHigh","PaHigh","VuHigh",
+   "GaHigh","DiHigh","KeHigh","ZoHigh","VuLow","GaLow","DiLow",
+   "KeLow","NiLow","PaLow","ZoLow"].forEach(function (note) {
+    entries.push({ key: "martyria:" + note, category: "Martirii",
+      label: "Martirie " + noteLabelLocal(note),
+      baseQ: "Martyria:" + note,
+      glyph: (G.MARTYRIA_NOTE_GLYPH || {})[canonicalNoteLocal(note)] || "?" });
+  });
+  (G.MODIFIER_PALETTE || []).forEach(function (group) {
+    group.items.forEach(function (item) {
+      entries.push({ key: "mod:" + item.kind + ":" + item.value,
+        category: group.category, label: item.label,
+        baseQ: "*", glyph: item.glyph });
+    });
+  });
+  (G.MODES || []).forEach(function (variant) {
+    entries.push({ key: "modekey:" + variant.id,
+      category: "Martirii inițiale — șabloane de glas",
+      label: "Martirie inițială " + variant.label,
+      baseQ: "ModeKey:" + variant.neanesTemplateId + ":" +
+        variant.initialNote,
+      glyph: (G.MARTYRIA_NOTE_GLYPH || {})[variant.initialNote] || "?" });
+  });
+  return entries;
+}
+function renderBoardLocal() {
+  var body = document.getElementById("boardBody");
+  if (!body) return;
+  if (!boardTokensLocal.length) {
+    var first = boardCatalogLocal().filter(function (e) {
+      return e.key.indexOf("modekey:glas2") === 0;
+    })[0] || boardCatalogLocal()[0];
+    if (first) boardTokensLocal.push({ id: uid("token"),
+      baseQ: first.baseQ, label: first.label, glyph: first.glyph,
+      x: 8, y: 12, offsetSteps: 0 });
+    boardSelectedLocal = boardTokensLocal.length
+      ? boardTokensLocal[0].id : null;
+  }
+  var selected = null;
+  boardTokensLocal.forEach(function (t) {
+    if (t.id === boardSelectedLocal) selected = t;
+  });
+  body.innerHTML =
+    '<p style="color:var(--dim);margin:8px 0">Alege o formă din ' +
+    'catalog, atinge-o pe planșă și trage-o liber. Reglajul fin ' +
+    '(sus/jos) se face trăgând forma pe verticală cu Shift ținut. ' +
+    'Compunerea salvată devine presetare și exemplu de antrenare ' +
+    'local; aplicarea la toată partitura are Undo.</p>' +
+    '<input id="boardSearch" type="text" placeholder="Caută semnul…" ' +
+    'aria-label="Caută semnul în catalogul planșei" style="width:100%">' +
+    '<div class="board-catalog" id="boardCatalog"></div>' +
+    '<div id="boardCanvas" aria-label="Planșa: rânduire liberă a semnelor">' +
+    boardTokensLocal.map(function (t) {
+      return '<div class="board-token' +
+        (t.id === boardSelectedLocal ? " selected" : "") +
+        '" data-token="' + esc(t.id) + '" role="button" tabindex="0" ' +
+        'aria-label="Forma ' + esc(t.label) + ' pe planșă" style="left:' +
+        t.x + "%;top:" + t.y + '%"><span class="font-neanes">' +
+        t.glyph + '</span><div style="font-size:11px;text-align:center">' +
+        esc(t.label) + (t.offsetSteps
+          ? " · reglaj " + t.offsetSteps : "") + "</div></div>";
+    }).join("") + "</div>" +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+    '<button type="button" id="boardSave" class="primary">Salvează compunerea</button>' +
+    '<button type="button" id="boardApply">Aplică la toată partitura</button>' +
+    '<button type="button" id="boardUndo">Undo</button>' +
+    '<button type="button" id="boardRemove">Scoate forma</button></div>' +
+    '<p id="boardMsg" role="status" style="color:var(--dim)">' +
+    (selected ? "Selectat: " + esc(selected.label) : "") + "</p>" +
+    '<h3 style="margin:14px 0 4px">Modelul Diez · îngrijire</h3>' +
+    '<p style="color:var(--dim);margin:0">Regulile structurale Diez ' +
+    'verifică partitura deschisă; sugestiile galbene se aplică doar ' +
+    'cu confirmarea ta, din fereastra Sugestii. Antrenarea greutăților ' +
+    'și commitul rămân pe web/GitHub — aici lecțiile se adună local ' +
+    'și pleacă în date.json când exporți.</p>';
+  function renderCatalog(query) {
+    var plain = String(query || "").toLowerCase();
+    var entries = boardCatalogLocal().filter(function (e) {
+      return !plain || (e.label + " " + e.category + " " + e.baseQ)
+        .toLowerCase().indexOf(plain) >= 0;
+    }).slice(0, 160);
+    document.getElementById("boardCatalog").innerHTML =
+      entries.map(function (e) {
+        return '<button type="button" data-board-entry="' + esc(e.key) +
+          '" title="' + esc(e.category + " — " + e.label) +
+          '" aria-label="Pune pe planșă: ' + esc(e.label) +
+          '"><span class="font-neanes">' + e.glyph + "</span> " +
+          esc(e.label) + "</button>";
+      }).join("");
+    document.querySelectorAll("[data-board-entry]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var entry = boardCatalogLocal().filter(function (e) {
+          return e.key === btn.getAttribute("data-board-entry");
+        })[0];
+        if (!entry) return;
+        boardHistoryLocal.push(JSON.stringify(boardTokensLocal));
+        var slot = boardTokensLocal.length % 6;
+        var token = { id: uid("token"), baseQ: entry.baseQ,
+          label: entry.label, glyph: entry.glyph,
+          x: 6 + slot * 15,
+          y: 8 + Math.floor(boardTokensLocal.length / 6) * 34,
+          offsetSteps: 0 };
+        boardTokensLocal.push(token);
+        boardSelectedLocal = token.id;
+        renderBoardLocal();
+      });
+    });
+  }
+  renderCatalog("");
+  document.getElementById("boardSearch").addEventListener("input",
+    function (ev) { renderCatalog(ev.target.value); });
+  var canvas = document.getElementById("boardCanvas");
+  document.querySelectorAll("[data-token]").forEach(function (el) {
+    el.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      var token = null;
+      boardTokensLocal.forEach(function (t) {
+        if (t.id === el.getAttribute("data-token")) token = t;
+      });
+      if (!token) return;
+      boardSelectedLocal = token.id;
+      boardHistoryLocal.push(JSON.stringify(boardTokensLocal));
+      var rect = canvas.getBoundingClientRect();
+      var startX = ev.clientX, startY = ev.clientY;
+      var origX = token.x, origY = token.y;
+      var origSteps = token.offsetSteps || 0;
+      function move(moveEv) {
+        if (moveEv.shiftKey) {
+          token.offsetSteps = Math.max(-12, Math.min(12,
+            origSteps + Math.round((moveEv.clientY - startY) / 6)));
+        } else {
+          token.x = Math.min(88, Math.max(0,
+            origX + ((moveEv.clientX - startX) / rect.width) * 100));
+          token.y = Math.min(76, Math.max(0,
+            origY + ((moveEv.clientY - startY) / rect.height) * 100));
+        }
+        el.style.left = token.x + "%";
+        el.style.top = token.y + "%";
+      }
+      function up() {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        renderBoardLocal();
+      }
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+    });
+  });
+  function boardMessage(text) {
+    var msg = document.getElementById("boardMsg");
+    if (msg) msg.textContent = text;
+    toastLocal(text);
+  }
+  document.getElementById("boardSave").addEventListener("click",
+    function () {
+      if (!selected) return;
+      rememberLocal("plansa-diez", "compunere_semne",
+        "Compunere planșă: " + selected.label,
+        JSON.stringify({ baseQ: selected.baseQ,
+          label: selected.label, offsetSteps: selected.offsetSteps || 0,
+          tokens: boardTokensLocal }));
+      recordLearning("plansa_compunere",
+        "Compunere salvată pe Planșa Diez (local): " + selected.label,
+        { baseQ: selected.baseQ,
+          offsetSteps: selected.offsetSteps || 0 }, selection);
+      save();
+      boardMessage("Compunerea e salvată ca presetare și exemplu de " +
+        "antrenare local. Pleacă pe web în date.json, la export.");
+    });
+  document.getElementById("boardApply").addEventListener("click",
+    function () {
+      if (!selected) return;
+      pushHistoryLocal();
+      var changed = 0;
+      doc().elements.forEach(function (el) {
+        if (el.type === "note" && el.q === selected.baseQ) {
+          el.offsets = el.offsets || {};
+          el.offsets.base = selected.offsetSteps || 0;
+          changed += 1;
+        }
+      });
+      recordLearning("plansa_aplicare",
+        "Presetarea Planșei aplicată întregii partituri (local): " +
+          selected.label + " ×" + changed,
+        { baseQ: selected.baseQ, changed: changed }, selection);
+      save(); renderScore();
+      boardMessage(changed
+        ? "Aplicat la " + changed + " elemente. Undo din paletă anulează."
+        : "Niciun element cu această formă în partitura deschisă.");
+    });
+  document.getElementById("boardUndo").addEventListener("click",
+    function () {
+      var prev = boardHistoryLocal.pop();
+      if (!prev) { boardMessage("Nimic de anulat pe planșă."); return; }
+      boardTokensLocal = JSON.parse(prev);
+      boardSelectedLocal = boardTokensLocal.length
+        ? boardTokensLocal[0].id : null;
+      renderBoardLocal();
+    });
+  document.getElementById("boardRemove").addEventListener("click",
+    function () {
+      boardHistoryLocal.push(JSON.stringify(boardTokensLocal));
+      boardTokensLocal = boardTokensLocal.filter(function (t) {
+        return t.id !== boardSelectedLocal;
+      });
+      boardSelectedLocal = boardTokensLocal.length
+        ? boardTokensLocal[0].id : null;
+      renderBoardLocal();
+    });
+}
+function taskProposalsLocal() {
+  var out = [];
+  (data.agentMemory || []).forEach(function (entry) {
+    if (entry.kind !== "propunere_cod") return;
+    var parsed = {};
+    try { parsed = JSON.parse(entry.body || "{}"); } catch (e) {}
+    out.push({ title: entry.title, agent: entry.agent,
+      updatedAt: entry.updatedAt, body: parsed });
+  });
+  return out.reverse();
+}
+function renderTasksLocal() {
+  var body = document.getElementById("taskBody");
+  if (!body) return;
+  var proposals = taskProposalsLocal();
+  var lessons = (data.agentMemory || []).length;
+  var events = (data.learningEvents || []).length;
+  var html = '<div style="display:flex;gap:6px;margin:10px 0">' +
+    '<button type="button" class="pill" aria-pressed="true">Sarcini' +
+    (proposals.length ? " (" + proposals.length + ")" : "") + "</button>" +
+    '<button type="button" class="pill" id="taskDevBtn">Dezvoltare autonomă</button></div>';
+  if (!proposals.length) {
+    html += '<p style="color:var(--dim)">Coada e goală în pachetul ' +
+      'acesta. Sarcinile intră aici din chatul de cod de pe web ' +
+      '(„propune cod: …”) și ajung local la următoarea descărcare; ' +
+      'local poți cere modelului o propunere din Chat. Nimic nu se ' +
+      'aplică fără acordul creatorului.</p>';
+  }
+  proposals.forEach(function (proposal, index) {
+    var b = proposal.body || {};
+    var status = b.status || b.decision || "în așteptare, în coadă";
+    html += '<article class="task-sheet"><strong>' +
+      esc(proposal.title) + '</strong><div style="color:var(--dim);' +
+      'font-size:12px">' + esc(String(status)) + " · " +
+      esc(String(proposal.updatedAt || "").slice(0, 10)) + "</div>" +
+      '<ol style="margin:8px 0;padding-left:20px">' +
+      "<li>Cererea primită în coadă</li>" +
+      "<li>Codul scris vizibil (diff)" +
+      (b.diff ? "" : " — încă fără diff înregistrat") + "</li>" +
+      "<li>Teste și scor" +
+      (b.scoreAfter != null
+        ? ": " + b.scoreBefore + "% → " + b.scoreAfter + "%"
+        : " — nemăsurat încă") + "</li>" +
+      "<li>Acordul creatorului — Aprobă/Respinge</li>" +
+      "<li>Aplicare și commit — pe web/GitHub, cu SHA</li></ol>" +
+      (b.diff ? "<pre>" + esc(String(b.diff).slice(0, 4000)) + "</pre>" : "") +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button type="button" data-task-approve="' + index +
+      '">Aprobă</button>' +
+      '<button type="button" data-task-reject="' + index +
+      '">Respinge</button></div></article>';
+  });
+  html += '<div id="taskDev" hidden>' +
+    '<h3 style="margin:14px 0 4px">Dezvoltare autonomă Diez</h3>' +
+    '<canvas id="neuronCanvas" width="400" height="180" ' +
+    'aria-label="Neuron live Diez (demonstrație etichetată, pe datele locale)" ' +
+    'style="width:100%;background:#141414;border-radius:12px"></canvas>' +
+    '<p style="color:var(--dim);font-size:12px">Neuron live — ' +
+    'demonstrație etichetată, alimentată din lecțiile locale: ' +
+    lessons + " lecții în memoria agenților, " + events +
+    " evenimente de învățare, " +
+    (data.placementPresets || []).length + " preseturi de așezare. " +
+    "Antrenarea greutăților rulează pe web/noaptea; local se adună " +
+    "lecțiile și exemplele.</p>" +
+    (AGENTS_LOCAL || []).map(function (agent) {
+      var count = (data.agentMemory || []).filter(function (e) {
+        return e.agent === agent.id;
+      }).length;
+      return '<div class="agent-row"><strong>' + esc(agent.name) +
+        '</strong><span style="color:var(--dim)">' + esc(agent.task) +
+        "</span><span>" + count + " lecții</span></div>";
+    }).join("") + "</div>";
+  body.innerHTML = html;
+  var devBtn = document.getElementById("taskDevBtn");
+  if (devBtn) devBtn.addEventListener("click", function () {
+    var dev = document.getElementById("taskDev");
+    dev.hidden = !dev.hidden;
+    if (!dev.hidden) drawNeuronLocal();
+  });
+  body.querySelectorAll("[data-task-approve],[data-task-reject]")
+    .forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var approve = btn.hasAttribute("data-task-approve");
+        var proposal = proposals[Number(
+          btn.getAttribute(approve
+            ? "data-task-approve" : "data-task-reject"))];
+        if (!proposal) return;
+        rememberLocal("administrator-cod",
+          approve ? "decizie_aprobata_local" : "decizie_respinsa_local",
+          (approve ? "Aprobat local: " : "Respins local: ") +
+            proposal.title,
+          JSON.stringify({ title: proposal.title,
+            decision: approve ? "aprobat" : "respins",
+            at: new Date().toISOString() }));
+        recordLearning(approve ? "sarcina_aprobata" : "sarcina_respinsa",
+          (approve ? "Sarcină aprobată local: " : "Sarcină respinsă local: ") +
+            proposal.title, {}, selection);
+        save();
+        toastLocal(approve
+          ? "Aprobarea e înregistrată local; aplicarea și commitul se fac pe web/GitHub, cu SHA în sheet."
+          : "Respingerea e înregistrată ca lecție locală.");
+        renderTasksLocal();
+      });
+    });
+}
+var neuronTimerLocal = null;
+function drawNeuronLocal() {
+  var canvas = document.getElementById("neuronCanvas");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  var nodes = [];
+  for (var i = 0; i < 26; i += 1) {
+    nodes.push({ x: 20 + Math.random() * 360,
+      y: 16 + Math.random() * 148, r: 2 + Math.random() * 3,
+      phase: Math.random() * 6.28 });
+  }
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(t) {
+    ctx.fillStyle = "#141414";
+    ctx.fillRect(0, 0, 400, 180);
+    nodes.forEach(function (a, ai) {
+      nodes.forEach(function (b, bi) {
+        if (bi <= ai) return;
+        var dx = a.x - b.x, dy = a.y - b.y;
+        if (dx * dx + dy * dy < 5200) {
+          ctx.strokeStyle = "rgba(217,178,60,.35)";
+          ctx.beginPath(); ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      });
+    });
+    nodes.forEach(function (n) {
+      var pulse = reduced ? 1
+        : 1 + 0.35 * Math.sin(t / 420 + n.phase);
+      ctx.fillStyle = "#d9b23c";
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * pulse, 0, 6.29);
+      ctx.fill();
+    });
+    if (!reduced && document.getElementById("neuronCanvas") === canvas &&
+        !document.getElementById("taskDev").hidden) {
+      neuronTimerLocal = requestAnimationFrame(frame);
+    }
+  }
+  if (neuronTimerLocal) cancelAnimationFrame(neuronTimerLocal);
+  frame(0);
+}
+function openDrawerLocal(id, open) {
+  var drawer = document.getElementById(id);
+  if (!drawer) return;
+  drawer.classList.toggle("open", open);
+  drawer.setAttribute("aria-hidden", String(!open));
+}
+document.getElementById("tbBoard").addEventListener("click", function () {
+  renderBoardLocal();
+  openDrawerLocal("boardDrawer", true);
+});
+document.getElementById("boardClose").addEventListener("click",
+  function () { openDrawerLocal("boardDrawer", false); });
+document.getElementById("tbTasks").addEventListener("click", function () {
+  renderTasksLocal();
+  openDrawerLocal("taskDrawer", true);
+  document.getElementById("tbTasks")
+    .setAttribute("aria-expanded", "true");
+});
+document.getElementById("taskClose").addEventListener("click",
+  function () {
+    openDrawerLocal("taskDrawer", false);
+    document.getElementById("tbTasks")
+      .setAttribute("aria-expanded", "false");
+  });
+["taskDrawer", "boardDrawer"].forEach(function (id) {
+  document.getElementById(id).addEventListener("click", function (ev) {
+    if (ev.target === ev.currentTarget) openDrawerLocal(id, false);
+  });
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key !== "Escape") return;
+  openDrawerLocal("taskDrawer", false);
+  openDrawerLocal("boardDrawer", false);
+});
+document.getElementById("tbSettings").addEventListener("click",
+  function () {
+    var panel = document.getElementById("settingsPanel");
+    panel.hidden = !panel.hidden;
+    this.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+document.getElementById("tbTools").addEventListener("click", function () {
+  var tools = document.getElementById("toolsTabs");
+  tools.hidden = !tools.hidden;
+  this.setAttribute("aria-expanded", String(!tools.hidden));
+  if (!tools.hidden) openTabLocal("semn");
+});
+document.getElementById("tbUpload").addEventListener("click",
+  function () { document.getElementById("uploadFile").click(); });
+document.getElementById("uploadFile").addEventListener("change",
+  function (ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    var name = file.name.toLowerCase();
+    if (name.endsWith(".json")) {
+      file.text().then(function (text) {
+        var parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.documents) ||
+            !parsed.documents.length) throw new Error("format");
+        data = normalize(parsed);
+        docIndex = 0; selection = null; fromLocal = true;
+        save(); renderAll();
+        toastLocal("date.json importat: " + data.documents.length +
+          " documente.");
+      }).catch(function () {
+        toastLocal("Fișierul nu este un date.json valid din workspace.");
+      });
+      return;
+    }
+    if (name.endsWith(".byzx") || name.endsWith(".byz")) {
+      toastLocal("Pune fișierul Neanes în folderul neanes/ sau " +
+        "documente-noi/ și rulează DESCHIDE-KRATIMA.bat: pipeline-ul " +
+        "îl importă și îl compară element cu element.");
+      return;
+    }
+    toastLocal("Pune fișierul în documente-noi/ și rulează " +
+      "ACTUALIZEAZA-KRATIMA.bat: modelul local îl analizează și " +
+      "propunerea apare aici ca document de verificat. Transcrierea " +
+      "PDF directă rămâne pe web.");
+  });
 maybeAutoEvolveLocal();
 renderPalette();
 renderAll();
@@ -9262,7 +9889,7 @@ try {
 # Deschide editorul intai (merge offline), apoi porneste motorul AI
 # inclus: la prima rulare descarcarea poate dura cateva minute (cu
 # bara de progres in aceasta fereastra), dar editorul e deja deschis
-# si starea din tabul Chat AI local se actualizeaza singura.
+# si starea din fila Chat se actualizeaza singura.
 try {
   Start-Process powershell -WindowStyle Hidden -ArgumentList @(
     "-NoProfile", "-ExecutionPolicy", "Bypass",
@@ -9278,7 +9905,7 @@ if (Test-EngineReady) {
   $ok = Invoke-KratimaAiSetup
   Write-Host ""
   if ($ok) {
-    Write-Host "Editorul e deschis; tabul Chat AI local e conectat la model."
+    Write-Host "Editorul e deschis; fila Chat e conectat la model."
   } else {
     Write-Host "Editorul e deschis offline. Pentru chatul AI, verifica"
     Write-Host "internetul (doar la prima descarcare) si ruleaza din nou"

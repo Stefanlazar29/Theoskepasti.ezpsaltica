@@ -3642,6 +3642,31 @@ export const Actions = {
     response: z.object({ id: z.number(), status: z.string(), message: z.string() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
+      // Volumul cozii (cererea lui Stefan, 31 dec 2026): maxim 5
+      // sarcini active simultan — în așteptare, aprobate, în lucru
+      // sau testate; cele încheiate (commit/respins) nu ocupă loc.
+      // A șasea nu intră și nu se pierde: răspunsul spune clar că
+      // volumul e plin (5/5) și că trebuie încheiată una întâi.
+      const activeStatuses = [
+        "asteapta_acord", "in_coada", "aprobat_creator",
+        "pe_ramura", "testat",
+      ];
+      const queueRows = await db.select({
+        kind: schema.agentMemory.kind,
+        source: schema.agentMemory.source,
+      }).from(schema.agentMemory)
+        .where(eq(schema.agentMemory.agent, "administrator-cod"));
+      const active = queueRows.filter((row) =>
+        row.kind === "propunere_cod"
+        && activeStatuses.includes(row.source)).length;
+      if (active >= 5) {
+        return {
+          id: 0, status: "volum_plin",
+          message: `Volumul cozii e plin (${active}/5 sarcini active). `
+            + "Încheie una întâi (commit sau respingere), apoi pune "
+            + "sarcina nouă — textul scris rămâne, nu se pierde.",
+        };
+      }
       const now = new Date();
       const payload = JSON.stringify({
         body: args.body, diff: args.diff, language: args.language,
@@ -3658,7 +3683,13 @@ export const Actions = {
         title: args.title,
         body: payload.slice(0, 30000),
         source: "asteapta_acord",
-        hash: "",
+        // Indexul unic (agent, hash) din migrația 0007: hash-ul gol
+        // lăsa o singură propunere în coadă vreodată — prima intra,
+        // toate celelalte cădeau pe constrângere și sarcina nu se
+        // mai putea pune în coadă. Fiecare propunere își poartă
+        // hash-ul ei unic.
+        hash: `propunere:${now.getTime()}-${
+          Math.random().toString(36).slice(2, 10)}`,
         createdAt: now,
         updatedAt: now,
       }).returning();
@@ -4415,7 +4446,11 @@ export const Actions = {
           total: result.total, answer: args.answer.slice(0, 4000),
         }),
         source: "evaluare măsurată curriculum",
-        hash: "",
+        // Același index unic (agent, hash): fiecare trimitere e o
+        // înregistrare nouă în istoric, cu hash-ul ei unic — altfel
+        // al doilea exercițiu evaluat cădea pe constrângere.
+        hash: `exercitiu:${args.languageId}/${args.exerciseId}:${
+          now.getTime()}-${Math.random().toString(36).slice(2, 10)}`,
         createdAt: now, updatedAt: now,
       });
       ctx.invalidateQueries();

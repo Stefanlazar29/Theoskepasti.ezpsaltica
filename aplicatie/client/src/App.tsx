@@ -65,7 +65,7 @@ import {
   clampOffset, cycleGorgon, cycleKlasma, defaultGorgon, elementsToByzx, fthoraGlyph,
   klasmaPlacement, componentBlockReason, componentModifierPatch,
   hasInnerComponent, innerComponentQ, type InnerNeumeSlot,
-  elementBaseKey, elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeGapPercent, neumeName,
+  elementBaseKey, elementWidthEm, gorgonGlyph, gorgonLabel, lineWidthEm, modifierBlockReason, neumeName,
   normalizeElements, normalizeNoteModifiers, offsetComboKey, offsetSide,
   migrateLegacyQIdentity, Q_IDENTITY_VERSION,
   offsetSignValue, offsetTransform, pageDimensionsMm, parseByzx,
@@ -2995,6 +2995,9 @@ function Editor({ state, docData, onSelectDocument }: {
         });
         void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
         void queryClient.invalidateQueries({ queryKey: ["diez-status"] });
+        if (result.status === "volum_plin") {
+          return `**Diez — codul rămâne vizibil aici**\nDiff propus:\n${diff}\n${result.message}`;
+        }
         return `**Diez — model de creare, cod scris vizibil în chat** (#${result.id})\n`
           + `Cererea: „${ask.slice(0, 220)}”\n`
           + `Diff propus:\n${diff}\n`
@@ -3634,6 +3637,7 @@ function Editor({ state, docData, onSelectDocument }: {
         context: `Document: ${title}; glas: ${modeVariant.label}; ${selectionLabel || "fără selecție"}${selectionDetail ? `; selecție: ${selectionDetail.slice(0, 500)}` : ""}`,
       });
       void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
+      if (result.status === "volum_plin") return result.message;
       return `**Cerere de programare înregistrată** (#${result.id}): „${clean.slice(0, 160)}”, cu contextul selecției/partiturii. `
         + "Da, mă conectez la librăria de patch-uri: cererea e în coada Administratorului, așteaptă acordul creatorului în Dezvoltator (diff, teste și scor înainte/după); "
         + "aprobat, ciclul orar corectează codul, testează, măsoară și face commit automat cu raport (SHA) în librărie. "
@@ -6120,16 +6124,19 @@ function Editor({ state, docData, onSelectDocument }: {
                           {columnLines.map((line, lineIndex) => {
                             // Justify pe curgerea continuă, fără
                             // împrăștiere: spațiul dintre căsuțe e
-                            // spațierea strânsă (standard −0,75 mm),
-                            // crescută egal pe rândurile pline spre
-                            // marginea dreaptă, dar cu plafon de
-                            // +1,4 mm pe spațiu; rândul intrat cu
-                            // shrink își strânge spațiile egal.
-                            // Ultimul rând al paragrafului rămâne
-                            // natural. Spațiul negativ se aplică ca
-                            // margine a căsuței (--neume-gap), fiindcă
-                            // gap-ul CSS nu acceptă valori negative.
-                            // Silabele rămân centrate sub neumă.
+                            // distanța standard (−0,75 mm), crescută
+                            // egal pe rândurile pline spre marginea
+                            // dreaptă, dar cu plafon de +1,4 mm pe
+                            // spațiu; rândul intrat cu shrink își
+                            // strânge spațiile egal. Ultimul rând al
+                            // paragrafului rămâne natural. Distanța
+                            // se randează în em de neumă (aceeași
+                            // proporție pe telefon, desktop, tipărire
+                            // și în paginație — nu procent din coloană
+                            // și fără corecții fixe în px pe telefon),
+                            // ca margine a căsuței (--neume-gap),
+                            // fiindcă gap-ul CSS nu acceptă valori
+                            // negative. Silabele rămân centrate.
                             const justifyLine = pageSetup.justify
                               && !line.header
                               && !line.paragraphEnd
@@ -6155,7 +6162,7 @@ function Editor({ state, docData, onSelectDocument }: {
                                 style={{
                                   justifyContent: "flex-start",
                                   ["--neume-gap" as string]:
-                                    `${neumeGapPercent(pageSetup, effectiveGapMm)}%`,
+                                    `calc(var(--neume-size, 34px) * ${(effectiveGapMm / emMm).toFixed(4)})`,
                                   // Înălțimea rândului din setările fișierului,
                                   // scalată după lățimea paginii randate
                                   // (760 px = pagina de referință).
@@ -6366,6 +6373,7 @@ function Editor({ state, docData, onSelectDocument }: {
           documentId={doc.id}
           documentTitle={title}
           modeLabel={modeVariant.label}
+          modeVariantId={modeVariant.id}
           suggestionsOpen={issuesActive}
           onApplyComposition={applyBoardComposition}
           onApplyDiezFixes={applyDiezFixesConfirmed}

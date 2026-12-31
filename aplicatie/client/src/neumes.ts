@@ -3414,10 +3414,10 @@ export function pageDimensionsMm(setup: PageSetup): { width: number; height: num
   return setup.orientation === "landscape" ? { width: h, height: w } : { width: w, height: h };
 }
 
-// Spațiul dintre neume ca procent din lățimea coloanei, ca să măsoare
-// exact milimetri pe pagină la orice mărime de ecran/print. Poate fi
-// negativ (standardul sub 0 mm): randarea îl aplică ca margine
-// negativă a căsuței, fiindcă gap-ul CSS nu acceptă valori negative.
+// Distanța dintre neume ca procent din lățimea coloanei (păstrată
+// pentru compatibilitate; randarea folosește distanța în em de
+// neumă, effectiveGapMm/emMm, aceeași proporție pe telefon și
+// desktop). Poate fi negativă (standardul −0,75 mm).
 export function neumeGapPercent(setup: PageSetup, gapMm?: number): number {
   const dims = pageDimensionsMm(setup);
   const contentMm = dims.width - setup.marginLeft - setup.marginRight;
@@ -3608,16 +3608,15 @@ export function parsePageSetup(json: string | undefined | null): PageSetup {
     marginRight: clampNum(repaired(raw.marginRight), 5, 60, d.marginRight),
     columns: Math.round(clampNum(raw.columns, 1, 3, d.columns)),
     columnGap: clampNum(repaired(raw.columnGap), 2, 30, d.columnGap),
-    // Regula lui Stefan (26 dec 2026): spațiere strânsă sub 0 mm.
-    // Documentele vechi, fără alegere explicită, au valoarea impusă
-    // de vechiul standard (2 mm) sau spațierea din fișier ≥ 0: trec
-    // la noul standard. Alegerea explicită din cursor se păstrează.
+    // Regula lui Stefan: fiecare partitură se randează cu distanța
+    // standard (−0,75 mm, sub 0, strânsă ca în Neanes), aceeași pe
+    // telefon și desktop. Spațierea din fișier sau din vechiul
+    // standard nu mai dă fiecărei partituri altă distanță; doar
+    // alegerea lui explicită din cursor/Planșă (gapChosen) o schimbă.
     neumeGapMm: raw.gapChosen === true
       ? clampNum(raw.neumeGapMm, NEUME_GAP_MIN_MM, NEUME_GAP_MAX_MM,
         d.neumeGapMm)
-      : typeof raw.neumeGapMm === "number" && raw.neumeGapMm < 0
-        ? clampNeumeGapMm(raw.neumeGapMm)
-        : d.neumeGapMm,
+      : d.neumeGapMm,
     gapChosen: raw.gapChosen === true,
     // Randare curată ca în Neanes: căsuțele vechi, pornite implicit,
     // se sting; rămân doar dacă Stefan le pornește explicit din Setări.

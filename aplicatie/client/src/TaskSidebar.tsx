@@ -329,8 +329,11 @@ function TaskSheet({ proposal, onNotice }: {
   );
 }
 
-function NewTaskForm({ documentContext, onNotice, onCreated }: {
+const QUEUE_MAX = 5;
+
+function NewTaskForm({ documentContext, activeCount, onNotice, onCreated }: {
   documentContext: string;
+  activeCount: number;
   onNotice: (notice: string) => void;
   onCreated: (id: number) => void;
 }) {
@@ -339,6 +342,7 @@ function NewTaskForm({ documentContext, onNotice, onCreated }: {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
+  const [full, setFull] = useState("");
   const create = useMutation({
     mutationFn: () => api.proposeCodePatch({
       title: title.trim(), body: body.trim(), diff: "", language: "",
@@ -346,6 +350,15 @@ function NewTaskForm({ documentContext, onNotice, onCreated }: {
       origin: "stefan", context: documentContext,
     }),
     onSuccess: (result) => {
+      // Volum plin (maxim 5 active): sarcina nu intră, dar textul
+      // scris rămâne în formular și mesajul spune clar ce lipsește.
+      if (result.status === "volum_plin") {
+        setError("");
+        setFull(result.message);
+        void queryClient.invalidateQueries({ queryKey: ["code-proposals"] });
+        return;
+      }
+      setFull("");
       onNotice(`Sarcina #${result.id} e în coadă, cu sheet-ul ei mai jos. `
         + "Codul, testele și scorul apar în sheet când sunt scrise; "
         + "aplicarea cere acordul tău de creator.");
@@ -355,7 +368,10 @@ function NewTaskForm({ documentContext, onNotice, onCreated }: {
       void queryClient.invalidateQueries({ queryKey: ["patch-library"] });
       void queryClient.invalidateQueries({ queryKey: ["diez-status"] });
     },
-    onError: () => setError("Sarcina nu a putut fi pusă în coadă acum. Încearcă din nou."),
+    onError: (failure) => setError(
+      "Sarcina nu a putut fi pusă în coadă acum. Încearcă din nou."
+      + (failure instanceof Error && failure.message
+        ? ` (${failure.message})` : "")),
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -376,15 +392,26 @@ function NewTaskForm({ documentContext, onNotice, onCreated }: {
         aria-label="Sarcină nouă pentru chatul de cod"
         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--gold)] px-3 py-2 text-sm font-semibold">
         <Plus size={15} aria-hidden /> Sarcină nouă pentru chatul de cod
+        <span className="rounded-full bg-[var(--gold-soft)] px-2 py-0.5 text-xs font-bold"
+          aria-label={`Volumul cozii: ${activeCount} din ${QUEUE_MAX} sarcini active`}>
+          {activeCount}/{QUEUE_MAX}
+        </span>
       </button>
     );
   }
   return (
     <form onSubmit={submit} aria-label="Sarcină nouă pentru chatul de cod"
       className="rounded-xl border border-[var(--gold)] bg-[var(--surface-2)] px-3 py-2.5">
-      <p className="text-sm font-semibold">Sarcină nouă</p>
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        Sarcină nouă
+        <span className="rounded-full bg-[var(--gold-soft)] px-2 py-0.5 text-xs font-bold"
+          aria-label={`Volumul cozii: ${activeCount} din ${QUEUE_MAX} sarcini active`}>
+          {activeCount}/{QUEUE_MAX}
+        </span>
+      </p>
       <p className="mt-0.5 text-xs leading-snug text-[var(--dim)]">
-        Intră în coada Administratorului cu sheet propriu. La fel intră
+        Intră în coada Administratorului cu sheet propriu, maxim{" "}
+        {QUEUE_MAX} sarcini active simultan. La fel intră
         și din chat: „propune cod: …” sau „Diez, scrie cod pentru …”.
       </p>
       <label className="mt-2 block text-xs font-semibold" htmlFor="sarcina-titlu">
@@ -401,6 +428,11 @@ function NewTaskForm({ documentContext, onNotice, onCreated }: {
         onChange={(e) => setBody(e.target.value)}
         placeholder="Ce trebuie rezolvat, pe ce caz concret, cum se verifică…"
         className="mt-0.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm" />
+      {full && (
+        <p role="status" className="mt-1.5 rounded-lg bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold">
+          {full}
+        </p>
+      )}
       {error && <p role="alert" className="mt-1.5 text-xs font-semibold text-[var(--accent)]">{error}</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
         <button type="submit" disabled={create.isPending}
@@ -745,6 +777,7 @@ export function TaskSidebar({ documentContext, onClose, onNotice }: {
           {tab === "autonom" ? <AutonomousTab /> : (
             <div className="space-y-2.5">
               <NewTaskForm documentContext={documentContext}
+                activeCount={counts.asteapta + counts.inLucru}
                 onNotice={onNotice}
                 onCreated={(id) => { setFilter("toate"); setSelectedId(id); }} />
 

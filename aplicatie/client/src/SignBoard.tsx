@@ -8,7 +8,7 @@
 // structural prestabilit „Diez”: 10 reguli presetate cu surse citate
 // și căutabile, scor de îngrijire % și corecții galbene aplicate
 // doar cu confirmarea lui Stefan.
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen, Check, Copy, Loader2, Plus, Search, ShieldCheck,
@@ -458,6 +458,10 @@ export type SignBoardProps = {
   documentId: number;
   documentTitle: string;
   modeLabel: string;
+  /** Varianta de glas a documentului deschis: prima deschidere a
+   *  planșei pornește cu martiria inițială a glasului partiturii,
+   *  nu cu una fixă (glas 2 rămânea „blocată” pe orice partitură). */
+  modeVariantId?: string;
   suggestionsOpen: boolean;
   onApplyComposition: (composition: SignComposition) => string;
   onApplyDiezFixes: (ruleIds: string[]) => string;
@@ -550,15 +554,51 @@ function BoardCanvas(props: SignBoardProps) {
     }
     return parts;
   };
+  // Planșa își amintește rânduirea per partitură (localStorage):
+  // forma ștearsă rămâne ștearsă la redeschidere, nu revine singură.
+  // Doar prima deschidere pe o partitură pornește cu martiria
+  // inițială a glasului ei (din conținut), gata de rânduit.
+  const boardStorageKey = `kratima-plansa-${props.documentId}`;
   const [tokens, setTokens] = useState<Token[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(boardStorageKey);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          return parsed.slice(0, 24).flatMap((item): Token[] => {
+            if (!item || typeof item !== "object") return [];
+            const t = item as Partial<Token>;
+            if (typeof t.baseQ !== "string" || typeof t.label !== "string"
+              || !Array.isArray(t.parts)) return [];
+            return [{
+              id: nextTokenId(), baseQ: t.baseQ, label: t.label,
+              host: t.host,
+              x: Math.min(88, Math.max(0, Number(t.x) || 0)),
+              y: Math.min(76, Math.max(0, Number(t.y) || 0)),
+              parts: t.parts,
+            }];
+          });
+        }
+      }
+    } catch { /* stocare indisponibilă: planșa pornește proaspăt */ }
     const first = BOARD_CATALOG.find(
-      (entry) => entry.key === "modekey:glas2-soft")
-      ?? BOARD_CATALOG[0]!;
+      (entry) => entry.key === `modekey:${props.modeVariantId ?? ""}`);
+    if (!first) return [];
     return [{
       id: nextTokenId(), baseQ: first.baseQ, label: first.label,
       host: first.host, x: 8, y: 10, parts: entryParts(first),
     }];
   });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(boardStorageKey, JSON.stringify(
+        tokens.map((t) => ({
+          baseQ: t.baseQ, label: t.label, host: t.host,
+          x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10,
+          parts: t.parts,
+        }))));
+    } catch { /* fără stocare, rânduirea trăiește cât fereastra */ }
+  }, [tokens, boardStorageKey]);
   const [selectedId, setSelectedId] = useState<string | null>(
     () => tokens[0]?.id ?? null);
   const [selectedPart, setSelectedPart] = useState<OffsetTarget | null>(null);
@@ -633,6 +673,14 @@ function BoardCanvas(props: SignBoardProps) {
     });
   };
 
+  // Captura se pune pe suprafața planșei: mișcarea ajunge mereu la
+  // handlerul planșei, chiar dacă degetul iese de pe formă (pe
+  // telefon, captura pe glifa mică pierdea tragerea).
+  const captureOnBoard = (event: PointerEvent) => {
+    try {
+      boardRef.current?.setPointerCapture?.(event.pointerId);
+    } catch { /* captura e ajutor, nu condiție */ }
+  };
   const onTokenPointerDown = (event: PointerEvent, token: Token) => {
     event.preventDefault();
     setSelectedId(token.id);
@@ -642,10 +690,21 @@ function BoardCanvas(props: SignBoardProps) {
       startX: event.clientX, startY: event.clientY,
       origX: token.x, origY: token.y, origSteps: 0, snapshotTaken: false,
     };
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    captureOnBoard(event);
   };
   const onPartPointerDown = (event: PointerEvent, token: Token,
     partValue: CompositionPart) => {
+    // Semnul mare (partea de bază) e mânerul formei: apucat de el,
+    // forma întreagă se trage liber pe planșă. Înainte, tragerea de
+    // semn mișca doar deplasarea părții, forma rămânea pe loc —
+    // martiria părea blocată. Părțile mici (rădăcină, fthora,
+    // gorgon…) se trag în continuare pe ancora lor.
+    if (partValue.target === "base") {
+      event.stopPropagation();
+      onTokenPointerDown(event, token);
+      setSelectedPart("base");
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     setSelectedId(token.id);
@@ -656,7 +715,7 @@ function BoardCanvas(props: SignBoardProps) {
       origX: token.x, origY: token.y,
       origSteps: partValue.offsetSteps, snapshotTaken: false,
     };
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    captureOnBoard(event);
   };
   const onBoardPointerMove = (event: PointerEvent) => {
     const drag = dragRef.current;
@@ -670,8 +729,13 @@ function BoardCanvas(props: SignBoardProps) {
       drag.snapshotTaken = true;
     }
     if (drag.kind === "token") {
-      const x = Math.min(88, Math.max(0, drag.origX + (dx / rect.width) * 100));
-      const y = Math.min(76, Math.max(0, drag.origY + (dy / rect.height) * 100));
+      // Forma (112px) rămâne întreagă în planșă, inclusiv pe telefon:
+      // plafonul ține de lățimea reală a suprafeței, nu de un procent
+      // fix care o lăsa tăiată la margine.
+      const maxX = Math.max(0, 100 - (112 / rect.width) * 100);
+      const maxY = Math.max(0, 100 - (112 / rect.height) * 100);
+      const x = Math.min(maxX, Math.max(0, drag.origX + (dx / rect.width) * 100));
+      const y = Math.min(maxY, Math.max(0, drag.origY + (dy / rect.height) * 100));
       updateToken(drag.tokenId, { x, y });
     } else if (drag.target) {
       const token = tokens.find((t) => t.id === drag.tokenId);
@@ -761,9 +825,12 @@ function BoardCanvas(props: SignBoardProps) {
     <div className="flex flex-col gap-2 p-3 font-ui text-sm">
       <p className="text-xs leading-snug text-[var(--dim)]">
         Atinge o formă ca s-o selectezi, apoi trage-o liber pe planșă
-        (mouse sau deget). Părțile compuse se selectează la fel și se
-        trag pe ancora lor. Fără butoane de direcție: așezarea aleasă
-        de tine se salvează ca presetare și exemplu de antrenare.
+        de semnul ei mare (mouse sau deget). Părțile mici (rădăcină,
+        fthora, gorgon…) se selectează la fel și se trag pe ancora
+        lor. Fără butoane de direcție: așezarea aleasă de tine se
+        salvează ca presetare și exemplu de antrenare. Planșa își
+        amintește rânduirea acestei partituri: forma ștearsă rămâne
+        ștearsă.
         Martiriile, fthorele și semnele temporale se reglează la fel
         ca sistemele bazice; simbolul reglat ca semn în sine prinde
         varianta lui exactă pe orice purtătoare.
