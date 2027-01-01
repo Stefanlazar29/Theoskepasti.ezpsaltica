@@ -419,6 +419,27 @@ export function compositionElement(composition: SignComposition): ScoreElement {
     lyrics: "a",
     ...host,
   };
+  // Părțile compunerii sunt adevărul previzualizării: gazda încărcată
+  // din partitură își aduce semnele ei, dar partea scoasă pe planșă
+  // trebuie să dispară și din previzualizare, nu să rămână din gazdă.
+  el.gorgon = undefined;
+  el.time = undefined;
+  el.vocal = undefined;
+  el.fthora = undefined;
+  el.accidental = undefined;
+  el.secondaryGorgon = undefined;
+  el.secondaryFthora = undefined;
+  el.tertiaryFthora = undefined;
+  el.secondaryAccidental = undefined;
+  el.tertiaryAccidental = undefined;
+  el.ison = undefined;
+  el.vareia = undefined;
+  el.stavros = undefined;
+  el.breath = undefined;
+  el.rootSign = undefined;
+  el.tempo = undefined;
+  el.tempoLeft = undefined;
+  el.tempoRight = undefined;
   const offsets: Partial<Record<OffsetTarget, number>> = {};
   for (const part of composition.parts) {
     if (part.offsetSteps !== 0) offsets[part.target] = part.offsetSteps;
@@ -591,4 +612,152 @@ export function compositionLabel(composition: SignComposition): string {
 
 export function sideForPart(target: OffsetTarget, value: string): string {
   return offsetSide(target, value);
+}
+
+// ---- Planșa pe selecția din partitură ----
+// Fiecare element al partiturii se poate selecta pe planșă: forma
+// lui exactă (semn bazic + toate părțile prezente, cu valorile și
+// deplasările scrise) devine compunerea de pe planșă, iar
+// modificarea ei se aplică înapoi pe selecție — o neumă sau un
+// interval întreg — nu doar ca presetare pentru toată partitura.
+
+/** Compunerea exactă a unui element din partitură, pentru planșă:
+ *  gazda e elementul însuși, părțile sunt cele prezente pe el, cu
+ *  valoarea canonică și deplasarea scrisă. Nimic inventat, nimic
+ *  pierdut: semnul secundar/terțiar călătorește cu valoarea lui. */
+export function compositionFromElement(
+  el: ScoreElement, gapMm: number,
+): SignComposition {
+  const baseQ = elementBaseKey(el);
+  const parts = presentOffsetTargets(el).map((target) => {
+    const value = offsetSignValue(el, target);
+    return {
+      target, value,
+      side: offsetSide(target, value),
+      offsetSteps: clampOffset(el.offsets?.[target] ?? 0),
+    };
+  });
+  return {
+    baseQ,
+    host: { ...el },
+    parts,
+    gapMm: clampNeumeGapMm(gapMm),
+  };
+}
+
+/** Familia elementului pentru aplicarea pe selecție: neumele se
+ *  modifică între ele, martiriile (inclusiv inițiala) între ele,
+ *  semnele de sine stătătoare între ele. Restul (text, bară,
+ *  inițială decorativă, sfârșit de pagină) nu primește compunere. */
+function selectionFamily(el: ScoreElement): string {
+  if (el.type === "note") return "note";
+  if (el.type === "martyria" || el.type === "modekey") return "martyria";
+  if (el.type === "symbol") return "symbol";
+  return el.type;
+}
+
+function setPartField(
+  el: ScoreElement, target: OffsetTarget, value: string | undefined,
+): void {
+  switch (target) {
+    case "gorgon": el.gorgon = value; break;
+    case "time": el.time = value; break;
+    case "vocal": el.vocal = value; break;
+    case "fthora": el.fthora = value; break;
+    case "accidental": el.accidental = value; break;
+    case "ison": el.ison = value; break;
+    case "vareia": el.vareia = value ? true : undefined; break;
+    case "stavros": el.stavros = value ? true : undefined; break;
+    case "breath": el.breath = value ? true : undefined; break;
+    case "secondaryGorgon": el.secondaryGorgon = value; break;
+    case "secondaryFthora": el.secondaryFthora = value; break;
+    case "tertiaryFthora": el.tertiaryFthora = value; break;
+    case "secondaryAccidental": el.secondaryAccidental = value; break;
+    case "tertiaryAccidental": el.tertiaryAccidental = value; break;
+    case "root": el.rootSign = value; break;
+    case "tempo":
+      // Cele trei câmpuri tempo sunt mutual exclusive în Neanes.
+      el.tempo = value?.endsWith("Above") ? value : undefined;
+      el.tempoLeft = value && !value.endsWith("Above") ? value : undefined;
+      el.tempoRight = undefined;
+      break;
+    case "base": break;
+  }
+}
+
+/** Aplică modificarea făcută pe planșă înapoi pe selecția din
+ *  partitură, ca diferență față de compunerea inițială a elementului
+ *  selectat: părțile adăugate/schimbate se scriu cu valoarea și
+ *  deplasarea lor, părțile scoase se șterg, semnul bazic schimbat
+ *  înlocuiește neuma/nota martiriei/semnul. Ce nu s-a atins pe
+ *  planșă nu se atinge în partitură — pe un interval, fiecare
+ *  element își păstrează restul semnelor. Combinațiile interzise
+ *  nu se scriu (se numără ca blocate), elementele din altă familie
+ *  se sar și se numără. */
+export function applyCompositionDiffToSelection(
+  elements: ScoreElement[],
+  indices: number[],
+  original: SignComposition,
+  next: SignComposition,
+): {
+  elements: ScoreElement[]; changed: number; matched: number;
+  skipped: number; blocked: number;
+} {
+  const wanted = new Set(indices);
+  const family = original.host
+    ? selectionFamily(original.host as ScoreElement) : "note";
+  const originalParts = new Map(original.parts.map((p) => [p.target, p]));
+  const nextParts = new Map(next.parts.map((p) => [p.target, p]));
+  let changed = 0;
+  let matched = 0;
+  let skipped = 0;
+  let blocked = 0;
+  const result = elements.map((el, index) => {
+    if (!wanted.has(index)) return el;
+    if (selectionFamily(el) !== family
+      || family === "text" || family === "barline"
+      || family === "dropcap" || family === "pagebreak") {
+      skipped += 1;
+      return el;
+    }
+    matched += 1;
+    const edited: ScoreElement = { ...el };
+    const offsets = { ...(el.offsets ?? {}) };
+    // Semnul bazic schimbat pe planșă înlocuiește gazda.
+    if (next.baseQ !== original.baseQ) {
+      if (family === "note") edited.q = next.baseQ;
+      else if (family === "martyria" && next.baseQ.startsWith("Martyria:")) {
+        edited.note = next.baseQ.slice("Martyria:".length);
+      } else if (family === "symbol" && next.baseQ.startsWith("Symbol:")) {
+        edited.content = next.baseQ.slice("Symbol:".length);
+      }
+    }
+    for (const part of next.parts) {
+      const before = originalParts.get(part.target);
+      const valueChanged = !before || before.value !== part.value;
+      const stepsChanged = !before
+        || before.offsetSteps !== part.offsetSteps;
+      if (!valueChanged && !stepsChanged) continue;
+      if (part.target !== "base" && valueChanged) {
+        if (edited.type === "note"
+          && modifierBlockReason(edited.q, part.target, part.value)) {
+          blocked += 1;
+          continue;
+        }
+        setPartField(edited, part.target, part.value || undefined);
+      }
+      if (part.offsetSteps === 0) delete offsets[part.target];
+      else offsets[part.target] = clampOffset(part.offsetSteps);
+    }
+    for (const part of original.parts) {
+      if (part.target === "base" || nextParts.has(part.target)) continue;
+      setPartField(edited, part.target, undefined);
+      delete offsets[part.target];
+    }
+    edited.offsets = cleanOffsets(offsets);
+    if (JSON.stringify(edited) === JSON.stringify(el)) return el;
+    changed += 1;
+    return edited;
+  });
+  return { elements: result, changed, matched, skipped, blocked };
 }

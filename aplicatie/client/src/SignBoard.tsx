@@ -20,17 +20,18 @@ import { api } from "./api";
 
 const FIELDS = actionFields<typeof Actions>();
 import {
-  ACCIDENTAL_OPTIONS, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
+  ACCIDENTAL_OPTIONS, BARLINE_GLYPH, FTHORA_OPTIONS, GLYPH, GORGON_OPTIONS,
   SECONDARY_ACCIDENTAL_OPTIONS, SECONDARY_FTHORA_OPTIONS,
   SECONDARY_GORGON_OPTIONS, TERTIARY_ACCIDENTAL_OPTIONS,
   TERTIARY_FTHORA_OPTIONS,
   ISON_GLYPH, MARTYRIA_GLYPH, MARTYRIA_NOTES, MODIFIER_GLYPH,
   NEUME_GAP_MAX_MM, NEUME_GAP_MIN_MM, NOTE_GREEK, OFFSET_TARGETS,
   PALETTE, SYMBOL_GLYPH, TEMPO_ABOVE_OPTIONS, TEMPO_SIDE_OPTIONS,
-  TIME_OPTIONS, VOCAL_OPTIONS, accidentalGlyph, clampNeumeGapMm,
+  TIME_OPTIONS, VOCAL_OPTIONS, accidentalGlyph, barlineLabel,
+  clampNeumeGapMm,
   clampOffset, formatGapMm, fthoraGlyph, gorgonGlyph, gorgonLabel,
   isArgonGorgon, martyriaPlacement, modekeyFthoraForVariant,
-  modifierBlockReason, noteLabelRo, offsetComboKey,
+  modifierBlockReason, neumeName, noteLabelRo, offsetComboKey,
   signPlacement, tempoGlyph, timeGlyph, vocalGlyph,
   type OffsetTarget, type PageSetup, type ScoreElement,
 } from "./neumes";
@@ -40,7 +41,8 @@ import {
   rootSignForScaleNote,
 } from "./modes";
 import {
-  DIEZ_RULES, checkDiez, compositionElement, compositionLabel,
+  DIEZ_RULES, checkDiez, compositionElement, compositionFromElement,
+  compositionLabel,
   compositionWarnings, sideForPart,
   type CompositionPart, type DiezCheck, type SignComposition,
 } from "./diez";
@@ -62,6 +64,12 @@ type Token = {
   x: number;
   y: number;
   parts: CompositionPart[];
+  /** Forma încărcată din partitură: poziția elementului selectat și
+   *  compunerea lui inițială, față de care se socotește modificarea
+   *  aplicată înapoi pe selecție. Nu se păstrează în rânduirea
+   *  amintită — la redeschidere se încarcă din partitura curentă. */
+  sourceIndex?: number;
+  sourceComposition?: SignComposition;
 };
 
 let tokenSeq = 0;
@@ -451,6 +459,40 @@ function GlyphStack({ composition, size, selectedPart, onPartPointerDown }: {
   );
 }
 
+/** Eticheta românească a unui element din partitură, pentru banda
+ *  de selecție a planșei: fiecare neumă își spune numele și silaba. */
+function scoreElementLabel(el: ScoreElement): string {
+  switch (el.type) {
+    case "note":
+      return `${neumeName(el.q)}${el.lyrics ? ` „${el.lyrics}”` : ""}`
+        + `${el.gorgon ? ` + ${gorgonLabel(el.gorgon)}` : ""}`
+        + `${el.time ? ` + ${el.time}` : ""}`
+        + `${el.fthora ? ` + ${el.fthora}` : ""}`;
+    case "martyria":
+      return `martirie ${noteLabelRo(el.note ?? "Pa")}`;
+    case "modekey":
+      return `martirie inițială ${noteLabelRo(el.note ?? "Pa")}`;
+    case "symbol":
+      return SYMBOL_GLYPH[el.content ?? ""]?.label ?? el.content ?? "semn";
+    case "barline":
+      return barlineLabel(el.content);
+    case "pagebreak":
+      return "sfârșit de pagină";
+    case "dropcap":
+      return `inițială „${el.content ?? ""}”`;
+    default:
+      return el.content ?? "text";
+  }
+}
+
+/** Elementul se poate modifica pe planșă (neumă, martirie, semn de
+ *  sine stătător)? Textul, bara și inițiala se selectează, dar nu
+ *  au compunere de semne. */
+function boardEditable(el: ScoreElement): boolean {
+  return el.type === "note" || el.type === "martyria"
+    || el.type === "modekey" || el.type === "symbol";
+}
+
 export type SignBoardProps = {
   elements: ScoreElement[];
   pageSetup: PageSetup;
@@ -463,9 +505,18 @@ export type SignBoardProps = {
    *  nu cu una fixă (glas 2 rămânea „blocată” pe orice partitură). */
   modeVariantId?: string;
   suggestionsOpen: boolean;
+  /** Selecția curentă din editor (o neumă sau un interval), ca
+   *  planșa să pornească pe ea și s-o poată schimba. */
+  selection: { start: number; end: number } | null;
   onApplyComposition: (composition: SignComposition) => string;
+  /** Modificarea de pe planșă, aplicată înapoi pe selecția din
+   *  partitură (diferența față de compunerea inițială). */
+  onApplyToSelection: (
+    indices: number[], original: SignComposition,
+    composition: SignComposition) => string;
   onApplyDiezFixes: (ruleIds: string[]) => string;
   onSelectElement: (index: number) => void;
+  onSelectRange: (start: number, end: number) => void;
   onNotice: (notice: string) => void;
 };
 
@@ -559,13 +610,29 @@ function BoardCanvas(props: SignBoardProps) {
   // Doar prima deschidere pe o partitură pornește cu martiria
   // inițială a glasului ei (din conținut), gata de rânduit.
   const boardStorageKey = `kratima-plansa-${props.documentId}`;
+  // Forma exactă a elementului selectat în partitură, ca token de
+  // planșă legat de selecție: modificarea ei se aplică înapoi pe
+  // selecție, nu doar ca presetare pentru toată partitura.
+  const sourceToken = (index: number): Token | null => {
+    const el = props.elements[index];
+    if (!el || !boardEditable(el)) return null;
+    const composition = compositionFromElement(el, gapMm);
+    return {
+      id: nextTokenId(), baseQ: composition.baseQ,
+      label: `Din partitură, poziția ${index + 1}: ${scoreElementLabel(el)}`,
+      host: composition.host, x: 38, y: 8,
+      parts: composition.parts,
+      sourceIndex: index, sourceComposition: composition,
+    };
+  };
   const [tokens, setTokens] = useState<Token[]>(() => {
+    let remembered: Token[] | null = null;
     try {
       const raw = window.localStorage.getItem(boardStorageKey);
       if (raw !== null) {
         const parsed = JSON.parse(raw) as unknown;
         if (Array.isArray(parsed)) {
-          return parsed.slice(0, 24).flatMap((item): Token[] => {
+          remembered = parsed.slice(0, 24).flatMap((item): Token[] => {
             if (!item || typeof item !== "object") return [];
             const t = item as Partial<Token>;
             if (typeof t.baseQ !== "string" || typeof t.label !== "string"
@@ -581,18 +648,25 @@ function BoardCanvas(props: SignBoardProps) {
         }
       }
     } catch { /* stocare indisponibilă: planșa pornește proaspăt */ }
-    const first = BOARD_CATALOG.find(
-      (entry) => entry.key === `modekey:${props.modeVariantId ?? ""}`);
-    if (!first) return [];
-    return [{
-      id: nextTokenId(), baseQ: first.baseQ, label: first.label,
-      host: first.host, x: 8, y: 10, parts: entryParts(first),
-    }];
+    if (!remembered) {
+      const first = BOARD_CATALOG.find(
+        (entry) => entry.key === `modekey:${props.modeVariantId ?? ""}`);
+      remembered = first ? [{
+        id: nextTokenId(), baseQ: first.baseQ, label: first.label,
+        host: first.host, x: 8, y: 10, parts: entryParts(first),
+      }] : [];
+    }
+    // Selecția din editor vine pe planșă prima, gata de modificat:
+    // planșa pornește pe neuma selectată în partitură, nu pe catalog.
+    const fromScore = props.selection
+      ? sourceToken(Math.min(props.selection.start, props.selection.end))
+      : null;
+    return fromScore ? [fromScore, ...remembered] : remembered;
   });
   useEffect(() => {
     try {
       window.localStorage.setItem(boardStorageKey, JSON.stringify(
-        tokens.map((t) => ({
+        tokens.filter((t) => t.sourceIndex === undefined).map((t) => ({
           baseQ: t.baseQ, label: t.label, host: t.host,
           x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10,
           parts: t.parts,
@@ -603,6 +677,57 @@ function BoardCanvas(props: SignBoardProps) {
     () => tokens[0]?.id ?? null);
   const [selectedPart, setSelectedPart] = useState<OffsetTarget | null>(null);
   const [message, setMessage] = useState("");
+  // Selecția din partitură, pe planșă: atingerea unui element îl
+  // selectează (și în editor) și îi aduce forma exactă pe planșă;
+  // Shift+atingere întinde selecția ca interval de la ancoră.
+  const [scoreSelection, setScoreSelection] = useState(props.selection);
+  const scoreAnchorRef = useRef<number | null>(
+    props.selection
+      ? Math.min(props.selection.start, props.selection.end) : null);
+  const scoreIndices = scoreSelection
+    ? Array.from(
+        { length: Math.abs(scoreSelection.end - scoreSelection.start) + 1 },
+        (_, i) => Math.min(scoreSelection.start, scoreSelection.end) + i)
+    : [];
+  const scoreIndexSet = new Set(scoreIndices);
+  const selectScoreElement = (index: number, extend: boolean) => {
+    const el = props.elements[index];
+    if (!el) return;
+    if (extend && scoreAnchorRef.current !== null) {
+      const anchor = scoreAnchorRef.current;
+      const range = {
+        start: Math.min(anchor, index), end: Math.max(anchor, index),
+      };
+      setScoreSelection(range);
+      props.onSelectRange(range.start, range.end);
+      setMessage(
+        `Selecție în partitură: pozițiile ${range.start + 1}–${range.end + 1} `
+        + `(${range.end - range.start + 1} elemente). Modificarea formei `
+        + "de pe planșă se aplică întregului interval.");
+      return;
+    }
+    scoreAnchorRef.current = index;
+    setScoreSelection({ start: index, end: index });
+    props.onSelectRange(index, index);
+    const token = sourceToken(index);
+    setTokens((prev) => [
+      ...(token ? [token] : []),
+      ...prev.filter((t) => t.sourceIndex === undefined),
+    ]);
+    if (token) {
+      setSelectedId(token.id);
+      setSelectedPart(null);
+      setMessage(
+        `Poziția ${index + 1} din partitură (${scoreElementLabel(el)}) e pe `
+        + "planșă cu forma ei exactă. Modifică semnul sau părțile, apoi "
+        + "„Aplică selecției” scrie schimbarea înapoi în partitură. "
+        + "Shift+atingere pe alt element întinde selecția ca interval.");
+    } else {
+      setMessage(
+        `Poziția ${index + 1} (${scoreElementLabel(el)}) e selectată în `
+        + "partitură; nu are compunere de semne de modificat pe planșă.");
+    }
+  };
   const historyRef = useRef<Array<{ tokens: Token[]; gapMm: number }>>([]);
   const [canUndo, setCanUndo] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -824,7 +949,12 @@ function BoardCanvas(props: SignBoardProps) {
   return (
     <div className="flex flex-col gap-2 p-3 font-ui text-sm">
       <p className="text-xs leading-snug text-[var(--dim)]">
-        Atinge o formă ca s-o selectezi, apoi trage-o liber pe planșă
+        Fiecare neumă din partitură se selectează din banda „Din
+        partitură” de mai jos: forma ei exactă vine pe planșă, o
+        modifici (semn bazic, părți, așezare) și „Aplică selecției”
+        scrie schimbarea înapoi, pe o neumă sau pe tot intervalul
+        selectat cu Shift. Sau atinge o formă din catalog ca s-o
+        selectezi, apoi trage-o liber pe planșă
         de semnul ei mare (mouse sau deget). Părțile mici (rădăcină,
         fthora, gorgon…) se selectează la fel și se trag pe ancora
         lor. Fără butoane de direcție: așezarea aleasă de tine se
@@ -844,6 +974,66 @@ function BoardCanvas(props: SignBoardProps) {
         {catalogCounts.time} semne de timp, {catalogCounts.tempo}{" "}
         agogi/tempo și semne de sine stătătoare.
       </p>
+
+      <section aria-label="Selecția din partitură: fiecare element, selectabil pe planșă"
+        className="rounded-xl border border-[var(--gold)] bg-[var(--surface-2)] p-2">
+        <p className="text-xs font-bold">
+          Din partitură — fiecare neumă, selectabilă
+          {scoreSelection
+            ? ` · selecție: poziția ${Math.min(scoreSelection.start, scoreSelection.end) + 1}`
+              + (scoreSelection.start !== scoreSelection.end
+                ? `–${Math.max(scoreSelection.start, scoreSelection.end) + 1} (${scoreIndices.length} elemente)`
+                : "")
+            : " · nicio selecție încă"}
+        </p>
+        <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">
+          Atinge orice element: forma lui exactă vine pe planșă și
+          modificarea se aplică înapoi pe selecție. Shift+atingere
+          întinde selecția ca interval, de la primul element atins.
+        </p>
+        <div aria-label="Toate elementele partiturii, în ordine"
+          className="mt-1.5 flex max-h-36 flex-wrap gap-1 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--paper)] p-1.5">
+          {props.elements.map((el, index) => {
+            const inSelection = scoreIndexSet.has(index);
+            const label = scoreElementLabel(el);
+            return (
+              <button key={el.id} type="button"
+                aria-pressed={inSelection}
+                aria-label={`Selectează din partitură poziția ${index + 1}: ${label}${inSelection ? ", în selecție" : ""}`}
+                title={`Poziția ${index + 1}: ${label}`}
+                onClick={(event) =>
+                  selectScoreElement(index, event.shiftKey)}
+                className={`flex w-[52px] flex-col items-center rounded-md border px-0.5 py-0.5 text-[var(--paper-ink)] ${inSelection ? "border-[#d9a400] bg-[#fff3bf] outline-2 outline-[#d9a400]" : "border-[var(--border)] bg-[var(--paper)]"}`}>
+                {boardEditable(el) ? (
+                  <span className="relative block h-10 w-full" aria-hidden>
+                    <GlyphStack size={24}
+                      composition={compositionFromElement(el, gapMm)} />
+                  </span>
+                ) : (
+                  <span aria-hidden
+                    className="flex h-10 items-center justify-center text-center text-[13px] font-semibold leading-tight">
+                    {el.type === "barline"
+                      ? <span className="font-neanes text-[24px] leading-none text-[var(--rubric)]">
+                          {BARLINE_GLYPH[el.content ?? "single"] ?? ""}
+                        </span>
+                      : el.type === "pagebreak" ? "↵"
+                      : (el.content ?? "").slice(0, 3)}
+                  </span>
+                )}
+                <span className="w-full truncate text-center text-[9px] leading-tight text-neutral-600">
+                  {index + 1}{el.lyrics ? ` · ${el.lyrics}` : ""}
+                </span>
+              </button>
+            );
+          })}
+          {props.elements.length === 0 && (
+            <p className="px-1 py-2 text-xs text-neutral-500">
+              Partitura e goală: scrie prima neumă, apoi o poți
+              selecta și modifica aici.
+            </p>
+          )}
+        </div>
+      </section>
 
       <div className="flex flex-wrap items-center gap-1.5">
         <label className="flex min-w-40 flex-1 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2">
@@ -984,7 +1174,30 @@ function BoardCanvas(props: SignBoardProps) {
           </p>
           <div className="mt-1.5 flex flex-col gap-1">
             {selected.parts.map((partValue) => {
-              const options = partOptions(partValue.target);
+              // Semnul bazic însuși se poate schimba din listă:
+              // neuma cantitativă, nota martiriei sau semnul de
+              // sine stătător — așa se modifică selecția din
+              // partitură, nu doar părțile ei. Martiria inițială
+              // își păstrează șablonul (identitatea glasului).
+              const options = partValue.target === "base"
+                ? selected.host?.type === "note"
+                  ? [...new Map(PALETTE.flatMap((group) =>
+                      group.items.map((item) => [item.q, {
+                        value: item.q, label: item.label,
+                      }] as const))).values()]
+                  : selected.host?.type === "martyria"
+                    ? MARTYRIA_NOTES.map((note) => ({
+                        value: `Martyria:${note}`,
+                        label: `martirie ${noteLabelRo(note)}`,
+                      }))
+                    : selected.host?.type === "symbol"
+                      ? Object.entries(SYMBOL_GLYPH).map(
+                          ([content, symbol]) => ({
+                            value: `Symbol:${content}`,
+                            label: symbol.label,
+                          }))
+                      : []
+                : partOptions(partValue.target);
               const blocked = selected.host?.type === "note"
                 && partValue.target !== "base"
                 && partValue.target !== "ison"
@@ -1021,6 +1234,30 @@ function BoardCanvas(props: SignBoardProps) {
                       onChange={(e) => {
                         snapshot();
                         const value = e.target.value;
+                        if (partValue.target === "base") {
+                          // Gazda nouă: aceeași formă, alt semn
+                          // bazic; părțile și așezarea rămân ale
+                          // tale (cele interzise pe noua gazdă se
+                          // semnalează galben, nu se scriu).
+                          const host = { ...(selected.host ?? {}) };
+                          if (host.type === "note") host.q = value;
+                          else if (host.type === "martyria") {
+                            host.note = value.slice("Martyria:".length);
+                          } else if (host.type === "symbol") {
+                            host.content = value.slice("Symbol:".length);
+                          }
+                          updateToken(selected.id, {
+                            baseQ: value, host,
+                            label: selected.sourceIndex === undefined
+                              ? options.find((o) => o.value === value)
+                                  ?.label ?? selected.label
+                              : selected.label,
+                            parts: selected.parts.map((p) =>
+                              p.target === "base"
+                                ? { ...p, value } : p),
+                          });
+                          return;
+                        }
                         updatePart(selected, partValue.target, {
                           value,
                           // Varianta nouă pornește de la reglarea ei
@@ -1129,6 +1366,29 @@ function BoardCanvas(props: SignBoardProps) {
           )}
 
           <div className="mt-2 flex flex-wrap gap-1.5">
+            {selected.sourceComposition && scoreIndices.length > 0 && (
+              <button type="button"
+                aria-label={`Aplică modificarea de pe planșă selecției din partitură (${scoreIndices.length} ${scoreIndices.length === 1 ? "element" : "elemente"})`}
+                onClick={() => {
+                  const original = selected.sourceComposition;
+                  if (!original) return;
+                  const applied = props.onApplyToSelection(
+                    scoreIndices, original, composition);
+                  // Compunerea aplicată devine noua stare de
+                  // plecare: o a doua modificare se socotește
+                  // față de ea, nu față de forma inițială.
+                  updateToken(selected.id, {
+                    sourceComposition: JSON.parse(
+                      JSON.stringify(composition)) as SignComposition,
+                  });
+                  setMessage(applied);
+                  props.onNotice(applied);
+                }}
+                className="flex items-center gap-1 rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-bold text-[#2a1f00]">
+                <Check size={14} aria-hidden />
+                Aplică selecției din partitură ({scoreIndices.length})
+              </button>
+            )}
             <button type="button" disabled={save.isPending}
               onClick={() => save.mutate(false)}
               aria-label="Salvează compunerea ca presetare și exemplu de antrenare"

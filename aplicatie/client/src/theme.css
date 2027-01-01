@@ -514,3 +514,88 @@
   .writing-dock button { min-height: 1.7rem; }
   .writing-dock input { min-height: 1.7rem; }
 }
+
+/* Așezare ca în VS Code (cererea lui Stefan): panourile sunt andocate
+   în grilă, nu ferestre peste partitură. Pe telefon: bara de sus,
+   partitura cu scroll propriu, meniul cu note fixat permanent prin
+   grilă, chatul jos cu bara de stare mică (Muse / Diez v1.0).
+   Nicio neumă nu stă sub o fereastră: toate sunt selectabile. */
+@media (max-width: 1023px) {
+  .editor-root {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0.5rem;
+  }
+  .editor-root > header { flex: none; }
+  .editor-root > section {
+    flex: none;
+    max-height: 42dvh;
+    overflow-y: auto;
+  }
+  .editor-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .editor-grid > main {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .editor-grid > main .score-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .writing-dock {
+    position: static;
+    order: 2;
+    flex: none;
+  }
+  .writing-dock-inner {
+    height: min(27dvh, 232px);
+    max-height: min(27dvh, 232px);
+  }
+  .chat-dock {
+    position: static;
+    order: 3;
+    flex: none;
+  }
+  .chat-shell-expanded {
+    height: min(54dvh, 540px);
+  }
+  .editor-root > p, .editor-root > aside {
+    flex: none;
+    max-height: 42dvh;
+    overflow-y: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .chat-shell-expanded { height: 100%; }
+}
+
+/* Telefon: niciun panou andocat nu depășește lățimea ecranului —
+   copiii grilei se strâng la 100%, anteturile își taie textul lung,
+   butoanele Fixat / Dezvoltator / Setări rămân vizibile. */
+@media (max-width: 1023px) {
+  .editor-grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .writing-dock, .chat-dock { width: 100%; }
+  .writing-dock-inner, .palette-head, .palette-body { max-width: 100%; }
+  .palette-head h2 { max-width: 100%; }
+  header[aria-label="Toolbar principal"] { max-width: 100%; }
+  header[aria-label="Toolbar principal"] > button {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  header[aria-label="Toolbar principal"] > select {
+    flex: 1 1 56px;
+    min-width: 0;
+  }
+}
