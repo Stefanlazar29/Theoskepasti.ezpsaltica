@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Tetracordul este trifonia (§87–§90)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Tetracordul este trifonia (§87–§90)</text>
+<text x="480" y="76" text-anchor="middle" class="s">trei intervale, patru sunete: νη πα βου γα</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Tetracordul (§87)</text>
+<text x="90" y="166" class="n">la vechi: doi toni și o leimmă (λεῖμμα) mărginite de patru sunete</text>
+<text x="770" y="156" text-anchor="middle" class="v">νη–γα</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Parallaghiul (§88)</text>
+<text x="90" y="268" class="n">urcând lipsește ἁγία, coborând lipsește ααλες; tonul mare lipsește</text>
+<text x="770" y="258" text-anchor="middle" class="v">− ἁγία</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Trifoniile sunetelor (§89)</text>
+<text x="90" y="370" class="n">descendent γα→δι (nu Βαρύς), βου→πα, πα→νη; ascendent πα→δι, βου→κε</text>
+<text x="770" y="360" text-anchor="middle" class="v">πα→δι</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Consonanțe și nume (§90)</text>
+<text x="90" y="472" class="n">1=4=7=10=13; octacord=eptafonie, pentacord=tetrafonie/trohos</text>
+<text x="770" y="462" text-anchor="middle" class="v">1=4=7=10=13</text>
+</svg>

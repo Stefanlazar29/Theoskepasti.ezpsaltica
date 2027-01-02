@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Diapasonul din trifonie și trohos (§91–§96)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Diapasonul din trifonie și trohos (§91–§96)</text>
+<text x="480" y="76" text-anchor="middle" class="s">pentacord plus tetracord, unite la sunetul comun</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Compunerea (§91)</text>
+<text x="90" y="166" class="n">πα βου γα δι κε ζω νη Πα Βου Γα; κε ζω νη consună cu πα βου γα</text>
+<text x="770" y="156" text-anchor="middle" class="v">5 + 4</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Metoda lui Plusiadinul (§92)</text>
+<text x="90" y="268" class="n">șir polisilabic de la δι grav la κε acut; după γαλὰ urmează ἀνανὲς</text>
+<text x="770" y="258" text-anchor="middle" class="v">δι → κε</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Intervalele și pandoura (§93–§95)</text>
+<text x="90" y="370" class="n">mare–mic–minim; coarda împărțită în 9, 12, 4 părți; fracții de verificat</text>
+<text x="770" y="360" text-anchor="middle" class="v">9 · 12 · 4</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Același raport (§96)</text>
+<text x="90" y="472" class="n">trifonia = trohosul fără tonul mare; diapasonul = trifonie + trohos</text>
+<text x="770" y="462" text-anchor="middle" class="v">3 sisteme</text>
+</svg>

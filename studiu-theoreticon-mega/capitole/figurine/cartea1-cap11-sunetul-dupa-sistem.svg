@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Același sunet, după sistem (§97–§100)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Același sunet, după sistem (§97–§100)</text>
+<text x="480" y="76" text-anchor="middle" class="s">înălțimea este relație, nu etichetă pe nume</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Mai ascuțit, mai grav (§97)</text>
+<text x="90" y="166" class="n">schimbarea sistemului arată sunetul mai ὀξύς sau mai βαρύς decât el însuși</text>
+<text x="770" y="156" text-anchor="middle" class="v">ὀξύς/βαρύς</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Γα la un hemitoniu (§97)</text>
+<text x="90" y="268" class="n">γα al trohosului e Βαρύς, în diapason ὀξύς; diferența: un ἡμιτόνιον</text>
+<text x="770" y="258" text-anchor="middle" class="v">γα ± ½</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Intervalul δι–Πα (§98)</text>
+<text x="90" y="370" class="n">ton mare în trohos, ton mic în diapason — fără sistem nu are mărime unică</text>
+<text x="770" y="360" text-anchor="middle" class="v">δι–Πα</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Bombos și sunete (§99–§100)</text>
+<text x="90" y="472" class="n">βόμβος nedeterminat, ancoră liberă; ἐμμελεῖς melodice, πεζοί prozaice</text>
+<text x="770" y="462" text-anchor="middle" class="v">βόμβος</text>
+</svg>
