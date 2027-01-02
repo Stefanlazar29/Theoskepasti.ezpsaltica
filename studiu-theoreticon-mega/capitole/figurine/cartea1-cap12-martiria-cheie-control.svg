@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="sans-serif">
+  <rect width="960" height="540" fill="#fdf8ee"/>
+  <text x="480" y="48" text-anchor="middle" font-size="30" font-weight="bold" fill="#5b2a1e">Martiria: cheie și control (§101–§103)</text>
+  <text x="480" y="80" text-anchor="middle" font-size="17" fill="#444">μαρτυρία — loc de cheie (κλείς), nu sunet cântat</text>
+
+  <rect x="40" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="180" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">LA ÎNCEPUT — cheia</text>
+  <text x="180" y="205" text-anchor="middle" font-size="20">martiria lui πα (π deasupra)</text>
+  <text x="180" y="255" text-anchor="middle" font-size="19">ison = πα</text>
+  <text x="180" y="295" text-anchor="middle" font-size="19">apostrof = νη</text>
+  <text x="180" y="335" text-anchor="middle" font-size="19">apostrof = ζω …</text>
+  <text x="180" y="390" text-anchor="middle" font-size="15" fill="#666">deschide începutul sunetelor;</text>
+  <text x="180" y="410" text-anchor="middle" font-size="15" fill="#666">caracterele se determină din ea</text>
+
+  <rect x="340" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="480" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">ÎN MIJLOC — controlul</text>
+  <text x="480" y="205" text-anchor="middle" font-size="17">πρὸς πίστιν ἀσφαλείας</text>
+  <text x="480" y="240" text-anchor="middle" font-size="17">spre încredințare sigură</text>
+  <text x="480" y="290" text-anchor="middle" font-size="18">«Κύριε ἐκέκραξα», glasul I:</text>
+  <text x="480" y="325" text-anchor="middle" font-size="19">martiria lui γα</text>
+  <text x="480" y="370" text-anchor="middle" font-size="15" fill="#666">sunetul caracterului = γα?</text>
+  <text x="480" y="390" text-anchor="middle" font-size="15" fill="#666">da: cântat sigur, scris drept</text>
+  <text x="480" y="410" text-anchor="middle" font-size="15" fill="#666">nu: a greșit unul dintre ei</text>
+
+  <rect x="640" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="780" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">LA SFÂRȘIT — sigiliul</text>
+  <text x="780" y="215" text-anchor="middle" font-size="18">aceeași verificare</text>
+  <text x="780" y="250" text-anchor="middle" font-size="18">ca în mijloc</text>
+  <text x="780" y="310" text-anchor="middle" font-size="16" fill="#666">ultimul sunet este numit;</text>
+  <text x="780" y="335" text-anchor="middle" font-size="16" fill="#666">drumul caracterelor se poate</text>
+  <text x="780" y="360" text-anchor="middle" font-size="16" fill="#666">verifica înapoi, spre început</text>
+
+  <text x="480" y="480" text-anchor="middle" font-size="17" fill="#5b2a1e">La început întotdeauna · în mijloc adesea · la sfârșit uneori (§102)</text>
+  <text x="480" y="512" text-anchor="middle" font-size="13" fill="#888">Schemă proprie Kratima, după Theoreticon Mega, Cartea I, Cap. XII, §101–§103 — nu reproduce diagrama cărții.</text>
+</svg>

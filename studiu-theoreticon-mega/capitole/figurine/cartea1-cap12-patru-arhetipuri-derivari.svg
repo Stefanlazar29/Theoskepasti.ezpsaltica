@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" font-family="sans-serif">
+  <rect width="960" height="620" fill="#fdf8ee"/>
+  <text x="480" y="46" text-anchor="middle" font-size="29" font-weight="bold" fill="#5b2a1e">Cele patru arhetipuri și derivările lor (§104–§110)</text>
+  <text x="480" y="76" text-anchor="middle" font-size="16" fill="#444">ἀρχικαὶ μαρτυρίαι: δι · πα · βου · γα — din ele se nasc toate celelalte</text>
+
+  <!-- coloane familii -->
+  <g font-size="16" text-anchor="middle">
+    <rect x="30" y="110" width="215" height="330" rx="12" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+    <text x="137" y="145" font-size="24" font-weight="bold" fill="#5b2a1e">δι (§105)</text>
+    <text x="137" y="185">λεαγιε = νη</text>
+    <text x="137" y="220">cvintă ↑ ἁγία = δι</text>
+    <text x="137" y="255">octavă ↑ Πα (π)</text>
+    <text x="137" y="290">duodecimă ↑ Δι (Δ′)</text>
+    <text x="137" y="335">cvartă ↓ δι</text>
+    <text x="137" y="370">octavă ↓ νη</text>
+    <text x="137" y="415" font-size="13" fill="#888">6 nașteri, încredere medie</text>
+
+    <rect x="260" y="110" width="215" height="330" rx="12" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+    <text x="367" y="145" font-size="24" font-weight="bold" fill="#5b2a1e">πα (§106)</text>
+    <text x="367" y="185">αλεαλες = πα</text>
+    <text x="367" y="220">cvintă ↑ ἀνανὲς = κε (χ)</text>
+    <text x="367" y="255">octavă ↑ Πα (π′)</text>
+    <text x="367" y="290">duodecimă ↑ κε</text>
+    <text x="367" y="335">cvartă ↓ κε</text>
+    <text x="367" y="370">octavă ↓ πα</text>
+    <text x="367" y="415" font-size="13" fill="#888">6 nașteri, încredere medie</text>
+
+    <rect x="490" y="110" width="215" height="330" rx="12" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+    <text x="597" y="145" font-size="24" font-weight="bold" fill="#5b2a1e">βου (§107)</text>
+    <text x="597" y="185">λεχεαλες = βου</text>
+    <text x="597" y="220">cvintă ↑ λεαλες = ζω (Ζ′)</text>
+    <text x="597" y="255">octavă ↑ Βου</text>
+    <text x="597" y="290">duodecimă ↑ Ζω</text>
+    <text x="597" y="335">cvartă ↓ ζω · octavă ↓ βου</text>
+    <text x="597" y="370">duodecimă ↓ ζω — excepția</text>
+    <text x="597" y="415" font-size="13" fill="#888">7 nașteri, încredere medie</text>
+
+    <rect x="720" y="110" width="215" height="330" rx="12" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+    <text x="827" y="145" font-size="24" font-weight="bold" fill="#5b2a1e">γα (§108)</text>
+    <text x="827" y="185">γαλὰ = γα</text>
+    <text x="827" y="220">cvintă ↑ Νη</text>
+    <text x="827" y="255">octavă ↑ Γα</text>
+    <text x="827" y="335">octavă ↓ γα</text>
+    <text x="827" y="415" font-size="13" fill="#888">4 nașteri citite, încredere medie</text>
+  </g>
+
+  <rect x="30" y="465" width="905" height="92" rx="12" fill="#f3e7d3" stroke="#b07d4f"/>
+  <text x="480" y="498" text-anchor="middle" font-size="17" fill="#5b2a1e">Citirea martiriei derivate: semnul părinte = melosul · litera consonantă = depărtarea de ison (§110)</text>
+  <text x="480" y="528" text-anchor="middle" font-size="15" fill="#444">Sistemul (§109) și fthora (§110) schimbă martiria, dar melosul se martirisește întotdeauna printr-una dintre cele patru inițiale.</text>
+  <text x="480" y="590" text-anchor="middle" font-size="13" fill="#888">Glifele derivate nu sunt reproduse: în corpus au încredere medie, de verificat pe original. Schemă proprie Kratima.</text>
+</svg>

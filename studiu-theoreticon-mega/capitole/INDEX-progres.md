@@ -32,5 +32,8 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 11 | Cartea I, Cap. XI — Trifonia, §87–§100 (tip. 39–45) | `cartea1-cap11-trifonia.md` (2.794 cuvinte, 28 citări verificate: 23 mare, 3 medie, 2 mică; 0 lipsă, 0 inventate) | 3 SVG noi (tetracordul-trifonie νη–γα, diapasonul din trifonie+trohos, sunetul după sistem) | importat 2 ian. 2027, 14:02; căutabil verificat („Theoreticon Mega, p. 39-45, §87-§100”) | commit automat 2 ian. 2027 (ciclul 14:02) |
 
-Următorul capitol: Cartea I, Cap. XII — Martiriile genului diatonic, §101–§111 (articol vechi:
-`../articole-svg/articole/cartea1-cap12-martiriile-diatonice.md`).
+| 12 | Cartea I, Cap. XII — Martiriile genului diatonic, §101–§111 (tip. 45–50) | `cartea1-cap12-martiriile-diatonice.md` (3.508 cuvinte, 43 citări verificate: 17 mare, 26 medie; 0 lipsă, 0 inventate) | 3 SVG noi (martiria cheie/control început–mijloc–sfârșit, cele patru arhetipuri δι πα βου γα și derivările, registrele netoeidis/mesoeidis/ypatoidis și tabelul pe rânduri) | importat 2 ian. 2027, 15:02 | commit automat 2 ian. 2027 (ciclul 15:02) |
+
+Următorul capitol: Cartea a II-a, Cap. I — Calitatea în melodie, §112–§115 (tip. 51–52; Cartea I se
+încheie la Cap. XII, nu există Cap. XIII al Cărții I; articol vechi:
+`../articole-svg/articole/cartea2-cap01-calitatea-melodiei.md`).
