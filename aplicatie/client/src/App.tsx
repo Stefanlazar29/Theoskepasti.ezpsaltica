@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste,
   ClipboardType, Copy, Download, Flag,
   FileUp, FolderDown, GraduationCap, History, Library, Loader2,
-  Images, LayoutGrid, ListMusic, ListTodo, MessageSquare, MoveHorizontal, MoveVertical, Music, Play, Plus, RotateCcw, Save, Scale,
+  Images, LayoutGrid, ListMusic, ListTodo, MessageSquare, MoveHorizontal, MoveVertical, Music, Pin, Play, Plus, RotateCcw, Save, Scale,
   Redo2, Search, Send, Settings, ShieldCheck, Sparkles, Square, Trash2, TriangleAlert, Undo2, Upload, Wrench, X
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -21,7 +21,8 @@ import { TrainingPanel } from "./TrainingPanel";
 import { TaskSidebar } from "./TaskSidebar";
 import { DiezPanel, SignBoard } from "./SignBoard";
 import {
-  applyCompositionToElements, applyDiezFixes, checkDiez,
+  applyCompositionDiffToSelection, applyCompositionToElements,
+  applyDiezFixes, checkDiez,
   compositionLabel, type SignComposition,
 } from "./diez";
 import { FigurinesPanel, MartyriaGlyph, ScalePanel } from "./ModesPanel";
@@ -631,6 +632,23 @@ function Editor({ state, docData, onSelectDocument }: {
   // Pe telefon căutarea de semne stă ascunsă în antetul paletei (o
   // deschide lupa), ca banda de scriere să arate neumele, nu căutarea.
   const [showPaletteSearch, setShowPaletteSearch] = useState(false);
+  // Meniul cu note, ca în VS Code: apăsarea pe grilă/pin îl fixează
+  // permanent (implicit fixat); doar nefixat și închis de Stefan se
+  // reduce la un simplu buton „Neume” de redeschidere.
+  const [palettePinned, setPalettePinned] = useState<boolean>(() => {
+    try { return window.localStorage.getItem("kratima-palette-pinned") !== "0"; }
+    catch { return true; }
+  });
+  const [paletteOpen, setPaletteOpen] = useState(true);
+  const togglePalettePinned = () => {
+    setPalettePinned((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem("kratima-palette-pinned", next ? "1" : "0"); } catch { /* rămâne în sesiune */ }
+      if (next) setPaletteOpen(true);
+      return next;
+    });
+  };
+  const [exportingPdf, setExportingPdf] = useState(false);
   // Silaba fluentă sub neuma selectată: scrii, Enter/Tab trece la
   // următoarea neumă — fără drum prin Instrumente/Proprietăți.
   const [syllableDraft, setSyllableDraft] = useState("");
@@ -2929,6 +2947,40 @@ function Editor({ state, docData, onSelectDocument }: {
     });
     return `Aplicat întregii partituri: ${result.changed} din ${result.matched} apariții ale variantei exacte reașezate după compunerea ta${gapChanged ? `, spațierea la ${formatGapMm(composition.gapMm)} mm` : ""}. Undo anulează.`;
   };
+  // Planșa pe selecția din partitură: fiecare neumă se selectează
+  // pe planșă cu forma ei exactă, iar modificarea (semn bazic,
+  // părți adăugate/schimbate/scoase, așezare) se scrie înapoi doar
+  // pe selecție — o neumă sau intervalul întreg — cu Undo și
+  // exemplu de învățare, fără să atingă restul partiturii.
+  const applyBoardToSelection = (
+    indices: number[], original: SignComposition,
+    composition: SignComposition,
+  ): string => {
+    const result = applyCompositionDiffToSelection(
+      elements, indices, original, composition);
+    const range = indices.length > 0
+      ? `pozițiile ${Math.min(...indices) + 1}–${Math.max(...indices) + 1}`
+      : "selecția";
+    if (result.changed === 0) {
+      return result.matched === 0
+        ? `Nimic de modificat pe ${range}: elementele selectate nu sunt de familia formei de pe planșă (${result.skipped} sărite). Selectează o neumă din banda „Din partitură”.`
+        : `Modificarea e deja în partitură pe ${range}; nimic de schimbat${result.blocked ? ` (${result.blocked} combinații interzise nu s-au scris)` : ""}.`;
+    }
+    updateElements(result.elements, {
+      explicit: [{
+        clientEventId: uid("learn"),
+        kind: "plansa_modifica_selectie",
+        summary: `Planșa a modificat selecția din partitură (${range}): ${compositionLabel(original)} → ${compositionLabel(composition)} — ${result.changed} din ${result.matched} elemente schimbate`,
+        detailJson: JSON.stringify({
+          indices, original, composition,
+          changed: result.changed, matched: result.matched,
+          skipped: result.skipped, blocked: result.blocked,
+        }),
+        selectionLabel,
+      }],
+    });
+    return `Aplicat selecției din partitură (${range}): ${result.changed} din ${result.matched} elemente modificate după forma de pe planșă${result.skipped ? `, ${result.skipped} din altă familie sărite` : ""}${result.blocked ? `, ${result.blocked} combinații interzise nescrise` : ""}. Restul partiturii neatins. Undo anulează.`;
+  };
   const applyDiezFixesConfirmed = (ruleIds: string[]): string => {
     const result = applyDiezFixes(elements, pageSetup, ruleIds);
     if (result.changes.length === 0) {
@@ -4614,9 +4666,19 @@ function Editor({ state, docData, onSelectDocument }: {
     </>
   );
 
-  const writingDock = (
+  const writingDock = !paletteOpen && !palettePinned ? (
+    <aside ref={writingDockRef} aria-label="Scriere: paleta de neume închisă"
+      className="writing-dock no-print">
+      <button type="button" onClick={() => setPaletteOpen(true)}
+        aria-label="Deschide meniul cu note (paleta de neume)"
+        title="Deschide meniul cu note; fixează-l cu grila ca să rămână permanent"
+        className="flex items-center gap-1.5 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-2.5 py-1.5 font-ui text-xs font-semibold shadow">
+        <LayoutGrid size={15} aria-hidden /> Neume
+      </button>
+    </aside>
+  ) : (
     <aside ref={writingDockRef} aria-label="Scriere: paleta de neume"
-      className={`writing-dock no-print ${chatExpanded ? "max-lg:hidden" : ""}`}
+      className="writing-dock no-print"
       style={{ "--writing-bottom": `${dockHeights.chat + 6}px` } as CSSProperties}>
       <div className="writing-dock-inner palette-scroll rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:rounded-xl lg:shadow-none">
         <div className="palette-head sticky top-0 z-[1] -m-2 mb-2 border-b border-[var(--border)] bg-[var(--surface)] p-2 pb-2">
@@ -4657,6 +4719,27 @@ function Editor({ state, docData, onSelectDocument }: {
                 </button>
               ))}
             </span>
+            <button type="button" onClick={togglePalettePinned}
+              aria-pressed={palettePinned}
+              aria-label={palettePinned
+                ? "Meniul cu note e fixat permanent (grilă); apasă ca să-l poți închide"
+                : "Fixează meniul cu note permanent (grilă)"}
+              title={palettePinned
+                ? "Fixat permanent: paleta rămâne mereu vizibilă. Apasă ca să-l eliberezi."
+                : "Apasă grila ca meniul cu note să rămână permanent"}
+              className={`flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 font-ui text-[10px] font-semibold ${palettePinned ? "bg-[var(--gold)] text-black" : "border border-[var(--border)]"}`}>
+              <LayoutGrid size={13} aria-hidden />
+              <Pin size={11} aria-hidden />
+              <span className="hidden min-[520px]:inline">{palettePinned ? "Fixat" : "Fixează"}</span>
+            </button>
+            {!palettePinned && (
+              <button type="button" onClick={() => setPaletteOpen(false)}
+                aria-label="Închide meniul cu note (se reduce la butonul Neume)"
+                title="Închide meniul cu note; rămâne butonul Neume de redeschidere"
+                className="shrink-0 rounded-md border border-[var(--border)] px-1.5 py-1">
+                <X size={13} aria-hidden />
+              </button>
+            )}
             <button type="button" onClick={() => setShowPaletteSearch((v) => !v)}
               aria-expanded={showPaletteSearch}
               aria-label={showPaletteSearch
@@ -5221,7 +5304,7 @@ function Editor({ state, docData, onSelectDocument }: {
   );
 
   return (
-    <div className="editor-root mx-auto max-w-[1800px] px-2 pb-4 pt-1 sm:px-3 lg:pt-2"
+    <div className="editor-root mx-auto max-w-[1800px] px-2 pb-4 pt-1 pb-safe sm:px-3 lg:pt-2"
       style={{ "--dock-total": `${dockHeights.writing + dockHeights.chat + 6}px` } as CSSProperties}>
       {/* Bara de instrumente a documentului */}
       <header aria-label="Toolbar principal" className="no-print flex flex-nowrap items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 sm:gap-2 sm:px-3 lg:flex-wrap lg:py-2">
@@ -5254,6 +5337,21 @@ function Editor({ state, docData, onSelectDocument }: {
           onChange={onTranscribeFile} />
         <input ref={importInputRef} type="file" accept=".byzx,.byztex,.byz,.json" className="hidden"
           aria-label="Deschide fișier Neanes .byzx sau .byztex" onChange={(e) => void onImportFile(e)} />
+        <button type="button" disabled={exportingPdf}
+          onClick={() => {
+            setExportingPdf(true);
+            void exportPdf()
+              .then((msg) => setNotice(msg.replace(/\*\*/g, "")))
+              .finally(() => setExportingPdf(false));
+          }}
+          aria-label="Export PDF: descarcă partitura curentă ca PDF"
+          title="Export PDF: descarcă partitura curentă, paginată ca în Neanes, foaie curată"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--gold)] px-2 py-1 font-ui text-xs font-bold text-black disabled:opacity-50 lg:h-auto lg:px-2.5 lg:py-1.5 lg:text-sm">
+          {exportingPdf
+            ? <Loader2 size={15} className="animate-spin" aria-hidden />
+            : <Download size={15} aria-hidden />}
+          Export PDF
+        </button>
         <button type="button" onClick={() => setShowTools((v) => !v)} aria-expanded={showTools}
           aria-label="Instrumente" title="Instrumente"
           className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-ui text-sm font-medium lg:h-auto lg:px-2.5 lg:py-1.5 ${showTools ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
@@ -5263,7 +5361,7 @@ function Editor({ state, docData, onSelectDocument }: {
           aria-label="Planșă: rânduiește liber neumele cu mouse-ul și antrenează fiecare semn"
           title="Planșă Diez: selectează forma cu mouse-ul/degetul, trage-o liber, salvează compunerea ca presetare pentru toată partitura"
           className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--gold)] px-2 py-1 font-ui text-sm font-semibold lg:h-auto lg:px-2.5 lg:py-1.5">
-          <LayoutGrid size={16} aria-hidden /> Planșă
+          <LayoutGrid size={16} aria-hidden /> <span className="hidden min-[520px]:inline">Planșă</span>
         </button>
         <button type="button" onClick={() => setShowTaskSidebar(true)}
           aria-expanded={showTaskSidebar}
@@ -5722,7 +5820,6 @@ function Editor({ state, docData, onSelectDocument }: {
             <button type="button"
               onClick={() => {
                 setShowChatSettings(true);
-                setChatExpanded(true);
                 setShowSettings(false);
               }}
               className="mt-2 flex items-center gap-1 rounded-lg border border-[var(--rubric)] px-2.5 py-1.5 text-xs font-medium">
@@ -5958,7 +6055,7 @@ function Editor({ state, docData, onSelectDocument }: {
         </aside>
       )}
 
-      <div className="mt-2 flex flex-col gap-2 lg:grid lg:grid-cols-[272px_minmax(0,1fr)_400px] lg:items-start xl:grid-cols-[288px_minmax(0,1fr)_440px]">
+      <div className="editor-grid mt-2 flex flex-col gap-2 lg:grid lg:grid-cols-[272px_minmax(0,1fr)_400px] lg:items-start xl:grid-cols-[288px_minmax(0,1fr)_440px]">
         {writingDock}
         {/* Pagina partiturii */}
         <main className="min-w-0" aria-label="Partitura">
@@ -6247,20 +6344,20 @@ function Editor({ state, docData, onSelectDocument }: {
             pe toată înălțimea ecranului; pe telefon jos, mai înalt și
             extensibil. Știe mereu ce e selectat în partitură. */}
         <aside ref={chatDockRef} aria-label="Chat" className="chat-dock no-print pb-safe lg:pb-0">
-          <div className={`flex flex-col rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:h-full lg:rounded-xl lg:shadow-none ${chatExpanded ? "h-[92dvh]" : ""}`}>
-            <h2 className="flex items-center gap-1.5 border-b border-[var(--border)] px-2 py-0 font-ui text-sm font-semibold lg:gap-2 lg:px-3 lg:py-2">
+          <div className={`flex flex-col rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_-8px_30px_rgba(0,0,0,0.28)] lg:h-full lg:rounded-xl lg:shadow-none ${chatExpanded ? "chat-shell-expanded" : ""}`}>
+            <h2 className="flex min-w-0 items-center gap-1.5 border-b border-[var(--border)] px-2 py-0 font-ui text-sm font-semibold lg:gap-2 lg:px-3 lg:py-2">
               <MessageSquare size={16} className="shrink-0 text-[var(--accent)]" /> Chat
               <span className="min-w-0 flex-1 truncate text-xs font-normal text-[var(--dim)]">
                 {selectionLabel || `${modeVariant.label} · atinge o neumă din partitură`}
               </span>
               <button type="button"
-                onClick={() => { setShowChatSettings((v) => !v); setChatExpanded(true); }}
+                onClick={() => setShowChatSettings((v) => !v)}
                 aria-expanded={showChatSettings}
                 aria-label="Dezvoltator: subagenți, analize, profilul modelului și evoluția automată"
                 title="Dezvoltator: subagenți și analize în spate, profil Administrator / Student"
                 className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${showChatSettings ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)]"}`}>
                 <Settings size={14} />
-                <span className="hidden sm:inline">Dezvoltator</span>
+                <span>Dezvoltator</span>
               </button>
               <button type="button" onClick={() => setChatExpanded((v) => !v)}
                 aria-expanded={chatExpanded}
@@ -6356,12 +6453,16 @@ function Editor({ state, docData, onSelectDocument }: {
                     documentTitle={title}
                     modeLabel={modeVariant.label}
                     suggestionsOpen={issuesActive}
+                    selection={selection}
                     onApplyComposition={applyBoardComposition}
+                    onApplyToSelection={applyBoardToSelection}
                     onApplyDiezFixes={applyDiezFixesConfirmed}
                     onSelectElement={(index) => {
                       setSelection({ start: index, end: index });
                       scrollToElement(index);
                     }}
+                    onSelectRange={(start, end) =>
+                      setSelection({ start, end })}
                     onNotice={setNotice}
                     onOpenBoard={() => setShowBoard(true)}
                   />
@@ -6371,7 +6472,7 @@ function Editor({ state, docData, onSelectDocument }: {
           </div>
         </aside>
       </div>
-      <div aria-hidden className="lg:hidden" style={{ height: Math.max(280, dockHeights.writing + dockHeights.chat + 16) }} />
+      {/* Panourile sunt andocate în grilă (ca în VS Code), nu ferestre peste partitură: niciun spațiu de compensare. */}
 
       {showTaskSidebar && (
         <TaskSidebar
@@ -6391,12 +6492,15 @@ function Editor({ state, docData, onSelectDocument }: {
           modeLabel={modeVariant.label}
           modeVariantId={modeVariant.id}
           suggestionsOpen={issuesActive}
+          selection={selection}
           onApplyComposition={applyBoardComposition}
+          onApplyToSelection={applyBoardToSelection}
           onApplyDiezFixes={applyDiezFixesConfirmed}
           onSelectElement={(index) => {
             setSelection({ start: index, end: index });
             scrollToElement(index);
           }}
+          onSelectRange={(start, end) => setSelection({ start, end })}
           onNotice={setNotice}
           onClose={() => setShowBoard(false)}
         />
@@ -7095,12 +7199,18 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
   // de corectat), „Dezvoltator” în spate (subagenți, analize, profil,
   // evoluție). Subagenții rulează singuri în fundal; rezultatele lor
   // apar în Chat ca sheet-uri cu steguleț roșu.
-  const [chatTab, setChatTab] = useState<"chat" | "dezvoltator">("chat");
+  // Modelul chatului, ca în VS Code: selector mic jos, în bara de
+  // stare — Muse (conectat) sau Diez v1.0 (local, structural).
+  const [chatModel, setChatModel] = useState<"muse" | "diez">(() => {
+    try { return window.localStorage.getItem("kratima-chat-model") === "diez" ? "diez" : "muse"; }
+    catch { return "muse"; }
+  });
+  const chooseChatModel = (model: "muse" | "diez") => {
+    setChatModel(model);
+    try { window.localStorage.setItem("kratima-chat-model", model); } catch { /* rămâne în sesiune */ }
+  };
   // Sheet-ul cu steguleț roșu selectat: doar lui i se văd opțiunile.
   const [expandedSheetKey, setExpandedSheetKey] = useState<string | null>(null);
-  useEffect(() => {
-    if (showChatSettings) setChatTab("dezvoltator");
-  }, [showChatSettings]);
   // Selectarea unui element semnalat în partitură deschide sheet-ul lui
   // cu opțiuni, în fila Chat.
   const pendingKeys = pendingSuggestions.map(suggestionKey).join("|");
@@ -7111,7 +7221,6 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
       && selectedIndex <= (issue.rangeEnd ?? issue.index));
     if (match) {
       setExpandedSheetKey(suggestionKey(match));
-      setChatTab("chat");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIndex, pendingKeys]);
@@ -7536,6 +7645,15 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
       void runStaged(trimmed, adminCommand.stages, adminCommand.run);
       return;
     }
+    if (chatModel === "diez") {
+      setInput("");
+      void runStaged(trimmed,
+        ["Diez v1.0 verifică cele 10 reguli presetate",
+         "Caut în surse: Theoreticon, Ionașcu, Konstantinou, Neanes",
+         "Raportez scorul de îngrijire, cu citări"],
+        () => onDiezChat(trimmed));
+      return;
+    }
     setMessages((prev) => [...prev, { role: "user", content: trimmed, selectionLabel }]);
     setInput("");
     onExpand();
@@ -7664,7 +7782,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-0.5 lg:gap-3">
-      {chatTab === "chat" && (
+      {true && (
         // Pe telefon, cu chatul închis, rămân antetul, căutarea
         // prioritară și câmpul de scriere; acțiunile și conversația
         // apar la „Mărește”, ca paleta și partitura să aibă loc.
@@ -7709,7 +7827,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
           </div>
         </div>
       )}
-      {chatTab === "chat" && suggestionsOpen && pendingSuggestions.length > 0 && (
+      {suggestionsOpen && pendingSuggestions.length > 0 && (
         <section aria-label="Fereastra de sugestii galbene"
           className="suggestion-yellow shrink-0 rounded-xl border px-3 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -7768,7 +7886,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
           </div>
         </section>
       )}
-      {chatTab === "chat" && pendingSuggestions.length === 0 && canUndo && (
+      {pendingSuggestions.length === 0 && canUndo && (
         <div className={`${expanded ? "flex" : "hidden"} shrink-0 justify-end lg:flex`}>
           <button type="button" disabled={busy}
             onClick={() => confirmInChat("Anulează ultima schimbare (Undo)", onUndo())}
@@ -7779,14 +7897,24 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         </div>
       )}
 
-      {chatTab === "dezvoltator" && (
-        <div aria-label="Dezvoltator: subagenți, analize, profil și evoluție"
-          className={`${expanded ? "flex" : "hidden"} min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:flex`}>
-      <button type="button"
-        onClick={() => { setChatTab("chat"); onCloseChatSettings(); }}
-        className="flex shrink-0 items-center gap-1 self-start rounded-full border border-[var(--border)] px-3 py-1.5 font-ui text-xs font-medium">
-        <ArrowLeft size={13} aria-hidden /> Înapoi la Chat
-      </button>
+      {showChatSettings && (
+        <div className="no-print fixed inset-0 z-40 flex justify-end bg-black/45"
+          role="dialog" aria-modal="true"
+          aria-label="Dezvoltator: subagenți, analize, profil și evoluție"
+          onClick={onCloseChatSettings}>
+        <div className="task-sidebar flex h-full w-[min(560px,100%)] flex-col gap-2 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-3 shadow-2xl"
+          onClick={(e) => e.stopPropagation()}>
+      <div className="flex shrink-0 items-center gap-2">
+        <strong className="font-ui text-sm">Dezvoltator</strong>
+        <span className="min-w-0 flex-1 truncate font-ui text-[11px] text-[var(--dim)]">
+          subagenți, analize, profil — partitura și chatul rămân întregi dedesubt
+        </span>
+        <button type="button" onClick={onCloseChatSettings}
+          aria-label="Închide panoul Dezvoltator"
+          className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 font-ui text-xs font-medium">
+          <ArrowLeft size={13} aria-hidden /> Înapoi la Chat
+        </button>
+      </div>
       {/* Starea modelului, într-o singură linie curată */}
       <p role="status" aria-label="Starea modelului AI"
         className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-ui text-[11px] leading-snug">
@@ -8193,10 +8321,11 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
       </div>
 
         </div>
+        </div>
       )}
 
       <div ref={scrollRef}
-        className={`chat-scroll min-h-16 flex-col gap-2 overflow-y-auto pr-1 lg:flex ${expanded ? (chatTab === "dezvoltator" ? "flex h-[18dvh] flex-none lg:h-auto lg:max-h-40" : "flex min-h-0 flex-1") : "hidden lg:min-h-0 lg:flex-1"}`}
+        className={`chat-scroll min-h-16 flex-col gap-2 overflow-y-auto pr-1 lg:flex ${expanded ? "flex min-h-0 flex-1" : "hidden lg:min-h-0 lg:flex-1"}`}
         aria-label="Conversația cu asistentul psaltic">
         {messages.length === 0 && (
           <p className="chat-msg-in mr-4 rounded-2xl rounded-bl-md bg-[var(--surface-2)] px-3.5 py-2.5 text-[15px] leading-relaxed">
@@ -8250,7 +8379,7 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
         </p>
       )}
 
-      {chatTab === "chat" && pendingStudentLabel && (
+      {pendingStudentLabel && (
         <button type="button" disabled={busy}
           onClick={() => void runStaged(
             `Aplică totuși: ${pendingStudentLabel}`,
@@ -8272,6 +8401,26 @@ function ChatPanel({ docId, docTitle, initialChat, selectionLabel, selectionDeta
           <Send size={16} /> Trimite
         </button>
       </form>
+      {/* Bara de stare ca în VS Code: mică, jos — modelul ales
+          (Muse / Diez v1.0), profilul și starea, fără aglomerare. */}
+      <div aria-label="Bara de stare a chatului"
+        className="flex shrink-0 items-center gap-2 border-t border-[var(--border)] pt-1 font-mono text-[11px] leading-none text-[var(--dim)]">
+        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${busy ? "bg-[var(--gold)]" : "bg-green-600"}`} />
+        <label className="sr-only" htmlFor="chat-model">Model chat</label>
+        <select id="chat-model" value={chatModel}
+          aria-label="Model chat: Muse sau Diez v1.0"
+          title="Alege modelul chatului, ca în VS Code: Muse conectat sau Diez v1.0 local"
+          onChange={(e) => chooseChatModel(e.target.value as "muse" | "diez")}
+          className="min-h-0 shrink-0 rounded border border-[var(--border)] bg-[var(--surface-2)] px-1 py-0.5 font-mono text-[11px] text-[var(--text)]">
+          <option value="muse">Muse</option>
+          <option value="diez">Diez v1.0</option>
+        </select>
+        <span className="min-w-0 flex-1 truncate">
+          {chatModel === "diez" ? "local · structural" : "conectat"}
+          {" · "}{modelProfileLabel(modelProfile)}
+        </span>
+        <span role="status" className="shrink-0">{busy ? "lucrează…" : "gata"}</span>
+      </div>
     </div>
   );
 }
