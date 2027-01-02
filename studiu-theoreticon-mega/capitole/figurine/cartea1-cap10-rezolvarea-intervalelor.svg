@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Rezolvarea intervalelor din roată, §77">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Rezolvarea intervalelor din roată (§77)</text>
+<text x="480" y="76" text-anchor="middle" class="s">doi toni mari, unul mic, unul minim în cele patru intervale</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Compoziția trohosului (§77)</text>
+<text x="90" y="166" class="n">πα – βου – γα – δι – Πα: doi mari, un mic, un minim</text>
+<text x="770" y="156" text-anchor="middle" class="v">2M · 1m · 1min</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Coborând (§77)</text>
+<text x="90" y="268" class="n">un mare · doi mari · mare+minim · mare+mic+minim — sunetele potrivite din roată</text>
+<text x="770" y="258" text-anchor="middle" class="v">λύεται</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Urcând (§77)</text>
+<text x="90" y="370" class="n">aceleași combinații, invers (ἀντιστρόφως) față de coborâre</text>
+<text x="770" y="360" text-anchor="middle" class="v">⇅ invers</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Regula</text>
+<text x="90" y="472" class="n">intervalul cerut își caută perechea de sunete; nu orice treaptă îl dă</text>
+<text x="770" y="462" text-anchor="middle" class="v">căutare</text>
+</svg>

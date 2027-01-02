@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Presupunerea sunetului, §78-§81">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Presupunerea sunetului (§78–§81)</text>
+<text x="480" y="76" text-anchor="middle" class="s">ὑποτιθέμενος — sunetul atins, luat ca nou punct de plecare</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Toni mari consecutivi (§78)</text>
+<text x="90" y="166" class="n">ἀνανὲς repetat: 1, 3 sau 4 toni mari, fiecare sunet presupus pentru următorul</text>
+<text x="770" y="156" text-anchor="middle" class="v">ἀνανὲς ×n</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Toni mici și minimi (§79–§80)</text>
+<text x="90" y="268" class="n">mici prin presupunere repetată; minimi repetând γαλὰ</text>
+<text x="770" y="258" text-anchor="middle" class="v">γαλὰ ×n</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Minimul singur (§80)</text>
+<text x="90" y="370" class="n">se urcă prin semnul lui γα, se coboară prin semnul lui βου</text>
+<text x="770" y="360" text-anchor="middle" class="v">γα ↑ · βου ↓</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Legarea pentacordurilor (§81)</text>
+<text x="90" y="472" class="n">sfârșitul unuia = începutul următorului; aceleași cuvinte, prin diapente</text>
+<text x="770" y="462" text-anchor="middle" class="v">1 = 5 = 9</text>
+</svg>

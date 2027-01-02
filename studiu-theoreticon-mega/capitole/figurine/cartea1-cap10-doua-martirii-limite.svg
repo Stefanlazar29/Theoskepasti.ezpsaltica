@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Două martirii și limitele di-Pa, §82-§86">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Două martirii și limitele δι–Πα (§82–§86)</text>
+<text x="480" y="76" text-anchor="middle" class="s">martiria depinde de sistemul în care se mișcă melodia</text>
+<rect x="60" y="100" width="840" height="90" fill="#fdf3d8"/>
+<text x="90" y="136" class="b">Mese și proslambanomenos (§82–§85)</text>
+<text x="90" y="166" class="n">același sunet de mijloc, alt sunet adăugat dedesubt după trohos sau diapason</text>
+<text x="770" y="156" text-anchor="middle" class="v">Μέση</text>
+<rect x="60" y="202" width="840" height="90" fill="#e8efd8"/>
+<text x="90" y="238" class="b">Două martirii compuse (§82–§85)</text>
+<text x="90" y="268" class="n">același sunet, martirie după sistemul activ — ex. κε, δι, γα/Νη, δι/Πα</text>
+<text x="770" y="258" text-anchor="middle" class="v">2 martirii</text>
+<rect x="60" y="304" width="840" height="90" fill="#f7ecd2"/>
+<text x="90" y="340" class="b">Între δι și Πα (§86)</text>
+<text x="90" y="370" class="n">parallaghiul după trohos sau diapason: echivalent, sistemul nu contează</text>
+<text x="770" y="360" text-anchor="middle" class="v">δι – Πα</text>
+<rect x="60" y="406" width="840" height="90" fill="#f3e2e2"/>
+<text x="90" y="442" class="b">Dincolo de limite (§86)</text>
+<text x="90" y="472" class="n">deosebirea obligatorie: trohos mare–minim–mic, diapason minim–mic–mare; γα = Βαρύς</text>
+<text x="770" y="462" text-anchor="middle" class="v">διάκρισις</text>
+</svg>

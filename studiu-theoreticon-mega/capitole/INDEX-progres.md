@@ -28,5 +28,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 9 | Cartea I, Cap. IX — Trohosul, §66–§76 (tip. 28–34) | `cartea1-cap09-trohosul.md` (2.677 cuvinte, 25 citări verificate: 20 mare, 2 medie, 3 mică; 0 lipsă, 0 inventate) | 3 SVG noi (roata cu patru diametre, urcare/coborâre și regula continuării 1=5=9, pentacordul πα–Πα cu coarda 9/12/4/3 și tabelul) | importat 2 ian. 2027, 12:02; căutabil verificat („Theoreticon Mega, p. tip. 28-34, §66-§76”) | commit automat 2 ian. 2027 (ciclul 12:02) |
 
-Următorul capitol: Cartea I, Cap. X — Unele însușiri ale ftongilor trohosului, §77–§86 (articol vechi:
-`../articole-svg/articole/cartea1-cap10-insusirile-ftongilor-trohosului.md`).
+| 10 | Cartea I, Cap. X — Unele însușiri ale ftongilor trohosului, §77–§86 (tip. 35–39) | `cartea1-cap10-insusirile-ftongilor-trohosului.md` (2.353 cuvinte, 24 citări verificate: 22 mare, 2 medie; 0 lipsă, 0 inventate) | 3 SVG noi (rezolvarea intervalelor, presupunerea sunetului, două martirii și limitele δι–Πα) | importat 2 ian. 2027, 13:02; căutabil verificat („Theoreticon Mega, p. 35-39, §77-§86”) | commit automat 2 ian. 2027 (ciclul 13:02) |
+
+Următorul capitol: Cartea I, Cap. XI — Trifonia, §87–§100 (articol vechi:
+`../articole-svg/articole/cartea1-cap11-trifonia.md`).
