@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Roata trohosului cu patru diametre (§66–§69)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.n{font:400 17px Georgia,serif;fill:#2f2417}.w{font:700 19px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line{stroke:#8a6d3b;stroke-width:2}circle{fill:none;stroke:#8a6d3b;stroke-width:3}.dot{fill:#7a2e2e;stroke:none}</style>
+<rect x="4" y="4" width="952" height="552" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Roata trohosului — patru diametre, opt capete (§66–§69)</text>
+<text x="480" y="76" text-anchor="middle" class="s">τροχός · la capetele diametrelor: martiriile celor opt sunete</text>
+<circle cx="330" cy="300" r="165"/>
+<line x1="330" y1="135" x2="330" y2="465"/>
+<line x1="165" y1="300" x2="495" y2="300"/>
+<line x1="213" y1="183" x2="447" y2="417"/>
+<line x1="447" y1="183" x2="213" y2="417"/>
+<circle class="dot" cx="330" cy="135" r="7"/><circle class="dot" cx="330" cy="465" r="7"/>
+<circle class="dot" cx="165" cy="300" r="7"/><circle class="dot" cx="495" cy="300" r="7"/>
+<circle class="dot" cx="213" cy="183" r="7"/><circle class="dot" cx="447" cy="417" r="7"/>
+<circle class="dot" cx="447" cy="183" r="7"/><circle class="dot" cx="213" cy="417" r="7"/>
+<text x="330" y="118" text-anchor="middle" class="w">ἁγία ↑</text>
+<text x="330" y="498" text-anchor="middle" class="w">ἀνανὲς ↑ · πα</text>
+<text x="150" y="285" text-anchor="end" class="w">να νὰ ↑</text>
+<text x="510" y="305" class="w">νεανὲς ↑</text>
+<text x="200" y="168" text-anchor="end" class="g">cuvânt ↓</text>
+<text x="460" y="175" class="g">cuvânt ↓</text>
+<text x="200" y="440" text-anchor="end" class="g">cuvânt ↓</text>
+<text x="460" y="432" class="g">cuvânt ↓</text>
+<text x="330" y="306" text-anchor="middle" class="b">τροχός</text>
+<rect x="600" y="120" width="320" height="150" fill="#fdf3d8"/>
+<text x="625" y="155" class="b">Parcurgerea (§69)</text>
+<text x="625" y="188" class="n">de la semnul lui πα,</text>
+<text x="625" y="214" class="n">prin urcare până la ἁγία,</text>
+<text x="625" y="240" class="n">apoi prin capetele opuse,</text>
+<text x="625" y="266" class="n">coborând, înapoi la πα</text>
+<rect x="600" y="300" width="320" height="130" fill="#e8efd8"/>
+<text x="625" y="335" class="b">Sub roată (§68)</text>
+<text x="625" y="368" class="n">exemplul melodic scris:</text>
+<text x="625" y="394" class="n">neume, silabe, bare de măsură</text>
+<text x="480" y="528" text-anchor="middle" class="s">cuvintele polisilabice: citiri aproximative din ligaturi · Theoreticon Mega, Cartea I, Cap. IX, §66–§69 (tip. 28–31) — figurină Kratima</text>
+</svg>

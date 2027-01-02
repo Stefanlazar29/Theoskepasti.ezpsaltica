@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Pentacordul, legarea pe coardă și tabelul urcare-coborâre (§73–§76)">
+<style>.t{font:700 29px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.n{font:400 17px Georgia,serif;fill:#2f2417}.v{font:700 26px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line{stroke:#8a6d3b;stroke-width:3}</style>
+<rect x="4" y="4" width="952" height="552" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="46" text-anchor="middle" class="t">Pentacordul πα–Πα: structură, coardă, tabel (§73–§76)</text>
+<text x="480" y="74" text-anchor="middle" class="s">τόνος μείζων – ἐλάσσων – ἐλάχιστος – μείζων</text>
+<line x1="110" y1="150" x2="850" y2="150"/>
+<text x="110" y="128" text-anchor="middle" class="v">πα</text>
+<text x="335" y="128" text-anchor="middle" class="v">βου</text>
+<text x="505" y="128" text-anchor="middle" class="v">γα</text>
+<text x="645" y="128" text-anchor="middle" class="v">δι</text>
+<text x="850" y="128" text-anchor="middle" class="v">Πα</text>
+<text x="222" y="182" text-anchor="middle" class="b">mare · 12</text>
+<text x="420" y="182" text-anchor="middle" class="b">mic · 9</text>
+<text x="575" y="182" text-anchor="middle" class="b">minim · 7</text>
+<text x="747" y="182" text-anchor="middle" class="b">mare · 12</text>
+<text x="110" y="212" text-anchor="middle" class="g">τε</text>
+<text x="335" y="212" text-anchor="middle" class="g">τα</text>
+<text x="505" y="212" text-anchor="middle" class="g">τη</text>
+<text x="645" y="212" text-anchor="middle" class="g">τω</text>
+<text x="850" y="212" text-anchor="middle" class="g">Τε</text>
+<rect x="60" y="240" width="400" height="120" fill="#fdf3d8"/>
+<text x="85" y="275" class="b">Legarea pe canon/pandoură (§75)</text>
+<text x="85" y="308" class="n">împărțiri ale coardei în</text>
+<text x="85" y="338" class="v">9 · 12 · 4 · 3 părți</text>
+<rect x="500" y="240" width="400" height="120" fill="#e8efd8"/>
+<text x="525" y="275" class="b">Rapoartele coardei (§76)</text>
+<text x="525" y="308" class="n">exprimate numeric pentru</text>
+<text x="525" y="338" class="n">cele cinci sunete — fracțiile</text>
+<text x="525" y="360" class="g">parțial ilizibile, necodificate</text>
+<rect x="60" y="385" width="840" height="95" fill="#f7ecd2"/>
+<text x="85" y="420" class="b">Același sunet, alt nume după direcție (§73, citiri aproximative)</text>
+<text x="85" y="452" class="n">πα: ἀνανὲς ↑ / ααλες ↓ · γαλὰ ↑ · ἁγία ↑ / λεαγιε ↓ — tabelul aliniază vechi, europene,</text>
+<text x="85" y="474" class="n">martirii, cuvinte ↑↓, monosilabice și πα βου γα δι κε ζω νη</text>
+<text x="480" y="528" text-anchor="middle" class="s">Theoreticon Mega, Cartea I, Cap. IX, §73–§76 (tip. 32–34) — figurină Kratima</text>
+</svg>

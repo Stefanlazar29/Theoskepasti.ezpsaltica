@@ -26,5 +26,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 8 | Cartea I, Cap. VIII — Sistemul diapason, §59–§65 (tip. 25–28) | `cartea1-cap08-sistemul-diapason.md` (1.778 cuvinte, 13 citări verificate) | 3 SVG noi (cele trei sisteme și octacordul, dis/trisdiapasonul 1=8=15, canonul și pandoura) | importat 2 ian. 2027, 11:02; căutabil verificat („Theoreticon Mega, p. 25-28, §59-§65") | commit automat 2 ian. 2027 (ciclul 11:02) |
 
-Următorul capitol: Cartea I, Cap. IX — Trohosul (articol vechi:
-`../articole-svg/articole/cartea1-cap09-trohosul.md`).
+| 9 | Cartea I, Cap. IX — Trohosul, §66–§76 (tip. 28–34) | `cartea1-cap09-trohosul.md` (2.677 cuvinte, 25 citări verificate: 20 mare, 2 medie, 3 mică; 0 lipsă, 0 inventate) | 3 SVG noi (roata cu patru diametre, urcare/coborâre și regula continuării 1=5=9, pentacordul πα–Πα cu coarda 9/12/4/3 și tabelul) | importat 2 ian. 2027, 12:02; căutabil verificat („Theoreticon Mega, p. tip. 28-34, §66-§76”) | commit automat 2 ian. 2027 (ciclul 12:02) |
+
+Următorul capitol: Cartea I, Cap. X — Unele însușiri ale ftongilor trohosului, §77–§86 (articol vechi:
+`../articole-svg/articole/cartea1-cap10-insusirile-ftongilor-trohosului.md`).
