@@ -18,5 +18,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 4 | Cartea I, Cap. IV — Compunerea caracterelor, §37–§42 (tip. 13–15) | `cartea1-cap04-compunerea-caracterelor.md` (1.814 cuvinte, 35 citări verificate) | 3 SVG noi (singuri/compuși 5+5, subordonarea, tabelul litere/cifre 1–15) | importat 2 ian. 2027, 07:02; căutabil verificat („Theoreticon Mega, p. tip. 13-15, §37-§42") | commit automat 2 ian. 2027 (ciclul 07:02) |
 
-Următorul capitol: Cartea I, Cap. V — Parallaghi a genului diatonic, §43–§49 (articol vechi:
-`../articole-svg/articole/cartea1-cap05-parallaghi.md`).
+| 5 | Cartea I, Cap. V — Parallaghi a genului diatonic, §43–§49 (tip. 16–19) | `cartea1-cap05-parallaghi.md` (1.638 cuvinte, 14 citări verificate) | 3 SVG noi (algoritmul citirii, treptat și prin salt, de la silabe la cuvinte) | importat 2 ian. 2027, 08:02; căutabil verificat („Theoreticon Mega, p. tip. 16-19, §43-§49") | commit automat 2 ian. 2027 (ciclul 08:02) |
+
+Următorul capitol: Cartea I, Cap. VI — Intervalele (articol vechi:
+`../articole-svg/articole/cartea1-cap06-intervalele.md`).
