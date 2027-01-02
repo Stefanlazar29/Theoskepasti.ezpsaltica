@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Cele șapte intervale ale scării diatonice (§51, §54)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.v{font:700 24px Georgia,serif;fill:#7a2e2e}.n{font:700 19px Georgia,serif;fill:#2f2417}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Cele șapte intervale ale scării diatonice (§51, §54)</text>
+<text x="480" y="76" text-anchor="middle" class="s">κλῖμαξ: πα βου γα δι κε ζω νη Πα — tiparul 9–7–12–12–9–7–12</text>
+<text x="60" y="126" class="b">Mărimea fiecărei trepte, în unități (μονάδες):</text>
+<text x="60" y="182" text-anchor="middle" class="v">πα</text>
+<text x="60" y="326" text-anchor="middle" class="n">0</text>
+<text x="171" y="182" text-anchor="middle" class="v">βου</text>
+<text x="171" y="326" text-anchor="middle" class="n">9</text>
+<text x="258" y="182" text-anchor="middle" class="v">γα</text>
+<text x="258" y="326" text-anchor="middle" class="n">16</text>
+<text x="406" y="182" text-anchor="middle" class="v">δι</text>
+<text x="406" y="326" text-anchor="middle" class="n">28</text>
+<text x="554" y="182" text-anchor="middle" class="v">κε</text>
+<text x="554" y="326" text-anchor="middle" class="n">40</text>
+<text x="665" y="182" text-anchor="middle" class="v">ζω</text>
+<text x="665" y="326" text-anchor="middle" class="n">49</text>
+<text x="752" y="182" text-anchor="middle" class="v">νη</text>
+<text x="752" y="326" text-anchor="middle" class="n">56</text>
+<text x="900" y="182" text-anchor="middle" class="v">Πα</text>
+<text x="900" y="326" text-anchor="middle" class="n">68</text>
+<rect x="60" y="200" width="111" height="92" fill="#fdf3d8"/>
+<text x="116" y="240" text-anchor="middle" class="n">πα–βου</text>
+<text x="116" y="270" text-anchor="middle" class="v">9</text>
+<rect x="171" y="200" width="86" height="92" fill="#f3e2d8"/>
+<text x="214" y="240" text-anchor="middle" class="n">βου–γα</text>
+<text x="214" y="270" text-anchor="middle" class="v">7</text>
+<rect x="258" y="200" width="148" height="92" fill="#e8efd8"/>
+<text x="332" y="240" text-anchor="middle" class="n">γα–δι</text>
+<text x="332" y="270" text-anchor="middle" class="v">12</text>
+<rect x="406" y="200" width="148" height="92" fill="#e8efd8"/>
+<text x="480" y="240" text-anchor="middle" class="n">δι–κε</text>
+<text x="480" y="270" text-anchor="middle" class="v">12</text>
+<rect x="554" y="200" width="111" height="92" fill="#fdf3d8"/>
+<text x="610" y="240" text-anchor="middle" class="n">κε–ζω</text>
+<text x="610" y="270" text-anchor="middle" class="v">9</text>
+<rect x="665" y="200" width="86" height="92" fill="#f3e2d8"/>
+<text x="709" y="240" text-anchor="middle" class="n">ζω–νη</text>
+<text x="709" y="270" text-anchor="middle" class="v">7</text>
+<rect x="752" y="200" width="148" height="92" fill="#e8efd8"/>
+<text x="826" y="240" text-anchor="middle" class="n">νη–Πα</text>
+<text x="826" y="270" text-anchor="middle" class="v">12</text>
+<text x="60" y="362" class="s">Sub scară: pozițiile cumulate de la πα (inferență din §54) — octava = 68 de unități.</text>
+<rect x="60" y="392" width="840" height="84" fill="#fdf3d8"/>
+<text x="480" y="428" text-anchor="middle" class="b">3 tonuri mari (12) · 2 mici (9) · 2 minime (7)</text>
+<text x="480" y="458" text-anchor="middle" class="s">treptele strâmte: βου–γα și ζω–νη, câte 7 unități</text>
+</svg>

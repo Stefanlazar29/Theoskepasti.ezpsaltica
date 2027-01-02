@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Cele trei tonuri și numirile (§51–§53)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.v{font:700 24px Georgia,serif;fill:#7a2e2e}.n{font:700 19px Georgia,serif;fill:#2f2417}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Cele trei tonuri și numirile (§51–§53)</text>
+<text x="480" y="76" text-anchor="middle" class="s">τόνος se deosebește în trei feluri (τριχῶς) — rapoarte 12 : 9, 12 : 7, 9 : 7</text>
+<text x="60" y="118" class="b">Mărimile, în γραμμαί (unități relative):</text>
+<text x="60" y="166" class="n">μείζων — mare</text>
+<rect x="330" y="140" width="360" height="38" fill="#e8efd8"/>
+<text x="705" y="167" class="v">12</text>
+<text x="60" y="218" class="n">ἐλάσσων — mic</text>
+<rect x="330" y="192" width="270" height="38" fill="#fdf3d8"/>
+<text x="615" y="219" class="v">9</text>
+<text x="60" y="270" class="n">ἐλάχιστος — minim</text>
+<rect x="330" y="244" width="210" height="38" fill="#f3e2d8"/>
+<text x="555" y="271" class="v">7</text>
+<text x="60" y="322" class="b">Cum se numesc cele șapte intervale (§51):</text>
+<rect x="40" y="338" width="280" height="118" fill="#e8efd8"/>
+<text x="180" y="372" text-anchor="middle" class="b">La „noi"</text>
+<text x="180" y="404" text-anchor="middle" class="n">toate șapte: τόνοι</text>
+<text x="180" y="432" text-anchor="middle" class="s">de trei mărimi (§52)</text>
+<rect x="340" y="338" width="280" height="118" fill="#fdf3d8"/>
+<text x="480" y="372" text-anchor="middle" class="b">La grecii antici</text>
+<text x="480" y="404" text-anchor="middle" class="n">5 τόνοι + 2 λείμματα</text>
+<text x="480" y="432" text-anchor="middle" class="s">λείμματα: ζω–νη, βου–γα</text>
+<rect x="640" y="338" width="280" height="118" fill="#f3e2d8"/>
+<text x="780" y="372" text-anchor="middle" class="b">La europeni</text>
+<text x="780" y="404" text-anchor="middle" class="n">5 τόνοι + 2 ἡμιτόνια</text>
+<text x="780" y="432" text-anchor="middle" class="s">ἡμιτόνια: κε–ζω, βου–γα</text>
+<text x="480" y="492" text-anchor="middle" class="g">κε–ζω european ≠ ζω–νη antic — fără mapare forțată pe claviatură</text>
+</svg>

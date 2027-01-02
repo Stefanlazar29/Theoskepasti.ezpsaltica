@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Intervalul pe coardă (§50)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.v{font:700 24px Georgia,serif;fill:#7a2e2e}.n{font:700 19px Georgia,serif;fill:#2f2417}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="512" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Intervalul pe coardă (§50)</text>
+<text x="480" y="76" text-anchor="middle" class="s">διάστημα — ce se cuprinde între doi ftongi deosebiți ca înălțime</text>
+<text x="60" y="140" class="b">Coarda pandourei (πανδουρίς), apăsată pentru δι:</text>
+<line x1="180" y1="178" x2="840" y2="178" stroke="#3b2a1a" stroke-width="3"/>
+<circle cx="180" cy="178" r="7" fill="#7a2e2e"/><circle cx="840" cy="178" r="7" fill="#7a2e2e"/>
+<text x="510" y="166" text-anchor="middle" class="v">δι — lungime mai mare, ftong mai grav</text>
+<text x="60" y="248" class="b">Aceeași coardă, apăsată pentru κε:</text>
+<line x1="180" y1="286" x2="660" y2="286" stroke="#3b2a1a" stroke-width="3"/>
+<circle cx="180" cy="286" r="7" fill="#7a2e2e"/><circle cx="660" cy="286" r="7" fill="#7a2e2e"/>
+<text x="420" y="274" text-anchor="middle" class="v">κε — lungime mai mică, ftong mai înalt</text>
+<line x1="660" y1="178" x2="660" y2="320" stroke="#7a2e2e" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="840" y1="178" x2="840" y2="320" stroke="#7a2e2e" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="660" y1="312" x2="840" y2="312" stroke="#7a2e2e" stroke-width="3"/>
+<text x="750" y="342" text-anchor="middle" class="g">diferența = intervalul δι–κε</text>
+<rect x="90" y="372" width="780" height="104" fill="#fdf3d8"/>
+<text x="480" y="412" text-anchor="middle" class="b">Intervalul nu e ftongii, ci depărtarea dintre ei</text>
+<text x="480" y="444" text-anchor="middle" class="s">doi ftongi egali nu dau interval · mărimea crește cu depărtarea</text>
+</svg>

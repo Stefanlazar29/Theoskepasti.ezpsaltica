@@ -20,5 +20,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 5 | Cartea I, Cap. V — Parallaghi a genului diatonic, §43–§49 (tip. 16–19) | `cartea1-cap05-parallaghi.md` (1.638 cuvinte, 14 citări verificate) | 3 SVG noi (algoritmul citirii, treptat și prin salt, de la silabe la cuvinte) | importat 2 ian. 2027, 08:02; căutabil verificat („Theoreticon Mega, p. tip. 16-19, §43-§49") | commit automat 2 ian. 2027 (ciclul 08:02) |
 
-Următorul capitol: Cartea I, Cap. VI — Intervalele (articol vechi:
-`../articole-svg/articole/cartea1-cap06-intervalele.md`).
+| 6 | Cartea I, Cap. VI — Intervalele, §50–§54 (tip. 19–21) | `cartea1-cap06-intervalele.md` (1.494 cuvinte, 22 citări verificate) | 3 SVG noi (intervalul pe coardă, cele șapte intervale 9–7–12–12–9–7–12 cu poziții cumulate, cele trei tonuri și numirile) | importat 2 ian. 2027, 09:02; căutabil verificat („Theoreticon Mega, p. tip. 19-21, §50-§54") | commit automat 2 ian. 2027 (ciclul 09:02) |
+
+Următorul capitol: Cartea I, Cap. VII — Simfonia (articol vechi:
+`../articole-svg/articole/cartea1-cap07-simfonia.md`).
