@@ -22,5 +22,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 6 | Cartea I, Cap. VI — Intervalele, §50–§54 (tip. 19–21) | `cartea1-cap06-intervalele.md` (1.494 cuvinte, 22 citări verificate) | 3 SVG noi (intervalul pe coardă, cele șapte intervale 9–7–12–12–9–7–12 cu poziții cumulate, cele trei tonuri și numirile) | importat 2 ian. 2027, 09:02; căutabil verificat („Theoreticon Mega, p. tip. 19-21, §50-§54") | commit automat 2 ian. 2027 (ciclul 09:02) |
 
-Următorul capitol: Cartea I, Cap. VII — Simfonia (articol vechi:
-`../articole-svg/articole/cartea1-cap07-simfonia.md`).
+| 7 | Cartea I, Cap. VII — Simfonia, §55–§58 (tip. 22–24) | `cartea1-cap07-simfonia.md` (2.033 cuvinte, 26 citări verificate) | 3 SVG noi (cele patru feluri, cele patru simfonii 19/28/40/68, rapoartele și coarda groasă) | importat 2 ian. 2027, 10:02; căutabil verificat („Theoreticon Mega, p. 22-24, §55-§58") | commit automat 2 ian. 2027 (ciclul 10:02) |
+
+Următorul capitol: Cartea I, Cap. VIII — Sistemul diapason (articol vechi:
+`../articole-svg/articole/cartea1-cap08-sistemul-diapason.md`).
