@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Scara diatonică: πα–Πα și unitățile ei">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 21px Georgia,serif;fill:#2f2417}.n{font:16px Georgia,serif;fill:#4a3a28}.g{font:italic 17px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line,path{stroke:#8a6d3b;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8a6d3b" stroke="none"/></marker></defs>
+<rect x="4" y="4" width="952" height="632" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Scara diatonică: πα–Πα și unitățile ei</text>
+<text x="480" y="76" text-anchor="middle" class="s">diagrama §18, după sistemul diapason [TM-I-B-18-1…9]</text>
+<text x="200" y="120" text-anchor="middle" class="b">ΜΑΡΤΥΡΙΑΙ</text><text x="200" y="144" text-anchor="middle" class="n">(în stânga diagramei)</text>
+<text x="620" y="120" text-anchor="middle" class="b">ΦΘΟΓΓΟΙ</text><text x="620" y="144" text-anchor="middle" class="n">(în dreapta diagramei)</text>
+<line x1="330" y1="560" x2="560" y2="560" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="560" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="567" text-anchor="middle" class="b">πα</text>
+<text x="200" y="566" text-anchor="middle" class="n">treapta 1 · 0 μονάδες</text>
+<text x="745" y="541" class="g">πα–βου: 9</text>
+<line x1="330" y1="510" x2="560" y2="510" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="510" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="517" text-anchor="middle" class="b">βου</text>
+<text x="200" y="516" text-anchor="middle" class="n">treapta 2 · 9 μονάδες</text>
+<text x="745" y="496" class="g">βου–γα: 7</text>
+<line x1="330" y1="470" x2="560" y2="470" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="470" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="477" text-anchor="middle" class="b">γα</text>
+<text x="200" y="476" text-anchor="middle" class="n">treapta 3 · 16 μονάδες</text>
+<text x="745" y="443" class="g">γα–δι: 12</text>
+<line x1="330" y1="403" x2="560" y2="403" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="403" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="410" text-anchor="middle" class="b">δι</text>
+<text x="200" y="409" text-anchor="middle" class="n">treapta 4 · 28 μονάδες</text>
+<text x="745" y="376" class="g">δι–κε: 12</text>
+<line x1="330" y1="336" x2="560" y2="336" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="336" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="343" text-anchor="middle" class="b">κε</text>
+<text x="200" y="342" text-anchor="middle" class="n">treapta 5 · 40 μονάδες</text>
+<text x="745" y="317" class="g">κε–ζω: 9</text>
+<line x1="330" y1="286" x2="560" y2="286" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="286" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="293" text-anchor="middle" class="b">ζω</text>
+<text x="200" y="292" text-anchor="middle" class="n">treapta 6 · 49 μονάδες</text>
+<text x="745" y="272" class="g">ζω–νη: 7</text>
+<line x1="330" y1="246" x2="560" y2="246" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="246" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="253" text-anchor="middle" class="b">νη</text>
+<text x="200" y="252" text-anchor="middle" class="n">treapta 7 · 56 μονάδες</text>
+<text x="745" y="219" class="g">νη–Πα: 12</text>
+<line x1="330" y1="179" x2="560" y2="179" stroke="#c9a86a" stroke-width="1.5" marker-end="none"/>
+<circle cx="620" cy="179" r="26" fill="#f3e2b8" stroke="#8a6d3b" stroke-width="2"/>
+<text x="620" y="186" text-anchor="middle" class="b">Πα</text>
+<text x="200" y="185" text-anchor="middle" class="n">treapta 8 · 68 μονάδες</text>
+<line x1="620" y1="575" x2="620" y2="165"/>
+<text x="480" y="612" text-anchor="middle" class="s">9+7+12+12+9+7+12 = 68 μονάδες · scara începătorilor (§18) · glifele martiriilor: de verificat pe original</text>
+</svg>

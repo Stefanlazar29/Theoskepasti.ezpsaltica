@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Citirea relativă a semnelor">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 21px Georgia,serif;fill:#2f2417}.n{font:16px Georgia,serif;fill:#4a3a28}.g{font:italic 17px Georgia,serif;fill:#7a2e2e}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line,path{stroke:#8a6d3b;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8a6d3b" stroke="none"/></marker></defs>
+<rect x="4" y="4" width="952" height="632" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Citirea relativă a semnelor</text>
+<text x="480" y="76" text-anchor="middle" class="s">semnul = depărtare față de ftongul dinainte (§29–§34)</text>
+<rect x="60" y="120" width="90" height="42" fill="#fdf8ec"/>
+<text x="105" y="148" text-anchor="middle" class="b">Πα</text>
+<rect x="60" y="172" width="90" height="42" fill="#fdf8ec"/>
+<text x="105" y="200" text-anchor="middle" class="b">νη</text>
+<rect x="60" y="224" width="90" height="42" fill="#fdf8ec"/>
+<text x="105" y="252" text-anchor="middle" class="b">ζω</text>
+<rect x="60" y="276" width="90" height="42" fill="#e8efd8"/>
+<text x="105" y="304" text-anchor="middle" class="b">κε</text>
+<rect x="60" y="328" width="90" height="42" fill="#fdf8ec"/>
+<text x="105" y="356" text-anchor="middle" class="b">δι</text>
+<rect x="60" y="380" width="90" height="42" fill="#e8efd8"/>
+<text x="105" y="408" text-anchor="middle" class="b">γα</text>
+<rect x="60" y="432" width="90" height="42" fill="#e8efd8"/>
+<text x="105" y="460" text-anchor="middle" class="b">βου</text>
+<rect x="60" y="484" width="90" height="42" fill="#e8efd8"/>
+<text x="105" y="512" text-anchor="middle" class="b">πα</text>
+<text x="105" y="560" text-anchor="middle" class="s">scara (§18)</text>
+<rect x="195" y="118" width="110" height="64" fill="#e8e2f0"/>
+<text x="250" y="158" text-anchor="middle" class="v">πα</text>
+<rect x="365" y="118" width="110" height="64" fill="#e8e2f0"/>
+<text x="420" y="158" text-anchor="middle" class="v">πα</text>
+<rect x="535" y="118" width="110" height="64" fill="#e8e2f0"/>
+<text x="590" y="158" text-anchor="middle" class="v">βου</text>
+<rect x="705" y="118" width="110" height="64" fill="#e8e2f0"/>
+<text x="760" y="158" text-anchor="middle" class="v">πα</text>
+<rect x="705" y="298" width="110" height="64" fill="#e8e2f0"/>
+<text x="760" y="338" text-anchor="middle" class="v">γα</text>
+<rect x="535" y="298" width="110" height="64" fill="#e8e2f0"/>
+<text x="590" y="338" text-anchor="middle" class="v">πα</text>
+<rect x="365" y="298" width="110" height="64" fill="#e8e2f0"/>
+<text x="420" y="338" text-anchor="middle" class="v">κε</text>
+<rect x="195" y="298" width="110" height="64" fill="#e8e2f0"/>
+<text x="250" y="338" text-anchor="middle" class="v">πα</text>
+<line x1="308" y1="150" x2="362" y2="150"/>
+<text x="335" y="104" text-anchor="middle" class="g">ison 0</text>
+<line x1="478" y1="150" x2="532" y2="150"/>
+<text x="505" y="104" text-anchor="middle" class="g">oligon +1</text>
+<line x1="648" y1="150" x2="702" y2="150"/>
+<text x="675" y="104" text-anchor="middle" class="g">apostrof −1</text>
+<line x1="760" y1="186" x2="760" y2="294"/>
+<text x="830" y="246" text-anchor="middle" class="g">kentema +2</text>
+<line x1="702" y1="330" x2="648" y2="330"/>
+<text x="675" y="284" text-anchor="middle" class="g">elafron −2</text>
+<line x1="532" y1="330" x2="478" y2="330"/>
+<text x="505" y="284" text-anchor="middle" class="g">ypsili +4</text>
+<line x1="362" y1="330" x2="308" y2="330"/>
+<text x="335" y="284" text-anchor="middle" class="g">hamili −4</text>
+<text x="505" y="440" text-anchor="middle" class="n">fiecare semn arată depărtarea față de ftongul dinainte (ἀπὸ τοῦ ἡγουμένου), nu un sunet absolut</text>
+<text x="505" y="470" text-anchor="middle" class="n">petasti și kentemata dau același +1 ca oligonul; alegerea e calitativă (§31)</text>
+<text x="505" y="510" text-anchor="middle" class="s">înălțimea reală = martiria inițială + suma depărtărilor, fără punctul de plecare (§26, §29)</text>
+<text x="505" y="545" text-anchor="middle" class="s">același lanț de semne, pornind de pe altă treaptă, sună pe alte trepte</text>
+</svg>

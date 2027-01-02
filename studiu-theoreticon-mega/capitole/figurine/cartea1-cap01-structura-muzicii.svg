@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Structura muzicii după Hrisant">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 21px Georgia,serif;fill:#2f2417}.n{font:16px Georgia,serif;fill:#4a3a28}.g{font:italic 17px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line,path{stroke:#8a6d3b;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8a6d3b" stroke="none"/></marker></defs>
+<rect x="4" y="4" width="952" height="592" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Structura muzicii după Hrisant</text>
+<text x="480" y="76" text-anchor="middle" class="s">împărțirea din §9–§12 [TM-I-A-9-1] [TM-I-A-11-1] [TM-I-A-12-1]</text>
+<line x1="430" y1="186" x2="300" y2="244"/>
+<line x1="530" y1="186" x2="660" y2="244"/>
+<line x1="220" y1="360" x2="150" y2="424"/>
+<line x1="320" y1="360" x2="360" y2="424"/>
+<line x1="640" y1="360" x2="600" y2="424"/>
+<line x1="740" y1="360" x2="810" y2="424"/>
+<rect x="330" y="100" width="300" height="86" fill="#f3e2b8"/>
+<text x="480" y="134" text-anchor="middle" class="b">ΜΟΥΣΙΚΗ — Muzica</text>
+<text x="480" y="162" text-anchor="middle" class="n">știința melosului</text>
+<text x="480" y="186" text-anchor="middle" class="n">și a celor ce țin de melos</text>
+<rect x="90" y="250" width="340" height="110" fill="#e8efd8"/>
+<text x="260" y="284" text-anchor="middle" class="b">ΘΕΩΡΗΤΙΚΗ — Teoretică</text>
+<text x="260" y="312" text-anchor="middle" class="g">cunoaște materia (ὕλη)</text>
+<text x="260" y="336" text-anchor="middle" class="g">grav–acut · iute–lent</text>
+<rect x="530" y="250" width="340" height="110" fill="#f6e3d3"/>
+<text x="700" y="284" text-anchor="middle" class="b">ΠΡΑΚΤΙΚΗ — Practică</text>
+<text x="700" y="312" text-anchor="middle" class="n">pune principiile în lucrare</text>
+<text x="700" y="336" text-anchor="middle" class="n">a cânta · a scrie prin caractere</text>
+<rect x="40" y="430" width="200" height="104" fill="#ffffff"/>
+<text x="140" y="464" text-anchor="middle" class="b">Ἁρμονική</text>
+<text x="140" y="492" text-anchor="middle" class="n">relația ftongilor</text>
+<text x="140" y="516" text-anchor="middle" class="n">măsura intervalelor</text>
+<text x="140" y="540" text-anchor="middle" class="n">deprinderea caracterelor</text>
+<rect x="260" y="430" width="200" height="104" fill="#ffffff"/>
+<text x="360" y="464" text-anchor="middle" class="b">Ῥυθμική</text>
+<text x="360" y="492" text-anchor="middle" class="n">timpul cheltuit în melos</text>
+<text x="360" y="516" text-anchor="middle" class="n">picioare · ritmuri</text>
+<text x="360" y="540" text-anchor="middle" class="n">lungi/scurte · lente/iuți</text>
+<rect x="500" y="430" width="200" height="104" fill="#ffffff"/>
+<text x="600" y="464" text-anchor="middle" class="b">Μελοποιΐα</text>
+<text x="600" y="492" text-anchor="middle" class="n">folosirea și crearea</text>
+<text x="600" y="516" text-anchor="middle" class="n">melosurilor</text>
+<rect x="720" y="430" width="200" height="104" fill="#ffffff"/>
+<text x="820" y="464" text-anchor="middle" class="b">Ῥυθμοποιΐα</text>
+<text x="820" y="492" text-anchor="middle" class="n">măsurile de timp și ritmurile</text>
+<text x="820" y="516" text-anchor="middle" class="n">rânduite pe ftongi</text>
+<text x="480" y="578" text-anchor="middle" class="s">Theoreticon Mega, Cartea I, Cap. I, §1–§13 · figurină Kratima, SVG editabil</text></svg>

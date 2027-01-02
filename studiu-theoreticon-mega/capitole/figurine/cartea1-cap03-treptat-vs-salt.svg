@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Treptat sau prin salt">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 21px Georgia,serif;fill:#2f2417}.n{font:16px Georgia,serif;fill:#4a3a28}.g{font:italic 17px Georgia,serif;fill:#7a2e2e}.v{font:700 24px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}line,path{stroke:#8a6d3b;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8a6d3b" stroke="none"/></marker></defs>
+<rect x="4" y="4" width="952" height="632" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Treptat sau prin salt</text>
+<text x="480" y="76" text-anchor="middle" class="s">yporroi −1, −1 față de elafron −2; simplu pentru treptat, compus pentru salt (§32–§36)</text>
+<rect x="60" y="110" width="400" height="250" fill="#e8efd8"/>
+<text x="260" y="148" text-anchor="middle" class="b">TREPTAT (συνεχής) — semn simplu</text>
+<text x="260" y="178" text-anchor="middle" class="g">yporroi (ὑπορροή · 2): −1, −1</text>
+<rect x="88" y="215" width="84" height="56" fill="#fdf8ec"/>
+<text x="130" y="252" text-anchor="middle" class="v">κε</text>
+<line x1="176" y1="243" x2="214" y2="243"/>
+<text x="195" y="230" text-anchor="middle" class="g">−1</text>
+<rect x="218" y="215" width="84" height="56" fill="#fdf8ec"/>
+<text x="260" y="252" text-anchor="middle" class="v">δι</text>
+<line x1="306" y1="243" x2="344" y2="243"/>
+<text x="325" y="230" text-anchor="middle" class="g">−1</text>
+<rect x="348" y="215" width="84" height="56" fill="#fdf8ec"/>
+<text x="390" y="252" text-anchor="middle" class="v">γα</text>
+<text x="260" y="310" text-anchor="middle" class="n">treapta intermediară se cântă;</text>
+<text x="260" y="334" text-anchor="middle" class="n">un semn, doi ftongi (§32)</text>
+<rect x="500" y="110" width="400" height="250" fill="#f3e2b8"/>
+<text x="700" y="148" text-anchor="middle" class="b">PRIN SALT (ὑπερβατή)</text>
+<text x="700" y="178" text-anchor="middle" class="g">elafron (ἐλαφρόν · β): −2 · kentema (κέντημα · β): +2</text>
+<rect x="558" y="215" width="84" height="56" fill="#fdf8ec"/>
+<text x="600" y="252" text-anchor="middle" class="v">κε</text>
+<rect x="758" y="215" width="84" height="56" fill="#fdf8ec"/>
+<text x="800" y="252" text-anchor="middle" class="v">γα</text>
+<path d="M 600 210 Q 700 150 800 210"/>
+<text x="700" y="300" text-anchor="middle" class="n">salt peste treapta intermediară,</text>
+<text x="700" y="324" text-anchor="middle" class="n">care rămâne necântată (§25, §33)</text>
+<rect x="60" y="395" width="840" height="150" fill="#e8e2f0"/>
+<text x="480" y="435" text-anchor="middle" class="b">Regula scrierii (§35–§36)</text>
+<text x="480" y="470" text-anchor="middle" class="n">egalitate și mers treptat: semne simple — ison; oligon / kentemata / petasti (+1); apostrof / yporroi</text>
+<text x="480" y="500" text-anchor="middle" class="n">salt: aceiași caractere, dar compuși (συνθέτους) — compunerea mărește cantitatea după nevoie</text>
+<text x="480" y="580" text-anchor="middle" class="s">nu se inventează semne simple noi pentru salturi mari; cantitatea crește prin compunere (§36)</text>
+</svg>

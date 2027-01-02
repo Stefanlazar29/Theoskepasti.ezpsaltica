@@ -1,0 +1,20 @@
+# Theoreticon Mega pe capitole — progres (lucru orar, cerut de Stefan la 2 ianuarie 2027)
+
+Regula: în fiecare ciclu orar un capitol, în ordine, fără dubluri. Articolele vechi din
+`../articole-svg/articole/` (62, parafrazări scurte) rămân ca hartă; ediția pe capitole de aici
+este traducerea paragraf cu paragraf, cu ilustrațiile capitolului și figurine SVG editabile
+atașate, citări [TM-...] reale din `../corpus-normativ.json`. Capitolul intră în Kratima prin
+acțiunea `importtheoreticonassets` (teorie în spate, căutabilă din chat) și în commitul automat,
+fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe original — limita se scrie
+în capitol, nu se ascunde.
+
+| # | Capitol | Fișier | Figurine | În Kratima | Commit |
+|---|---------|--------|----------|------------|--------|
+| 1 | Cartea I, Cap. I — Definiția și împărțirea muzicii, §1–§13 (tip. 1–6) | `cartea1-cap01-definitia-muzicii.md` (1.721 cuvinte, 29 citări verificate) | 3 SVG noi + ornamentul deschiderii Cărții I din inventar | importat 2 ian. 2027, 03:02 | commit automat 2 ian. 2027 (ciclul 05:02, Cap. I–III) |
+
+| 2 | Cartea I, Cap. II — Cantitatea melosului: ftongii, §14–§26 (tip. 7–11) | `cartea1-cap02-ftongii.md` (1.583 cuvinte, 29 citări verificate) | 3 SVG noi (scara diatonică 9–7–12–12–9–7–12, cele trei feluri ale cantității, depărtarea fără punct de plecare) | importat 2 ian. 2027, 04:02; căutabil verificat („Theoreticon Mega, p. tip. 7-11, §14-§26") | commit automat 2 ian. 2027 (ciclul 05:02, Cap. I–III) |
+
+| 3 | Cartea I, Cap. III — Caracterele ftongilor, §27–§36 (tip. 11–13) | `cartea1-cap03-caracterele-ftongilor.md` (1.789 cuvinte, 22 citări verificate) | 3 SVG noi (cele zece caractere 5/4/1, citirea relativă pe scară, treptat vs salt) | importat 2 ian. 2027, 05:02; căutabil verificat („Theoreticon Mega, p. tip. 11-13, §27-§36") | commit automat 2 ian. 2027 (ciclul 05:02, Cap. I–III) |
+
+Următorul capitol: Cartea I, Cap. IV — Compunerea caracterelor (articol vechi:
+`../articole-svg/articole/cartea1-cap04-compunerea-caracterelor.md`).
