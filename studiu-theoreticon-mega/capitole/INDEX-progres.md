@@ -24,5 +24,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 7 | Cartea I, Cap. VII — Simfonia, §55–§58 (tip. 22–24) | `cartea1-cap07-simfonia.md` (2.033 cuvinte, 26 citări verificate) | 3 SVG noi (cele patru feluri, cele patru simfonii 19/28/40/68, rapoartele și coarda groasă) | importat 2 ian. 2027, 10:02; căutabil verificat („Theoreticon Mega, p. 22-24, §55-§58") | commit automat 2 ian. 2027 (ciclul 10:02) |
 
-Următorul capitol: Cartea I, Cap. VIII — Sistemul diapason (articol vechi:
-`../articole-svg/articole/cartea1-cap08-sistemul-diapason.md`).
+| 8 | Cartea I, Cap. VIII — Sistemul diapason, §59–§65 (tip. 25–28) | `cartea1-cap08-sistemul-diapason.md` (1.778 cuvinte, 13 citări verificate) | 3 SVG noi (cele trei sisteme și octacordul, dis/trisdiapasonul 1=8=15, canonul și pandoura) | importat 2 ian. 2027, 11:02; căutabil verificat („Theoreticon Mega, p. 25-28, §59-§65") | commit automat 2 ian. 2027 (ciclul 11:02) |
+
+Următorul capitol: Cartea I, Cap. IX — Trohosul (articol vechi:
+`../articole-svg/articole/cartea1-cap09-trohosul.md`).
