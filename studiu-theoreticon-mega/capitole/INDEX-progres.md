@@ -16,5 +16,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 3 | Cartea I, Cap. III — Caracterele ftongilor, §27–§36 (tip. 11–13) | `cartea1-cap03-caracterele-ftongilor.md` (1.789 cuvinte, 22 citări verificate) | 3 SVG noi (cele zece caractere 5/4/1, citirea relativă pe scară, treptat vs salt) | importat 2 ian. 2027, 05:02; căutabil verificat („Theoreticon Mega, p. tip. 11-13, §27-§36") | commit automat 2 ian. 2027 (ciclul 05:02, Cap. I–III) |
 
-Următorul capitol: Cartea I, Cap. IV — Compunerea caracterelor (articol vechi:
-`../articole-svg/articole/cartea1-cap04-compunerea-caracterelor.md`).
+| 4 | Cartea I, Cap. IV — Compunerea caracterelor, §37–§42 (tip. 13–15) | `cartea1-cap04-compunerea-caracterelor.md` (1.814 cuvinte, 35 citări verificate) | 3 SVG noi (singuri/compuși 5+5, subordonarea, tabelul litere/cifre 1–15) | importat 2 ian. 2027, 07:02; căutabil verificat („Theoreticon Mega, p. tip. 13-15, §37-§42") | commit automat 2 ian. 2027 (ciclul 07:02) |
+
+Următorul capitol: Cartea I, Cap. V — Parallaghi a genului diatonic, §43–§49 (articol vechi:
+`../articole-svg/articole/cartea1-cap05-parallaghi.md`).

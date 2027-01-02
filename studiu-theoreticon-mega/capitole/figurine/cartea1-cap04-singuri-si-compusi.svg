@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" role="img" aria-label="Singuri și compuși (§38)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.v{font:700 22px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="572" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Singuri și compuși (§38)</text>
+<text x="480" y="76" text-anchor="middle" class="s">ἀσυνθέτως — cinci pot sta singuri, cinci cer purtător; poziția în grup schimbă valoarea</text>
+<text x="176" y="112" text-anchor="middle" class="b">POT STA SINGURI</text>
+<rect x="40" y="128" width="273" height="64" fill="#e8efd8"/>
+<text x="56" y="155" class="b">Ison</text>
+<text x="56" y="178" class="g">ἴσον</text>
+<text x="297" y="168" text-anchor="end" class="v">0</text>
+<rect x="40" y="206" width="273" height="64" fill="#e8efd8"/>
+<text x="56" y="233" class="b">Oligon</text>
+<text x="56" y="256" class="g">ὀλίγον</text>
+<text x="297" y="246" text-anchor="end" class="v">+1</text>
+<rect x="40" y="284" width="273" height="64" fill="#e8efd8"/>
+<text x="56" y="311" class="b">Petasti</text>
+<text x="56" y="334" class="g">πεταστή</text>
+<text x="297" y="324" text-anchor="end" class="v">+1</text>
+<rect x="40" y="362" width="273" height="64" fill="#e8efd8"/>
+<text x="56" y="389" class="b">Apostrof</text>
+<text x="56" y="412" class="g">ἀπόστροφος</text>
+<text x="297" y="402" text-anchor="end" class="v">−1</text>
+<rect x="40" y="440" width="273" height="64" fill="#e8efd8"/>
+<text x="56" y="467" class="b">Hamili</text>
+<text x="56" y="490" class="g">χαμηλή</text>
+<text x="297" y="480" text-anchor="end" class="v">−4</text>
+<text x="469" y="112" text-anchor="middle" class="b">NU POT STA SINGURI</text>
+<rect x="333" y="128" width="273" height="64" fill="#f3e2d8"/>
+<text x="349" y="155" class="b">Kentemata</text>
+<text x="349" y="178" class="g">κεντήματα</text>
+<text x="590" y="168" text-anchor="end" class="v">compus</text>
+<rect x="333" y="206" width="273" height="64" fill="#f3e2d8"/>
+<text x="349" y="233" class="b">Kentema</text>
+<text x="349" y="256" class="g">κέντημα</text>
+<text x="590" y="246" text-anchor="end" class="v">compus</text>
+<rect x="333" y="284" width="273" height="64" fill="#f3e2d8"/>
+<text x="349" y="311" class="b">Ypsili</text>
+<text x="349" y="334" class="g">ὑψηλή</text>
+<text x="590" y="324" text-anchor="end" class="v">compus</text>
+<rect x="333" y="362" width="273" height="64" fill="#f3e2d8"/>
+<text x="349" y="389" class="b">Yporroi</text>
+<text x="349" y="412" class="g">ὑπορροή</text>
+<text x="590" y="402" text-anchor="end" class="v">compus</text>
+<rect x="333" y="440" width="273" height="64" fill="#f3e2d8"/>
+<text x="349" y="467" class="b">Elafron</text>
+<text x="349" y="490" class="g">ἐλαφρόν</text>
+<text x="590" y="480" text-anchor="end" class="v">compus</text>
+<text x="762" y="112" text-anchor="middle" class="b">POZIȚIA DECIDE</text>
+<rect x="626" y="128" width="273" height="64" fill="#fdf0d0"/>
+<text x="642" y="155" class="b">Kentema înainte</text>
+<text x="642" y="178" class="g">κέντημα + ὀλίγον</text>
+<text x="883" y="168" text-anchor="end" class="v">+2</text>
+<rect x="626" y="206" width="273" height="64" fill="#fdf0d0"/>
+<text x="642" y="233" class="b">Kentema sub oligon</text>
+<text x="642" y="256" class="g">κέντημα + ὀλίγον</text>
+<text x="883" y="246" text-anchor="end" class="v">+3</text>
+<rect x="626" y="284" width="273" height="64" fill="#fdf0d0"/>
+<text x="642" y="311" class="b">Aceleași semne</text>
+<text x="642" y="334" class="g">altă așezare</text>
+<text x="883" y="324" text-anchor="end" class="v">altă valoare</text>
+</svg>

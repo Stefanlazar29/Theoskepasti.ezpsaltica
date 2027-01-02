@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" role="img" aria-label="Subordonarea (§39–§41)">
+<style>.t{font:700 30px Georgia,serif;fill:#3b2a1a}.s{font:italic 17px Georgia,serif;fill:#6b5636}.b{font:700 20px Georgia,serif;fill:#2f2417}.g{font:italic 16px Georgia,serif;fill:#7a2e2e}.v{font:700 22px Georgia,serif;fill:#7a2e2e}rect{rx:14;stroke:#8a6d3b;stroke-width:2}</style>
+<rect x="4" y="4" width="952" height="572" fill="#fdf8ec" stroke="#c9a86a"/>
+<text x="480" y="48" text-anchor="middle" class="t">Subordonarea (§39–§41)</text>
+<text x="480" y="76" text-anchor="middle" class="s">ὑποτάσσονται — purtătorul (oligon / petasti) își pierde cantitatea; excepție: kentemata</text>
+<text x="250" y="112" text-anchor="middle" class="b">REGULA</text>
+<rect x="40" y="128" width="420" height="64" fill="#fdf0d0"/>
+<text x="56" y="155" class="b">Ypsili pe oligon</text>
+<text x="56" y="178" class="g">ὑψηλή + ὀλίγον</text>
+<text x="444" y="168" text-anchor="end" class="v">+4</text>
+<rect x="40" y="206" width="420" height="64" fill="#fdf0d0"/>
+<text x="56" y="233" class="b">Nu se adună</text>
+<text x="56" y="256" class="g">nu +1 +4</text>
+<text x="444" y="246" text-anchor="end" class="v">≠ +5</text>
+<rect x="40" y="284" width="420" height="64" fill="#fdf0d0"/>
+<text x="56" y="311" class="b">Kentemata</text>
+<text x="56" y="334" class="g">πλὴν τῶν κεντημάτων</text>
+<text x="444" y="324" text-anchor="end" class="v">excepție</text>
+<rect x="40" y="362" width="420" height="64" fill="#fdf0d0"/>
+<text x="56" y="389" class="b">Elafron + apostrof</text>
+<text x="56" y="412" class="g">ἐλαφρόν + ἀπόστροφος</text>
+<text x="444" y="402" text-anchor="end" class="v">−1, −1</text>
+<rect x="40" y="440" width="420" height="64" fill="#fdf0d0"/>
+<text x="56" y="467" class="b">Gorgon subînțeles</text>
+<text x="56" y="490" class="g">ὑποτίθεται γοργόν</text>
+<text x="444" y="480" text-anchor="end" class="v">nescris</text>
+<text x="690" y="112" text-anchor="middle" class="b">SEMNUL DE DEASUPRA (§41)</text>
+<rect x="480" y="128" width="420" height="64" fill="#e8efd8"/>
+<text x="496" y="155" class="b">Ison peste</text>
+<text x="496" y="178" class="g">ἴσον ἐπάνωθεν</text>
+<text x="884" y="168" text-anchor="end" class="v">0</text>
+<rect x="480" y="206" width="420" height="64" fill="#e8efd8"/>
+<text x="496" y="233" class="b">Apostrof peste</text>
+<text x="496" y="256" class="g">ἀπόστροφος</text>
+<text x="884" y="246" text-anchor="end" class="v">−1</text>
+<rect x="480" y="284" width="420" height="64" fill="#e8efd8"/>
+<text x="496" y="311" class="b">Yporroi peste</text>
+<text x="496" y="334" class="g">ὑπορροή</text>
+<text x="884" y="324" text-anchor="end" class="v">−1, −1</text>
+<rect x="480" y="362" width="420" height="64" fill="#e8efd8"/>
+<text x="496" y="389" class="b">Elafron peste</text>
+<text x="496" y="412" class="g">ἐλαφρόν</text>
+<text x="884" y="402" text-anchor="end" class="v">−2</text>
+<rect x="480" y="440" width="420" height="64" fill="#e8efd8"/>
+<text x="496" y="467" class="b">Hamili peste</text>
+<text x="496" y="490" class="g">χαμηλή</text>
+<text x="884" y="480" text-anchor="end" class="v">−4</text>
+</svg>
