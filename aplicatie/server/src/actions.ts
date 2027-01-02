@@ -3878,7 +3878,9 @@ export const Actions = {
       // mișca o propunere spre commit, nici după aprobare. Împreună cu
       // mașina de stări de mai jos, commit e atins doar din stări
       // accesibile exclusiv după acordul creatorului.
-      if (!isVerifiedCreator(ctx)) {
+      // Verificarea explicită a proprietarului verificat, direct aici:
+      // fără ctx.viewer.isOwner === true, nicio tranziție de stare.
+      if (ctx.viewer?.isOwner !== true || !isVerifiedCreator(ctx)) {
         return { ok: false, status: "doar_creatorul" };
       }
       const db = ctx.db<typeof schema>();
