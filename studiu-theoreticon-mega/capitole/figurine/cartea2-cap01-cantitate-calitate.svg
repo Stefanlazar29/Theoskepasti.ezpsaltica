@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="sans-serif">
+  <rect width="960" height="540" fill="#fdf8ee"/>
+  <text x="480" y="48" text-anchor="middle" font-size="30" font-weight="bold" fill="#5b2a1e">Cantitate și calitate (§112–§113)</text>
+  <text x="480" y="80" text-anchor="middle" font-size="17" fill="#444">Cartea I: cât de sus? · Cartea a II-a: cum sună?</text>
+  <rect x="40" y="120" width="420" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="250" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">CANTITATE — ποσόν</text>
+  <text x="250" y="205" text-anchor="middle" font-size="19">acut / grav</text>
+  <text x="250" y="245" text-anchor="middle" font-size="19">ftongi · intervale · sisteme</text>
+  <text x="250" y="285" text-anchor="middle" font-size="19">martirii (Cartea I)</text>
+  <text x="250" y="345" text-anchor="middle" font-size="16" fill="#666">înălțimea sunetului</text>
+  <text x="250" y="375" text-anchor="middle" font-size="16" fill="#666">caracterele cantitative</text>
+  <rect x="500" y="120" width="420" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="710" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">CALITATE — ποιόν</text>
+  <text x="710" y="200" text-anchor="middle" font-size="19">iute / lent · puternic / slab</text>
+  <text x="710" y="235" text-anchor="middle" font-size="19">mare / mic · neted / aspru</text>
+  <text x="710" y="285" text-anchor="middle" font-size="17">pătimirile (πάθη) din aer</text>
+  <text x="710" y="320" text-anchor="middle" font-size="17">modul emiterii (ἐξαγωγή)</text>
+  <text x="710" y="375" text-anchor="middle" font-size="16" fill="#666">timp + emitere (§113)</text>
+  <text x="480" y="465" text-anchor="middle" font-size="18" font-weight="bold" fill="#5b2a1e">Calitatea = timpul (χρόνος) + modul emiterii (τρόπος τῆς ἐξαγωγῆς)</text>
+  <text x="480" y="512" text-anchor="middle" font-size="13" fill="#888">Schemă proprie Kratima, după Theoreticon Mega, Cartea a II-a, Cap. I, §112–§113 — nu reproduce diagrama cărții.</text>
+</svg>

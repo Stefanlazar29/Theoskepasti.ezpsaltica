@@ -34,6 +34,7 @@ fără PDF-ul cărții. Notele de subsol se rezumă până la verificarea pe ori
 
 | 12 | Cartea I, Cap. XII — Martiriile genului diatonic, §101–§111 (tip. 45–50) | `cartea1-cap12-martiriile-diatonice.md` (3.508 cuvinte, 43 citări verificate: 17 mare, 26 medie; 0 lipsă, 0 inventate) | 3 SVG noi (martiria cheie/control început–mijloc–sfârșit, cele patru arhetipuri δι πα βου γα și derivările, registrele netoeidis/mesoeidis/ypatoidis și tabelul pe rânduri) | importat 2 ian. 2027, 15:02 | commit automat 2 ian. 2027 (ciclul 15:02) |
 
-Următorul capitol: Cartea a II-a, Cap. I — Calitatea în melodie, §112–§115 (tip. 51–52; Cartea I se
-încheie la Cap. XII, nu există Cap. XIII al Cărții I; articol vechi:
-`../articole-svg/articole/cartea2-cap01-calitatea-melodiei.md`).
+| 13 | Cartea a II-a, Cap. I — Calitatea în melodie, §112–§115 (tip. 51–52) | `cartea2-cap01-calitatea-melodiei.md` (1.676 cuvinte, 8 citări verificate, toate încredere mare; 0 lipsă, 0 inventate) | 3 SVG noi (cantitate vs calitate, silabe→«cuvinte», bătaia și regula un caracter = un timp / yporroi = doi timpi); ilustrația veche `svg/cartea2-cap01-calitatea.svg` nu e pe disc | importat 2 ian. 2027, 16:02 (1 articol + 3 ilustrații; totals 110/62); căutabil verificat („Theoreticon Mega, p. 51-52, §112-§115”) | commit automat 2 ian. 2027 (ciclul 16:02) |
+
+Următorul capitol: Cartea a II-a, Cap. II — Ipostasurile, §116–§128 (tip. 53–57; PDF 69–73; articol
+vechi: `../articole-svg/articole/cartea2-cap02-ipostasurile.md`).

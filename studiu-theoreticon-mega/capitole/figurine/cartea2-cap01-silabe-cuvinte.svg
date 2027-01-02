@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="sans-serif">
+  <rect width="960" height="540" fill="#fdf8ee"/>
+  <text x="480" y="48" text-anchor="middle" font-size="30" font-weight="bold" fill="#5b2a1e">De la silabe la «cuvinte» (§113)</text>
+  <text x="480" y="80" text-anchor="middle" font-size="17" fill="#444">timpul leagă sunetele; modul emiterii le deosebește</text>
+  <rect x="40" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="180" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">FĂRĂ TIMPI</text>
+  <text x="180" y="210" text-anchor="middle" font-size="19">sunete nedelimitate</text>
+  <text x="180" y="255" text-anchor="middle" font-size="19">ca silabele gramaticii</text>
+  <text x="180" y="300" text-anchor="middle" font-size="18">fără hotare</text>
+  <text x="180" y="360" text-anchor="middle" font-size="16" fill="#666">nu dau sens</text>
+  <rect x="340" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="480" y="160" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b2a1e">TIMPUL LEAGĂ</text>
+  <text x="480" y="210" text-anchor="middle" font-size="19">χρόνος</text>
+  <text x="480" y="255" text-anchor="middle" font-size="19">sunetele se leagă</text>
+  <text x="480" y="300" text-anchor="middle" font-size="19">în «cuvinte» melodice</text>
+  <text x="480" y="360" text-anchor="middle" font-size="16" fill="#666">frazarea cântării</text>
+  <rect x="640" y="120" width="280" height="300" rx="14" fill="#fff" stroke="#b07d4f" stroke-width="2"/>
+  <text x="780" y="160" text-anchor="middle" font-size="20" font-weight="bold" fill="#5b2a1e">EMITEREA DEOSEBEȘTE</text>
+  <text x="780" y="210" text-anchor="middle" font-size="19">Θέσεις (theseis)</text>
+  <text x="780" y="255" text-anchor="middle" font-size="19">așezările vocii</text>
+  <text x="780" y="300" text-anchor="middle" font-size="19">deosebesc «cuvintele»</text>
+  <text x="780" y="360" text-anchor="middle" font-size="15" fill="#666">ca accentuația și punctuația</text>
+  <text x="480" y="470" text-anchor="middle" font-size="17" font-weight="bold" fill="#5b2a1e">Un șir de sunete devine cântare când timpul îl frazează și emiterea îl deosebește</text>
+  <text x="480" y="512" text-anchor="middle" font-size="13" fill="#888">Schemă proprie Kratima, după Theoreticon Mega, Cartea a II-a, Cap. I, §113 — nu reproduce diagrama cărții.</text>
+</svg>
