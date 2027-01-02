@@ -19,6 +19,7 @@ torch.set_num_threads(4)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--lot", choices=["programare", "psaltic"], default="programare")
+ap.add_argument("--lot-file", default="", help="JSONL propriu (ex. lot cod+gândire); înlocuiește pool-ul")
 ap.add_argument("--offset", type=int, default=0, help="subsetul următor (exemple sărite, stratificat)")
 ap.add_argument("--subset", type=int, default=160)
 ap.add_argument("--lr", type=float, default=8e-5)
@@ -30,6 +31,20 @@ ap.add_argument("--replay-programare", type=int, default=0,
                 help="exemple de programare deja antrenate, reluate contra uitării")
 ap.add_argument("--replay-psaltic", type=int, default=0,
                 help="exemple psaltice deja antrenate (subsetul 2026-12-28), reluate contra uitării")
+ap.add_argument("--categorii", default="",
+                help="lot programare: doar aceste categorii (ex. python,typescript), "
+                     "ordinea de amestec pe grup rămâne cea istorică")
+ap.add_argument("--start-per-grup", type=int, default=None,
+                help="index de start în fiecare grup (înlocuiește offset//grupuri)")
+ap.add_argument("--per-grup", type=int, default=None,
+                help="exemple per grup (înlocuiește subset//grupuri)")
+ap.add_argument("--fara-glosar-concatenat", action="store_true",
+                help="lot psaltic: scoate glosarul cu definiții concatenate și "
+                     "înlocuiește din exemplele următoare, păstrând subsetul")
+ap.add_argument("--replay-categorii", default="",
+                help="replay programare: doar aceste categorii (ex. python,typescript)")
+ap.add_argument("--replay-indici-max", type=int, default=16,
+                help="replay programare: indicii deja antrenați per grup (0..max)")
 args = ap.parse_args()
 
 def load(p):
@@ -39,24 +54,46 @@ def lang_key(ex):
     c = ex.get("meta", {}).get("categorie", "?")
     return "bash-powershell" if c in ("bash", "powershell") else c
 
-if args.lot == "programare":
+if args.lot_file:
+    train = [json.loads(l) for l in open(args.lot_file, encoding="utf-8")]
+    random.Random(20261231).shuffle(train)
+elif args.lot == "programare":
     pool = load("programare/antrenare-programare.jsonl")
     groups = collections.defaultdict(list)
     for ex in pool:
         groups[lang_key(ex)].append(ex)
     rng = random.Random(20261227)
-    per = args.subset // len(groups)
+    per = args.per_grup if args.per_grup is not None else args.subset // len(groups)
+    start = args.start_per_grup if args.start_per_grup is not None else args.offset // len(groups)
+    dorite = {c.strip() for c in args.categorii.split(",") if c.strip()}
     train = []
     for k in sorted(groups):
         g = groups[k][:]
-        rng.shuffle(g)
-        train += g[args.offset // len(groups): args.offset // len(groups) + per]
+        rng.shuffle(g)  # amestecul tuturor grupurilor păstrează indicii istorici
+        if dorite and k not in dorite:
+            continue
+        train += g[start: start + per]
     rng.shuffle(train)
 else:
     pool = load("date/antrenare.jsonl")
     rng = random.Random(20261228)
     rng.shuffle(pool)
     train = pool[args.offset: args.offset + args.subset]
+    if args.fara_glosar_concatenat:
+        # Corecție supervizare 1 ian.: aceeași regulă ca la replay (31 dec.) —
+        # glosarul cu definiții concatenate învață ecoul variantelor; iese din
+        # lot și e înlocuit din exemplele următoare neconcatenate.
+        def concat(e):
+            return (e.get("meta", {}).get("categorie") == "glosar"
+                    and ";" in e["messages"][-1]["content"])
+        scosi = sum(concat(e) for e in train)
+        train = [e for e in train if not concat(e)]
+        for e in pool[args.offset + args.subset:]:
+            if len(train) >= args.subset:
+                break
+            if not concat(e):
+                train.append(e)
+        print(f"glosar concatenat scos din lot: {scosi}, înlocuit, lot={len(train)}", flush=True)
 
 replay = []
 if args.replay_programare:
@@ -65,11 +102,14 @@ if args.replay_programare:
     for ex in pool_p:
         groups[lang_key(ex)].append(ex)
     rng_p = random.Random(20261227)  # aceeași selecție ca noaptea de programare
+    dorite_r = {c.strip() for c in args.replay_categorii.split(",") if c.strip()}
     trained_p = []
     for k in sorted(groups):
         g = groups[k][:]
-        rng_p.shuffle(g)
-        trained_p += g[:16]
+        rng_p.shuffle(g)  # amestecul tuturor grupurilor păstrează indicii istorici
+        if dorite_r and k not in dorite_r:
+            continue
+        trained_p += g[: args.replay_indici_max]
     rng_p.shuffle(trained_p)
     step = max(1, len(trained_p) // args.replay_programare)
     replay = trained_p[::step][: args.replay_programare]
@@ -80,7 +120,11 @@ if args.replay_programare:
 if args.replay_psaltic:
     pool_s = load("date/antrenare.jsonl")
     random.Random(20261228).shuffle(pool_s)
-    trained_s = pool_s[:128]  # subsetul psaltic din 2026-12-28
+    # Corecție supervizare 31 dec.: glosarul cu definiții concatenate („;")
+    # învață ecoul variantelor (eșantion tonos meizon); iese din replay.
+    trained_s = [e for e in pool_s[:128]
+                 if not (e.get("meta", {}).get("categorie") == "glosar"
+                         and ";" in e["messages"][-1]["content"])]
     step = max(1, len(trained_s) // args.replay_psaltic)
     replay_s = trained_s[::step][: args.replay_psaltic]
     train = train + replay_s
@@ -164,7 +208,7 @@ t0 = time.time()
 before = {"programare": eval_loss(model, prog_enc), "psaltic": eval_loss(model, ps_enc)}
 def make_samples(m):
     idx = [("programare", test_prog[i]) for i in (0, 40)] + \
-          [("psaltic", test_ps[i]) for i in (0, 120)]
+          [("psaltic", test_ps[i]) for i in (0, min(120, len(test_ps)-1))]
     out = []
     for lot, e in idx:
         gen = generate(m, e)
@@ -220,6 +264,8 @@ print(f"DUPĂ prog loss={after['programare']:.4f} ppl={math.exp(after['programar
 
 raport = {
     "data": datetime.date.today().isoformat(), "lot": args.lot, "offset": args.offset,
+    "categorii": args.categorii, "start_per_grup": args.start_per_grup,
+    "per_grup": args.per_grup,
     "exemple_antrenare": len(train), "replay_programare": len(replay), "replay_psaltic": len(replay_s),
     "citari_inventate_inainte": sum(len(x["citari_inventate"]) for x in samples_before),
     "citari_inventate_dupa": sum(len(x["citari_inventate"]) for x in samples_after), "pasi": steps, "batch": B, "lr": args.lr,

@@ -94,3 +94,80 @@ Eșantioanele generate sunt în `evaluare-partial.json`: adaptorul răspunde scu
   `--replay-psaltic 32`, pornind din candidatul din 28 decembrie.
 - Detalii: `rezultate-noapte-2026-12-28.json`,
   `antrenare-noapte-2026-12-28.log`. Adaptorul (15 MB binar) rămâne local.
+
+## 31 decembrie 2026, 01:16 — lot programare mic (offset 160)
+- Din candidatul 28 decembrie: 30 exemple programare (3/limbaj, indicii 16–18
+  din a doua jumătate) + replay psaltic 16 = 46, 23 de pași, 17,3 s/pas,
+  RSS 3,35 GB. Test integral: programare ppl 6,16 → 5,96; psaltic
+  9,14 → 9,17 (+0,3%); citări inventate în eșantioane 1 → 0.
+  Candidat: `adaptor-candidat-2026-12-31-llm/`, detalii în
+  `rezultate-2026-12-31-llm.json`.
+
+## Noaptea 31 decembrie 2026 — Python + TypeScript rămase + replay psaltic
+- Restrângerea lui Stefan din 31 decembrie („Focusează-te să învețe Diez doar
+  Python și TypeScript") aplicată lotului: cele 13+13 exemple Python/TypeScript
+  rămase (indicii 19–31; primele 16 antrenate pe 27 decembrie, 16–18 la 01:16)
+  + replay psaltic 32 = 58; 3 trunchiate la 320 tokeni scoase, 28 de pași
+  batch 2 + gradient checkpointing, lr 8e-5, 16,1 s/pas, RSS 3,47 GB, fără OOM.
+  Audit înainte: 0 duplicate, 0 suprapunere întrebări cu testele neatinse.
+- Corecții în `continua_noapte.py`: `--categorii` (filtru păstrând indicii
+  istorici de amestec), `--start-per-grup`/`--per-grup`, iar din replay-ul
+  psaltic iese glosarul cu definiții concatenate („;"), care învață ecoul
+  variantelor (eșantionul tonos meizon repetă variantele înainte și după).
+- **Evaluare pe teste neatinse, integral (80 programare + 245 psaltice):**
+
+  | | Înainte | După |
+  |---|---|---|
+  | Programare ppl | 5,96 | 5,96 (loss 1,7858 → 1,7853, câștig neglijabil) |
+  | Psaltic ppl | 9,17 | **9,14** |
+
+- Eșantioane: citarea inventată a revenit (0 → 1: [TM-111-02] în loc de
+  [TM-081-217]); răspunsul TypeScript s-a scurtat dar rămâne greșit în detaliu.
+- Decizie supervizare, după poarta stabilită înainte (ppl programare în
+  scădere + regresie psaltică ≤5% + fără citări inventate): poarta **nu trece**
+  (programare plat, citare inventată) — candidatul
+  `adaptor-candidat-2026-12-31-noapte/` rămâne **separat, nepromovat**;
+  linia revine la ultimul bun, `adaptor-candidat-2026-12-31-llm/`
+  (programare 5,96, psaltic 9,17, 0 citări inventate în eșantioane).
+  `adaptor-lora-curent/` rămâne rezerva din 27 decembrie.
+- Lecție: 26 de exemple noi la lr 8e-5 nu mai mișcă ppl-ul de programare;
+  câștigul cere loturi mai mari sau lr mai mare, iar citările TM nu se
+  memorează din date — de decis: răspunsuri fără cod TM în antrenare +
+  citare din căutare, sau acceptarea citărilor neverificate. Următoarea
+  noapte: lot psaltic offset 128 din candidatul-llm + replay Python/TypeScript.
+- Detalii: `rezultate-noapte-2026-12-31.json`,
+  `antrenare-noapte-2026-12-31.log`. Adaptorul (15 MB binar) rămâne local.
+
+## Noaptea 1 ianuarie 2027 — psaltic offset 128 + replay Python/TypeScript
+- Audit înainte: lot offset 128 din pool-ul amestecat (2.637), 0 duplicate,
+  0 suprapunere întrebare/răspuns cu testele neatinse (245 psaltice + 80
+  programare); 10 exemple glosar cu definiții concatenate în lot.
+- Corecții în `continua_noapte.py`: `--fara-glosar-concatenat` (cei 10 ies din
+  lot, înlocuiți din exemplele următoare — aceeași regulă ca la replay din
+  31 decembrie) și `--replay-categorii`/`--replay-indici-max` (replay 32 doar
+  Python+TypeScript deja antrenate, indicii 0–31, cum a restrâns Stefan).
+  Lot final 160 (128 psaltice + 32 replay), 3 trunchiate scoase, 79 de pași
+  batch 2 + gradient checkpointing, lr 8e-5, RSS 3,48 GB, fără OOM, pornind
+  din ultimul bun `adaptor-candidat-2026-12-31-llm/`.
+- Procesul a fost întrerupt de o repornire după salvarea candidatului, înainte
+  de evaluarea DUPĂ; evaluarea s-a rulat separat cu `evalueaza_candidat.py`,
+  pe aceleași teste integrale.
+- **Evaluare pe teste neatinse, integral (80 programare + 245 psaltice):**
+
+  | | Înainte | După |
+  |---|---|---|
+  | Psaltic ppl | 9,17 | **8,52** (−7,1%) |
+  | Programare ppl | 5,96 | 6,03 (+1,2%) |
+
+- Eșantioane: 0 citări TM inventate înainte și după; răspunsurile rămân slabe
+  în conținut (ecou de variante la glosar, repetare la intervale) — ppl-ul
+  scade, dar modelul nu e încă de încredere pentru răspunsuri, doar mai puțin
+  străin de domeniu.
+- Decizie supervizare, după poarta stabilită înainte (ppl psaltic în scădere
+  + regresie programare ≤5% + 0 citări inventate): poarta **trece** —
+  candidatul `adaptor-candidat-2027-01-01-psaltic/` e **promovat** în
+  `adaptor-lora-curent/` (prima promovare de la 27 decembrie). Următoarea
+  noapte: lot programare Python/TypeScript nou sau psaltic offset 256 +
+  replay, din `adaptor-lora-curent`.
+- Detalii: `rezultate-noapte-2027-01-01.json`,
+  `antrenare-noapte-2027-01-01.log`. Adaptorul (15 MB binar) rămâne local.
